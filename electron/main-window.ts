@@ -256,7 +256,7 @@ export const createWindow = async ({
     height: mainWindowState.height,
     minHeight: 240,
     minWidth: 300,
-    title: IS_DEV ? 'Super Productivity D' : 'Super Productivity',
+    title: IS_DEV ? 'Luc D' : 'Luc',
     titleBarStyle,
     titleBarOverlay,
     enableLargerThanScreen: isScreenshotMode,
@@ -431,7 +431,7 @@ export const createWindow = async ({
   mainWin.loadURL(url).then(() => {
     // Set window title for dev mode
     if (IS_DEV) {
-      mainWin.setTitle('Super Productivity D');
+      mainWin.setTitle('Luc D');
     }
   });
 

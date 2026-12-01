@@ -8,6 +8,7 @@ import {
 import { TaskReminderOptionId } from '../tasks/task.model';
 import { GlobalConfigState } from './global-config.model';
 import { INBOX_PROJECT } from '../project/project.const';
+import { LanguageCode } from '../../core/locale.constants';
 import { DEFAULT_MAX_BACKUP_FILES } from '../../../../electron/shared-with-frontend/backup-file-cleanup.util';
 
 const minute = 60 * 1000;
@@ -36,7 +37,8 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalConfigState = {
     isFinishDayEnabled: true,
   },
   localization: {
-    lng: undefined,
+    // Luc: abre sempre em português do Brasil (pode ser trocado nas configurações).
+    lng: LanguageCode.pt_br,
     dateTimeLocale: undefined,
     firstDayOfWeek: undefined,
   },

@@ -465,7 +465,7 @@ export class WorkContextMenuComponent implements OnInit, OnChanges {
     }
 
     const shareResult = await this._shareService.shareText({
-      title: contextTitle ?? 'Super Productivity',
+      title: contextTitle ?? 'Luc',
       text: markdown,
     });
 
