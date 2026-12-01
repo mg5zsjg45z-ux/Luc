@@ -3861,7 +3861,19 @@
       "FRI": "Sex",
       "SAT": "Sáb",
       "SUN": "Dom"
-    }
+    },
+    "TAB_TODAY": "Hoje",
+    "TAB_HABITS": "Hábitos",
+    "TODAY_HOURS": "Registrado hoje (média 7 dias: {{avg}} h)",
+    "TODAY_DONE": "Tarefas concluídas hoje",
+    "TODAY_STUDY": "Estudo de hoje",
+    "STUDY_DONE": "Feito",
+    "STUDY_PENDING": "Pendente",
+    "NO_HABITS": "Nenhum hábito ainda. Crie um na área de hábitos.",
+    "HABITS_RATE": "Meta cumprida (dias planejados)",
+    "CH_HABITS_WEEK": "Hábitos: % da meta cumprida por semana",
+    "STREAK_NOW": "sequência atual {{n}}",
+    "STREAK_BEST": "melhor {{n}}"
   },
   "THEMES": {
     "amber": "âmbar",

@@ -18,6 +18,84 @@
     mat-stretch-tabs="false"
     animationDuration="0ms"
   >
+    <!-- ================= HOJE ================= -->
+    <mat-tab [label]="T.STATS.TAB_TODAY | translate">
+      <div class="tab">
+        <div class="kpis">
+          <div class="kpi">
+            <strong>{{ todayHours() | nutNumber: 0 : 1 }} h</strong>
+            <span>{{
+              T.STATS.TODAY_HOURS | translate: { avg: (week7Avg() | nutNumber: 0 : 1) }
+            }}</span>
+          </div>
+          <div class="kpi">
+            <strong>{{ todayDone() }}</strong>
+            <span>{{ T.STATS.TODAY_DONE | translate }}</span>
+          </div>
+          <div class="kpi">
+            <strong>
+              @if (todayStudy(); as st) {
+                {{ (st.isDone ? T.STATS.STUDY_DONE : T.STATS.STUDY_PENDING) | translate }}
+              } @else {
+                –
+              }
+            </strong>
+            <span>{{ T.STATS.TODAY_STUDY | translate }}</span>
+          </div>
+          <div class="kpi">
+            <strong>
+              @if (todayFood().weight; as w) {
+                {{ w | nutNumber: 0 : 1 }} kg
+              } @else {
+                –
+              }
+            </strong>
+            <span>{{ T.STATS.WEIGHT | translate }}</span>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <section class="card">
+            <h3>{{ T.STATS.TAB_NUTRITION | translate }}</h3>
+            @for (r of todayFood().rows; track r.key) {
+              <div class="meter">
+                <div class="meter-label">
+                  <span>{{ r.key | translate }}</span>
+                  <span>
+                    {{ r.v | nutNumber }}
+                    @if (r.goal) {
+                      / {{ r.goal | nutNumber }}
+                    }
+                    {{ r.unit }}
+                  </span>
+                </div>
+                <div class="progress">
+                  <div
+                    class="fill"
+                    [style.width.%]="r.pct"
+                  ></div>
+                </div>
+              </div>
+            }
+          </section>
+          <section class="card">
+            <h3>{{ T.STATS.TAB_HABITS | translate }}</h3>
+            @for (h of habits(); track h.id) {
+              <div class="habit-today">
+                <mat-icon [class.is-done]="h.doneToday">{{
+                  h.doneToday ? 'check_circle' : 'radio_button_unchecked'
+                }}</mat-icon>
+                <span class="grow">{{ h.title }}</span>
+                <span class="muted">{{ h.countToday }} / {{ h.goal }}</span>
+              </div>
+            } @empty {
+              <p class="muted">{{ T.STATS.NO_HABITS | translate }}</p>
+            }
+          </section>
+        </div>
+      </div>
+    </mat-tab>
+
     <!-- ================= ALIMENTAÇÃO ================= -->
     <mat-tab [label]="T.STATS.TAB_NUTRITION | translate">
       <div class="tab">
@@ -303,6 +381,56 @@
               [showLegend]="false"
             />
           </section>
+        }
+      </div>
+    </mat-tab>
+    <!-- ================= HÁBITOS ================= -->
+    <mat-tab [label]="T.STATS.TAB_HABITS | translate">
+      <div class="tab">
+        @if (habits().length) {
+          <div class="kpis">
+            <div class="kpi">
+              <strong>{{ habitsAvgRate() }}%</strong>
+              <span>{{ T.STATS.HABITS_RATE | translate }}</span>
+            </div>
+          </div>
+
+          <section class="card">
+            <h3>{{ T.STATS.CH_HABITS_WEEK | translate }}</h3>
+            <stats-chart
+              [labels]="habitsWeekly().labels"
+              [bars]="habitsWeekly().bars"
+              unit="%"
+              [height]="180"
+              [showLegend]="false"
+            />
+          </section>
+
+          @for (h of habitHeat(); track h.id) {
+            <section class="card">
+              <div class="card-head">
+                <h3>{{ h.title }}</h3>
+                <span class="muted">
+                  {{ h.rate }}% · {{ T.STATS.STREAK_NOW | translate: { n: h.current } }} ·
+                  {{ T.STATS.STREAK_BEST | translate: { n: h.best } }}
+                </span>
+              </div>
+              <div class="heat">
+                @for (p of heatPad(); track $index) {
+                  <i class="cell is-off"></i>
+                }
+                @for (l of h.levels; track $index) {
+                  <i
+                    class="cell"
+                    [class]="'cell l' + l"
+                    [attr.title]="dates()[$index] | localeDate: 'shortDate'"
+                  ></i>
+                }
+              </div>
+            </section>
+          }
+        } @else {
+          <p class="muted">{{ T.STATS.NO_HABITS | translate }}</p>
         }
       </div>
     </mat-tab>

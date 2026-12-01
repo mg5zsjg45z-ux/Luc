@@ -8,6 +8,7 @@ import { TaskArchiveService } from '../archive/task-archive.service';
 import { Task } from '../tasks/task.model';
 import { Log } from '../../core/log';
 import { StatsTask } from './stats-time.util';
+import { selectAllSimpleCounters } from '../simple-counter/store/simple-counter.reducer';
 
 const toStatsTask = (t: Task): StatsTask => ({
   id: t.id,
@@ -39,6 +40,9 @@ export class StatsDataService {
     initialValue: [],
   });
   private _tags = toSignal(this._store.select(selectAllTags), { initialValue: [] });
+  readonly counters = toSignal(this._store.select(selectAllSimpleCounters), {
+    initialValue: [],
+  });
   private _archived = signal<StatsTask[]>([]);
   readonly isArchiveLoaded = signal(false);
 
