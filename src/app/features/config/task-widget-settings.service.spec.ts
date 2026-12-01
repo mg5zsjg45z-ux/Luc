@@ -16,8 +16,9 @@ describe('TaskWidgetSettingsService', () => {
   it('returns default settings when localStorage is empty', () => {
     const service = TestBed.inject(TaskWidgetSettingsService);
 
+    // Luc: the mini assistant widget is on by default.
     expect(service.settings()).toEqual({
-      isEnabled: false,
+      isEnabled: true,
       isAlwaysShow: false,
       opacity: 95,
     });
@@ -58,9 +59,17 @@ describe('TaskWidgetSettingsService', () => {
     const service = TestBed.inject(TaskWidgetSettingsService);
 
     expect(service.settings()).toEqual({
-      isEnabled: false,
+      isEnabled: true,
       isAlwaysShow: false,
       opacity: 95,
     });
+  });
+
+  it('keeps a stored opt-out', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ isEnabled: false }));
+
+    const service = TestBed.inject(TaskWidgetSettingsService);
+
+    expect(service.settings().isEnabled).toBe(false);
   });
 });

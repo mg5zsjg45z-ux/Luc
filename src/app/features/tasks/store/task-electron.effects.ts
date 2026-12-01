@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { createEffect, ofType } from '@ngrx/effects';
-import { combineLatest } from 'rxjs';
+import { combineLatest, timer } from 'rxjs';
 import { selectTaskSchedulingSnapshot } from './task.selectors';
 import {
   selectTodayStr,
@@ -72,6 +72,46 @@ const selectTodayTrayTasks = createSelector(
       })),
 );
 
+type UpcomingTimedTask = Readonly<{ id: string; dueWithTime: number }>;
+type WidgetUpcomingItem = Readonly<{ title: string; dueWithTime: number }>;
+
+/** Undone tasks with a start time, earliest first. Ignores timeSpent ticks. */
+const selectTimedUndoneTasks = createSelector(
+  selectTaskSchedulingSnapshot,
+  (snaps): UpcomingTimedTask[] =>
+    snaps
+      .filter((s) => !s.isDone && typeof s.dueWithTime === 'number')
+      .map((s) => ({ id: s.id, dueWithTime: s.dueWithTime as number }))
+      .sort((a, b) => a.dueWithTime - b.dueWithTime),
+);
+
+const WIDGET_UPCOMING_MAX = 20;
+// Keep a just-started commitment for a few minutes so the widget can say
+// "Está na hora".
+const WIDGET_UPCOMING_GRACE_MS = 10 * 60 * 1000;
+const WIDGET_UPCOMING_REFRESH_MS = 30 * 60 * 1000;
+
+export const getWidgetUpcomingItems = (
+  timed: UpcomingTimedTask[],
+  entities: Record<string, Task | undefined>,
+  nowMs: number,
+): WidgetUpcomingItem[] => {
+  const result: WidgetUpcomingItem[] = [];
+  for (const t of timed) {
+    if (result.length >= WIDGET_UPCOMING_MAX) break;
+    if (t.dueWithTime < nowMs - WIDGET_UPCOMING_GRACE_MS) continue;
+    const title = entities[t.id]?.title;
+    if (title) {
+      result.push({ title, dueWithTime: t.dueWithTime });
+    }
+  }
+  return result;
+};
+
+const isSameUpcomingList = (a: WidgetUpcomingItem[], b: WidgetUpcomingItem[]): boolean =>
+  a.length === b.length &&
+  a.every((t, i) => t.title === b[i].title && t.dueWithTime === b[i].dueWithTime);
+
 const isSameTrayList = (a: TrayTask[], b: TrayTask[]): boolean =>
   a.length === b.length && a.every((t, i) => t.id === b[i].id && t.title === b[i].title);
 
@@ -135,6 +175,22 @@ export class TaskElectronEffects {
         // The tray lists titles only, so time changes need not resend the list.
         distinctUntilChanged(isSameTrayList),
         tap((tasks) => window.ea.updateTodayTasks(tasks)),
+      ),
+    { dispatch: false },
+  );
+
+  // Luc mini assistant: feeds the floating widget's "Próximo:" line.
+  syncUpcomingToTaskWidget$ = createEffect(
+    () =>
+      combineLatest([
+        this._store$.select(selectTimedUndoneTasks),
+        this._store$.select(selectTaskEntities),
+        // Drop past items now and then even when nothing in the store changes.
+        timer(0, WIDGET_UPCOMING_REFRESH_MS),
+      ]).pipe(
+        map(([timed, entities]) => getWidgetUpcomingItems(timed, entities, Date.now())),
+        distinctUntilChanged(isSameUpcomingList),
+        tap((items) => window.ea.updateTaskWidgetUpcoming(items)),
       ),
     { dispatch: false },
   );
