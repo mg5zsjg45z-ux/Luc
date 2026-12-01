@@ -1,0 +1,124 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { NutritionNumberPipe } from '../nutrition-number.pipe';
+import { MatButtonModule } from '@angular/material/button';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { TranslateModule } from '@ngx-translate/core';
+import { T } from '../../../t.const';
+import { NutritionFoodsService } from '../nutrition-foods.service';
+import { NutritionService } from '../nutrition.service';
+import { calcEntryValues } from '../nutrition-calc.util';
+import { NutritionFood, NutritionMealType } from '../nutrition.model';
+
+export interface DialogNutritionAddFoodData {
+  date: string;
+  meal: NutritionMealType;
+}
+
+type Step = 'search' | 'amount' | 'custom';
+
+const MEAL_LABELS: Record<NutritionMealType, string> = {
+  breakfast: T.NUTRITION.MEAL.BREAKFAST,
+  lunch: T.NUTRITION.MEAL.LUNCH,
+  snack: T.NUTRITION.MEAL.SNACK,
+  dinner: T.NUTRITION.MEAL.DINNER,
+  supper: T.NUTRITION.MEAL.SUPPER,
+};
+
+@Component({
+  selector: 'dialog-nutrition-add-food',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    FormsModule,
+    NutritionNumberPipe,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    TranslateModule,
+  ],
+  templateUrl: './dialog-nutrition-add-food.component.html',
+  styleUrl: './dialog-nutrition-add-food.component.scss',
+})
+export class DialogNutritionAddFoodComponent {
+  private _foods = inject(NutritionFoodsService);
+  private _nutrition = inject(NutritionService);
+  private _dialogRef = inject(MatDialogRef<DialogNutritionAddFoodComponent>);
+  readonly data = inject<DialogNutritionAddFoodData>(MAT_DIALOG_DATA);
+
+  readonly T = T;
+  readonly mealLabel = MEAL_LABELS[this.data.meal];
+  readonly quickGrams = [50, 100, 150, 200];
+
+  readonly step = signal<Step>('search');
+  readonly query = signal('');
+  readonly selected = signal<NutritionFood | null>(null);
+  readonly grams = signal<number | null>(100);
+
+  readonly results = computed(() =>
+    this.query().trim().length >= 2 ? this._foods.search(this.query()) : [],
+  );
+  readonly hasQuery = computed(() => this.query().trim().length >= 2);
+
+  readonly preview = computed(() => {
+    const f = this.selected();
+    const g = this.grams();
+    return f && g && g > 0 ? calcEntryValues(f, g) : null;
+  });
+
+  // Alimento próprio
+  readonly cName = signal('');
+  readonly cKcal = signal<number | null>(null);
+  readonly cProtein = signal<number | null>(null);
+  readonly cCarbs = signal<number | null>(null);
+  readonly cFat = signal<number | null>(null);
+  readonly cFiber = signal<number | null>(null);
+  readonly canCreate = computed(() => !!this.cName().trim() && this.cKcal() !== null);
+
+  pick(food: NutritionFood): void {
+    this.selected.set(food);
+    this.grams.set(food.measures[0]?.[1] ?? 100);
+    this.step.set('amount');
+  }
+
+  back(): void {
+    this.step.set('search');
+  }
+
+  openCustom(): void {
+    this.cName.set(this.query().trim());
+    this.step.set('custom');
+  }
+
+  createCustom(): void {
+    if (!this.canCreate()) return;
+    const food = this._nutrition.addCustomFood({
+      name: this.cName().trim(),
+      kcal: this.cKcal() ?? 0,
+      protein: this.cProtein() ?? 0,
+      carbs: this.cCarbs() ?? 0,
+      fat: this.cFat() ?? 0,
+      fiber: this.cFiber() ?? 0,
+    });
+    this.pick(food);
+  }
+
+  add(): void {
+    const f = this.selected();
+    const g = this.grams();
+    if (!f || !g || g <= 0) return;
+    this._nutrition.addEntry(this.data.date, this.data.meal, f, g);
+    this._dialogRef.close(true);
+  }
+}

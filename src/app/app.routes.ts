@@ -110,6 +110,13 @@ export const APP_ROUTES: Routes = [
     canActivate: [FeatureEnabledGuard, FocusOverlayOpenGuard],
   },
   {
+    path: 'nutrition',
+    loadComponent: () =>
+      import('./routes/pages.routes').then((m) => m.NutritionPageComponent),
+    data: { page: 'nutrition' },
+    canActivate: [FocusOverlayOpenGuard],
+  },
+  {
     path: 'archived-projects',
     loadComponent: () =>
       import('./routes/pages.routes').then((m) => m.ArchivedProjectsPageComponent),

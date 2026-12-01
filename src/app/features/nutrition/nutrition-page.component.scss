@@ -1,0 +1,378 @@
+:host {
+  display: block;
+  --nutrition-protein: var(--color-success);
+  --nutrition-carbs: var(--color-warning);
+  --nutrition-fat: var(--c-accent);
+  --nutrition-water: var(--c-primary);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--s2);
+  box-sizing: border-box;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s);
+}
+
+.day-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--s-half);
+}
+
+.day-label {
+  margin: 0;
+  min-width: 11ch;
+  text-align: center;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.day-label::first-letter {
+  text-transform: uppercase;
+}
+
+.card {
+  padding: var(--s2) var(--s3);
+  border-radius: var(--card-border-radius);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+
+  h3 {
+    margin: 0 0 var(--s);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-color-muted);
+  }
+}
+
+.setup {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+
+  mat-icon {
+    flex: none;
+    color: var(--c-primary);
+  }
+
+  div {
+    flex: 1;
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--text-color);
+  }
+
+  p {
+    margin: var(--s-half) 0 0;
+    color: var(--text-color-muted);
+  }
+}
+
+.kcal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-bottom: var(--s);
+}
+
+.kcal-main strong {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.of {
+  margin-left: var(--s-half);
+  color: var(--text-color-muted);
+}
+
+.left {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-success);
+
+  &.is-over {
+    color: var(--color-warning);
+  }
+}
+
+.bar {
+  height: var(--s);
+  border-radius: var(--radius-pill);
+  background: var(--state-selected);
+  overflow: hidden;
+
+  &--lg {
+    height: var(--s2);
+  }
+
+  .fill {
+    height: 100%;
+    border-radius: inherit;
+    transition: width var(--transition-duration-m) var(--ani-standard-timing);
+  }
+
+  &.is-over .fill {
+    background: var(--color-warning);
+  }
+}
+
+.kcal-fill {
+  background: var(--c-primary);
+}
+.protein-fill {
+  background: var(--nutrition-protein);
+}
+.carbs-fill {
+  background: var(--nutrition-carbs);
+}
+.fat-fill {
+  background: var(--nutrition-fat);
+}
+.water-fill {
+  background: var(--nutrition-water);
+}
+
+.expenditure,
+.fiber,
+.hint {
+  margin: var(--s) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-color-muted);
+}
+
+.macros {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s3);
+  margin-top: var(--s2);
+}
+
+.macro-head {
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+  justify-content: space-between;
+  gap: var(--s);
+  margin-bottom: var(--s-half);
+  font-size: var(--font-size-sm);
+  color: var(--text-color-muted);
+}
+
+.big {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-color);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s);
+  margin-top: var(--s2);
+}
+
+.field {
+  box-sizing: border-box;
+  padding: var(--s-half) var(--s);
+  border: 1px solid var(--input-border-color);
+  border-radius: var(--input-border-radius);
+  background: var(--input-bg);
+  color: var(--text-color);
+  font: inherit;
+
+  &:focus {
+    outline: none;
+    border-color: var(--input-border-color-focus);
+  }
+
+  &.num {
+    width: 7ch;
+    text-align: right;
+  }
+}
+
+.unit {
+  color: var(--text-color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.exercise select {
+  flex: 1 1 100%;
+}
+
+.exercise,
+.exercise-result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s);
+}
+
+.exercise-result {
+  margin-top: var(--s);
+}
+
+.weight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.weight-input {
+  display: flex;
+  align-items: center;
+  gap: var(--s);
+
+  .field {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s2);
+  margin: var(--s2) 0;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  strong {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  span {
+    font-size: var(--font-size-sm);
+    color: var(--text-color-muted);
+  }
+}
+
+.ranges {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-half);
+  margin-top: var(--s);
+
+  button {
+    padding: var(--s-quarter) var(--s2);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text-color-muted);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--state-hover);
+    }
+
+    &.is-active {
+      background: var(--state-selected);
+      color: var(--text-color);
+      font-weight: var(--font-weight-medium);
+    }
+  }
+}
+
+.meal-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s);
+
+  h3 {
+    margin: 0;
+    color: var(--text-color);
+    font-size: var(--font-size-lg);
+  }
+}
+
+.meal-kcal {
+  flex: 1;
+  color: var(--text-color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.empty {
+  margin-top: var(--s-half);
+}
+
+.entries {
+  list-style: none;
+  margin: var(--s) 0 0;
+  padding: 0;
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto auto auto;
+    align-items: center;
+    gap: var(--s);
+    padding: var(--s-half) 0;
+    border-top: 1px solid var(--separator-color);
+  }
+}
+
+.e-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.e-macros {
+  color: var(--text-color-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.e-kcal {
+  min-width: 8ch;
+  text-align: right;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .macros {
+    gap: var(--s2);
+  }
+
+  .entries li {
+    grid-template-columns: 1fr auto auto auto auto;
+  }
+
+  .e-macros {
+    display: none;
+  }
+}

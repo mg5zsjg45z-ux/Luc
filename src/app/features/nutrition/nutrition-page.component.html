@@ -1,0 +1,393 @@
+<div class="page">
+  <header class="top">
+    <div class="day-nav">
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="T.NUTRITION.PREV_DAY | translate"
+        (click)="shiftDay(-1)"
+      >
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <h2 class="day-label">
+        {{ date() | localeDate: 'EEEE, d MMM' }}
+      </h2>
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="T.NUTRITION.NEXT_DAY | translate"
+        (click)="shiftDay(1)"
+      >
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+      @if (!isToday()) {
+        <button
+          mat-button
+          type="button"
+          (click)="goToday()"
+        >
+          {{ T.NUTRITION.TODAY | translate }}
+        </button>
+      }
+    </div>
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="openProfile()"
+    >
+      <mat-icon>tune</mat-icon>
+      {{ T.NUTRITION.EDIT_PROFILE | translate }}
+    </button>
+  </header>
+
+  @if (!profile()) {
+    <section class="card setup">
+      <mat-icon aria-hidden="true">restaurant</mat-icon>
+      <div>
+        <h3>{{ T.NUTRITION.SETUP_TITLE | translate }}</h3>
+        <p>{{ T.NUTRITION.SETUP_TEXT | translate }}</p>
+      </div>
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        (click)="openProfile()"
+      >
+        {{ T.NUTRITION.SETUP_BTN | translate }}
+      </button>
+    </section>
+  }
+
+  <section class="card summary">
+    @let t = targets();
+    <div class="kcal">
+      <div class="kcal-main">
+        <strong>{{ totals().kcal | nutNumber: 0 : 0 }}</strong>
+        @if (t) {
+          <span class="of">/ {{ t.kcal | nutNumber: 0 : 0 }} kcal</span>
+        } @else {
+          <span class="of">kcal</span>
+        }
+      </div>
+      @if (remainingKcal(); as left) {
+        <div
+          class="left"
+          [class.is-over]="left < 0"
+        >
+          {{ (left < 0 ? -left : left) | nutNumber: 0 : 0 }}
+          {{ (left < 0 ? T.NUTRITION.OVER : T.NUTRITION.LEFT) | translate }}
+        </div>
+      }
+    </div>
+    <div
+      class="bar bar--lg"
+      [class.is-over]="(remainingKcal() ?? 0) < 0"
+    >
+      <div
+        class="fill kcal-fill"
+        [style.width.%]="pct(totals().kcal, t?.kcal ?? 0)"
+      ></div>
+    </div>
+    @if (t) {
+      <p class="expenditure">
+        {{ T.NUTRITION.TDEE | translate }}: {{ t.tdee | nutNumber: 0 : 0 }} kcal ·
+        {{ T.NUTRITION.BMR | translate }}: {{ t.bmr | nutNumber: 0 : 0 }} kcal
+      </p>
+    }
+
+    <div class="macros">
+      <div class="macro">
+        <div class="macro-head">
+          <span>{{ T.NUTRITION.PROTEIN | translate }}</span>
+          <span
+            >{{ totals().protein | nutNumber: 0 : 0 }}
+            @if (t) {
+              / {{ t.protein }}
+            }
+            g</span
+          >
+        </div>
+        <div class="bar">
+          <div
+            class="fill protein-fill"
+            [style.width.%]="pct(totals().protein, t?.protein ?? 0)"
+          ></div>
+        </div>
+      </div>
+      <div class="macro">
+        <div class="macro-head">
+          <span>{{ T.NUTRITION.CARBS | translate }}</span>
+          <span
+            >{{ totals().carbs | nutNumber: 0 : 0 }}
+            @if (t) {
+              / {{ t.carbs }}
+            }
+            g</span
+          >
+        </div>
+        <div class="bar">
+          <div
+            class="fill carbs-fill"
+            [style.width.%]="pct(totals().carbs, t?.carbs ?? 0)"
+          ></div>
+        </div>
+      </div>
+      <div class="macro">
+        <div class="macro-head">
+          <span>{{ T.NUTRITION.FAT | translate }}</span>
+          <span
+            >{{ totals().fat | nutNumber: 0 : 0 }}
+            @if (t) {
+              / {{ t.fat }}
+            }
+            g</span
+          >
+        </div>
+        <div class="bar">
+          <div
+            class="fill fat-fill"
+            [style.width.%]="pct(totals().fat, t?.fat ?? 0)"
+          ></div>
+        </div>
+      </div>
+    </div>
+    @if (totals().fiber > 0) {
+      <p class="fiber">
+        {{ T.NUTRITION.FIBER | translate }}: {{ totals().fiber | nutNumber: 0 : 0 }} g
+      </p>
+    }
+  </section>
+
+  <div class="two-col">
+    <section class="card">
+      <h3>{{ T.NUTRITION.WATER | translate }}</h3>
+      @let wt = targets()?.waterMl ?? 0;
+      <div class="macro-head">
+        <span class="big">{{ waterMl() | nutNumber: 0 : 0 }} ml</span>
+        @if (wt) {
+          <span>/ {{ wt | nutNumber: 0 : 0 }} ml</span>
+        }
+      </div>
+      <div class="bar">
+        <div
+          class="fill water-fill"
+          [style.width.%]="pct(waterMl(), wt)"
+        ></div>
+      </div>
+      <div class="actions">
+        @for (ml of waterButtons; track ml) {
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="addWater(ml)"
+          >
+            <mat-icon>water_drop</mat-icon> +{{ ml }} ml
+          </button>
+        }
+        <button
+          mat-icon-button
+          type="button"
+          [disabled]="!waterMl()"
+          [matTooltip]="T.NUTRITION.WATER_UNDO | translate"
+          [attr.aria-label]="T.NUTRITION.WATER_UNDO | translate"
+          (click)="addWater(-250)"
+        >
+          <mat-icon>undo</mat-icon>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>{{ T.NUTRITION.EXERCISE | translate }}</h3>
+      <div class="exercise">
+        <select
+          class="field"
+          [ngModel]="exerciseType()"
+          (ngModelChange)="exerciseType.set($event)"
+          [attr.aria-label]="T.NUTRITION.EXERCISE | translate"
+        >
+          @for (e of exerciseTypes; track e.id) {
+            <option [value]="e.id">{{ e.label | translate }}</option>
+          }
+        </select>
+        <input
+          class="field num"
+          type="number"
+          min="1"
+          step="5"
+          [ngModel]="exerciseMinutes()"
+          (ngModelChange)="exerciseMinutes.set($event)"
+          [attr.aria-label]="T.NUTRITION.EXERCISE_MINUTES | translate"
+        />
+        <span class="unit">min</span>
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="estimateExercise()"
+        >
+          {{ T.NUTRITION.EXERCISE_ESTIMATE | translate }}
+        </button>
+      </div>
+      <div class="exercise-result">
+        <input
+          class="field num"
+          type="number"
+          min="0"
+          step="10"
+          #ex
+          [value]="exerciseKcal() ?? ''"
+          (change)="saveExerciseKcal(ex.value)"
+          [attr.aria-label]="T.NUTRITION.EXERCISE_KCAL | translate"
+        />
+        <span class="unit">{{ T.NUTRITION.EXERCISE_KCAL | translate }}</span>
+      </div>
+      <p class="hint">{{ T.NUTRITION.EXERCISE_HINT | translate }}</p>
+    </section>
+  </div>
+
+  <section class="card weight">
+    <div class="weight-head">
+      <h3>{{ T.NUTRITION.WEIGHT | translate }}</h3>
+      <div class="weight-input">
+        <input
+          class="field num"
+          type="number"
+          min="20"
+          max="400"
+          step="0.1"
+          #w
+          [value]="weightKg() ?? ''"
+          (change)="saveWeight(w.value)"
+          [attr.aria-label]="T.NUTRITION.WEIGHT_KG | translate"
+        />
+        <span class="unit">kg</span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div>
+        <strong>
+          @if (latest(); as l) {
+            {{ l.trend | nutNumber: 1 : 1 }} kg
+          } @else {
+            –
+          }
+        </strong>
+        <span>{{ T.NUTRITION.WEIGHT_AVG_7D | translate }}</span>
+      </div>
+      <div>
+        <strong>
+          @if (weeklyChange(); as c) {
+            {{ c > 0 ? '+' : '' }}{{ c | nutNumber: 1 : 1 }} kg
+          } @else {
+            –
+          }
+        </strong>
+        <span>{{ T.NUTRITION.WEIGHT_PER_WEEK | translate }}</span>
+      </div>
+      <div>
+        <strong>
+          @if (bmi(); as b) {
+            {{ b | nutNumber: 1 : 1 }}
+          } @else {
+            –
+          }
+        </strong>
+        <span>
+          {{ T.NUTRITION.BMI | translate }}
+          @if (bmiLabel(); as lbl) {
+            · {{ lbl | translate }}
+          }
+        </span>
+      </div>
+    </div>
+
+    @if (chartPoints().length >= 2) {
+      <nutrition-weight-chart [points]="chartPoints()" />
+    } @else {
+      <p class="hint">{{ T.NUTRITION.WEIGHT_EMPTY | translate }}</p>
+    }
+    <div
+      class="ranges"
+      role="group"
+    >
+      <button
+        type="button"
+        [class.is-active]="chartRange() === 30"
+        (click)="chartRange.set(30)"
+      >
+        {{ T.NUTRITION.RANGE_30 | translate }}
+      </button>
+      <button
+        type="button"
+        [class.is-active]="chartRange() === 90"
+        (click)="chartRange.set(90)"
+      >
+        {{ T.NUTRITION.RANGE_90 | translate }}
+      </button>
+      <button
+        type="button"
+        [class.is-active]="chartRange() === 0"
+        (click)="chartRange.set(0)"
+      >
+        {{ T.NUTRITION.RANGE_ALL | translate }}
+      </button>
+    </div>
+  </section>
+
+  @for (meal of meals; track meal) {
+    <section class="card meal">
+      <header class="meal-head">
+        <h3>{{ mealLabels[meal] | translate }}</h3>
+        <span class="meal-kcal">
+          @if (mealTotals()[meal].kcal) {
+            {{ mealTotals()[meal].kcal | nutNumber: 0 : 0 }} kcal
+          }
+        </span>
+        <button
+          mat-button
+          type="button"
+          (click)="openAddFood(meal)"
+        >
+          <mat-icon>add</mat-icon>
+          {{ T.NUTRITION.ADD_FOOD | translate }}
+        </button>
+      </header>
+
+      @if (!entries()[meal].length) {
+        <p class="hint empty">{{ T.NUTRITION.EMPTY_MEAL | translate }}</p>
+      }
+      <ul class="entries">
+        @for (e of entries()[meal]; track e.id) {
+          <li>
+            <span class="e-name">{{ e.name }}</span>
+            <span class="e-macros">
+              P {{ e.protein | nutNumber: 0 : 0 }} · C {{ e.carbs | nutNumber: 0 : 0 }} ·
+              G
+              {{ e.fat | nutNumber: 0 : 0 }}
+            </span>
+            <input
+              class="field num e-grams"
+              type="number"
+              min="1"
+              #g
+              [value]="e.grams"
+              (change)="setEntryGrams(meal, e, g.value)"
+              [attr.aria-label]="T.NUTRITION.GRAMS | translate"
+            />
+            <span class="unit">g</span>
+            <span class="e-kcal">{{ e.kcal | nutNumber: 0 : 0 }} kcal</span>
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="T.NUTRITION.REMOVE | translate"
+              (click)="removeEntry(meal, e)"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

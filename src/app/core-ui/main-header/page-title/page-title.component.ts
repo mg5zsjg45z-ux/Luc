@@ -518,6 +518,7 @@ export class PageTitleComponent {
     // `/boards` or one view, `/boards/<id>` (titled with the view, see below).
     [/^\/boards(\/[^/]+)?$/, T.MH.BOARDS, NAV_SECTION_ICON.BOARDS],
     [/habits$/, T.MH.HABITS, NAV_SECTION_ICON.HABITS],
+    [/nutrition$/, T.MH.NUTRITION, NAV_SECTION_ICON.NUTRITION],
     [/search$/, T.MH.SEARCH, NAV_SECTION_ICON.SEARCH],
     [/scheduled-list$/, T.WW.RECURRING_TASKS, NAV_SECTION_ICON.RECURRING_TASKS],
     [/donate$/, T.MH.DONATE, NAV_SECTION_ICON.DONATE],

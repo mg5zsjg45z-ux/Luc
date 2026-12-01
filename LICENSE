@@ -20,3 +20,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+----------------------------------------------------------------------
+
+Tabela Brasileira de Composição de Alimentos (TACO)
+
+A seção "Alimentação" usa os dados da Tabela Brasileira de Composição de
+Alimentos - TACO, 4ª edição ampliada e revisada, Campinas: NEPA-UNICAMP, 2011
+(Núcleo de Estudos e Pesquisas em Alimentação, Universidade Estadual de
+Campinas), disponível em https://www.nepa.unicamp.br/taco/. Os valores foram
+reorganizados em formato compacto (por 100 g de parte comestível) a partir de
+planilhas públicas derivadas da tabela original. Medidas caseiras e itens
+complementares (leite UHT, suplemento) são estimativas adicionadas pelo Luc.

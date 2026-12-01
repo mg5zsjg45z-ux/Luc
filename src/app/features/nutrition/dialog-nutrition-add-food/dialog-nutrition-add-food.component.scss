@@ -1,0 +1,132 @@
+:host {
+  display: block;
+}
+
+mat-dialog-content {
+  min-width: min(520px, 80vw);
+  min-height: 320px;
+}
+
+.meal {
+  margin-left: var(--s);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-color-muted);
+}
+
+.full {
+  width: 100%;
+}
+
+.muted {
+  color: var(--text-color-muted);
+  margin: 0 0 var(--s);
+}
+
+.results {
+  list-style: none;
+  margin: 0 0 var(--s2);
+  padding: 0;
+}
+
+.result {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s2);
+  width: 100%;
+  padding: var(--s) var(--s);
+  border: 0;
+  border-bottom: 1px solid var(--separator-color);
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--state-hover);
+  }
+
+  .kcal {
+    white-space: nowrap;
+    font-weight: var(--font-weight-medium);
+
+    small {
+      color: var(--text-color-muted);
+      font-weight: normal;
+    }
+  }
+}
+
+.badge {
+  margin-left: var(--s-half);
+  padding: 0 var(--s);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  background: var(--state-selected);
+}
+
+.food-name {
+  margin: 0 0 var(--s-half);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s);
+  margin-bottom: var(--s2);
+}
+
+.chip {
+  padding: var(--s-half) var(--s2);
+  border: 1px solid var(--separator-color);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--state-hover);
+  }
+
+  &.is-active {
+    border-color: var(--c-primary);
+    background: var(--state-selected);
+  }
+}
+
+.preview {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s);
+  padding: var(--s2);
+  border-radius: var(--radius-md);
+  background: var(--bg-slightly-lighter);
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  strong {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  span {
+    font-size: var(--font-size-sm);
+    color: var(--text-color-muted);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 var(--s2);
+}

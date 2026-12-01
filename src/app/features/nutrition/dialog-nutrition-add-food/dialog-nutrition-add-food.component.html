@@ -1,0 +1,254 @@
+<h1 mat-dialog-title>
+  {{ T.NUTRITION.ADD_FOOD | translate }}
+  <span class="meal">{{ mealLabel | translate }}</span>
+</h1>
+
+<mat-dialog-content>
+  @switch (step()) {
+    @case ('search') {
+      <mat-form-field class="full">
+        <mat-label>{{ T.NUTRITION.SEARCH_PLACEHOLDER | translate }}</mat-label>
+        <input
+          matInput
+          type="search"
+          autocomplete="off"
+          [ngModel]="query()"
+          (ngModelChange)="query.set($event)"
+          cdkFocusInitial
+        />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      @if (!hasQuery()) {
+        <p class="muted">{{ T.NUTRITION.SEARCH_HINT | translate }}</p>
+      } @else if (!results().length) {
+        <p class="muted">{{ T.NUTRITION.NO_RESULTS | translate }}</p>
+      }
+
+      <ul class="results">
+        @for (food of results(); track food.id) {
+          <li>
+            <button
+              type="button"
+              class="result"
+              (click)="pick(food)"
+            >
+              <span class="name">
+                {{ food.name }}
+                @if (food.isCustom) {
+                  <span class="badge">{{ T.NUTRITION.CUSTOM_BADGE | translate }}</span>
+                }
+              </span>
+              <span class="kcal"
+                >{{ food.kcal | nutNumber: 0 : 0 }} kcal
+                <small>{{ T.NUTRITION.PER_100G | translate }}</small></span
+              >
+            </button>
+          </li>
+        }
+      </ul>
+
+      <button
+        mat-stroked-button
+        type="button"
+        class="create"
+        (click)="openCustom()"
+      >
+        {{ T.NUTRITION.CREATE_CUSTOM | translate }}
+      </button>
+    }
+
+    @case ('amount') {
+      @if (selected(); as food) {
+        <h2 class="food-name">{{ food.name }}</h2>
+        <p class="muted">
+          {{ food.kcal | nutNumber: 0 : 0 }} kcal · {{ T.NUTRITION.PROTEIN | translate }}
+          {{ food.protein | nutNumber: 0 : 1 }} g · {{ T.NUTRITION.CARBS | translate }}
+          {{ food.carbs | nutNumber: 0 : 1 }} g · {{ T.NUTRITION.FAT | translate }}
+          {{ food.fat | nutNumber: 0 : 1 }} g
+          {{ T.NUTRITION.PER_100G | translate }}
+        </p>
+
+        <mat-form-field class="full">
+          <mat-label>{{ T.NUTRITION.GRAMS | translate }}</mat-label>
+          <input
+            matInput
+            type="number"
+            min="1"
+            step="1"
+            [ngModel]="grams()"
+            (ngModelChange)="grams.set($event)"
+            (keydown.enter)="add()"
+            cdkFocusInitial
+          />
+          <span matTextSuffix>g</span>
+        </mat-form-field>
+
+        <div class="chips">
+          @for (m of food.measures; track m[0]) {
+            <button
+              type="button"
+              class="chip"
+              [class.is-active]="grams() === m[1]"
+              (click)="grams.set(m[1])"
+            >
+              {{ m[0] }} · {{ m[1] }} g
+            </button>
+          }
+          @for (g of quickGrams; track g) {
+            <button
+              type="button"
+              class="chip"
+              [class.is-active]="grams() === g"
+              (click)="grams.set(g)"
+            >
+              {{ g }} g
+            </button>
+          }
+        </div>
+
+        @if (preview(); as p) {
+          <div class="preview">
+            <div>
+              <strong>{{ p.kcal | nutNumber: 0 : 0 }}</strong
+              ><span>kcal</span>
+            </div>
+            <div>
+              <strong>{{ p.protein | nutNumber: 0 : 1 }} g</strong
+              ><span>{{ T.NUTRITION.PROTEIN | translate }}</span>
+            </div>
+            <div>
+              <strong>{{ p.carbs | nutNumber: 0 : 1 }} g</strong
+              ><span>{{ T.NUTRITION.CARBS | translate }}</span>
+            </div>
+            <div>
+              <strong>{{ p.fat | nutNumber: 0 : 1 }} g</strong
+              ><span>{{ T.NUTRITION.FAT | translate }}</span>
+            </div>
+          </div>
+        }
+      }
+    }
+
+    @case ('custom') {
+      <form
+        (submit)="$event.preventDefault(); createCustom()"
+        id="custom-food-form"
+      >
+        <p class="muted">{{ T.NUTRITION.CUSTOM_HINT | translate }}</p>
+        <mat-form-field class="full">
+          <mat-label>{{ T.NUTRITION.CUSTOM_NAME | translate }}</mat-label>
+          <input
+            matInput
+            name="name"
+            [ngModel]="cName()"
+            (ngModelChange)="cName.set($event)"
+            required
+          />
+        </mat-form-field>
+        <div class="grid">
+          <mat-form-field>
+            <mat-label>kcal</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              name="kcal"
+              [ngModel]="cKcal()"
+              (ngModelChange)="cKcal.set($event)"
+              required
+            />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ T.NUTRITION.PROTEIN | translate }} (g)</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              step="0.1"
+              name="protein"
+              [ngModel]="cProtein()"
+              (ngModelChange)="cProtein.set($event)"
+            />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ T.NUTRITION.CARBS | translate }} (g)</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              step="0.1"
+              name="carbs"
+              [ngModel]="cCarbs()"
+              (ngModelChange)="cCarbs.set($event)"
+            />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ T.NUTRITION.FAT | translate }} (g)</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              step="0.1"
+              name="fat"
+              [ngModel]="cFat()"
+              (ngModelChange)="cFat.set($event)"
+            />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ T.NUTRITION.FIBER | translate }} (g)</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              step="0.1"
+              name="fiber"
+              [ngModel]="cFiber()"
+              (ngModelChange)="cFiber.set($event)"
+            />
+          </mat-form-field>
+        </div>
+      </form>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (step() !== 'search') {
+    <button
+      mat-button
+      type="button"
+      (click)="back()"
+    >
+      {{ T.NUTRITION.BACK | translate }}
+    </button>
+  }
+  <button
+    mat-button
+    type="button"
+    mat-dialog-close
+  >
+    {{ T.G.CANCEL | translate }}
+  </button>
+  @if (step() === 'amount') {
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      [disabled]="!preview()"
+      (click)="add()"
+    >
+      {{ T.NUTRITION.ADD | translate }}
+    </button>
+  } @else if (step() === 'custom') {
+    <button
+      mat-flat-button
+      color="primary"
+      type="submit"
+      form="custom-food-form"
+      [disabled]="!canCreate()"
+    >
+      {{ T.G.SAVE | translate }}
+    </button>
+  }
+</mat-dialog-actions>
