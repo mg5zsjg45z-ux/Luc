@@ -1,0 +1,65 @@
+# Publishes the Luc web version (browser/PWA) to GitHub Pages on every push to
+# main, so it can be used on computers where installing the desktop app is not
+# possible. Site: https://mg5zsjg45z-ux.github.io/Luc/
+# Data stays in each browser (IndexedDB); nothing is stored on GitHub.
+name: Luc - site (versão web)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+
+# A newer push to main supersedes an in-progress deploy.
+concurrency:
+  group: luc-web-pages
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node Dependencies
+        uses: ./.github/actions/setup-deps
+
+      - name: Generate environment file
+        run: npm run env
+
+      - name: Build frontend for web
+        run: npm run buildFrontend:prodWeb
+
+      # GitHub Pages runs Jekyll by default, which drops files starting with "_".
+      - name: Disable Jekyll processing
+        run: touch dist/browser/.nojekyll
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
