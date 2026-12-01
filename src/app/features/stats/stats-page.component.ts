@@ -36,8 +36,18 @@ import {
   weekdayAverages,
 } from './stats-time.util';
 import { StatsDataService, StatsGroupInfo } from './stats-data.service';
+import { habitStats, weeklyHabitRate } from './stats-habits.util';
+import { weekStart } from './stats-time.util';
 
 type Range = 30 | 90 | 365;
+
+interface TodayRow {
+  key: string;
+  v: number;
+  goal: number | null;
+  unit: string;
+  pct: number;
+}
 
 const FALLBACK_COLORS = [
   'var(--c-primary)',
@@ -342,6 +352,99 @@ export class StatsPageComponent implements OnInit {
       this.today,
       (ms) => this._dateService.todayStr(ms),
     );
+  });
+
+  // =================== HÁBITOS ===================
+  readonly habits = computed(() =>
+    this._data
+      .counters()
+      .filter((c) => c.isEnabled)
+      .map((c) => habitStats(c, this.dates())),
+  );
+  readonly habitsAvgRate = computed(() => {
+    const h = this.habits();
+    return h.length ? Math.round(avg(h.map((x) => x.rate))) : 0;
+  });
+  readonly habitsWeekly = computed(() => {
+    const w = weeklyHabitRate(this.habits(), this.dates(), weekStart);
+    return {
+      labels: w.weeks.map(shortDate),
+      bars: [
+        {
+          name: this._tr(T.STATS.HABITS_RATE),
+          color: 'var(--color-success)',
+          values: w.values,
+        },
+      ],
+    };
+  });
+  /** Cada célula do calendário: intensidade 0..4 (–1 = dia fora do plano). */
+  readonly habitHeat = computed(() =>
+    this.habits().map((h) => ({
+      ...h,
+      levels: h.cells.map((v) =>
+        v === null ? -1 : v >= 1 ? 4 : v >= 0.66 ? 3 : v >= 0.33 ? 2 : v > 0 ? 1 : 0,
+      ),
+    })),
+  );
+  /** Desloca a 1ª coluna para alinhar segunda-feira no topo. */
+  readonly heatOffset = computed(
+    () => (new Date(`${this.from()}T12:00:00`).getDay() + 6) % 7,
+  );
+  readonly heatPad = computed(() => Array.from({ length: this.heatOffset() }));
+
+  // =================== HOJE ===================
+  readonly todayHours = computed(
+    () => Math.round((hoursPerDay(this.tasks(), [this.today])[0] ?? 0) * 10) / 10,
+  );
+  readonly week7Avg = computed(() => {
+    const d = dateRange(addDays(this.today, -7), addDays(this.today, -1));
+    const h = hoursPerDay(this.tasks(), d);
+    return Math.round(avg(h) * 10) / 10;
+  });
+  readonly todayDone = computed(
+    () =>
+      this.tasks().filter(
+        (t) =>
+          t.isDone &&
+          !t.subTaskIds.length &&
+          t.doneOn &&
+          this._dateService.todayStr(t.doneOn) === this.today,
+      ).length,
+  );
+  readonly todayStudy = computed(() => {
+    const id = this.scheduleProjectId();
+    if (!id) return null;
+    const t = this.tasks().find(
+      (x) => x.projectId === id && !x.parentId && x.dueDay === this.today,
+    );
+    return t ? { isDone: t.isDone } : null;
+  });
+  readonly todayFood = computed(() => {
+    const day = buildDailyTotals(this._logs(), [this.today])[0];
+    const t = this._nutrition.targetsFor(this.today);
+    const pct = (v: number, goal: number | undefined): number =>
+      goal ? Math.min(100, Math.round((v / goal) * 100)) : 0;
+    const row = (
+      key: string,
+      v: number,
+      goal: number | undefined,
+      unit: string,
+    ): TodayRow => ({
+      key,
+      v,
+      goal: goal ?? null,
+      unit,
+      pct: pct(v, goal),
+    });
+    return {
+      weight: this._logs()[this.today]?.weightKg ?? null,
+      rows: [
+        row(T.STATS.INTAKE, Math.round(day?.totals.kcal ?? 0), t?.kcal, 'kcal'),
+        row(T.NUTRITION.PROTEIN, Math.round(day?.totals.protein ?? 0), t?.protein, 'g'),
+        row(T.NUTRITION.WATER, this._logs()[this.today]?.waterMl ?? 0, t?.waterMl, 'ml'),
+      ],
+    };
   });
 
   pickProject(id: string): void {
