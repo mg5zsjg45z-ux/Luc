@@ -415,6 +415,14 @@ export class MagicNavConfigService {
       route: '/nutrition',
     });
 
+    items.push({
+      type: 'route',
+      id: 'stats',
+      label: T.MH.STATS,
+      icon: NAV_SECTION_ICON.STATS,
+      route: '/stats',
+    });
+
     return items;
   }
 

@@ -1,0 +1,310 @@
+<div class="page">
+  <div
+    class="ranges"
+    role="group"
+  >
+    @for (r of ranges; track r) {
+      <button
+        type="button"
+        [class.is-active]="range() === r"
+        (click)="setRange(r)"
+      >
+        {{ rangeLabels[r] | translate }}
+      </button>
+    }
+  </div>
+
+  <mat-tab-group
+    mat-stretch-tabs="false"
+    animationDuration="0ms"
+  >
+    <!-- ================= ALIMENTAÇÃO ================= -->
+    <mat-tab [label]="T.STATS.TAB_NUTRITION | translate">
+      <div class="tab">
+        <div class="kpis">
+          <div class="kpi">
+            <strong>{{ avgIntake() | nutNumber }} kcal</strong>
+            <span>{{ T.STATS.AVG_INTAKE | translate }}</span>
+          </div>
+          <div class="kpi">
+            <strong>
+              @if (avgBalance(); as b) {
+                {{ b > 0 ? '+' : '' }}{{ b | nutNumber }} kcal
+              } @else {
+                –
+              }
+            </strong>
+            <span>{{ T.STATS.AVG_BALANCE | translate }}</span>
+          </div>
+          <div class="kpi">
+            <strong>{{ loggedDays().length }} / {{ dates().length }}</strong>
+            <span>{{ T.STATS.LOGGED_DAYS | translate }}</span>
+          </div>
+          <div class="kpi">
+            <strong>
+              @if (proteinStats()?.gPerKg; as g) {
+                {{ g | nutNumber: 1 : 1 }} g/kg
+              } @else {
+                –
+              }
+            </strong>
+            <span>{{ T.STATS.AVG_PROTEIN | translate }}</span>
+          </div>
+          <div class="kpi">
+            <strong>
+              @if (proteinStats(); as p) {
+                {{ p.hit }} / {{ p.of }}
+              } @else {
+                –
+              }
+            </strong>
+            <span>{{ T.STATS.PROTEIN_DAYS | translate }}</span>
+          </div>
+          <div
+            class="kpi kpi--wide"
+            [matTooltip]="T.STATS.REAL_TDEE_HINT | translate"
+          >
+            <strong>
+              @if (realTdee(); as r) {
+                {{ r.tdee | nutNumber }} kcal
+              } @else {
+                <span class="muted">{{ T.STATS.NOT_ENOUGH | translate }}</span>
+              }
+            </strong>
+            <span>
+              {{ T.STATS.REAL_TDEE | translate }}
+              @if (formulaTdee(); as f) {
+                · {{ T.STATS.FORMULA_TDEE | translate }}: {{ f | nutNumber }} kcal
+              }
+              <mat-icon class="info">info</mat-icon>
+            </span>
+          </div>
+        </div>
+
+        <section class="card">
+          <h3>{{ T.STATS.CH_ENERGY | translate }}</h3>
+          <stats-chart
+            [labels]="labels()"
+            [bars]="energySeries().bars"
+            [lines]="energySeries().lines"
+            unit="kcal"
+          />
+        </section>
+
+        <section class="card">
+          <h3>{{ T.STATS.CH_WEIGHT | translate }}</h3>
+          @if (hasWeights()) {
+            <stats-chart
+              [labels]="labels()"
+              [lines]="weightLines()"
+              [refLines]="weightRefs()"
+              [fromZero]="false"
+              unit="kg"
+            />
+          } @else {
+            <p class="muted">{{ T.NUTRITION.WEIGHT_EMPTY | translate }}</p>
+          }
+          <p class="note">
+            @if (projection(); as p) {
+              {{
+                T.STATS.PROJECTION
+                  | translate
+                    : {
+                        weight: (p.weight | nutNumber: 0 : 1),
+                        date: (p.date | localeDate: 'longDate'),
+                      }
+              }}
+            } @else if (!profile()?.goalWeightKg) {
+              {{ T.STATS.NO_PROJECTION | translate }}
+            }
+          </p>
+        </section>
+
+        <div class="two-col">
+          <section class="card">
+            <h3>{{ T.STATS.CH_MACROS | translate }}</h3>
+            <stats-chart
+              [labels]="labels()"
+              [bars]="macroSeries()"
+              unit="kcal"
+              [height]="200"
+            />
+            @if (avgSplit(); as s) {
+              <p class="note">
+                {{ T.STATS.SPLIT | translate }}: {{ T.NUTRITION.PROTEIN | translate }}
+                {{ s.protein }}% · {{ T.NUTRITION.CARBS | translate }} {{ s.carbs }}% ·
+                {{ T.NUTRITION.FAT | translate }} {{ s.fat }}%
+              </p>
+            }
+          </section>
+          <section class="card">
+            <h3>{{ T.STATS.CH_WATER | translate }}</h3>
+            <stats-chart
+              [labels]="labels()"
+              [bars]="waterBars()"
+              [refLines]="waterRefs()"
+              unit="ml"
+              [height]="200"
+            />
+          </section>
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- ================= TEMPO E ESTUDO ================= -->
+    <mat-tab [label]="T.STATS.TAB_TIME | translate">
+      <div class="tab">
+        <div class="kpis">
+          <div class="kpi">
+            <strong>{{ totalHours() | nutNumber: 0 : 1 }} h</strong>
+            <span>{{ T.STATS.TOTAL_HOURS | translate }}</span>
+          </div>
+          <div class="kpi">
+            <strong>{{ avgHours() | nutNumber: 0 : 1 }} h</strong>
+            <span>{{ T.STATS.AVG_HOURS | translate }}</span>
+          </div>
+          <div class="kpi">
+            <strong>{{ bestWeekday() ?? '–' }}</strong>
+            <span>{{ T.STATS.BEST_WEEKDAY | translate }}</span>
+          </div>
+          <div
+            class="kpi kpi--wide"
+            [matTooltip]="
+              accuracy()
+                ? (T.STATS.ESTIMATES_HINT | translate: { count: accuracy()!.count })
+                : ''
+            "
+          >
+            <strong>
+              @if (accuracy(); as a) {
+                {{
+                  T.STATS.ESTIMATES_VALUE
+                    | translate: { ratio: (a.medianRatio | nutNumber: 0 : 2) }
+                }}
+              } @else {
+                <span class="muted">{{ T.STATS.NOT_ENOUGH | translate }}</span>
+              }
+            </strong>
+            <span>{{ T.STATS.ESTIMATES | translate }}</span>
+          </div>
+        </div>
+
+        @if (schedule(); as s) {
+          <section class="card">
+            <div class="card-head">
+              <h3>{{ T.STATS.SCHEDULE | translate }}</h3>
+              <select
+                class="field"
+                [ngModel]="scheduleProjectId()"
+                (ngModelChange)="pickProject($event)"
+                [attr.aria-label]="T.STATS.SCHEDULE_PROJECT | translate"
+              >
+                @for (p of projectOptions(); track p.id) {
+                  <option [value]="p.id">{{ p.title }}</option>
+                }
+              </select>
+            </div>
+            <div class="progress">
+              <div
+                class="fill"
+                [style.width.%]="(s.done / s.total) * 100"
+              ></div>
+            </div>
+            <div class="kpis kpis--inline">
+              <div class="kpi">
+                <strong>{{
+                  T.STATS.DONE_OF | translate: { done: s.done, total: s.total }
+                }}</strong>
+                <span>{{ (s.done / s.total) * 100 | nutNumber }}%</span>
+              </div>
+              <div class="kpi">
+                <strong [class.is-warn]="s.overdue > 0">{{ s.overdue }}</strong>
+                <span>{{ T.STATS.OVERDUE | translate }}</span>
+              </div>
+              <div class="kpi">
+                <strong>{{
+                  T.STATS.PACE_VALUE | translate: { n: (s.pacePerDay | nutNumber: 0 : 1) }
+                }}</strong>
+                <span>{{ T.STATS.PACE | translate }}</span>
+              </div>
+              <div class="kpi">
+                <strong>{{
+                  s.projectedEnd ? (s.projectedEnd | localeDate: 'shortDate') : '–'
+                }}</strong>
+                <span>{{ T.STATS.PROJECTED_END | translate }}</span>
+              </div>
+              <div class="kpi">
+                <strong>{{
+                  s.plannedEnd ? (s.plannedEnd | localeDate: 'shortDate') : '–'
+                }}</strong>
+                <span>{{ T.STATS.PLANNED_END | translate }}</span>
+              </div>
+            </div>
+          </section>
+        }
+
+        <section class="card">
+          <h3>{{ T.STATS.CH_HOURS_DAY | translate }}</h3>
+          @if (totalHours() > 0) {
+            <stats-chart
+              [labels]="labels()"
+              [bars]="hoursSeries().bars"
+              [lines]="hoursSeries().lines"
+              unit="h"
+            />
+          } @else {
+            <p class="muted">{{ T.STATS.NO_TIME | translate }}</p>
+          }
+        </section>
+
+        <div class="two-col">
+          <section class="card">
+            <h3>{{ T.STATS.CH_HOURS_PROJECT | translate }}</h3>
+            @if (!byProject().isEmpty) {
+              <stats-chart
+                [labels]="byProject().labels"
+                [bars]="byProject().bars"
+                unit="h"
+                [height]="200"
+              />
+            } @else {
+              <p class="muted">{{ T.STATS.NO_TIME | translate }}</p>
+            }
+          </section>
+          <section class="card">
+            <h3>{{ T.STATS.CH_HOURS_TAG | translate }}</h3>
+            @if (!byTag().isEmpty) {
+              <stats-chart
+                [labels]="byTag().labels"
+                [bars]="byTag().bars"
+                unit="h"
+                [height]="200"
+              />
+            } @else {
+              <p class="muted">{{ T.STATS.NO_TIME | translate }}</p>
+            }
+          </section>
+        </div>
+
+        @if (totalHours() > 0) {
+          <section class="card">
+            <h3>{{ T.STATS.CH_WEEKDAY | translate }}</h3>
+            <stats-chart
+              [labels]="weekdayLabels()"
+              [bars]="[
+                {
+                  name: (T.STATS.HOURS | translate),
+                  color: 'var(--c-accent)',
+                  values: weekdayAvg(),
+                },
+              ]"
+              unit="h"
+              [height]="180"
+              [showLegend]="false"
+            />
+          </section>
+        }
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>
