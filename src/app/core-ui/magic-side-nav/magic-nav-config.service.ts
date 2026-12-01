@@ -407,6 +407,14 @@ export class MagicNavConfigService {
       });
     }
 
+    items.push({
+      type: 'route',
+      id: 'nutrition',
+      label: T.MH.NUTRITION,
+      icon: NAV_SECTION_ICON.NUTRITION,
+      route: '/nutrition',
+    });
+
     return items;
   }
 

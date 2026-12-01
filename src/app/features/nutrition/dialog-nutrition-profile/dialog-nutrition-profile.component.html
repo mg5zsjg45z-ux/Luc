@@ -1,0 +1,189 @@
+<form (submit)="$event.preventDefault(); save()">
+  <h1 mat-dialog-title>{{ T.NUTRITION.PROFILE_TITLE | translate }}</h1>
+
+  <mat-dialog-content>
+    <div class="row">
+      <mat-form-field>
+        <mat-label>{{ T.NUTRITION.SEX | translate }}</mat-label>
+        <mat-select
+          [ngModel]="sex()"
+          (ngModelChange)="sex.set($event)"
+          name="sex"
+        >
+          <mat-option value="M">{{ T.NUTRITION.SEX_M | translate }}</mat-option>
+          <mat-option value="F">{{ T.NUTRITION.SEX_F | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>{{ T.NUTRITION.BIRTH_DATE | translate }}</mat-label>
+        <input
+          matInput
+          type="date"
+          name="birthDate"
+          [ngModel]="birthDate()"
+          (ngModelChange)="birthDate.set($event)"
+          required
+        />
+      </mat-form-field>
+    </div>
+
+    <div class="row">
+      <mat-form-field>
+        <mat-label>{{ T.NUTRITION.HEIGHT | translate }}</mat-label>
+        <input
+          matInput
+          type="number"
+          name="height"
+          min="100"
+          max="250"
+          step="1"
+          [ngModel]="heightCm()"
+          (ngModelChange)="heightCm.set($event)"
+          required
+        />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>{{ T.NUTRITION.CURRENT_WEIGHT | translate }}</mat-label>
+        <input
+          matInput
+          type="number"
+          name="weight"
+          min="20"
+          max="400"
+          step="0.1"
+          [ngModel]="weightKg()"
+          (ngModelChange)="weightKg.set($event)"
+          required
+        />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field class="full">
+      <mat-label>{{ T.NUTRITION.ACTIVITY | translate }}</mat-label>
+      <mat-select
+        [ngModel]="activityLevel()"
+        (ngModelChange)="activityLevel.set($event)"
+        name="activity"
+      >
+        @for (level of activityLevels; track level) {
+          <mat-option [value]="level">{{ activityLabels[level] | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field class="full">
+      <mat-label>{{ T.NUTRITION.GOAL | translate }}</mat-label>
+      <mat-select
+        [ngModel]="goal()"
+        (ngModelChange)="onGoalChange($event)"
+        name="goal"
+      >
+        @for (g of goals; track g) {
+          <mat-option [value]="g">{{ goalLabels[g] | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="row row--3">
+      <mat-form-field>
+        <mat-label>{{ T.NUTRITION.PROTEIN_G_KG | translate }}</mat-label>
+        <input
+          matInput
+          type="number"
+          name="protein"
+          min="0.8"
+          max="3"
+          step="0.1"
+          [ngModel]="proteinGPerKg()"
+          (ngModelChange)="proteinGPerKg.set($event)"
+        />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ T.NUTRITION.FAT_G_KG | translate }}</mat-label>
+        <input
+          matInput
+          type="number"
+          name="fat"
+          min="0.4"
+          max="2"
+          step="0.1"
+          [ngModel]="fatGPerKg()"
+          (ngModelChange)="fatGPerKg.set($event)"
+        />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ T.NUTRITION.WATER_ML_KG | translate }}</mat-label>
+        <input
+          matInput
+          type="number"
+          name="water"
+          min="20"
+          max="60"
+          step="1"
+          [ngModel]="waterMlPerKg()"
+          (ngModelChange)="waterMlPerKg.set($event)"
+        />
+      </mat-form-field>
+    </div>
+
+    <section class="targets">
+      <h2>{{ T.NUTRITION.TARGETS_TITLE | translate }}</h2>
+      @if (preview(); as p) {
+        <div class="targets-grid">
+          <div>
+            <strong>{{ p.kcal | nutNumber: 0 : 0 }}</strong>
+            <span>kcal</span>
+          </div>
+          <div>
+            <strong>{{ p.protein }} g</strong>
+            <span>{{ T.NUTRITION.PROTEIN | translate }}</span>
+          </div>
+          <div>
+            <strong>{{ p.carbs }} g</strong>
+            <span>{{ T.NUTRITION.CARBS | translate }}</span>
+          </div>
+          <div>
+            <strong>{{ p.fat }} g</strong>
+            <span>{{ T.NUTRITION.FAT | translate }}</span>
+          </div>
+          <div>
+            <strong>{{ p.waterMl | nutNumber: 0 : 0 }} ml</strong>
+            <span>{{ T.NUTRITION.WATER | translate }}</span>
+          </div>
+        </div>
+        <p class="muted">
+          {{ T.NUTRITION.BMR | translate }}: {{ p.bmr | nutNumber: 0 : 0 }} kcal ·
+          {{ T.NUTRITION.TDEE | translate }}: {{ p.tdee | nutNumber: 0 : 0 }} kcal
+        </p>
+        @if (p.isFloorApplied) {
+          <p class="callout callout--warning">
+            {{ T.NUTRITION.FLOOR_NOTE | translate }}
+          </p>
+        }
+      } @else {
+        <p class="muted">{{ T.NUTRITION.TARGETS_NEED_DATA | translate }}</p>
+      }
+      <p class="muted small">{{ T.NUTRITION.DISCLAIMER | translate }}</p>
+    </section>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button
+      mat-button
+      type="button"
+      mat-dialog-close
+    >
+      {{ T.G.CANCEL | translate }}
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="submit"
+      [disabled]="!canSave()"
+    >
+      {{ T.G.SAVE | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

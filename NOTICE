@@ -7,3 +7,4 @@ This repository contains third-party material under the licenses below.
 - **Linked sources**: short Grafana k6 quotations appear in `.agents/skills/diataxis/voice/PATTERNS.md`; the full pages are linked, not vendored.
 - **signs-of-ai-writing Vale rules**: CC BY-SA 4.0; see `docs/public/.meta/vale/NOTICE` and `docs/public/.meta/vale/styles/signs-of-ai-writing/LICENSE`.
 - **Harper rules and dictionary**: Apache-2.0; see `docs/public/.meta/vale/NOTICE` and the `LICENSE` files in `docs/public/.meta/vale/styles/Harper/` and `docs/public/.meta/vale/styles/config/dictionaries/`.
+- **TACO food composition data**: Tabela Brasileira de Composição de Alimentos, 4ª ed., NEPA-UNICAMP (2011), used for the nutrition section; see `LICENSE` and `tools/luc/taco/`.

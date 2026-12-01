@@ -1,0 +1,199 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { NutritionNumberPipe } from './nutrition-number.pipe';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslateModule } from '@ngx-translate/core';
+import { T } from '../../t.const';
+import { LocaleDatePipe } from '../../ui/pipes/locale-date.pipe';
+import { NutritionService } from './nutrition.service';
+import {
+  addDays,
+  calcBmi,
+  calcExerciseKcal,
+  calcWeeklyWeightChange,
+  classifyBmi,
+  sumEntries,
+} from './nutrition-calc.util';
+import {
+  NUTRITION_MEAL_TYPES,
+  NutritionMealEntry,
+  NutritionMealType,
+} from './nutrition.model';
+import { NUTRITION_EXERCISE_TYPES } from './nutrition-exercise.const';
+import { NutritionWeightChartComponent } from './weight-chart/nutrition-weight-chart.component';
+import { DialogNutritionProfileComponent } from './dialog-nutrition-profile/dialog-nutrition-profile.component';
+import {
+  DialogNutritionAddFoodComponent,
+  DialogNutritionAddFoodData,
+} from './dialog-nutrition-add-food/dialog-nutrition-add-food.component';
+
+const MEAL_LABELS: Record<NutritionMealType, string> = {
+  breakfast: T.NUTRITION.MEAL.BREAKFAST,
+  lunch: T.NUTRITION.MEAL.LUNCH,
+  snack: T.NUTRITION.MEAL.SNACK,
+  dinner: T.NUTRITION.MEAL.DINNER,
+  supper: T.NUTRITION.MEAL.SUPPER,
+};
+
+const BMI_LABELS = {
+  underweight: T.NUTRITION.BMI_CLASS.UNDERWEIGHT,
+  normal: T.NUTRITION.BMI_CLASS.NORMAL,
+  overweight: T.NUTRITION.BMI_CLASS.OVERWEIGHT,
+  obese1: T.NUTRITION.BMI_CLASS.OBESE1,
+  obese2: T.NUTRITION.BMI_CLASS.OBESE2,
+  obese3: T.NUTRITION.BMI_CLASS.OBESE3,
+} as const;
+
+const pct = (value: number, target: number): number =>
+  target > 0 ? Math.min(100, (value / target) * 100) : 0;
+
+@Component({
+  selector: 'nutrition-page',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    FormsModule,
+    NutritionNumberPipe,
+    MatButtonModule,
+    MatIconModule,
+    MatTooltipModule,
+    TranslateModule,
+    LocaleDatePipe,
+    NutritionWeightChartComponent,
+  ],
+  templateUrl: './nutrition-page.component.html',
+  styleUrl: './nutrition-page.component.scss',
+})
+export class NutritionPageComponent {
+  private _nutrition = inject(NutritionService);
+  private _dialog = inject(MatDialog);
+
+  readonly T = T;
+  readonly meals = NUTRITION_MEAL_TYPES;
+  readonly mealLabels = MEAL_LABELS;
+  readonly exerciseTypes = NUTRITION_EXERCISE_TYPES;
+  readonly waterButtons = [250, 500];
+  readonly pct = pct;
+
+  readonly today = this._nutrition.today();
+  readonly date = signal(this.today);
+  readonly isToday = computed(() => this.date() === this.today);
+
+  readonly profile = this._nutrition.profile;
+  readonly day = computed(() => this._nutrition.logs()[this.date()]);
+  readonly totals = computed(() => this._nutrition.totalsFor(this.date()));
+  readonly targets = computed(() => this._nutrition.targetsFor(this.date()));
+  readonly waterMl = computed(() => this.day()?.waterMl ?? 0);
+  readonly weightKg = computed(() => this.day()?.weightKg ?? null);
+  readonly exerciseKcal = computed(() => this.day()?.exerciseKcal ?? null);
+
+  readonly remainingKcal = computed(() => {
+    const t = this.targets();
+    return t ? t.kcal - this.totals().kcal : null;
+  });
+
+  readonly mealTotals = computed(() => {
+    const meals = this.day()?.meals ?? {};
+    return Object.fromEntries(
+      this.meals.map((m) => [m, sumEntries(meals[m] ?? [])]),
+    ) as Record<NutritionMealType, ReturnType<typeof sumEntries>>;
+  });
+
+  readonly entries = computed(() => {
+    const meals = this.day()?.meals ?? {};
+    return Object.fromEntries(this.meals.map((m) => [m, meals[m] ?? []])) as Record<
+      NutritionMealType,
+      NutritionMealEntry[]
+    >;
+  });
+
+  // ---- peso ----------------------------------------------------------
+  readonly chartRange = signal<30 | 90 | 0>(90);
+  readonly series = this._nutrition.weightSeries;
+  readonly chartPoints = computed(() => {
+    const all = this.series();
+    const range = this.chartRange();
+    return range ? all.filter((p) => p.date >= addDays(this.today, -(range - 1))) : all;
+  });
+  readonly latest = computed(() => this.series().at(-1) ?? null);
+  readonly weeklyChange = computed(() => calcWeeklyWeightChange(this.series()));
+  readonly bmi = computed(() => {
+    const p = this.profile();
+    const w = this._nutrition.weightOnOrBefore(this.date());
+    return p && w ? calcBmi(w, p.heightCm) : null;
+  });
+  readonly bmiLabel = computed(() => {
+    const b = this.bmi();
+    return b ? BMI_LABELS[classifyBmi(b)] : null;
+  });
+
+  // ---- exercício -----------------------------------------------------
+  readonly exerciseType = signal<string>('WALK');
+  readonly exerciseMinutes = signal<number | null>(40);
+
+  // ---- ações ---------------------------------------------------------
+  shiftDay(delta: number): void {
+    this.date.set(addDays(this.date(), delta));
+  }
+
+  goToday(): void {
+    this.date.set(this.today);
+  }
+
+  openProfile(): void {
+    this._dialog.open(DialogNutritionProfileComponent, { autoFocus: 'first-tabbable' });
+  }
+
+  openAddFood(meal: NutritionMealType): void {
+    this._dialog.open<DialogNutritionAddFoodComponent, DialogNutritionAddFoodData>(
+      DialogNutritionAddFoodComponent,
+      { data: { date: this.date(), meal } },
+    );
+  }
+
+  saveWeight(value: string): void {
+    const n = parseFloat(value.replace(',', '.'));
+    this._nutrition.setWeight(this.date(), Number.isFinite(n) ? n : undefined);
+  }
+
+  addWater(ml: number): void {
+    this._nutrition.addWater(this.date(), ml);
+  }
+
+  saveExerciseKcal(value: string): void {
+    const n = parseFloat(value);
+    this._nutrition.setExerciseKcal(this.date(), Number.isFinite(n) ? n : undefined);
+  }
+
+  estimateExercise(): void {
+    const weight = this._nutrition.weightOnOrBefore(this.date());
+    const minutes = this.exerciseMinutes();
+    const type = this.exerciseTypes.find((t) => t.id === this.exerciseType());
+    if (!weight || !minutes || !type) return;
+    // MET líquido (MET − 1): o gasto de repouso já está na TMB do dia.
+    this._nutrition.setExerciseKcal(
+      this.date(),
+      calcExerciseKcal(type.met - 1, weight, minutes),
+    );
+  }
+
+  setEntryGrams(meal: NutritionMealType, entry: NutritionMealEntry, value: string): void {
+    const g = parseFloat(value);
+    if (Number.isFinite(g) && g > 0 && g !== entry.grams) {
+      this._nutrition.setEntryGrams(this.date(), meal, entry.id, g);
+    }
+  }
+
+  removeEntry(meal: NutritionMealType, entry: NutritionMealEntry): void {
+    this._nutrition.removeEntry(this.date(), meal, entry.id);
+  }
+}
