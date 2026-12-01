@@ -1,0 +1,68 @@
+# Builds the Luc Windows installer (unsigned, x64) and publishes it as a
+# GitHub release. Stable download link:
+# https://github.com/mg5zsjg45z-ux/Luc/releases/latest/download/Luc-Setup.exe
+name: Luc - instalador Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - claude/project-thread-w6u49p
+
+concurrency:
+  group: luc-windows-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Electron build environment
+        uses: ./.github/actions/setup-electron-build
+
+      # Same workaround as upstream: npm skips the Windows Nx binary.
+      - name: Install npm packages
+        shell: bash
+        run: |
+          for i in 1 2 3; do
+            npm install @nx/nx-win32-x64-msvc && npm i && exit 0
+            echo "npm install failed (attempt $i), retrying..."; sleep 15
+          done
+          exit 1
+
+      - name: Build frontend and Electron code
+        run: |
+          npm run env
+          npm run buildFrontend:prod:es6
+          npm run electron:build
+
+      - name: Package installer
+        shell: bash
+        run: >
+          npx electron-builder --win nsis --x64 --publish never
+          '-c.nsis.artifactName=Luc-Setup.${ext}'
+
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="luc-v${VERSION}-build${GITHUB_RUN_NUMBER}"
+          ls -la .tmp/app-builds/*.exe
+          gh release create "$TAG" .tmp/app-builds/Luc-Setup.exe \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Luc ${VERSION} (build ${GITHUB_RUN_NUMBER})" \
+            --notes "Instalador do Luc para Windows. Baixe o arquivo Luc-Setup.exe abaixo." \
+            --latest
