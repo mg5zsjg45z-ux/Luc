@@ -1,5 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect x="16" y="16" width="480" height="480" rx="112" fill="#10034F"/>
-  <path d="M136 112 H224 V312 H368 V392 H136 Z" fill="#FBF7EB" stroke="#FBF7EB" stroke-width="16" stroke-linejoin="round"/>
-  <rect x="304" y="112" width="72" height="72" rx="8" fill="#81F7B7"/>
+  <!-- cruz -->
+  <rect x="238" y="72" width="36" height="168" rx="6" fill="#FBF7EB"/>
+  <rect x="198" y="110" width="116" height="34" rx="6" fill="#FBF7EB"/>
+  <!-- família: dois adultos e uma criança -->
+  <g fill="#FBF7EB" stroke="#10034F" stroke-width="8">
+    <circle cx="112" cy="300" r="24"/>
+    <rect x="84" y="332" width="56" height="100" rx="28"/>
+    <circle cx="212" cy="300" r="24"/>
+    <rect x="184" y="332" width="56" height="100" rx="28"/>
+    <circle cx="162" cy="344" r="18"/>
+    <rect x="140" y="368" width="44" height="64" rx="22"/>
+  </g>
+  <!-- halter: atividade física -->
+  <g fill="#81F7B7">
+    <rect x="296" y="372" width="128" height="18" rx="6"/>
+    <rect x="304" y="326" width="24" height="110" rx="8"/>
+    <rect x="278" y="344" width="22" height="74" rx="8"/>
+    <rect x="392" y="326" width="24" height="110" rx="8"/>
+    <rect x="420" y="344" width="22" height="74" rx="8"/>
+  </g>
 </svg>
