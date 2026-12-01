@@ -334,3 +334,53 @@ test('the opacity in effect at load time reaches the widget renderer once it fin
     'the opacity current at load time must reach the renderer exactly once, clamped',
   );
 });
+
+test('while paused the widget keeps showing the last task, marked as not running', async () => {
+  const mod = loadModule();
+  mod.updateTaskWidgetEnabled(true);
+  await flush();
+  const { webContents } = createdWindows[0];
+
+  const task = { id: 'a', title: 'Aula 12', timeEstimate: 0, timeSpent: 65000 };
+  mod.updateTaskWidgetTask(task, false, 0, false, 0);
+  mod.updateTaskWidgetTask(null, false, 0, false, 0);
+
+  const contents = webContents.sent.filter((m) => m.channel === 'update-content');
+  assert.deepEqual(contents.at(-2).payload, {
+    title: 'Aula 12',
+    time: '01:05',
+    mode: 'task',
+    isRunning: true,
+  });
+  assert.deepEqual(contents.at(-1).payload, {
+    title: 'Aula 12',
+    time: '01:05',
+    mode: 'idle',
+    isRunning: false,
+  });
+});
+
+test('upcoming items are validated before they reach the widget and re-sent on load', async () => {
+  const mod = loadModule();
+  mod.updateTaskWidgetEnabled(true);
+  await flush();
+  const { webContents } = createdWindows[0];
+
+  mod.updateTaskWidgetUpcoming([
+    { title: 'Estratégia MED', dueWithTime: 1000 },
+    { title: 'bad', dueWithTime: 'x' },
+    null,
+  ]);
+  webContents.sent.length = 0;
+  webContents.emitOnce('did-finish-load');
+
+  assert.deepEqual(
+    webContents.sent.filter((m) => m.channel === 'update-upcoming'),
+    [
+      {
+        channel: 'update-upcoming',
+        payload: [{ title: 'Estratégia MED', dueWithTime: 1000 }],
+      },
+    ],
+  );
+});

@@ -25,6 +25,10 @@ let isAlwaysShow = false;
 // the next focus event.
 let isUserForcedVisible = false;
 let currentTask: TaskCopy | null = null;
+// Last task that was tracked, so the widget can keep showing it while paused
+// and the play button has something to resume.
+let lastTask: TaskCopy | null = null;
+let upcomingItems: TaskWidgetUpcomingItem[] = [];
 let isPomodoroEnabled = false;
 let currentPomodoroSessionTime = 0;
 let isFocusModeEnabled = false;
@@ -40,6 +44,13 @@ let pendingShowAfterCreateInactive = false;
 const TASK_WIDGET_BOUNDS_KEY = 'taskWidgetBounds';
 const LEGACY_BOUNDS_KEY = 'overlayBounds';
 let boundsDebounceTimer: NodeJS.Timeout | null = null;
+
+export type TaskWidgetUpcomingItem = Readonly<{
+  title: string;
+  dueWithTime: number;
+}>;
+
+const MAX_UPCOMING_ITEMS = 20;
 
 type ShowTaskWidgetOptions = Readonly<{
   inactive?: boolean;
@@ -100,6 +111,7 @@ export const destroyTaskWidget = (): void => {
 
   // Remove IPC listeners
   ipcMain.removeAllListeners('task-widget-show-main-window');
+  ipcMain.removeAllListeners('task-widget-toggle-play');
   listenersRegistered = false;
 
   if (taskWidgetWin && !taskWidgetWin.isDestroyed()) {
@@ -160,7 +172,7 @@ const createTaskWidgetWindowForGeneration = async (
 
   const primaryDisplay = screen.getPrimaryDisplay();
   const { width: screenWidth } = primaryDisplay.workAreaSize;
-  const defaultBounds = { width: 300, height: 80, x: screenWidth - 320, y: 20 };
+  const defaultBounds = { width: 340, height: 118, x: screenWidth - 360, y: 20 };
 
   // Restore persisted bounds or use defaults
   let bounds = defaultBounds;
@@ -243,7 +255,7 @@ const createTaskWidgetWindowForGeneration = async (
     minWidth: 60,
     minHeight: 24,
     maxWidth: 700,
-    maxHeight: 120,
+    maxHeight: 240,
     minimizable: false,
     maximizable: false,
     closable: true, // Ensure window is closable
@@ -260,6 +272,8 @@ const createTaskWidgetWindowForGeneration = async (
   // reload also restores the correct opacity. macOS re-calls setOpacity() idempotently.
   taskWidgetWin.webContents.on('did-finish-load', () => {
     updateTaskWidgetOpacity(currentOpacity);
+    updateTaskWidgetContent();
+    sendUpcomingToTaskWidget();
   });
 
   // Set visible on all workspaces immediately after creation
@@ -412,6 +426,14 @@ const initListeners = (): void => {
   }
   listenersRegistered = true;
 
+  // Play/pause from the widget: same path as the global "toggle tracking" shortcut.
+  ipcMain.on('task-widget-toggle-play', () => {
+    const mainWindow = BrowserWindow.getAllWindows().find((win) => win !== taskWidgetWin);
+    if (mainWindow && !mainWindow.webContents.isDestroyed()) {
+      mainWindow.webContents.send(IPC.TASK_TOGGLE_START);
+    }
+  });
+
   // Listen for show main window request
   ipcMain.on('task-widget-show-main-window', () => {
     const mainWindow = BrowserWindow.getAllWindows().find((win) => win !== taskWidgetWin);
@@ -448,6 +470,9 @@ export const updateTaskWidgetTask = (
   focusTime: number,
 ): void => {
   currentTask = task;
+  if (task) {
+    lastTask = task;
+  }
   isPomodoroEnabled = pomodoroEnabled;
   currentPomodoroSessionTime = pomodoroTime;
   isFocusModeEnabled = focusModeEnabled;
@@ -464,8 +489,17 @@ const updateTaskWidgetContent = (): void => {
   let title = '';
   let timeStr = '';
   let mode: 'pomodoro' | 'focus' | 'task' | 'idle' = 'idle';
+  const isRunning = !!currentTask;
 
-  if (currentTask && currentTask.title) {
+  if (!currentTask && lastTask && lastTask.title) {
+    // Paused: keep the last task visible so the play button has context.
+    title = truncateTitle(lastTask.title);
+    if (lastTask.timeEstimate) {
+      timeStr = formatTime(Math.max(lastTask.timeEstimate - lastTask.timeSpent, 0));
+    } else if (lastTask.timeSpent) {
+      timeStr = formatTime(lastTask.timeSpent);
+    }
+  } else if (currentTask && currentTask.title) {
     title = currentTask.title;
     if (title.length > 40) {
       title = title.substring(0, 37) + '...';
@@ -491,7 +525,38 @@ const updateTaskWidgetContent = (): void => {
     title,
     time: timeStr,
     mode,
+    isRunning,
   });
+};
+
+const truncateTitle = (title: string): string =>
+  title.length > 40 ? title.substring(0, 37) + '...' : title;
+
+const sendUpcomingToTaskWidget = (): void => {
+  if (!taskWidgetWin || taskWidgetWin.isDestroyed() || !isTaskWidgetEnabled) {
+    return;
+  }
+  taskWidgetWin.webContents.send('update-upcoming', upcomingItems);
+};
+
+/**
+ * Upcoming timed tasks (title + start time) for the widget's "next commitment"
+ * line. The widget picks the next one itself based on its own clock.
+ */
+export const updateTaskWidgetUpcoming = (items: unknown): void => {
+  upcomingItems = Array.isArray(items)
+    ? items
+        .filter(
+          (it): it is TaskWidgetUpcomingItem =>
+            !!it &&
+            typeof it.title === 'string' &&
+            typeof it.dueWithTime === 'number' &&
+            Number.isFinite(it.dueWithTime),
+        )
+        .slice(0, MAX_UPCOMING_ITEMS)
+        .map((it) => ({ title: truncateTitle(it.title), dueWithTime: it.dueWithTime }))
+    : [];
+  sendUpcomingToTaskWidget();
 };
 
 export const updateTaskWidgetAlwaysShow = (alwaysShow: boolean): void => {
@@ -535,6 +600,9 @@ export const initTaskWidgetSettingsListener = (): void => {
   taskWidgetSettingsListenerRegistered = true;
   ipcMain.on(IPC.UPDATE_TASK_WIDGET_SETTINGS, (_ev, cfg: TaskWidgetConfig) => {
     applyTaskWidgetSettings(cfg);
+  });
+  ipcMain.on(IPC.UPDATE_TASK_WIDGET_UPCOMING, (_ev, items: unknown) => {
+    updateTaskWidgetUpcoming(items);
   });
 };
 

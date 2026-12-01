@@ -5,8 +5,9 @@ import { Log } from '../../core/log';
 
 const STORAGE_KEY = 'sp_task_widget_settings';
 
+// Luc: the widget is the "mini assistente" and is on by default.
 const DEFAULT_TASK_WIDGET_CONFIG: Required<TaskWidgetConfig> = {
-  isEnabled: false,
+  isEnabled: true,
   isAlwaysShow: false,
   opacity: 95,
 };

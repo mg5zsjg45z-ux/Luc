@@ -1,8 +1,12 @@
 // Get elements
 const showMainBtn = document.getElementById('show-main') as HTMLButtonElement;
+const togglePlayBtn = document.getElementById('toggle-play') as HTMLButtonElement;
 const container = document.getElementById('task-widget-container') as HTMLDivElement;
 const taskTitle = document.getElementById('task-title') as HTMLDivElement;
 const timeDisplay = document.getElementById('time-display') as HTMLDivElement;
+const assistantMsg = document.getElementById('assistant-msg') as HTMLSpanElement;
+const nextTitle = document.getElementById('next-title') as HTMLSpanElement;
+const nextTime = document.getElementById('next-time') as HTMLSpanElement;
 
 // ── Right-click prevention ──
 const blockRightClick = (e: MouseEvent): false | void => {
@@ -17,20 +21,105 @@ document.addEventListener('contextmenu', blockRightClick, true);
 document.addEventListener('mousedown', blockRightClick, true);
 document.addEventListener('mouseup', blockRightClick, true);
 
-// ── Show main button ──
+// ── Buttons ──
 showMainBtn.addEventListener('click', () => {
   window.taskWidgetAPI.showMainWindow();
 });
+togglePlayBtn.addEventListener('click', () => {
+  window.taskWidgetAPI.togglePlay();
+});
+
+// ── Mini assistant state ──
+const SOON_MS = 15 * 60 * 1000;
+const JUST_STARTED_MS = 5 * 60 * 1000;
+const SHOW_NEXT_WITHIN_MS = 24 * 60 * 60 * 1000;
+
+let lastContent: TaskWidgetContentData = {
+  title: '',
+  time: '',
+  mode: 'idle',
+  isRunning: false,
+};
+let upcoming: TaskWidgetUpcomingItem[] = [];
+
+const greeting = (now: Date): string => {
+  const h = now.getHours();
+  if (h >= 5 && h < 12) return 'Bom dia';
+  if (h >= 12 && h < 18) return 'Boa tarde';
+  return 'Boa noite';
+};
+
+const pad2 = (n: number): string => n.toString().padStart(2, '0');
+const clock = (d: Date): string => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+const isSameDay = (a: Date, b: Date): boolean =>
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
+
+const renderAssistant = (): void => {
+  const now = new Date();
+  const nowMs = now.getTime();
+
+  const dueNow = upcoming.find(
+    (it) => it.dueWithTime <= nowMs && nowMs - it.dueWithTime < JUST_STARTED_MS,
+  );
+  const next = upcoming.find((it) => it.dueWithTime > nowMs);
+  const isSoon = !!next && next.dueWithTime - nowMs <= SOON_MS;
+
+  let msg: string;
+  if (dueNow && dueNow.title !== lastContent.title) {
+    msg = `Está na hora: ${dueNow.title}`;
+  } else if (isSoon && next) {
+    const mins = Math.max(1, Math.round((next.dueWithTime - nowMs) / 60000));
+    msg = `Daqui a ${mins} min: ${next.title}`;
+  } else if (lastContent.isRunning) {
+    msg = `${greeting(now)}! Foco nisso, eu cuido do tempo.`;
+  } else if (lastContent.title) {
+    msg = 'Pausado. Quando quiser voltar, é só dar play.';
+  } else {
+    msg = `${greeting(now)}! Escolha uma tarefa e dê play.`;
+  }
+  assistantMsg.textContent = msg;
+  container.classList.toggle(
+    'is-soon',
+    isSoon || (!!dueNow && dueNow.title !== lastContent.title),
+  );
+
+  if (next && next.dueWithTime - nowMs <= SHOW_NEXT_WITHIN_MS) {
+    const at = new Date(next.dueWithTime);
+    nextTitle.textContent = next.title;
+    nextTime.textContent = isSameDay(at, now) ? `às ${clock(at)}` : `amanhã ${clock(at)}`;
+    container.classList.remove('no-next');
+  } else {
+    nextTitle.textContent = '';
+    nextTime.textContent = '';
+    container.classList.add('no-next');
+  }
+};
 
 // ── Content updates ──
 window.taskWidgetAPI.onUpdateContent((data) => {
+  lastContent = data;
   container.classList.remove('mode-pomodoro', 'mode-focus', 'mode-task', 'mode-idle');
   if (data.mode) {
     container.classList.add(`mode-${data.mode}`);
   }
-  taskTitle.textContent = data.title || 'No active task';
+  container.classList.toggle('is-paused', !data.isRunning);
+  taskTitle.textContent = data.title || 'Nenhuma tarefa ativa';
   timeDisplay.textContent = data.time || '--:--';
+  togglePlayBtn.textContent = data.isRunning ? '❚❚' : '▶';
+  togglePlayBtn.title = data.isRunning ? 'Pausar' : 'Dar play';
+  renderAssistant();
 });
+
+window.taskWidgetAPI.onUpdateUpcoming((items) => {
+  upcoming = [...items].sort((a, b) => a.dueWithTime - b.dueWithTime);
+  renderAssistant();
+});
+
+// The next commitment depends on the clock, so refresh it on its own.
+setInterval(renderAssistant, 20 * 1000);
+renderAssistant();
 
 // ── Opacity updates ──
 window.taskWidgetAPI.onUpdateOpacity((opacity) => {
@@ -38,21 +127,29 @@ window.taskWidgetAPI.onUpdateOpacity((opacity) => {
 });
 
 // ── Responsive class + scale updates ──
-const REFERENCE_HEIGHT = 80;
-const BP_FULL = 80;
+// Full layout (assistant line + task + next commitment) at the default size;
+// shrinking the window falls back to the single-line widget.
+const REFERENCE_HEIGHT = 118;
+const H_FULL = 96;
+const W_COMPACT = 140;
 
 const updateResponsiveState = (): void => {
   const w = document.documentElement.clientWidth;
   const h = document.documentElement.clientHeight;
 
-  document.body.classList.remove('size-full', 'size-tiny');
-  if (w >= BP_FULL) {
-    document.body.classList.add('size-full');
-  } else {
+  document.body.classList.remove('size-full', 'size-compact', 'size-tiny');
+  let scale: number;
+  if (w < W_COMPACT) {
     document.body.classList.add('size-tiny');
+    scale = h / 48;
+  } else if (h < H_FULL) {
+    document.body.classList.add('size-compact');
+    scale = h / 56;
+  } else {
+    document.body.classList.add('size-full');
+    scale = h / REFERENCE_HEIGHT;
   }
-
-  const scale = Math.max(0.8, Math.min(2, h / REFERENCE_HEIGHT));
+  scale = Math.max(0.7, Math.min(2, scale));
   document.body.style.setProperty('--scale', scale.toString());
 };
 

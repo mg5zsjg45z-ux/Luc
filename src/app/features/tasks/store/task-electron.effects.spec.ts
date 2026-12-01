@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { TaskElectronEffects } from './task-electron.effects';
+import { getWidgetUpcomingItems, TaskElectronEffects } from './task-electron.effects';
 import { TimeTrackingActions } from '../../time-tracking/store/time-tracking.actions';
 import {
   selectIsOsProgressBarOwnedBySession,
@@ -76,6 +76,7 @@ describe('TaskElectronEffects', () => {
       onSwitchTask: () => {},
       updateCurrentTask: () => {},
       updateTodayTasks: () => {},
+      updateTaskWidgetUpcoming: () => {},
       setProgressBar: setProgressBarSpy,
       setDueTaskBadge: jasmine.createSpy('setDueTaskBadge'),
       isMacOS: () => false,
@@ -231,6 +232,50 @@ describe('TaskElectronEffects', () => {
       sub.unsubscribe();
 
       expect(updateTodayTasksSpy.calls.mostRecent().args[0]).toEqual([]);
+    });
+  });
+
+  describe('getWidgetUpcomingItems', () => {
+    const now = 1_000_000_000;
+    const HOUR = 60 * 60 * 1000;
+    const MIN = 60 * 1000;
+    const ent = (id: string, title: string): Record<string, Task> => ({
+      [id]: { ...task, id, title },
+    });
+
+    it('keeps future and just-started items in order and drops older ones', () => {
+      const entities = {
+        ...ent('OLD', 'Old'),
+        ...ent('NOW', 'Just started'),
+        ...ent('NEXT', 'Next'),
+      };
+      const items = getWidgetUpcomingItems(
+        [
+          { id: 'OLD', dueWithTime: now - HOUR },
+          { id: 'NOW', dueWithTime: now - MIN },
+          { id: 'NEXT', dueWithTime: now + MIN },
+        ],
+        entities,
+        now,
+      );
+      expect(items).toEqual([
+        { title: 'Just started', dueWithTime: now - MIN },
+        { title: 'Next', dueWithTime: now + MIN },
+      ]);
+    });
+
+    it('caps the list and skips tasks missing from the entities', () => {
+      const timed = Array.from({ length: 30 }, (_, i) => ({
+        id: `T${i}`,
+        dueWithTime: now + i,
+      }));
+      const entities = timed.reduce<Record<string, Task>>(
+        (acc, t, i) => (i === 0 ? acc : { ...acc, ...ent(t.id, `Task ${i}`) }),
+        {},
+      );
+      const items = getWidgetUpcomingItems(timed, entities, now);
+      expect(items.length).toBe(20);
+      expect(items[0].title).toBe('Task 1');
     });
   });
 

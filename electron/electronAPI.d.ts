@@ -250,6 +250,8 @@ export interface ElectronAPI {
 
   updateTaskWidgetSettings(cfg: TaskWidgetConfig): void;
 
+  updateTaskWidgetUpcoming(items: { title: string; dueWithTime: number }[]): void;
+
   updateTitleBarDarkMode(isDarkMode: boolean): void;
 
   registerGlobalShortcuts(keyboardConfig: KeyboardConfig): void;

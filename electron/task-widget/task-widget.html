@@ -1,8 +1,8 @@
 <!doctype html>
-<html>
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <title>Luc Task Widget</title>
+    <title>Luc - Mini assistente</title>
     <link
       rel="stylesheet"
       href="task-widget.css"
@@ -10,16 +10,44 @@
   </head>
   <body>
     <div id="task-widget-container">
-      <div id="content">
-        <div id="task-title">No active task</div>
+      <div
+        id="assistant-row"
+        class="row"
+      >
+        <span
+          id="assistant-mark"
+          aria-hidden="true"
+          >L</span
+        >
+        <span id="assistant-msg">Olá!</span>
+        <button
+          id="show-main"
+          title="Abrir o Luc"
+        >
+          ▲
+        </button>
+      </div>
+      <div
+        id="content"
+        class="row"
+      >
+        <button
+          id="toggle-play"
+          title="Iniciar / pausar"
+        >
+          ▶
+        </button>
+        <div id="task-title">Nenhuma tarefa ativa</div>
         <div id="time-display">--:--</div>
       </div>
-      <button
-        id="show-main"
-        title="Show main window"
+      <div
+        id="next-row"
+        class="row"
       >
-        ▲
-      </button>
+        <span id="next-label">Próximo:</span>
+        <span id="next-title"></span>
+        <span id="next-time"></span>
+      </div>
     </div>
     <script src="task-widget-renderer.js"></script>
   </body>
