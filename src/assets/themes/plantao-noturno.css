@@ -1,0 +1,157 @@
+/**
+ * Tema "Plantão Noturno" do Luc
+ * Para estudar de madrugada: fundo quase preto, texto bege e destaques âmbar,
+ * com pouca luz azul para cansar menos a vista. Só modo escuro.
+ */
+
+/* Cor principal também no <html>, onde o app aplica a cor do contexto. */
+html {
+  --palette-primary-50: #fdf8f2 !important;
+  --palette-primary-100: #f9edde !important;
+  --palette-primary-200: #f3dbbc !important;
+  --palette-primary-300: #ecc89b !important;
+  --palette-primary-400: #e6b679 !important;
+  --palette-primary-500: #e0a458 !important;
+  --palette-primary-600: #c5904d !important;
+  --palette-primary-700: #a87b42 !important;
+  --palette-primary-800: #8b6637 !important;
+  --palette-primary-900: #70522c !important;
+  --palette-primary-contrast-50: #0e0c0a !important;
+  --palette-primary-contrast-100: #0e0c0a !important;
+  --palette-primary-contrast-200: #0e0c0a !important;
+  --palette-primary-contrast-300: #0e0c0a !important;
+  --palette-primary-contrast-400: #0e0c0a !important;
+  --palette-primary-contrast-500: #0e0c0a !important;
+  --palette-primary-contrast-600: #0e0c0a !important;
+  --palette-primary-contrast-700: #0e0c0a !important;
+  --palette-primary-contrast-800: #ffffff !important;
+  --palette-primary-contrast-900: #ffffff !important;
+}
+
+body.isDarkTheme {
+  /* Public theme contract */
+  --surface-0: #0e0c0a;
+  --surface-1: #14110f;
+  --surface-2: #1d1916;
+  --surface-3: #26211d;
+  --surface-4: #302a25;
+  --ink: #e6d9c3;
+  --ink-strong: #f3e8d6;
+  --ink-muted: #9c8f7c;
+  --ink-on-channel: 230, 217, 195;
+  --separator: rgba(230, 217, 195, 0.08);
+  --divider: rgba(230, 217, 195, 0.12);
+  --scrim: rgba(14, 12, 10, 0.6);
+  --focus-ring: #e0a458;
+  --system-surface: #14110f;
+
+  /* Backgrounds */
+  --bg: #14110f;
+  --bg-darker: #0e0c0a;
+  --bg-slightly-lighter: color-mix(in srgb, #14110f, #1d1916 50%);
+  --bg-lighter: #1d1916;
+  --bg-lightest: #26211d;
+  --bg-super-light: #302a25;
+  --card-bg: #1d1916;
+  --sidenav-bg: #110e0c;
+  --banner-bg: #26211d;
+  --selected-task-bg-color: #26211d;
+  --task-c-current-bg: color-mix(in srgb, #1d1916, #a9b665 12%);
+  --task-c-drag-drop-bg: #26211d;
+  --standard-note-bg: #1d1916;
+  --standard-note-bg-hovered: #26211d;
+  --standard-note-fg: #e6d9c3;
+
+  /* Text */
+  --text-color: #e6d9c3;
+  --text-color-less-intense: rgba(230, 217, 195, 0.87);
+  --text-color-muted: #9c8f7c;
+  --text-color-more-intense: #f3e8d6;
+  --text-color-most-intense: #f3e8d6;
+  --task-detail-value-color: rgba(230, 217, 195, 0.72);
+
+  /* Borders */
+  --extra-border-color: rgba(230, 217, 195, 0.1);
+  --separator-color: rgba(230, 217, 195, 0.08);
+  --divider-color: rgba(230, 217, 195, 0.12);
+  --chip-outline-color: rgba(230, 217, 195, 0.23);
+
+  /* Accent */
+  --c-accent: #a9b665;
+  --palette-primary-50: #fdf8f2;
+  --palette-primary-100: #f9edde;
+  --palette-primary-200: #f3dbbc;
+  --palette-primary-300: #ecc89b;
+  --palette-primary-400: #e6b679;
+  --palette-primary-500: #e0a458;
+  --palette-primary-600: #c5904d;
+  --palette-primary-700: #a87b42;
+  --palette-primary-800: #8b6637;
+  --palette-primary-900: #70522c;
+  --palette-primary-contrast-50: #0e0c0a;
+  --palette-primary-contrast-100: #0e0c0a;
+  --palette-primary-contrast-200: #0e0c0a;
+  --palette-primary-contrast-300: #0e0c0a;
+  --palette-primary-contrast-400: #0e0c0a;
+  --palette-primary-contrast-500: #0e0c0a;
+  --palette-primary-contrast-600: #0e0c0a;
+  --palette-primary-contrast-700: #0e0c0a;
+  --palette-primary-contrast-800: #ffffff;
+  --palette-primary-contrast-900: #ffffff;
+  --palette-accent-50: #f8f9f3;
+  --palette-accent-100: #eef0e0;
+  --palette-accent-200: #dde2c1;
+  --palette-accent-300: #cbd3a3;
+  --palette-accent-400: #bac584;
+  --palette-accent-500: #a9b665;
+  --palette-accent-600: #95a059;
+  --palette-accent-700: #7f884c;
+  --palette-accent-800: #69713f;
+  --palette-accent-900: #545b32;
+  --palette-accent-contrast-50: #0e0c0a;
+  --palette-accent-contrast-100: #0e0c0a;
+  --palette-accent-contrast-200: #0e0c0a;
+  --palette-accent-contrast-300: #0e0c0a;
+  --palette-accent-contrast-400: #0e0c0a;
+  --palette-accent-contrast-500: #0e0c0a;
+  --palette-accent-contrast-600: #0e0c0a;
+  --palette-accent-contrast-700: #0e0c0a;
+  --palette-accent-contrast-800: #ffffff;
+  --palette-accent-contrast-900: #ffffff;
+  --c-primary: var(--palette-primary-500);
+  --c-contrast: var(--palette-primary-contrast-500);
+  --focus-ring-color: var(--focus-ring, var(--palette-primary-500));
+  --c-success: #a9b665;
+  --c-warning: #e0a458;
+  --c-error: #d9786a;
+  --c-info: #c9a27a;
+
+  /* UI elements */
+  --scrollbar-thumb: rgba(230, 217, 195, 0.18);
+  --scrollbar-thumb-hover: rgba(230, 217, 195, 0.3);
+  --scrollbar-track: transparent;
+  --select-hover-bg: color-mix(in srgb, transparent, #a9b665 12%);
+  --grid-color: rgba(230, 217, 195, 0.07);
+  --progress-bg: rgba(230, 217, 195, 0.12);
+
+  /* Angular Material */
+  --mat-theme-surface: #1d1916;
+  --mat-theme-on-surface: #e6d9c3;
+  --mat-theme-background: #14110f;
+  --mat-theme-primary: #e0a458;
+  --mat-fab-small-container-color: #a9b665;
+  --mat-sys-primary-container: #a9b665;
+
+  --state-hover-alpha: 0.04;
+}
+
+/* Fundo e texto principais */
+body {
+  background-color: var(--bg);
+  color: var(--text-color);
+}
+
+/* Foco visível na cor de destaque do tema */
+body *:focus-visible {
+  outline-color: var(--c-accent);
+}

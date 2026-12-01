@@ -84,6 +84,42 @@ export const pickInitialActiveRef = (
 
 export const BUILT_IN_THEMES: CustomTheme[] = [
   { id: 'default', name: 'Default', kind: 'builtin', url: '', requiredMode: 'system' },
+  // Luc's own themes.
+  {
+    id: 'lucas',
+    name: 'Lucas',
+    kind: 'builtin',
+    url: 'assets/themes/lucas.css',
+    requiredMode: 'system',
+  },
+  {
+    id: 'plantao-noturno',
+    name: 'Plantão Noturno',
+    kind: 'builtin',
+    url: 'assets/themes/plantao-noturno.css',
+    requiredMode: 'dark',
+  },
+  {
+    id: 'amanhecer',
+    name: 'Amanhecer',
+    kind: 'builtin',
+    url: 'assets/themes/amanhecer.css',
+    requiredMode: 'light',
+  },
+  {
+    id: 'lar',
+    name: 'Lar',
+    kind: 'builtin',
+    url: 'assets/themes/lar.css',
+    requiredMode: 'system',
+  },
+  {
+    id: 'treino',
+    name: 'Treino',
+    kind: 'builtin',
+    url: 'assets/themes/treino.css',
+    requiredMode: 'dark',
+  },
   {
     id: 'classic',
     name: 'Classic',

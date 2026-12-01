@@ -1,0 +1,274 @@
+/**
+ * Tema "Lar" do Luc
+ * Aconchego de casa e família: terracota, oliva e tons de madeira.
+ * Funciona no modo claro e no escuro.
+ */
+
+/* Cor principal também no <html>, onde o app aplica a cor do contexto. */
+html {
+  --palette-primary-50: #f7f1ee !important;
+  --palette-primary-100: #ecdbd4 !important;
+  --palette-primary-200: #d9b7a8 !important;
+  --palette-primary-300: #c6927d !important;
+  --palette-primary-400: #b67458 !important;
+  --palette-primary-500: #a04a26 !important;
+  --palette-primary-600: #8d4121 !important;
+  --palette-primary-700: #78381c !important;
+  --palette-primary-800: #632e18 !important;
+  --palette-primary-900: #502513 !important;
+  --palette-primary-contrast-50: #24170f !important;
+  --palette-primary-contrast-100: #24170f !important;
+  --palette-primary-contrast-200: #24170f !important;
+  --palette-primary-contrast-300: #24170f !important;
+  --palette-primary-contrast-400: #24170f !important;
+  --palette-primary-contrast-500: #ffffff !important;
+  --palette-primary-contrast-600: #ffffff !important;
+  --palette-primary-contrast-700: #ffffff !important;
+  --palette-primary-contrast-800: #ffffff !important;
+  --palette-primary-contrast-900: #ffffff !important;
+}
+
+body:not(.isDarkTheme) {
+  /* Public theme contract */
+  --surface-0: #efe4d8;
+  --surface-1: #f6efe6;
+  --surface-2: #fffbf6;
+  --surface-3: #f2e8dc;
+  --surface-4: #eadccb;
+  --ink: #3a2a22;
+  --ink-strong: #24170f;
+  --ink-muted: #6e5c51;
+  --ink-on-channel: 58, 42, 34;
+  --separator: rgba(58, 42, 34, 0.08);
+  --divider: rgba(58, 42, 34, 0.12);
+  --scrim: rgba(239, 228, 216, 0.6);
+  --focus-ring: #a04a26;
+  --system-surface: #f6efe6;
+
+  /* Backgrounds */
+  --bg: #f6efe6;
+  --bg-darker: #efe4d8;
+  --bg-slightly-lighter: color-mix(in srgb, #f6efe6, #fffbf6 50%);
+  --bg-lighter: #fffbf6;
+  --bg-lightest: #f2e8dc;
+  --bg-super-light: #eadccb;
+  --card-bg: #fffbf6;
+  --sidenav-bg: #efe4d8;
+  --banner-bg: #f2e8dc;
+  --selected-task-bg-color: #f2e8dc;
+  --task-c-current-bg: color-mix(in srgb, #fffbf6, #55652a 12%);
+  --task-c-drag-drop-bg: #f2e8dc;
+  --standard-note-bg: #fffbf6;
+  --standard-note-bg-hovered: #f2e8dc;
+  --standard-note-fg: #3a2a22;
+
+  /* Text */
+  --text-color: #3a2a22;
+  --text-color-less-intense: rgba(58, 42, 34, 0.87);
+  --text-color-muted: #6e5c51;
+  --text-color-more-intense: #24170f;
+  --text-color-most-intense: #24170f;
+  --task-detail-value-color: rgba(58, 42, 34, 0.72);
+
+  /* Borders */
+  --extra-border-color: rgba(58, 42, 34, 0.1);
+  --separator-color: rgba(58, 42, 34, 0.08);
+  --divider-color: rgba(58, 42, 34, 0.12);
+  --chip-outline-color: rgba(58, 42, 34, 0.23);
+
+  /* Accent */
+  --c-accent: #55652a;
+  --palette-primary-50: #f7f1ee;
+  --palette-primary-100: #ecdbd4;
+  --palette-primary-200: #d9b7a8;
+  --palette-primary-300: #c6927d;
+  --palette-primary-400: #b67458;
+  --palette-primary-500: #a04a26;
+  --palette-primary-600: #8d4121;
+  --palette-primary-700: #78381c;
+  --palette-primary-800: #632e18;
+  --palette-primary-900: #502513;
+  --palette-primary-contrast-50: #24170f;
+  --palette-primary-contrast-100: #24170f;
+  --palette-primary-contrast-200: #24170f;
+  --palette-primary-contrast-300: #24170f;
+  --palette-primary-contrast-400: #24170f;
+  --palette-primary-contrast-500: #ffffff;
+  --palette-primary-contrast-600: #ffffff;
+  --palette-primary-contrast-700: #ffffff;
+  --palette-primary-contrast-800: #ffffff;
+  --palette-primary-contrast-900: #ffffff;
+  --palette-accent-50: #f1f3ee;
+  --palette-accent-100: #dde0d4;
+  --palette-accent-200: #bbc1aa;
+  --palette-accent-300: #99a37f;
+  --palette-accent-400: #7c895c;
+  --palette-accent-500: #55652a;
+  --palette-accent-600: #4b5925;
+  --palette-accent-700: #404c20;
+  --palette-accent-800: #353f1a;
+  --palette-accent-900: #2a3215;
+  --palette-accent-contrast-50: #24170f;
+  --palette-accent-contrast-100: #24170f;
+  --palette-accent-contrast-200: #24170f;
+  --palette-accent-contrast-300: #24170f;
+  --palette-accent-contrast-400: #24170f;
+  --palette-accent-contrast-500: #ffffff;
+  --palette-accent-contrast-600: #ffffff;
+  --palette-accent-contrast-700: #ffffff;
+  --palette-accent-contrast-800: #ffffff;
+  --palette-accent-contrast-900: #ffffff;
+  --c-primary: var(--palette-primary-500);
+  --c-contrast: var(--palette-primary-contrast-500);
+  --focus-ring-color: var(--focus-ring, var(--palette-primary-500));
+  --c-success: #6b7f3a;
+  --c-warning: #c27c0e;
+  --c-error: #a8322a;
+  --c-info: #5c7a8a;
+
+  /* UI elements */
+  --scrollbar-thumb: rgba(58, 42, 34, 0.18);
+  --scrollbar-thumb-hover: rgba(58, 42, 34, 0.3);
+  --scrollbar-track: transparent;
+  --select-hover-bg: color-mix(in srgb, transparent, #55652a 12%);
+  --grid-color: rgba(58, 42, 34, 0.07);
+  --progress-bg: rgba(58, 42, 34, 0.12);
+
+  /* Angular Material */
+  --mat-theme-surface: #fffbf6;
+  --mat-theme-on-surface: #3a2a22;
+  --mat-theme-background: #f6efe6;
+  --mat-theme-primary: #a04a26;
+  --mat-fab-small-container-color: #55652a;
+  --mat-sys-primary-container: #55652a;
+
+  --state-hover-alpha: 0.05;
+}
+
+body.isDarkTheme {
+  /* Public theme contract */
+  --surface-0: #18120f;
+  --surface-1: #211915;
+  --surface-2: #2c231e;
+  --surface-3: #372c26;
+  --surface-4: #43362f;
+  --ink: #f1e4d8;
+  --ink-strong: #fbf3ea;
+  --ink-muted: #ae9c8f;
+  --ink-on-channel: 241, 228, 216;
+  --separator: rgba(241, 228, 216, 0.08);
+  --divider: rgba(241, 228, 216, 0.12);
+  --scrim: rgba(24, 18, 15, 0.6);
+  --focus-ring: #e58c64;
+  --system-surface: #211915;
+
+  /* Backgrounds */
+  --bg: #211915;
+  --bg-darker: #18120f;
+  --bg-slightly-lighter: color-mix(in srgb, #211915, #2c231e 50%);
+  --bg-lighter: #2c231e;
+  --bg-lightest: #372c26;
+  --bg-super-light: #43362f;
+  --card-bg: #2c231e;
+  --sidenav-bg: #1b1411;
+  --banner-bg: #372c26;
+  --selected-task-bg-color: #372c26;
+  --task-c-current-bg: color-mix(in srgb, #2c231e, #a7b86a 12%);
+  --task-c-drag-drop-bg: #372c26;
+  --standard-note-bg: #2c231e;
+  --standard-note-bg-hovered: #372c26;
+  --standard-note-fg: #f1e4d8;
+
+  /* Text */
+  --text-color: #f1e4d8;
+  --text-color-less-intense: rgba(241, 228, 216, 0.87);
+  --text-color-muted: #ae9c8f;
+  --text-color-more-intense: #fbf3ea;
+  --text-color-most-intense: #fbf3ea;
+  --task-detail-value-color: rgba(241, 228, 216, 0.72);
+
+  /* Borders */
+  --extra-border-color: rgba(241, 228, 216, 0.1);
+  --separator-color: rgba(241, 228, 216, 0.08);
+  --divider-color: rgba(241, 228, 216, 0.12);
+  --chip-outline-color: rgba(241, 228, 216, 0.23);
+
+  /* Accent */
+  --c-accent: #a7b86a;
+  --palette-primary-50: #fdf6f3;
+  --palette-primary-100: #fae8e0;
+  --palette-primary-200: #f5d1c1;
+  --palette-primary-300: #efbaa2;
+  --palette-primary-400: #eaa383;
+  --palette-primary-500: #e58c64;
+  --palette-primary-600: #ca7b58;
+  --palette-primary-700: #af6f52;
+  --palette-primary-800: #8e573e;
+  --palette-primary-900: #724632;
+  --palette-primary-contrast-50: #18120f;
+  --palette-primary-contrast-100: #18120f;
+  --palette-primary-contrast-200: #18120f;
+  --palette-primary-contrast-300: #18120f;
+  --palette-primary-contrast-400: #18120f;
+  --palette-primary-contrast-500: #18120f;
+  --palette-primary-contrast-600: #18120f;
+  --palette-primary-contrast-700: #18120f;
+  --palette-primary-contrast-800: #ffffff;
+  --palette-primary-contrast-900: #ffffff;
+  --palette-accent-50: #f8f9f3;
+  --palette-accent-100: #edf1e1;
+  --palette-accent-200: #dce3c3;
+  --palette-accent-300: #cad4a6;
+  --palette-accent-400: #b9c688;
+  --palette-accent-500: #a7b86a;
+  --palette-accent-600: #93a25d;
+  --palette-accent-700: #7d8a50;
+  --palette-accent-800: #687242;
+  --palette-accent-900: #545c35;
+  --palette-accent-contrast-50: #18120f;
+  --palette-accent-contrast-100: #18120f;
+  --palette-accent-contrast-200: #18120f;
+  --palette-accent-contrast-300: #18120f;
+  --palette-accent-contrast-400: #18120f;
+  --palette-accent-contrast-500: #18120f;
+  --palette-accent-contrast-600: #18120f;
+  --palette-accent-contrast-700: #18120f;
+  --palette-accent-contrast-800: #ffffff;
+  --palette-accent-contrast-900: #ffffff;
+  --c-primary: var(--palette-primary-500);
+  --c-contrast: var(--palette-primary-contrast-500);
+  --focus-ring-color: var(--focus-ring, var(--palette-primary-500));
+  --c-success: #a7b86a;
+  --c-warning: #e7b25a;
+  --c-error: #e57a6e;
+  --c-info: #8fb3c4;
+
+  /* UI elements */
+  --scrollbar-thumb: rgba(241, 228, 216, 0.18);
+  --scrollbar-thumb-hover: rgba(241, 228, 216, 0.3);
+  --scrollbar-track: transparent;
+  --select-hover-bg: color-mix(in srgb, transparent, #a7b86a 12%);
+  --grid-color: rgba(241, 228, 216, 0.07);
+  --progress-bg: rgba(241, 228, 216, 0.12);
+
+  /* Angular Material */
+  --mat-theme-surface: #2c231e;
+  --mat-theme-on-surface: #f1e4d8;
+  --mat-theme-background: #211915;
+  --mat-theme-primary: #e58c64;
+  --mat-fab-small-container-color: #a7b86a;
+  --mat-sys-primary-container: #a7b86a;
+
+  --state-hover-alpha: 0.05;
+}
+
+/* Fundo e texto principais */
+body {
+  background-color: var(--bg);
+  color: var(--text-color);
+}
+
+/* Foco visível na cor de destaque do tema */
+body *:focus-visible {
+  outline-color: var(--c-accent);
+}
