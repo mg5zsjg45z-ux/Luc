@@ -56,6 +56,8 @@ export interface NutritionProfile {
   proteinGPerKg: number;
   fatGPerKg: number;
   waterMlPerKg: number;
+  /** Peso desejado, opcional: usado na previsão das Estatísticas. */
+  goalWeightKg?: number;
 }
 
 /** Alimento lançado numa refeição; guarda os valores já calculados (histórico estável). */

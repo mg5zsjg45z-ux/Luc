@@ -117,6 +117,13 @@ export const APP_ROUTES: Routes = [
     canActivate: [FocusOverlayOpenGuard],
   },
   {
+    path: 'stats',
+    loadComponent: () =>
+      import('./routes/pages.routes').then((m) => m.StatsPageComponent),
+    data: { page: 'stats' },
+    canActivate: [FocusOverlayOpenGuard],
+  },
+  {
     path: 'archived-projects',
     loadComponent: () =>
       import('./routes/pages.routes').then((m) => m.ArchivedProjectsPageComponent),

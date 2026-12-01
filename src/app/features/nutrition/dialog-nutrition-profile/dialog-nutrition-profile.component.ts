@@ -81,6 +81,7 @@ export class DialogNutritionProfileComponent {
   readonly proteinGPerKg = signal<number>(this._initial.proteinGPerKg);
   readonly fatGPerKg = signal<number>(this._initial.fatGPerKg);
   readonly waterMlPerKg = signal<number>(this._initial.waterMlPerKg);
+  readonly goalWeightKg = signal<number | null>(this._initial.goalWeightKg ?? null);
 
   readonly profile = computed<NutritionProfile>(() => ({
     sex: this.sex(),
@@ -91,6 +92,7 @@ export class DialogNutritionProfileComponent {
     proteinGPerKg: this.proteinGPerKg(),
     fatGPerKg: this.fatGPerKg(),
     waterMlPerKg: this.waterMlPerKg(),
+    ...(this.goalWeightKg() ? { goalWeightKg: this.goalWeightKg() as number } : {}),
   }));
 
   readonly preview = computed(() =>
