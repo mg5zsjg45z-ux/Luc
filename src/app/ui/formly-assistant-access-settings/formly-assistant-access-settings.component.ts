@@ -26,6 +26,7 @@ import {
 import { ElectronDistChannel } from '../../../../electron/shared-with-frontend/get-dist-channel';
 
 const KEY_PLACEHOLDER = '<ACCESS_KEY>';
+const IS_LUC_UPSTREAM_EXTENSION_OFFERED = false as boolean;
 
 /** Release asset uploaded by the tag build (tools/mcpb/README.md). */
 export const CLAUDE_DESKTOP_EXTENSION_URL =
@@ -67,9 +68,11 @@ export class FormlyAssistantAccessSettingsComponent
   readonly url = `http://${LOCAL_REST_API_HOST}:${LOCAL_REST_API_PORT}${ASSISTANT_ACCESS_PATH}`;
   readonly port = LOCAL_REST_API_PORT;
   readonly claudeDesktopExtensionUrl = CLAUDE_DESKTOP_EXTENSION_URL;
-  readonly isClaudeDesktopOffered = canUseClaudeDesktopExtension(
-    window.ea?.getDistChannel?.(),
-  );
+  // Luc: the one-click extension is the upstream project's release asset, so it
+  // is not offered; the manual setup snippets below still work.
+  readonly isClaudeDesktopOffered =
+    IS_LUC_UPSTREAM_EXTENSION_OFFERED &&
+    canUseClaudeDesktopExtension(window.ea?.getDistChannel?.());
   readonly state = signal<AssistantAccessState | null>(null);
   readonly isBusy = signal(false);
   /** Only set right after generating; never read back from main. */

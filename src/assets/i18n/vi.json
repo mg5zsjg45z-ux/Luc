@@ -3,7 +3,7 @@
     "B_INSTALL": {
       "IGNORE": "Bỏ qua",
       "INSTALL": "Cài đặt",
-      "MSG": "Bạn có muốn cài đặt Super Productivity dưới dạng PWA (Ứng dụng web tiến bộ) không?"
+      "MSG": "Bạn có muốn cài đặt Luc dưới dạng PWA (Ứng dụng web tiến bộ) không?"
     },
     "B_OFFLINE": "Bạn đang ngoại tuyến. Đồng bộ và yêu cầu dữ liệu từ nhà cung cấp sự cố sẽ không hoạt động.",
     "B_SUPER_SYNC_ENCRYPTION": {
@@ -19,12 +19,12 @@
     },
     "B_SYNC_SAFETY": {
       "DISMISS": "Để sau",
-      "MSG": "Bạn đã sử dụng Super Productivity một thời gian. Hãy thiết lập đồng bộ hóa để sao lưu dữ liệu của bạn và giữ an toàn trên mọi thiết bị.",
+      "MSG": "Bạn đã sử dụng Luc một thời gian. Hãy thiết lập đồng bộ hóa để sao lưu dữ liệu của bạn và giữ an toàn trên mọi thiết bị.",
       "SETUP": "Thiết lập đồng bộ hóa"
     },
     "B_UPDATE_AVAILABLE": {
       "DOWNLOAD": "Tải xuống",
-      "MSG": "Đã có phiên bản mới của Super Productivity ({{version}})."
+      "MSG": "Đã có phiên bản mới của Luc ({{version}})."
     },
     "CONTEXT_MENU": {
       "CHANGE_PROJECT_SETTINGS": "Thay đổi cài đặt dự án",
@@ -53,7 +53,7 @@
   },
   "CONFIRM": {
     "DELETE_SECTION": "Bạn có chắc muốn xóa mục này? Các công việc trong đó sẽ được chuyển vào danh sách công việc.",
-    "RELOAD_AFTER_IDB_ERROR": "Lỗi cơ sở dữ liệu - Ứng dụng sẽ khởi động lại\n\nSuper Productivity không thể lưu dữ liệu! Thường do:\n• Không đủ dung lượng đĩa (phổ biến nhất)\n• Cập nhật ứng dụng trong nền\n• Người dùng Linux Snap: chạy 'snap set core experimental.refresh-app-awareness=true'\n\nCác thay đổi gần đây có thể chưa được lưu. Vui lòng giải phóng dung lượng nếu cần. Ứng dụng sẽ khởi động lại sau khi bạn đóng hộp thoại này.",
+    "RELOAD_AFTER_IDB_ERROR": "Lỗi cơ sở dữ liệu - Ứng dụng sẽ khởi động lại\n\nLuc không thể lưu dữ liệu! Thường do:\n• Không đủ dung lượng đĩa (phổ biến nhất)\n• Cập nhật ứng dụng trong nền\n• Người dùng Linux Snap: chạy 'snap set core experimental.refresh-app-awareness=true'\n\nCác thay đổi gần đây có thể chưa được lưu. Vui lòng giải phóng dung lượng nếu cần. Ứng dụng sẽ khởi động lại sau khi bạn đóng hộp thoại này.",
     "RESTORE_FILE_BACKUP": "Có vẻ như KHÔNG CÓ DỮ LIỆU, nhưng có bản sao lưu tại \"{{dir}}\". Bạn có muốn khôi phục bản sao lưu mới nhất từ {{from}} không?",
     "RESTORE_FILE_BACKUP_ANDROID": "Có vẻ như KHÔNG CÓ DỮ LIỆU, nhưng có bản sao lưu. Bạn có muốn tải không?",
     "RESTORE_FILE_BACKUP_MOBILE": "Không tìm thấy dữ liệu trên thiết bị này, nhưng có bản sao lưu để khôi phục (công việc: {{tasks}}, dự án: {{projects}}). Khôi phục bản sao lưu này?",
@@ -91,7 +91,7 @@
   },
   "DONATE_PAGE": {
     "BUTTON_TEXT": "Quyên góp qua GitHub Sponsors",
-    "INTRO_1": "Super Productivity được tài trợ hoàn toàn bởi cộng đồng. Không có theo dõi, không có quảng cáo, không thu thập dữ liệu — công việc của bạn ở lại trên thiết bị của bạn.",
+    "INTRO_1": "Luc được tài trợ hoàn toàn bởi cộng đồng. Không có theo dõi, không có quảng cáo, không thu thập dữ liệu — công việc của bạn ở lại trên thiết bị của bạn.",
     "INTRO_2": "Nếu bạn đánh giá cao cách tiếp cận này và muốn dự án phát triển bền vững, một khoản đóng góp tự nguyện rất được trân trọng."
   },
   "EXAMPLE_TASKS": {
@@ -104,7 +104,7 @@
     "IOS_SHARE": {
       "SAVE": "Lưu",
       "DESTINATION": "Hộp thư đến",
-      "NEXT_OPEN": "Sẽ được thêm khi bạn mở Super Productivity lần tới",
+      "NEXT_OPEN": "Sẽ được thêm khi bạn mở Luc lần tới",
       "SAVE_ERROR": "Không thể lưu. Vui lòng thử lại.",
       "IMPORT_ERROR": "Không thể nhập nội dung được chia sẻ. Nội dung vẫn được giữ trên thiết bị này; hãy mở lại ứng dụng để thử lại.",
       "INVALID": "Hãy chia sẻ một liên kết hoặc văn bản (tối đa 100.000 ký tự)."
@@ -268,9 +268,9 @@
         "POLL_INTERVAL_MINUTES": "Khoảng thời gian kiểm tra (phút)",
         "TWO_WAY_SYNC_BOTH": "Cả hai (hai chiều)",
         "TWO_WAY_SYNC_CREATE_ON_SERVER": "Tạo một công việc CalDAV cho mỗi công việc mới trong dự án mặc định",
-        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Cần có \"Dự án Super Productivity mặc định\" (Cấu hình nâng cao). Chỉ áp dụng cho công việc cấp cao nhất bạn thêm vào đó; công việc con, công việc lặp lại và công việc được thêm từ sự cố vẫn ở cục bộ. Nếu đã đặt bộ lọc danh mục, công việc CalDAV mới sẽ nhận danh mục đó.",
+        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Cần có \"Dự án Luc mặc định\" (Cấu hình nâng cao). Chỉ áp dụng cho công việc cấp cao nhất bạn thêm vào đó; công việc con, công việc lặp lại và công việc được thêm từ sự cố vẫn ở cục bộ. Nếu đã đặt bộ lọc danh mục, công việc CalDAV mới sẽ nhận danh mục đó.",
         "TWO_WAY_SYNC_DELETE_ON_SERVER": "Xóa công việc CalDAV khi công việc liên kết bị xóa",
-        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Chỉ áp dụng cho công việc bị xóa trong Super Productivity. Một công việc đơn lẻ sẽ bị xóa trên máy chủ khi hết thời gian hoàn tác; nhiều công việc được chọn sẽ bị xóa ngay sau khi bạn xác nhận.",
+        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Chỉ áp dụng cho công việc bị xóa trong Luc. Một công việc đơn lẻ sẽ bị xóa trên máy chủ khi hết thời gian hoàn tác; nhiều công việc được chọn sẽ bị xóa ngay sau khi bạn xác nhận.",
         "TWO_WAY_SYNC_NOTES": "Hướng đồng bộ ghi chú / mô tả",
         "TWO_WAY_SYNC_OFF": "Tắt",
         "TWO_WAY_SYNC_PULL_ONLY": "Chỉ kéo (đọc từ CalDAV)",
@@ -280,7 +280,7 @@
         "TWO_WAY_SYNC_TITLE": "Hướng đồng bộ tiêu đề"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Tại đây bạn có thể cấu hình Super Productivity để liệt kê các công việc CalDAV chưa hoàn thành cho một dự án cụ thể trong bảng tạo công việc ở chế độ xem lên kế hoạch hàng ngày. Chúng sẽ được liệt kê làm gợi ý và cung cấp liên kết đến công việc cũng như thêm thông tin về nó.</p><p>Ngoài ra, bạn có thể tự động thêm và đồng bộ tất cả công việc chưa hoàn thành vào tồn đọng công việc của bạn.</p><p>Để hoạt động với Nextcloud trong ứng dụng web, bạn có thể cần cho phép \"https://app.super-productivity.com\" trong ứng dụng Nextcloud <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>.</p>"
+        "HELP": "<p>Tại đây bạn có thể cấu hình Luc để liệt kê các công việc CalDAV chưa hoàn thành cho một dự án cụ thể trong bảng tạo công việc ở chế độ xem lên kế hoạch hàng ngày. Chúng sẽ được liệt kê làm gợi ý và cung cấp liên kết đến công việc cũng như thêm thông tin về nó.</p><p>Ngoài ra, bạn có thể tự động thêm và đồng bộ tất cả công việc chưa hoàn thành vào tồn đọng công việc của bạn.</p><p>Để hoạt động với Nextcloud trong ứng dụng web, bạn có thể cần cho phép \"https://app.super-productivity.com\" trong ứng dụng Nextcloud <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>.</p>"
       },
       "ISSUE_CONTENT": {
         "DESCRIPTION": "Mô tả",
@@ -478,7 +478,7 @@
         "TOKEN": "Token truy cập"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Tại đây bạn có thể cấu hình Super Productivity để liệt kê các sự cố Gitea mở cho một kho lưu trữ cụ thể trong bảng tạo công việc ở chế độ xem lên kế hoạch hàng ngày. Chúng sẽ được liệt kê làm gợi ý và cung cấp liên kết đến sự cố cũng như thêm thông tin về nó.</p><p>Ngoài ra, bạn có thể tự động thêm và nhập tất cả sự cố mở.</p><p>Để vượt qua giới hạn sử dụng và truy cập, bạn có thể cung cấp token truy cập."
+        "HELP": "<p>Tại đây bạn có thể cấu hình Luc để liệt kê các sự cố Gitea mở cho một kho lưu trữ cụ thể trong bảng tạo công việc ở chế độ xem lên kế hoạch hàng ngày. Chúng sẽ được liệt kê làm gợi ý và cung cấp liên kết đến sự cố cũng như thêm thông tin về nó.</p><p>Ngoài ra, bạn có thể tự động thêm và nhập tất cả sự cố mở.</p><p>Để vượt qua giới hạn sử dụng và truy cập, bạn có thể cung cấp token truy cập."
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Người được giao",
@@ -492,14 +492,14 @@
       }
     },
     "ISSUE": {
-      "CROSS_ORIGIN_BROWSER_WARNING": "Tích hợp này có thể sẽ không hoạt động trong trình duyệt web của bạn. Vui lòng tải xuống phiên bản máy tính hoặc Android của Super Productivity!",
+      "CROSS_ORIGIN_BROWSER_WARNING": "Tích hợp này có thể sẽ không hoạt động trong trình duyệt web của bạn. Vui lòng tải xuống phiên bản máy tính hoặc Android của Luc!",
       "DEFAULT": {
         "ISSUE_STR": "sự cố",
         "ISSUES_STR": "sự cố"
       },
       "DEFAULT_NOTE_LABEL": "Ghi chú mặc định cho công việc được nhập",
       "DEFAULT_PROJECT_DESCRIPTION": "Dự án được gán cho công việc tạo từ sự cố.",
-      "DEFAULT_PROJECT_LABEL": "Dự án Super Productivity mặc định",
+      "DEFAULT_PROJECT_LABEL": "Dự án Luc mặc định",
       "DEFAULT_TAGS_LABEL": "Nhãn mặc định cho công việc được nhập",
       "FORM": {
         "AUTO_ADD_TO_BACKLOG": "Tự động nhập vào dự án mặc định (yêu cầu dự án mặc định)",
@@ -629,7 +629,7 @@
     },
     "JIRA": {
       "BANNER": {
-        "BLOCK_ACCESS_MSG": "Jira: Để tránh bị khóa API, Super Productivity đã chặn truy cập. Bạn có thể nên kiểm tra cài đặt Jira của mình!",
+        "BLOCK_ACCESS_MSG": "Jira: Để tránh bị khóa API, Luc đã chặn truy cập. Bạn có thể nên kiểm tra cài đặt Jira của mình!",
         "BLOCK_ACCESS_UNBLOCK": "Mở chặn"
       },
       "CFG_CMP": {
@@ -678,7 +678,7 @@
         "TITLE": "Jira: Gửi nhật ký làm việc"
       },
       "FORM_ADV": {
-        "AUTO_ADD_BACKLOG_JQL_QUERY": "JQL dùng để tự động nhập sự cố vào Super Productivity",
+        "AUTO_ADD_BACKLOG_JQL_QUERY": "JQL dùng để tự động nhập sự cố vào Luc",
         "IS_ADD_WORKLOG_ON_SUB_TASK_DONE": "Mở hộp thoại gửi nhật ký làm việc lên Jira khi công việc con hoàn thành",
         "IS_CHECK_TO_RE_ASSIGN_TICKET_ON_TASK_START": "Kiểm tra xem sự cố đang làm có được giao cho người dùng hiện tại không",
         "IS_WORKLOG_ENABLED": "Mở hộp thoại gửi nhật ký làm việc lên Jira khi công việc hoàn thành",
@@ -723,7 +723,7 @@
       },
       "S": {
         "ADDED_WORKLOG_FOR": "Jira: Đã thêm nhật ký làm việc cho {{issueKey}}",
-        "EXTENSION_NOT_LOADED": "Extension Super Productivity chưa được tải. Tải lại trang có thể giúp ích",
+        "EXTENSION_NOT_LOADED": "Extension Luc chưa được tải. Tải lại trang có thể giúp ích",
         "INSUFFICIENT_SETTINGS": "Cài đặt không đủ cho Jira",
         "INVALID_RESPONSE": "Jira: Phản hồi chứa dữ liệu không hợp lệ",
         "NO_AUTO_IMPORT_JQL": "Jira: Chưa định nghĩa truy vấn tìm kiếm để tự động nhập",
@@ -765,7 +765,7 @@
         "FOCUS_SESSION_TRENDS": "Xu hướng tập trung",
         "GLOBAL_METRICS": "Chỉ số toàn cục",
         "HEATMAP_SHARE_FAILED": "Chia sẻ bản đồ nhiệt thất bại",
-        "HEATMAP_SHARE_TAGLINE": "{{title}} – Với ứng dụng Super Productivity",
+        "HEATMAP_SHARE_TAGLINE": "{{title}} – Với ứng dụng Luc",
         "HEATMAP_SHARED_TO_DEVICE": "Đã lưu bản đồ nhiệt vào bộ nhớ thiết bị",
         "HEATMAP_SHARED_TO_PATH": "Đã lưu bản đồ nhiệt vào {{path}}",
         "NO_ADDITIONAL_DATA_YET": "Chưa có dữ liệu. Dùng biểu mẫu Đánh giá trong tổng kết ngày.",
@@ -915,7 +915,7 @@
         "TOKEN": "Token truy cập"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Cấu hình Super Productivity để liệt kê gói công việc OpenProject. Có thể cần cấu hình CORS.</p>"
+        "HELP": "<p>Cấu hình Luc để liệt kê gói công việc OpenProject. Có thể cần cấu hình CORS.</p>"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Người được giao",
@@ -1384,7 +1384,7 @@
         "WAITING_TITLE": "Hoàn tất đăng nhập trong trình duyệt"
       },
       "D_SYNC_FINISHED": {
-        "ADD_DEVICE": "Để thêm thiết bị khác, hãy mở Super Productivity trên thiết bị đó, chọn Đồng bộ, rồi Đăng nhập và nhập mật khẩu mã hóa của bạn.",
+        "ADD_DEVICE": "Để thêm thiết bị khác, hãy mở Luc trên thiết bị đó, chọn Đồng bộ, rồi Đăng nhập và nhập mật khẩu mã hóa của bạn.",
         "BACK": "Quay lại công việc của tôi",
         "TASK_COUNT": "Công việc trên thiết bị này: {{count}}",
         "TEXT": "Thiết bị này đã được đồng bộ. Các thay đổi mới sẽ tự động đồng bộ.",
@@ -1562,7 +1562,7 @@
           "CAPTURE_CONNECTIONS": "Trợ lý đã kết nối",
           "CAPTURE_A_COPY_CODE": "Sao chép mã kết nối",
           "CAPTURE_INFO": "Cho phép trợ lý AI thêm công việc vào Hộp thư đến của bạn. Chúng không thể đọc công việc hay dữ liệu đồng bộ của bạn.",
-          "CAPTURE_SHARE_INFO": "Trên Android, nội dung chia sẻ tới Super Productivity cũng được gửi theo cách này, được mã hóa trên điện thoại, nên các thiết bị khác của bạn nhận được mà không cần mở ứng dụng trên điện thoại.",
+          "CAPTURE_SHARE_INFO": "Trên Android, nội dung chia sẻ tới Luc cũng được gửi theo cách này, được mã hóa trên điện thoại, nên các thiết bị khác của bạn nhận được mà không cần mở ứng dụng trên điện thoại.",
           "CAPTURE_L_CLIENT_NAME": "Tên trợ lý",
           "CAPTURE_L_MCP_URL": "URL máy chủ cho trợ lý (MCP)",
           "CAPTURE_L_SETUP": "Claude Code: chạy lệnh này trong terminal",
@@ -2591,11 +2591,11 @@
     "IMPORT_FROM_TICKTICK": "Nhập từ TickTick",
     "IMPORT_FROM_TODOIST": "Nhập từ Todoist",
     "IMPORT_FROM_URL": "Nhập từ URL",
-    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Vui lòng nhập URL đầy đủ của tệp JSON sao lưu Super Productivity để nhập.",
+    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Vui lòng nhập URL đầy đủ của tệp JSON sao lưu Luc để nhập.",
     "IMPORT_FROM_URL_DIALOG_TITLE": "Nhập từ URL",
     "OPEN_IMPORT_FROM_URL_DIALOG": "Nhập từ URL",
     "PRIVACY_EXPORT": "Xuất dữ liệu (ẩn danh)",
-    "PRIVACY_EXPORT_DESCRIPTION": "Xuất dữ liệu ẩn danh (để gửi đến contact@super-productivity.com để gỡ lỗi)",
+    "PRIVACY_EXPORT_DESCRIPTION": "Xuất dữ liệu ẩn danh (để gửi đến  để gỡ lỗi)",
     "S_BACKUP_DOWNLOADED": "Đã tải sao lưu xuống thư mục tài liệu Android",
     "S_ERR_IMPORT_FAILED": "Nhập dữ liệu thất bại",
     "S_ERR_IMPORT_UNREPAIRABLE": "Nhập thất bại: bản sao lưu này chứa dữ liệu không thể sửa chữa. Vui lòng thử một bản sao lưu cũ hơn, đồng thời xuất nhật ký và báo cáo sự cố.",
@@ -2728,7 +2728,7 @@
     },
     "CALENDARS": {
       "AUTO_IMPORT_FOR_CURRENT_DAY": "Tự động nhập sự kiện làm công việc cho ngày hiện tại",
-      "BROWSER_WARNING": "Do hạn chế cross-origin, <b>tính năng này có thể sẽ KHÔNG hoạt động với phiên bản trình duyệt web của Super Productivity.<br />Vui lòng <a href=\"https://super-productivity.com/download/\">tải xuống phiên bản máy tính</a> để sử dụng tính năng này!</b>",
+      "BROWSER_WARNING": "Do hạn chế cross-origin, <b>tính năng này có thể sẽ KHÔNG hoạt động với phiên bản trình duyệt web của Luc.<br />Vui lòng tải xuống phiên bản máy tính để sử dụng tính năng này!</b>",
       "CAL_COLOR": "Màu lịch",
       "CAL_PATH": "URL của nguồn iCal",
       "CHECK_UPDATES": "Kiểm tra cập nhật từ xa mỗi X",
@@ -2738,7 +2738,7 @@
       "FILTER_INCLUDE_REGEX": "Bao gồm sự kiện khớp regex (tùy chọn)",
       "FILTER_INCLUDE_REGEX_DESCRIPTION": "Chỉ các sự kiện có tiêu đề khớp với biểu thức chính quy này mới được hiển thị. Để trống để bao gồm tất cả sự kiện. Ví dụ: họp|họp hàng ngày",
       "INVALID_REGEX": "Biểu thức chính quy không hợp lệ",
-      "HELP": "Bạn có thể tích hợp lịch để được nhắc nhở và thêm chúng làm công việc trong Super Productivity. Tích hợp hoạt động bằng định dạng iCal. Để hoạt động, lịch của bạn cần có thể truy cập qua internet hoặc hệ thống tệp.",
+      "HELP": "Bạn có thể tích hợp lịch để được nhắc nhở và thêm chúng làm công việc trong Luc. Tích hợp hoạt động bằng định dạng iCal. Để hoạt động, lịch của bạn cần có thể truy cập qua internet hoặc hệ thống tệp.",
       "REFERENCE_CALENDAR": "Lịch tham khảo (chỉ hiển thị, không tạo công việc)",
       "SHOW_BANNER_THRESHOLD": "Hiển thị thông báo X trước sự kiện (để trống để tắt)"
     },
@@ -2826,7 +2826,7 @@
       "EXPAND_SUB_TASKS": "Mở rộng công việc con",
       "GLOBAL_ADD_NOTE": "Thêm ghi chú mới",
       "GLOBAL_ADD_TASK": "Thêm công việc mới",
-      "GLOBAL_SHOW_HIDE": "Hiện/ẩn Super Productivity",
+      "GLOBAL_SHOW_HIDE": "Hiện/ẩn Luc",
       "GLOBAL_TOGGLE_TASK_START": "Bắt đầu/dừng theo dõi thời gian cho công việc đang hoạt động cuối",
       "GLOBAL_TOGGLE_TASK_WIDGET": "Hiển thị/ẩn tiện ích công việc",
       "GO_TO_DAILY_AGENDA": "Đến lịch trình hàng ngày",
@@ -2959,7 +2959,7 @@
       "IS_LOCAL_REST_API_ENABLED_HINT": "Cho phép tập lệnh cục bộ điều khiển ứng dụng đang chạy qua http://127.0.0.1:3876. Mọi ứng dụng chạy trên máy tính này sẽ có thể đọc và sửa đổi công việc của bạn.",
       "LOCAL_REST_API_TOKEN": "Token truy cập",
       "LOCAL_REST_API_TOKEN_REGENERATE": "Tạo lại token truy cập",
-      "LOCAL_REST_API_TOKEN_ERROR": "Không lưu được token truy cập, nên API không chạy. Hãy kiểm tra xem Super Productivity có ghi được vào thư mục dữ liệu của nó không, rồi dùng Tạo lại để thử lại.",
+      "LOCAL_REST_API_TOKEN_ERROR": "Không lưu được token truy cập, nên API không chạy. Hãy kiểm tra xem Luc có ghi được vào thư mục dữ liệu của nó không, rồi dùng Tạo lại để thử lại.",
       "LOCAL_REST_API_TOKEN_REGENERATE_ERROR": "Không lưu được token truy cập mới. Token trước đó vẫn còn hiệu lực.",
       "LOCAL_REST_API_TOGGLE_ERROR": "Không thể lưu cài đặt REST API cục bộ.",
       "LOCAL_REST_API_STATUS_LISTENING": "Đang chạy tại {{url}}",
@@ -3018,7 +3018,7 @@
       "DEFAULT_TASK_REMIND_OPTION": "Tùy chọn nhắc nhở mặc định khi tạo công việc",
       "DISABLE_REMINDERS": "Tắt tất cả nhắc nhở",
       "DUE_DATE_NOTIFICATION_HOUR": "Giờ hiển thị thông báo hạn chót (0-23)",
-      "HELP": "<p><strong>Quan trọng:</strong> Nhắc nhở sử dụng <strong>thông báo cục bộ</strong>, không phải thông báo đẩy. Điều này có nghĩa là ứng dụng cần được mở ít nhất một lần trên thiết bị của bạn để nhắc nhở được lên lịch. Nhắc nhở đặt trên thiết bị khác sẽ chỉ xuất hiện sau khi ứng dụng đồng bộ trên thiết bị đích.</p><p>Trên <strong>iOS</strong>, hãy đảm bảo thông báo được bật cho Super Productivity trong cài đặt thiết bị của bạn tại 'Cài đặt' > 'Thông báo'.</p>",
+      "HELP": "<p><strong>Quan trọng:</strong> Nhắc nhở sử dụng <strong>thông báo cục bộ</strong>, không phải thông báo đẩy. Điều này có nghĩa là ứng dụng cần được mở ít nhất một lần trên thiết bị của bạn để nhắc nhở được lên lịch. Nhắc nhở đặt trên thiết bị khác sẽ chỉ xuất hiện sau khi ứng dụng đồng bộ trên thiết bị đích.</p><p>Trên <strong>iOS</strong>, hãy đảm bảo thông báo được bật cho Luc trong cài đặt thiết bị của bạn tại 'Cài đặt' > 'Thông báo'.</p>",
       "IS_COUNTDOWN_BANNER_ENABLED": "Hiển thị biểu ngữ đếm ngược trước khi nhắc nhở đến hạn",
       "IS_FOCUS_WINDOW": "Tập trung cửa sổ ứng dụng khi nhắc nhở được kích hoạt",
       "NOTIFY_ON_DUE_DATE": "Hiển thị thông báo cho công việc đến hạn hôm nay",
@@ -3250,8 +3250,8 @@
     "ARCHIVED_PROJECTS": "Dự án đã lưu trữ"
   },
   "MIGRATE": {
-    "C_DOWNLOAD_BACKUP": "Bạn có muốn tải xuống bản sao lưu dữ liệu cũ (có thể dùng với phiên bản cũ của Super Productivity)?",
-    "C_IMPORT_PRE_V13_DATA": "Đã tìm thấy dữ liệu từ Super Productivity 12 trở về trước trên thiết bị này ({{tasks}} công việc, {{projects}} dự án), nhưng phiên bản này chưa chuyển dữ liệu đó sang. Nhập ngay bây giờ? Một bản sao sẽ được cung cấp để tải xuống trước.\n\nNếu bạn hủy, dữ liệu cũ vẫn được giữ nguyên trên thiết bị này, nhưng bạn sẽ không được hỏi lại.",
+    "C_DOWNLOAD_BACKUP": "Bạn có muốn tải xuống bản sao lưu dữ liệu cũ (có thể dùng với phiên bản cũ của Luc)?",
+    "C_IMPORT_PRE_V13_DATA": "Đã tìm thấy dữ liệu từ Luc 12 trở về trước trên thiết bị này ({{tasks}} công việc, {{projects}} dự án), nhưng phiên bản này chưa chuyển dữ liệu đó sang. Nhập ngay bây giờ? Một bản sao sẽ được cung cấp để tải xuống trước.\n\nNếu bạn hủy, dữ liệu cũ vẫn được giữ nguyên trên thiết bị này, nhưng bạn sẽ không được hỏi lại.",
     "DETECTED_LEGACY": "Đã phát hiện dữ liệu cũ. Chúng tôi sẽ di chuyển nó cho bạn!",
     "DIALOG_MESSAGE": "Chúng tôi đang cập nhật cách lưu trữ dữ liệu để cải thiện độ tin cậy đồng bộ. Một bản sao lưu sẽ được tải xuống tự động.",
     "DIALOG_TITLE": "Đang di chuyển dữ liệu",
@@ -3300,7 +3300,7 @@
     },
     "WANT_MORE": {
       "DONE": "Xong",
-      "INTRO": "Super Productivity khởi đầu nhẹ nhàng. Còn nhiều hơn thế khi bạn cần:",
+      "INTRO": "Luc khởi đầu nhẹ nhàng. Còn nhiều hơn thế khi bạn cần:",
       "OPEN_SETTINGS": "Mở cài đặt ›",
       "SYNC": "Dữ liệu của bạn nằm trên thiết bị này. Đồng bộ và sao lưu nằm trong cài đặt.",
       "TITLE": "Muốn nhiều hơn?"
@@ -3385,7 +3385,7 @@
       "OTHER_ACCOUNT": "Tài khoản đó không phải là thành viên của Space của dự án này. Hãy kết nối bằng tài khoản bạn đã chia sẻ cùng.",
       "RATE_LIMITED": "Quá nhiều lần thử. Vui lòng đợi {{minutes}} phút rồi thử lại.",
       "REPLACE": "Thay khóa",
-      "REPLACE_WARNING": "Thay khóa sẽ ngắt kết nối khóa cũ. Super Productivity trên các thiết bị khác của bạn sẽ nhận khóa mới khi đồng bộ (nếu không đồng bộ, chúng sẽ yêu cầu bạn kết nối lại); mọi ứng dụng khác đang dùng khóa cũ đều cần khóa mới.",
+      "REPLACE_WARNING": "Thay khóa sẽ ngắt kết nối khóa cũ. Luc trên các thiết bị khác của bạn sẽ nhận khóa mới khi đồng bộ (nếu không đồng bộ, chúng sẽ yêu cầu bạn kết nối lại); mọi ứng dụng khác đang dùng khóa cũ đều cần khóa mới.",
       "RESEND": "Gửi lại mã",
       "RESEND_IN": "Gửi lại sau {{seconds}} giây",
       "RETRY": "Thử lại",
@@ -3443,7 +3443,7 @@
     "SHARE_SUCCESS": "Đã chia sẻ dự án trên Plainspace. Các công việc được giao cho bạn sẽ tự động được nhập.",
     "SPACE_PICKER": {
       "CREATE_NEW": "Tạo không gian mới",
-      "DATA_NOTICE": "Tiêu đề, trạng thái hoàn thành và thời gian đã lên lịch của các công việc được chia sẻ được lưu trên {{host}}. Ghi chú, công việc con và thời gian đã theo dõi vẫn ở trong Super Productivity.",
+      "DATA_NOTICE": "Tiêu đề, trạng thái hoàn thành và thời gian đã lên lịch của các công việc được chia sẻ được lưu trên {{host}}. Ghi chú, công việc con và thời gian đã theo dõi vẫn ở trong Luc.",
       "DISCONNECT": "Ngắt kết nối tài khoản",
       "DISCONNECT_HINT": "Ngắt kết nối sẽ xóa tài khoản đã lưu khỏi thiết bị này. Các tích hợp dự án hiện có vẫn tiếp tục đồng bộ. Để dừng chúng, hãy mở từng tích hợp Plainspace liên quan trong bảng nhà cung cấp nhiệm vụ và chọn biểu tượng bánh răng → Xóa.",
       "ERROR": "Không thể kết nối với Plainspace. Hãy kiểm tra kết nối và đảm bảo token vẫn còn hợp lệ, rồi thử lại.",
@@ -3593,11 +3593,11 @@
     "VALIDATION_FAILED": "Xác thực thất bại: {{errors}}",
     "NODE_EXECUTION_BRIDGE_UNAVAILABLE": "Không thể kết nối với cầu nối thực thi Node.js. Vui lòng thử tắt rồi bật lại plugin.",
     "PLUGIN_LOAD_FAILED": "Không thể tải plugin \"{{pluginName}}\": {{error}}",
-    "INTRO": "Plugin chạy bên trong ứng dụng mà không có sandbox. Các plugin tích hợp sẵn được đội ngũ Super Productivity duy trì; các plugin bạn tải lên không được kiểm duyệt và có thể truy cập toàn bộ dữ liệu của bạn, vì vậy chỉ cài đặt những plugin bạn tin tưởng.",
+    "INTRO": "Plugin chạy bên trong ứng dụng mà không có sandbox. Các plugin tích hợp sẵn được đội ngũ Luc duy trì; các plugin bạn tải lên không được kiểm duyệt và có thể truy cập toàn bộ dữ liệu của bạn, vì vậy chỉ cài đặt những plugin bạn tin tưởng.",
     "THIRD_PARTY": "Bên thứ ba",
     "DETAILS": "Chi tiết",
     "COMMUNITY_PLUGINS": "Plugin cộng đồng",
-    "COMMUNITY_WARNING": "Plugin cộng đồng không được đội ngũ Super Productivity kiểm duyệt. Bạn tự chịu rủi ro khi cài đặt.",
+    "COMMUNITY_WARNING": "Plugin cộng đồng không được đội ngũ Luc kiểm duyệt. Bạn tự chịu rủi ro khi cài đặt.",
     "COMMUNITY_GET_LISTED": "Đưa plugin của bạn lên đây",
     "COMMUNITY_INSTALL": "Cài đặt v{{version}}",
     "COMMUNITY_UPDATE": "Cập nhật lên v{{version}}",
@@ -3620,7 +3620,7 @@
       "TITLE_CHANGED": "Dữ liệu plugin này gửi ra khỏi thiết bị của bạn (đã thay đổi trong phiên bản này)",
       "NONE": "Không gửi dữ liệu nào ra khỏi thiết bị của bạn.",
       "NOT_DECLARED": "Plugin này không cho biết nó gửi dữ liệu gì.",
-      "DECLARED_BY_AUTHOR": "Do tác giả plugin khai báo; Super Productivity không thể kiểm tra.",
+      "DECLARED_BY_AUTHOR": "Do tác giả plugin khai báo; Luc không thể kiểm tra.",
       "USER_SERVER": "{{recipient}} (máy chủ bạn nhập, theo điều khoản của bên vận hành)",
       "ONLY_IF_TURNED_ON": "Chỉ khi bạn bật: {{data}}",
       "PRIVACY_POLICY": "Chính sách quyền riêng tư",

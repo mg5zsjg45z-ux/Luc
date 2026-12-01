@@ -6,19 +6,15 @@ export const isSyncSetUp = (sync: SyncConfig | undefined): boolean =>
   !!sync?.isEnabled && !!sync.syncProvider;
 
 /**
- * Opens the sign-in dialog while sync is off (first setup), else the sync
- * settings. The sign-in dialog leads to the settings for other providers.
+ * Opens the sync settings.
  */
 export const openSyncSettingsDialog = async (
   matDialog: MatDialog,
-  sync: SyncConfig | undefined,
+  _sync: SyncConfig | undefined,
 ): Promise<MatDialogRef<unknown>> => {
-  if (isSyncSetUp(sync)) {
-    const { DialogSyncCfgComponent } =
-      await import('./dialog-sync-cfg/dialog-sync-cfg.component');
-    return matDialog.open(DialogSyncCfgComponent);
-  }
-  const { DialogSyncSetupComponent } =
-    await import('./dialog-sync-setup/dialog-sync-setup.component');
-  return matDialog.open(DialogSyncSetupComponent);
+  // Luc: the sign-in dialog only offers SuperSync (the upstream author's
+  // server), which Luc hides, so the sync settings always open directly.
+  const { DialogSyncCfgComponent } =
+    await import('./dialog-sync-cfg/dialog-sync-cfg.component');
+  return matDialog.open(DialogSyncCfgComponent);
 };

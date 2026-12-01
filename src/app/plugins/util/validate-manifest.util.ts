@@ -53,7 +53,7 @@ export const validatePluginManifest = (
     compareVersions(manifest.minSupVersion, appVersion) === 1
   ) {
     errors.push(
-      `Plugin requires Super Productivity ${manifest.minSupVersion} or newer (current: ${appVersion}). Please update Super Productivity.`,
+      `Plugin requires app version ${manifest.minSupVersion} or newer (current: ${appVersion}). Please update Luc.`,
     );
   }
 

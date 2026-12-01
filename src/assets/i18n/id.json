@@ -3,7 +3,7 @@
     "B_INSTALL": {
       "IGNORE": "Abaikan",
       "INSTALL": "Pasang",
-      "MSG": "Apa kamu ingin memasang Super Productivity sebagai sebuah PWA?"
+      "MSG": "Apa kamu ingin memasang Luc sebagai sebuah PWA?"
     },
     "B_OFFLINE": "Jaringanmu terputus dari internet. Sinkronasi dan meminta masalah penyedia data mungkin tidak akan bekerja.",
     "B_SUPER_SYNC_ENCRYPTION": {
@@ -19,12 +19,12 @@
     },
     "B_SYNC_SAFETY": {
       "DISMISS": "Nanti saja",
-      "MSG": "Kamu sudah menggunakan Super Productivity beberapa waktu. Siapkan sinkronisasi untuk mencadangkan datamu dan menjaganya tetap aman di semua perangkat.",
+      "MSG": "Kamu sudah menggunakan Luc beberapa waktu. Siapkan sinkronisasi untuk mencadangkan datamu dan menjaganya tetap aman di semua perangkat.",
       "SETUP": "Siapkan sinkronisasi"
     },
     "B_UPDATE_AVAILABLE": {
       "DOWNLOAD": "Unduh",
-      "MSG": "Versi baru Super Productivity tersedia ({{version}})."
+      "MSG": "Versi baru Luc tersedia ({{version}})."
     },
     "CONTEXT_MENU": {
       "CHANGE_PROJECT_SETTINGS": "Ubah pengaturan proyek",
@@ -91,7 +91,7 @@
   },
   "DONATE_PAGE": {
     "BUTTON_TEXT": "Donasi melalui GitHub Sponsors",
-    "INTRO_1": "Super Productivity sepenuhnya didanai oleh komunitas. Tidak ada pelacakan, iklan, atau pengumpulan data — tugas Anda tetap di perangkat Anda.",
+    "INTRO_1": "Luc sepenuhnya didanai oleh komunitas. Tidak ada pelacakan, iklan, atau pengumpulan data — tugas Anda tetap di perangkat Anda.",
     "INTRO_2": "Jika Anda menghargai pendekatan ini dan ingin menjaga proyek tetap sehat dan berkembang, donasi sukarela sangat dihargai."
   },
   "EXAMPLE_TASKS": {
@@ -104,7 +104,7 @@
     "IOS_SHARE": {
       "SAVE": "Simpan",
       "DESTINATION": "Kotak masuk",
-      "NEXT_OPEN": "Ditambahkan saat Anda membuka Super Productivity berikutnya",
+      "NEXT_OPEN": "Ditambahkan saat Anda membuka Luc berikutnya",
       "SAVE_ERROR": "Tidak dapat menyimpan. Silakan coba lagi.",
       "IMPORT_ERROR": "Tidak dapat mengimpor konten yang dibagikan. Konten tetap disimpan di perangkat ini; buka ulang aplikasi untuk mencoba lagi.",
       "INVALID": "Bagikan tautan atau teks (hingga 100.000 karakter)."
@@ -268,9 +268,9 @@
         "POLL_INTERVAL_MINUTES": "Interval polling (menit)",
         "TWO_WAY_SYNC_BOTH": "Keduanya (dua arah)",
         "TWO_WAY_SYNC_CREATE_ON_SERVER": "Buat tugas CalDAV untuk setiap tugas baru di proyek bawaan",
-        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Memerlukan \"Proyek Super Productivity Bawaan\" (Konfigurasi Lanjutan). Hanya tugas tingkat atas yang Anda tambahkan di sana; subtugas, tugas berulang, dan tugas yang ditambahkan dari isu tetap lokal. Jika filter kategori diatur, tugas CalDAV baru mendapatkan kategori tersebut.",
+        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Memerlukan \"Proyek Luc Bawaan\" (Konfigurasi Lanjutan). Hanya tugas tingkat atas yang Anda tambahkan di sana; subtugas, tugas berulang, dan tugas yang ditambahkan dari isu tetap lokal. Jika filter kategori diatur, tugas CalDAV baru mendapatkan kategori tersebut.",
         "TWO_WAY_SYNC_DELETE_ON_SERVER": "Hapus tugas CalDAV saat tugas yang ditautkan dihapus",
-        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Hanya tugas yang dihapus di Super Productivity. Satu tugas dihapus di server setelah masa pembatalannya lewat; beberapa tugas yang dipilih langsung setelah Anda mengonfirmasi.",
+        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Hanya tugas yang dihapus di Luc. Satu tugas dihapus di server setelah masa pembatalannya lewat; beberapa tugas yang dipilih langsung setelah Anda mengonfirmasi.",
         "TWO_WAY_SYNC_NOTES": "Arah sinkronisasi catatan / deskripsi",
         "TWO_WAY_SYNC_OFF": "Mati",
         "TWO_WAY_SYNC_PULL_ONLY": "Hanya tarik (baca dari CalDAV)",
@@ -280,7 +280,7 @@
         "TWO_WAY_SYNC_TITLE": "Arah sinkronisasi judul"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Di sini Anda dapat mengonfigurasi SuperProductivity untuk membuat daftar tugas CalDav yang belum selesai untuk proyek tertentu di panel pembuatan tugas dalam tampilan perencanaan harian. Mereka akan terdaftar sebagai saran dan akan memberikan tautan ke todo serta informasi lebih lanjut tentangnya.</p> <p>Selain itu, Anda dapat secara otomatis menambahkan dan menyinkronkan semua tugas yang belum selesai ke backlog tugas Anda</p><p>Agar berfungsi untuk nextcloud di aplikasi web, Anda mungkin perlu memasukkannya ke daftar putih (whitelist) \"https://app.super-productivity.com\" melalui aplikasi Nextcloud <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>.</p>"
+        "HELP": "<p>Di sini Anda dapat mengonfigurasi Luc untuk membuat daftar tugas CalDav yang belum selesai untuk proyek tertentu di panel pembuatan tugas dalam tampilan perencanaan harian. Mereka akan terdaftar sebagai saran dan akan memberikan tautan ke todo serta informasi lebih lanjut tentangnya.</p> <p>Selain itu, Anda dapat secara otomatis menambahkan dan menyinkronkan semua tugas yang belum selesai ke backlog tugas Anda</p><p>Agar berfungsi untuk nextcloud di aplikasi web, Anda mungkin perlu memasukkannya ke daftar putih (whitelist) \"https://app.super-productivity.com\" melalui aplikasi Nextcloud <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>.</p>"
       },
       "ISSUE_CONTENT": {
         "DESCRIPTION": "Deskripsi",
@@ -359,7 +359,7 @@
       "FEEDBACK_PUBLIC": "Posting di GitHub Discussions",
       "FEEDBACK_PUBLIC_DESC": "Orang lain bisa melihat dan menanggapi",
       "FEEDBACK_TITLE": "Bagaimana Anda ingin membantu?",
-      "TITLE": "Suka Super Productivity?",
+      "TITLE": "Suka Luc?",
       "TXT": "Ini adalah proyek <strong>gratis dan sumber terbuka</strong> yang dibuat oleh para penggemar — tanpa pelacakan, tanpa iklan. Penilaian atau pesan singkat membantu lebih banyak orang menemukannya."
     },
     "DROPBOX": {
@@ -478,7 +478,7 @@
         "TOKEN": "Akses Token"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Di sini Anda dapat mengonfigurasi SuperProductivity untuk membuat daftar open Gitea issues untuk repositori tertentu di panel pembuatan tugas dalam tampilan perencanaan harian. Mereka akan dicantumkan sebagai saran dan akan memberikan tautan ke masalah tersebut serta informasi lebih lanjut tentangnya.</p> <p>Selain itu, Anda dapat secara otomatis menambahkan dan menyinkronkan semua open issues ke backlog tugas Anda.</p><p>Untuk mencapai batas penggunaan dan untuk mengakses, Anda dapat memberikan token akses.</p>"
+        "HELP": "<p>Di sini Anda dapat mengonfigurasi Luc untuk membuat daftar open Gitea issues untuk repositori tertentu di panel pembuatan tugas dalam tampilan perencanaan harian. Mereka akan dicantumkan sebagai saran dan akan memberikan tautan ke masalah tersebut serta informasi lebih lanjut tentangnya.</p> <p>Selain itu, Anda dapat secara otomatis menambahkan dan menyinkronkan semua open issues ke backlog tugas Anda.</p><p>Untuk mencapai batas penggunaan dan untuk mengakses, Anda dapat memberikan token akses.</p>"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Penerima tugas",
@@ -492,7 +492,7 @@
       }
     },
     "ISSUE": {
-      "CROSS_ORIGIN_BROWSER_WARNING": "Integrasi ini kemungkinan tidak akan berfungsi di browser Anda. Silakan unduh Super Productivity versi Desktop atau Android!",
+      "CROSS_ORIGIN_BROWSER_WARNING": "Integrasi ini kemungkinan tidak akan berfungsi di browser Anda. Silakan unduh Luc versi Desktop atau Android!",
       "DEFAULT": {
         "ISSUE_STR": "issue",
         "ISSUES_STR": "issues"
@@ -629,7 +629,7 @@
     },
     "JIRA": {
       "BANNER": {
-        "BLOCK_ACCESS_MSG": "Jira: Untuk mencegah penutupan dari API, akses telah diblokir oleh Super Productivity. Anda mungkin harus memeriksa pengaturan jira Anda!",
+        "BLOCK_ACCESS_MSG": "Jira: Untuk mencegah penutupan dari API, akses telah diblokir oleh Luc. Anda mungkin harus memeriksa pengaturan jira Anda!",
         "BLOCK_ACCESS_UNBLOCK": "Buka blokir"
       },
       "CFG_CMP": {
@@ -765,7 +765,7 @@
         "FOCUS_SESSION_TRENDS": "Sesi fokus dari waktu ke waktu",
         "GLOBAL_METRICS": "Metrik Global",
         "HEATMAP_SHARE_FAILED": "Gagal membagikan heatmap",
-        "HEATMAP_SHARE_TAGLINE": "{{title}} – Dengan Aplikasi Super Productivity",
+        "HEATMAP_SHARE_TAGLINE": "{{title}} – Dengan Aplikasi Luc",
         "HEATMAP_SHARED_TO_DEVICE": "Heatmap disimpan ke penyimpanan perangkat",
         "HEATMAP_SHARED_TO_PATH": "Heatmap disimpan ke {{path}}",
         "NO_ADDITIONAL_DATA_YET": "Belum ada data tambahan yang dikumpulkan. Gunakan formulir di panel \"Evaluation\" ringkasan harian untuk melakukannya.",
@@ -915,7 +915,7 @@
         "TOKEN": "Akses Token"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Di sini Anda dapat mengonfigurasi SuperProductivity untuk membuat daftar work packages OpenProject yang terbuka. Harap Perhatikan bahwa agar ini berfungsi di browser, Anda mungkin perlu mengonfigurasi CORS untuk server OpenProject Anda, untuk mengizinkan akses dari app.super-productivity.com</p>"
+        "HELP": "<p>Di sini Anda dapat mengonfigurasi Luc untuk membuat daftar work packages OpenProject yang terbuka. Harap Perhatikan bahwa agar ini berfungsi di browser, Anda mungkin perlu mengonfigurasi CORS untuk server OpenProject Anda, untuk mengizinkan akses dari app.super-productivity.com</p>"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Penerima tugas",
@@ -1384,7 +1384,7 @@
         "WAITING_TITLE": "Selesaikan proses masuk di browser Anda"
       },
       "D_SYNC_FINISHED": {
-        "ADD_DEVICE": "Untuk menambahkan perangkat lain, buka Super Productivity di sana, pilih Sinkronisasi, lalu Masuk, dan masukkan kata sandi enkripsi Anda.",
+        "ADD_DEVICE": "Untuk menambahkan perangkat lain, buka Luc di sana, pilih Sinkronisasi, lalu Masuk, dan masukkan kata sandi enkripsi Anda.",
         "BACK": "Kembali ke tugas saya",
         "TASK_COUNT": "Tugas di perangkat ini: {{count}}",
         "TEXT": "Perangkat ini sudah tersinkron. Perubahan baru disinkronkan secara otomatis.",
@@ -1562,7 +1562,7 @@
           "CAPTURE_CONNECTIONS": "Asisten yang terhubung",
           "CAPTURE_A_COPY_CODE": "Salin kode koneksi",
           "CAPTURE_INFO": "Memungkinkan asisten AI menambahkan tugas ke Kotak masuk Anda. Asisten tidak dapat membaca tugas atau data sinkronisasi Anda.",
-          "CAPTURE_SHARE_INFO": "Di Android, konten yang dibagikan ke Super Productivity juga dikirim dengan cara ini, terenkripsi di ponsel, sehingga perangkat Anda yang lain menerimanya tanpa perlu membuka aplikasi di ponsel.",
+          "CAPTURE_SHARE_INFO": "Di Android, konten yang dibagikan ke Luc juga dikirim dengan cara ini, terenkripsi di ponsel, sehingga perangkat Anda yang lain menerimanya tanpa perlu membuka aplikasi di ponsel.",
           "CAPTURE_L_CLIENT_NAME": "Nama asisten",
           "CAPTURE_L_MCP_URL": "URL server untuk asisten (MCP)",
           "CAPTURE_L_SETUP": "Claude Code: jalankan ini di terminal",
@@ -1661,9 +1661,9 @@
         },
         "TITLE": "Sinkronisasi",
         "WEB_DAV": {
-          "CORS_INFO": "<strong>Membuatnya berfungsi di browser:</strong> Agar ini berfungsi di browser, Anda perlu memasukkan Super Productivity untuk permintaan CORS ke whitelist untuk instans Nextcloud Anda. Ini dapat memiliki implikasi keamanan negatif! Silahkan <a href='https://github.com/nextcloud/server/issues/3131'>lihat utas ini untuk informasi lebih lanjut</a>. Salah satu pendekatan untuk membuat ini berfungsi di seluler adalah memasukkannya ke whitelist \"https://app.super-productivity.com\" lewat nextcloud app <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>. Gunakan dengan risiko Anda sendiri!</p>",
+          "CORS_INFO": "<strong>Membuatnya berfungsi di browser:</strong> Agar ini berfungsi di browser, Anda perlu memasukkan Luc untuk permintaan CORS ke whitelist untuk instans Nextcloud Anda. Ini dapat memiliki implikasi keamanan negatif! Silahkan <a href='https://github.com/nextcloud/server/issues/3131'>lihat utas ini untuk informasi lebih lanjut</a>. Salah satu pendekatan untuk membuat ini berfungsi di seluler adalah memasukkannya ke whitelist \"https://app.super-productivity.com\" lewat nextcloud app <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>. Gunakan dengan risiko Anda sendiri!</p>",
           "D_SYNC_FOLDER_PATH": "Jalur relatif terhadap root server WebDAV tempat file sinkronisasi akan disimpan (misalnya, ' /super-productivity' atau '/'). Ini BUKAN jalur direktori internal server Anda.",
-          "INFO": "Implementasi WebDAV sangat bervariasi sayangnya. Super Productivity dikenal bekerja dengan baik dengan Nextcloud, <strong>tetapi mungkin tidak bekerja dengan penyedia Anda</strong>.",
+          "INFO": "Implementasi WebDAV sangat bervariasi sayangnya. Luc dikenal bekerja dengan baik dengan Nextcloud, <strong>tetapi mungkin tidak bekerja dengan penyedia Anda</strong>.",
           "L_BASE_URL": "URL Dasar",
           "L_PASSWORD": "Kata Sandi",
           "L_SYNC_FOLDER_PATH": "Jalur folder sinkronisasi",
@@ -1707,7 +1707,7 @@
         "ERROR_REMOTE_FILE_EMPTY": "File sinkronisasi jarak jauh kosong. Ini dapat terjadi setelah sinkronisasi terputus. Timpa data jarak jauh dengan data lokal Anda?",
         "ERROR_REMOTE_FILE_LOCKED": "File sinkronisasi jarak jauh dikunci oleh server. Ini mungkin terselesaikan pada percobaan sinkronisasi berikutnya.",
         "ERROR_REMOTE_RESPONSE_NOT_SYNC_DATA": "Server sinkronisasi membalas dengan halaman web alih-alih data sinkronisasimu (misalnya halaman masuk, proksi, atau galat). Data jarak jauhmu kemungkinan besar utuh — periksa URL server, kredensial, dan jaringan, lalu coba lagi. Jika masalah berlanjut, kamu bisa menimpa data jarak jauh lewat Pengaturan Sinkronisasi → Paksa Timpa.",
-        "ERROR_SYNC_VERSION_MISMATCH": "Data sinkronisasi jarak jauh menggunakan versi format yang tidak kompatibel. Pastikan semua perangkat menjalankan versi Super Productivity yang sama.",
+        "ERROR_SYNC_VERSION_MISMATCH": "Data sinkronisasi jarak jauh menggunakan versi format yang tidak kompatibel. Pastikan semua perangkat menjalankan versi Luc yang sama.",
         "ERROR_UNTRUSTED_CERTIFICATE_ANDROID": "Sinkronisasi gagal: sertifikat server tidak tepercaya di perangkat ini, sudah kedaluwarsa, atau tidak cocok dengan alamat server.\n\nUntuk sertifikat self-signed atau CA pribadi, cari \"CA certificate\" di Pengaturan Android dan pasang di sana (bukan sebagai \"VPN & app user certificate\"). Sertifikat harus mencantumkan alamat server sebagai Subject Alternative Name. <a href=\"https://github.com/super-productivity/super-productivity/wiki/2.25-Sync-WebDAV-with-a-Private-Certificate-on-Android\" target=\"_blank\" rel=\"noopener\">Panduan langkah demi langkah</a>",
         "WARN_CLIENT_ID_REGENERATED": "ID perangkat sinkronisasi tidak valid dan telah dibuat ulang. Konflik sinkronisasi dapat terjadi pada sinkronisasi berikutnya.",
         "ERROR_UNABLE_TO_READ_REMOTE_DATA": "Error saat sinkronisasi. Tidak dapat membaca data remote. Mungkin Anda mengaktifkan enkripsi dan kata sandi lokal tidak cocok dengan yang digunakan untuk mengenkripsi data remote?",
@@ -2591,11 +2591,11 @@
     "IMPORT_FROM_TICKTICK": "Impor dari TickTick",
     "IMPORT_FROM_TODOIST": "Impor dari Todoist",
     "IMPORT_FROM_URL": "Impor dari URL",
-    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Silakan masukkan URL lengkap file cadangan JSON Super Productivity yang ingin Anda impor.",
+    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Silakan masukkan URL lengkap file cadangan JSON Luc yang ingin Anda impor.",
     "IMPORT_FROM_URL_DIALOG_TITLE": "Impor dari URL",
     "OPEN_IMPORT_FROM_URL_DIALOG": "Impor dari URL",
     "PRIVACY_EXPORT": "Ekspor data (anonim)",
-    "PRIVACY_EXPORT_DESCRIPTION": "Ekspor data anonim (untuk dikirim ke contact@super-productivity.com untuk debugging)",
+    "PRIVACY_EXPORT_DESCRIPTION": "Ekspor data anonim (untuk dikirim ke  untuk debugging)",
     "S_BACKUP_DOWNLOADED": "Cadangan diunduh ke folder dokumen android",
     "S_ERR_IMPORT_FAILED": "Mengimpor data gagal",
     "S_ERR_IMPORT_UNREPAIRABLE": "Impor gagal: cadangan ini berisi data yang tidak dapat diperbaiki. Silakan coba cadangan yang lebih lama, lalu ekspor log Anda dan laporkan masalahnya.",
@@ -2728,7 +2728,7 @@
     },
     "CALENDARS": {
       "AUTO_IMPORT_FOR_CURRENT_DAY": "Impor otomatis acara sebagai tugas untuk hari ini",
-      "BROWSER_WARNING": "Karena pembatasan asal silang <b>, ini kemungkinan TIDAK akan berfungsi dengan Super Productivity versi Browser.<br /> Silakan <a href=\"https://super-productivity.com/download/\">unduh versi desktop</a> untuk menggunakan fitur ini!</b>",
+      "BROWSER_WARNING": "Karena pembatasan asal silang <b>, ini kemungkinan TIDAK akan berfungsi dengan Luc versi Browser.<br /> Silakan unduh versi desktop untuk menggunakan fitur ini!</b>",
       "CAL_COLOR": "Warna kalender",
       "CAL_PATH": "URL sumber iCal",
       "CHECK_UPDATES": "Periksa pembaruan jarak jauh setiap X",
@@ -2738,7 +2738,7 @@
       "FILTER_INCLUDE_REGEX": "Sertakan acara yang cocok dengan regex (opsional)",
       "FILTER_INCLUDE_REGEX_DESCRIPTION": "Hanya acara dengan judul yang cocok dengan ekspresi reguler ini yang akan ditampilkan. Biarkan kosong untuk menyertakan semua acara. Contoh: meeting|standup",
       "INVALID_REGEX": "Ekspresi reguler tidak valid",
-      "HELP": "Anda dapat mengintegrasikan kalender untuk diingatkan dan menambahkannya sebagai tugas dalam Super Productivity. Integrasi ini bekerja dengan menggunakan format iCal. Agar dapat berfungsi, kalender Anda harus dapat diakses melalui internet atau sistem file.",
+      "HELP": "Anda dapat mengintegrasikan kalender untuk diingatkan dan menambahkannya sebagai tugas dalam Luc. Integrasi ini bekerja dengan menggunakan format iCal. Agar dapat berfungsi, kalender Anda harus dapat diakses melalui internet atau sistem file.",
       "REFERENCE_CALENDAR": "Kalender referensi (hanya tampilan, tanpa pembuatan tugas)",
       "SHOW_BANNER_THRESHOLD": "Tampilkan pemberitahuan X sebelum acara (kosong untuk dinonaktifkan)"
     },
@@ -2826,7 +2826,7 @@
       "EXPAND_SUB_TASKS": "Perluas Sub Tugas",
       "GLOBAL_ADD_NOTE": "Tambah catatan baru",
       "GLOBAL_ADD_TASK": "Tambah tugas baru",
-      "GLOBAL_SHOW_HIDE": "Tunjukan Sembunyikan Super Productivity",
+      "GLOBAL_SHOW_HIDE": "Tunjukan Sembunyikan Luc",
       "GLOBAL_TOGGLE_TASK_START": "Alihkan pelacakan waktu untuk tugas aktif terakhir",
       "GLOBAL_TOGGLE_TASK_WIDGET": "Tampilkan/sembunyikan widget tugas",
       "GO_TO_DAILY_AGENDA": "Buka Agenda",
@@ -2959,7 +2959,7 @@
       "IS_LOCAL_REST_API_ENABLED_HINT": "Memungkinkan skrip lokal mengontrol aplikasi yang sedang berjalan melalui http://127.0.0.1:3876. Aplikasi apa pun yang berjalan di komputer ini akan dapat membaca dan mengubah tugas Anda.",
       "LOCAL_REST_API_TOKEN": "Token Akses",
       "LOCAL_REST_API_TOKEN_REGENERATE": "Buat Ulang Token Akses",
-      "LOCAL_REST_API_TOKEN_ERROR": "Token akses tidak dapat disimpan, sehingga API tidak berjalan. Periksa apakah Super Productivity dapat menulis ke folder datanya, lalu gunakan Buat Ulang untuk mencoba lagi.",
+      "LOCAL_REST_API_TOKEN_ERROR": "Token akses tidak dapat disimpan, sehingga API tidak berjalan. Periksa apakah Luc dapat menulis ke folder datanya, lalu gunakan Buat Ulang untuk mencoba lagi.",
       "LOCAL_REST_API_TOKEN_REGENERATE_ERROR": "Token akses baru tidak dapat disimpan. Token sebelumnya masih berlaku.",
       "LOCAL_REST_API_TOGGLE_ERROR": "Tidak dapat menyimpan pengaturan REST API lokal.",
       "LOCAL_REST_API_STATUS_LISTENING": "Berjalan di {{url}}",
@@ -3018,7 +3018,7 @@
       "DEFAULT_TASK_REMIND_OPTION": "Opsi pengingat default dipilih saat membuat tugas",
       "DISABLE_REMINDERS": "Nonaktifkan semua pengingat",
       "DUE_DATE_NOTIFICATION_HOUR": "Jam untuk menampilkan notifikasi jatuh tempo (0-23)",
-      "HELP": "<p><strong>Penting:</strong> Pengingat menggunakan <strong>notifikasi lokal</strong>, bukan notifikasi push. Ini berarti aplikasi perlu dibuka setidaknya sekali di perangkat Anda agar pengingat dijadwalkan. Pengingat yang disetel di perangkat lain hanya akan muncul setelah aplikasi disinkronkan di perangkat target.</p><p>Di <strong>iOS</strong>, pastikan notifikasi diaktifkan untuk Super Productivity di pengaturan perangkat Anda di 'Pengaturan' > 'Notifikasi'.</p>",
+      "HELP": "<p><strong>Penting:</strong> Pengingat menggunakan <strong>notifikasi lokal</strong>, bukan notifikasi push. Ini berarti aplikasi perlu dibuka setidaknya sekali di perangkat Anda agar pengingat dijadwalkan. Pengingat yang disetel di perangkat lain hanya akan muncul setelah aplikasi disinkronkan di perangkat target.</p><p>Di <strong>iOS</strong>, pastikan notifikasi diaktifkan untuk Luc di pengaturan perangkat Anda di 'Pengaturan' > 'Notifikasi'.</p>",
       "IS_COUNTDOWN_BANNER_ENABLED": "Tampilkan spanduk hitung mundur sebelum pengingat jatuh tempo",
       "IS_FOCUS_WINDOW": "Fokuskan jendela aplikasi saat pengingat dipicu",
       "NOTIFY_ON_DUE_DATE": "Tampilkan notifikasi untuk tugas yang jatuh tempo hari ini",
@@ -3250,8 +3250,8 @@
     "ARCHIVED_PROJECTS": "Proyek yang Diarsipkan"
   },
   "MIGRATE": {
-    "C_DOWNLOAD_BACKUP": "Apakah Anda ingin mengunduh cadangan data lama Anda (dapat digunakan dengan versi Super Productivity yang lebih lama)?",
-    "C_IMPORT_PRE_V13_DATA": "Data dari Super Productivity 12 atau lebih lama ditemukan di perangkat ini ({{tasks}} tugas, {{projects}} proyek), tetapi versi ini tidak memindahkannya. Impor sekarang? Salinan ditawarkan untuk diunduh terlebih dahulu.\n\nJika Anda membatalkan, data lama tetap tidak tersentuh di perangkat ini, tetapi Anda tidak akan ditanya lagi.",
+    "C_DOWNLOAD_BACKUP": "Apakah Anda ingin mengunduh cadangan data lama Anda (dapat digunakan dengan versi Luc yang lebih lama)?",
+    "C_IMPORT_PRE_V13_DATA": "Data dari Luc 12 atau lebih lama ditemukan di perangkat ini ({{tasks}} tugas, {{projects}} proyek), tetapi versi ini tidak memindahkannya. Impor sekarang? Salinan ditawarkan untuk diunduh terlebih dahulu.\n\nJika Anda membatalkan, data lama tetap tidak tersentuh di perangkat ini, tetapi Anda tidak akan ditanya lagi.",
     "DETECTED_LEGACY": "Data lama yang terdeteksi. Kami akan memigrasikannya untuk Anda!",
     "DIALOG_MESSAGE": "Kami sedang memperbarui cara penyimpanan data Anda untuk meningkatkan keandalan sinkronisasi. Cadangan akan diunduh secara otomatis.",
     "DIALOG_TITLE": "Migrasi Data Anda",
@@ -3300,7 +3300,7 @@
     },
     "WANT_MORE": {
       "DONE": "Selesai",
-      "INTRO": "Super Productivity dimulai dengan tenang. Masih ada lagi saat Anda membutuhkannya:",
+      "INTRO": "Luc dimulai dengan tenang. Masih ada lagi saat Anda membutuhkannya:",
       "OPEN_SETTINGS": "Buka pengaturan ›",
       "SYNC": "Data Anda tetap berada di perangkat ini. Sinkronisasi dan pencadangan ada di pengaturan.",
       "TITLE": "Ingin lebih?"
@@ -3385,7 +3385,7 @@
       "OTHER_ACCOUNT": "Akun itu bukan anggota Space proyek ini. Hubungkan dengan akun yang Anda gunakan untuk membagikannya.",
       "RATE_LIMITED": "Terlalu banyak percobaan. Tunggu {{minutes}} menit, lalu coba lagi.",
       "REPLACE": "Ganti kunci",
-      "REPLACE_WARNING": "Menggantinya akan memutus kunci lama. Super Productivity di perangkat Anda yang lain mendapatkan kunci baru saat sinkronisasi (tanpa sinkronisasi, perangkat akan meminta Anda menghubungkan ulang); aplikasi lain yang menggunakan kunci lama memerlukan kunci baru.",
+      "REPLACE_WARNING": "Menggantinya akan memutus kunci lama. Luc di perangkat Anda yang lain mendapatkan kunci baru saat sinkronisasi (tanpa sinkronisasi, perangkat akan meminta Anda menghubungkan ulang); aplikasi lain yang menggunakan kunci lama memerlukan kunci baru.",
       "RESEND": "Kirim ulang kode",
       "RESEND_IN": "Kirim ulang dalam {{seconds}} dtk",
       "RETRY": "Coba lagi",
@@ -3443,7 +3443,7 @@
     "SHARE_SUCCESS": "Proyek dibagikan di Plainspace. Tugas yang ditetapkan kepada Anda akan diimpor secara otomatis.",
     "SPACE_PICKER": {
       "CREATE_NEW": "Buat space baru",
-      "DATA_NOTICE": "Judul tugas, status selesai, dan waktu terjadwal dari tugas yang dibagikan disimpan di {{host}}. Catatan, subtugas, dan waktu yang dilacak tetap berada di Super Productivity.",
+      "DATA_NOTICE": "Judul tugas, status selesai, dan waktu terjadwal dari tugas yang dibagikan disimpan di {{host}}. Catatan, subtugas, dan waktu yang dilacak tetap berada di Luc.",
       "DISCONNECT": "Putuskan akun",
       "DISCONNECT_HINT": "Memutuskan akan menghapus akun tersimpan dari perangkat ini. Integrasi proyek yang ada tetap bersinkronisasi. Untuk menghentikannya, buka setiap integrasi Plainspace terkait di panel penyedia isu dan pilih ikon rodanya → Hapus.",
       "ERROR": "Tidak dapat menjangkau Plainspace. Periksa koneksi Anda dan pastikan token masih valid, lalu coba lagi.",
@@ -3593,11 +3593,11 @@
     "VALIDATION_FAILED": "Validasi gagal: {{errors}}",
     "NODE_EXECUTION_BRIDGE_UNAVAILABLE": "Tidak dapat terhubung ke bridge eksekusi Node.js. Coba nonaktifkan lalu aktifkan kembali plugin.",
     "PLUGIN_LOAD_FAILED": "Plugin \"{{pluginName}}\" gagal dimuat: {{error}}",
-    "INTRO": "Plugin berjalan di dalam aplikasi tanpa sandbox. Plugin bawaan dikelola oleh tim Super Productivity; plugin yang Anda unggah tidak ditinjau dan dapat mengakses semua data Anda, jadi hanya pasang plugin yang Anda percayai.",
+    "INTRO": "Plugin berjalan di dalam aplikasi tanpa sandbox. Plugin bawaan dikelola oleh tim Luc; plugin yang Anda unggah tidak ditinjau dan dapat mengakses semua data Anda, jadi hanya pasang plugin yang Anda percayai.",
     "THIRD_PARTY": "Pihak ketiga",
     "DETAILS": "Detail",
     "COMMUNITY_PLUGINS": "Plugin Komunitas",
-    "COMMUNITY_WARNING": "Plugin komunitas tidak ditinjau oleh tim Super Productivity. Pasang dengan risiko Anda sendiri.",
+    "COMMUNITY_WARNING": "Plugin komunitas tidak ditinjau oleh tim Luc. Pasang dengan risiko Anda sendiri.",
     "COMMUNITY_GET_LISTED": "Tampilkan plugin Anda di sini",
     "COMMUNITY_INSTALL": "Pasang v{{version}}",
     "COMMUNITY_UPDATE": "Perbarui ke v{{version}}",
@@ -3620,7 +3620,7 @@
       "TITLE_CHANGED": "Data yang dikirim plugin ini keluar dari perangkat Anda (berubah di versi ini)",
       "NONE": "Tidak mengirim data keluar dari perangkat Anda.",
       "NOT_DECLARED": "Plugin ini tidak menyebutkan data apa yang dikirimnya.",
-      "DECLARED_BY_AUTHOR": "Dinyatakan oleh pembuat plugin; Super Productivity tidak dapat memeriksanya.",
+      "DECLARED_BY_AUTHOR": "Dinyatakan oleh pembuat plugin; Luc tidak dapat memeriksanya.",
       "USER_SERVER": "{{recipient}} (server yang Anda masukkan, sesuai ketentuan operatornya)",
       "ONLY_IF_TURNED_ON": "Hanya jika Anda mengaktifkannya: {{data}}",
       "PRIVACY_POLICY": "Kebijakan privasi",

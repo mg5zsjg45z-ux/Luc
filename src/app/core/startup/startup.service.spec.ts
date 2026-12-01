@@ -209,8 +209,8 @@ describe('StartupService', () => {
 
       flush();
 
-      // Deferred init hands the rating prompt off to RatePromptService.
-      expect(ratePromptService.init).toHaveBeenCalled();
+      // Luc: the upstream "please rate" prompt is never started.
+      expect(ratePromptService.init).not.toHaveBeenCalled();
 
       // Restore
       (window as any).BroadcastChannel = originalBroadcastChannel;

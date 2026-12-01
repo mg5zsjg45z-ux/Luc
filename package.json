@@ -1,7 +1,7 @@
 {
   "name": "superProductivity",
   "version": "20.2.0",
-  "description": "A to-do list, time tracker and daily planner for focused personal work",
+  "description": "Luc - tarefas, tempo e planejamento do dia",
   "keywords": [
     "ToDo",
     "Task Management",
@@ -9,13 +9,8 @@
     "GitHub",
     "Time Tracking"
   ],
-  "homepage": "https://super-productivity.com",
-  "repository": {
-    "type": "git",
-    "url": "git://github.com/super-productivity/super-productivity.git"
-  },
   "license": "MIT",
-  "author": "Johannes Millan <contact@super-productivity.com> (http://super-productivity.com)",
+  "author": "Jonathan",
   "main": "./electron/main.js",
   "scripts": {
     "env": "node ./tools/load-env.js",

@@ -56,6 +56,7 @@ describe('ShareFormatter', () => {
 
       const payload = ShareFormatter.formatWorkSummary(data, {
         includeUTM: true,
+        baseUrl: 'https://example.com',
       });
 
       expect(payload.url).toContain('utm_source');
@@ -74,7 +75,7 @@ describe('ShareFormatter', () => {
       });
 
       expect(payload.text).toContain('#productivity');
-      expect(payload.text).toContain('#SuperProductivity');
+      expect(payload.text).not.toContain('#SuperProductivity');
     });
 
     it('should set project name in title when provided', () => {
@@ -94,8 +95,8 @@ describe('ShareFormatter', () => {
     it('should format default promotional text', () => {
       const payload = ShareFormatter.formatPromotion();
 
-      expect(payload.text).toContain('Super Productivity');
-      expect(payload.title).toBe('Super Productivity');
+      expect(payload.text).toContain('Luc');
+      expect(payload.title).toBe('Luc');
       expect(payload.url).toBeDefined();
     });
 
@@ -110,6 +111,7 @@ describe('ShareFormatter', () => {
       const payload = ShareFormatter.formatPromotion(undefined, {
         includeUTM: true,
         utmSource: 'custom',
+        baseUrl: 'https://example.com',
       });
 
       expect(payload.url).toContain('utm_source=custom');

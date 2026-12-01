@@ -159,6 +159,9 @@ export class PluginManagementComponent {
     createLanguageDisplayNames(this._uiLang() || DEFAULT_LANGUAGE),
   );
 
+  /** Luc: the upstream community plugin list (third-party plugins) is hidden. */
+  readonly isCommunityListShown = false;
+
   readonly communityPlugins = signal<CommunityPlugin[]>(
     [...(COMMUNITY_PLUGINS_DATA as CommunityPlugin[])].sort((a, b) =>
       a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
@@ -373,7 +376,11 @@ export class PluginManagementComponent {
   getPluginAuthor(plugin: PluginInstance): string | null {
     // Manifests are third-party JSON: the declared type is not a guarantee.
     const author: unknown = plugin.manifest.author;
-    return typeof author === 'string' && author.trim().length > 0 ? author.trim() : null;
+    if (typeof author !== 'string' || author.trim().length === 0) {
+      return null;
+    }
+    // Luc: built-in plugins name the upstream project as author; show none.
+    return /super\s?productivity/i.test(author) ? null : author.trim();
   }
 
   getNodeExecutionMessage(): string {

@@ -43,7 +43,7 @@ export interface ShareFormatterOptions {
   utmSource?: string;
   /** UTM medium override (default: 'social') */
   utmMedium?: string;
-  /** Base URL for the app (default: https://super-productivity.com) */
+  /** Base URL to attach (default: none — Luc has no public website) */
   baseUrl?: string;
   /** Maximum length for text (for Twitter, etc.) */
   maxLength?: number;
@@ -51,7 +51,7 @@ export interface ShareFormatterOptions {
   includeHashtags?: boolean;
 }
 
-const DEFAULT_BASE_URL = 'https://super-productivity.com';
+const DEFAULT_BASE_URL = '';
 const DEFAULT_UTM_SOURCE = 'share';
 const DEFAULT_UTM_MEDIUM = 'social';
 const TWITTER_MAX_LENGTH = 280;
@@ -85,14 +85,12 @@ export class ShareFormatter {
     options: ShareFormatterOptions = {},
   ): SharePayload {
     const url = this._buildUrl(options);
-    const text =
-      customText ||
-      'Check out Super Productivity: a to-do list, time tracker and daily planner for focused work. Private, offline-first and open source.';
+    const text = customText || 'Luc: tarefas, tempo e planejamento do dia.';
 
     return {
       text,
       url,
-      title: 'Super Productivity',
+      title: 'Luc',
     };
   }
 
@@ -119,7 +117,7 @@ export class ShareFormatter {
   private static _buildUrl(options: ShareFormatterOptions): string {
     const baseUrl = options.baseUrl || DEFAULT_BASE_URL;
 
-    if (!options.includeUTM) {
+    if (!baseUrl || !options.includeUTM) {
       return baseUrl;
     }
 
@@ -211,7 +209,7 @@ export class ShareFormatter {
 
     // Hashtags
     if (options.includeHashtags) {
-      parts.push('\n#productivity #timetracking #SuperProductivity');
+      parts.push('\n#productivity #timetracking');
     }
 
     let text = parts.join('\n');

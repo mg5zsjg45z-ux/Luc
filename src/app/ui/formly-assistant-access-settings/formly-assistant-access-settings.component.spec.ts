@@ -203,7 +203,7 @@ describe('FormlyAssistantAccessSettingsComponent', () => {
     }
   });
 
-  it('links the Claude Desktop extension from the setup section', async () => {
+  it('never links the upstream Claude Desktop extension (Luc)', async () => {
     const extensionLink = async (channel: string): Promise<HTMLAnchorElement | null> => {
       setEa({ getDistChannel: () => channel });
       // The channel is read once, when the component is created.
@@ -216,9 +216,8 @@ describe('FormlyAssistantAccessSettingsComponent', () => {
       );
     };
 
-    const link = await extensionLink('mac-dmg');
-    expect(link?.target).toBe('_blank');
-    expect(link?.textContent).toContain(T.GCF.MISC.ASSISTANT_ACCESS_SETUP_CLAUDE_DESKTOP);
+    expect(await extensionLink('mac-dmg')).toBeNull();
+    expect(await extensionLink('win-nsis')).toBeNull();
     expect(await extensionLink('linux-native')).toBeNull();
   });
 

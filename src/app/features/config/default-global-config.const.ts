@@ -287,7 +287,7 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalConfigState = {
       useCustomApp: !HAS_OFFICIAL_ONEDRIVE_CLIENT_ID,
       clientId: OFFICIAL_ONEDRIVE_CLIENT_ID,
       tenantId: 'common',
-      syncFolderPath: 'Super Productivity',
+      syncFolderPath: 'Luc',
     },
   },
 } as const;

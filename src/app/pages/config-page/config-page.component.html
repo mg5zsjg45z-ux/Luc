@@ -348,34 +348,8 @@
   >
   –
   <a
-    href="https://github.com/super-productivity/super-productivity/releases/latest"
-    target="_blank"
-    >Changelog</a
-  >
-  @if (isUpdateCheckPossible) {
-    –
-    <a
-      (click)="checkForUpdates(); $event?.preventDefault()"
-      href="#"
-      >{{ T.PS.CHECK_FOR_UPDATES | translate }}</a
-    >
-  }
-  –
-  <a
     (click)="showLogs(); $event?.preventDefault()"
     href="#"
     >Logs</a
-  >
-  –
-  <a
-    href="https://super-productivity.com/privacy/"
-    target="_blank"
-    >{{ T.PS.PRIVACY_POLICY | translate }}</a
-  >
-  –
-  <a
-    href="https://github.com/super-productivity/super-productivity/discussions/new"
-    target="_blank"
-    >{{ T.PS.PROVIDE_FEEDBACK | translate }}</a
   >
 </footer>

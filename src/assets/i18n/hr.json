@@ -3,7 +3,7 @@
     "B_INSTALL": {
       "IGNORE": "Zanemari",
       "INSTALL": "Instaliraj",
-      "MSG": "Želiš instalirati Super Productivity kao PWA (Progressive Web App)?"
+      "MSG": "Želiš instalirati Luc kao PWA (Progressive Web App)?"
     },
     "B_OFFLINE": "Nemaš vezu s internetom. Sinkronizacija i dohvaćanje podataka od usluge za praćenje problema neće raditi.",
     "B_SUPER_SYNC_ENCRYPTION": {
@@ -19,12 +19,12 @@
     },
     "B_SYNC_SAFETY": {
       "DISMISS": "Ne sada",
-      "MSG": "Već neko vrijeme koristiš Super Productivity. Postavi sinkronizaciju kako bi sigurnosno kopirao svoje podatke i čuvao ih sigurnima na svim uređajima.",
+      "MSG": "Već neko vrijeme koristiš Luc. Postavi sinkronizaciju kako bi sigurnosno kopirao svoje podatke i čuvao ih sigurnima na svim uređajima.",
       "SETUP": "Postavi sinkronizaciju"
     },
     "B_UPDATE_AVAILABLE": {
       "DOWNLOAD": "Preuzmi",
-      "MSG": "Dostupna je nova verzija aplikacije Super Productivity ({{version}})."
+      "MSG": "Dostupna je nova verzija aplikacije Luc ({{version}})."
     },
     "CONTEXT_MENU": {
       "CHANGE_PROJECT_SETTINGS": "Promijeni postavke projekta",
@@ -53,7 +53,7 @@
   },
   "CONFIRM": {
     "DELETE_SECTION": "Stvarno želiš izbrisati ovaj odjeljak? Zadaci u njemu će se premjestiti u popis zadataka.",
-    "RELOAD_AFTER_IDB_ERROR": "Greška baze podataka – aplikacija će se ponovo pokrenuti\n\nSuper Productivity ne može spremiti podatke! Uobičajeni razlozi su:\n• Nedovoljno memorije na disku (najčešće)\n• Aplikacija se aktualizira u pozadini\n• Linux Snap korisnici: pokreni 'snap set core experimental.refresh-app-awareness=true'\n\nNedavne promjene možda nisu spremljene. Oslobodi memoriju ako je nema dovoljno. Aplikacija će se ponovo pokrenuti nakon što zatvoriš ovaj prozor.",
+    "RELOAD_AFTER_IDB_ERROR": "Greška baze podataka – aplikacija će se ponovo pokrenuti\n\nLuc ne može spremiti podatke! Uobičajeni razlozi su:\n• Nedovoljno memorije na disku (najčešće)\n• Aplikacija se aktualizira u pozadini\n• Linux Snap korisnici: pokreni 'snap set core experimental.refresh-app-awareness=true'\n\nNedavne promjene možda nisu spremljene. Oslobodi memoriju ako je nema dovoljno. Aplikacija će se ponovo pokrenuti nakon što zatvoriš ovaj prozor.",
     "RESTORE_FILE_BACKUP": "Izgleda da NEMA PODATAKA, ali postoji sigurnosna kopija na \"{{dir}}\". Želiš li obnoviti sa zadnjom sigurnosnom kopijom od {{from}}?",
     "RESTORE_FILE_BACKUP_ANDROID": "Izgleda da NEMA PODATAKA, ali postoji sigurnosna kopija. Želiš li je učitati?",
     "RESTORE_FILE_BACKUP_MOBILE": "Na ovom uređaju nisu pronađeni podaci, ali dostupna je sigurnosna kopija za obnavljanje (zadaci: {{tasks}}, projekti: {{projects}}). Želiš li je obnoviti?",
@@ -91,7 +91,7 @@
   },
   "DONATE_PAGE": {
     "BUTTON_TEXT": "Doniraj putem GitHub Sponsors",
-    "INTRO_1": "Super Productivity financira isključivo zajednica. Bez praćenja, bez oglasa i bez prikupljanja podataka – tvoji zadaci ostaju na tvom uređaju.",
+    "INTRO_1": "Luc financira isključivo zajednica. Bez praćenja, bez oglasa i bez prikupljanja podataka – tvoji zadaci ostaju na tvom uređaju.",
     "INTRO_2": "Ako ti se sviđa ovaj pristup i želiš da projekt ostane živ i razvija se, dobrovoljna donacija je itekako dobrodošla."
   },
   "EXAMPLE_TASKS": {
@@ -104,7 +104,7 @@
     "IOS_SHARE": {
       "SAVE": "Spremi",
       "DESTINATION": "Ulazni pretinac",
-      "NEXT_OPEN": "Dodaje se kad sljedeći put otvoriš Super Productivity",
+      "NEXT_OPEN": "Dodaje se kad sljedeći put otvoriš Luc",
       "SAVE_ERROR": "Spremanje nije uspjelo. Pokušaj ponovo.",
       "IMPORT_ERROR": "Dijeljeni sadržaj nije bilo moguće uvesti. Sačuvan je na ovom uređaju; ponovo otvori aplikaciju za novi pokušaj.",
       "INVALID": "Podijeli poveznicu ili tekst (do 100.000 znakova)."
@@ -268,9 +268,9 @@
         "POLL_INTERVAL_MINUTES": "Interval provjere (minute)",
         "TWO_WAY_SYNC_BOTH": "Oba (dvosmjerno)",
         "TWO_WAY_SYNC_CREATE_ON_SERVER": "Stvori CalDAV zadatak za svaki novi zadatak u zadanom projektu",
-        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Potreban je \"Zadani Super Productivity projekt\" (Napredne postavke). Samo zadaci najviše razine koje tamo dodaš; podzadaci, ponavljajući zadaci i zadaci dodani iz problema ostaju lokalni. Ako je postavljen filtar kategorije, novi CalDAV zadatak dobiva tu kategoriju.",
+        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Potreban je \"Zadani Luc projekt\" (Napredne postavke). Samo zadaci najviše razine koje tamo dodaš; podzadaci, ponavljajući zadaci i zadaci dodani iz problema ostaju lokalni. Ako je postavljen filtar kategorije, novi CalDAV zadatak dobiva tu kategoriju.",
         "TWO_WAY_SYNC_DELETE_ON_SERVER": "Izbriši CalDAV zadatak kad se izbriše povezani zadatak",
-        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Samo zadaci izbrisani u Super Productivityju. Pojedinačni zadatak briše se na serveru nakon isteka razdoblja za poništavanje; više odabranih zadataka odmah nakon potvrde.",
+        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Samo zadaci izbrisani u Lucju. Pojedinačni zadatak briše se na serveru nakon isteka razdoblja za poništavanje; više odabranih zadataka odmah nakon potvrde.",
         "TWO_WAY_SYNC_NOTES": "Smjer sinkronizacije bilješki / opisa",
         "TWO_WAY_SYNC_OFF": "Isključeno",
         "TWO_WAY_SYNC_PULL_ONLY": "Samo povlačenje (čitanje iz CalDAV-a)",
@@ -280,7 +280,7 @@
         "TWO_WAY_SYNC_TITLE": "Naslov smjera sinkronizacije"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Ovdje možeš podesiti Super Productivity da prikazuje nezavršene CalDAV zadatke za određeni projekt u ploči za stvaranje zadataka u dnevnom planiranju. Prikazat će se kao prijedlozi i imat će poveznicu na zadatak kao i dodatne informacije.</p> <p>Također možeš automatski dodati i sinkronizirati sve nezavršene zadatke u svoj backlog.</p><p>Da bi radilo za Nextcloud u web aplikaciji, možda trebaš dopustiti \"https://app.super-productivity.com\" u Nextcloud aplikaciji <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>.</p>"
+        "HELP": "<p>Ovdje možeš podesiti Luc da prikazuje nezavršene CalDAV zadatke za određeni projekt u ploči za stvaranje zadataka u dnevnom planiranju. Prikazat će se kao prijedlozi i imat će poveznicu na zadatak kao i dodatne informacije.</p> <p>Također možeš automatski dodati i sinkronizirati sve nezavršene zadatke u svoj backlog.</p><p>Da bi radilo za Nextcloud u web aplikaciji, možda trebaš dopustiti \"https://app.super-productivity.com\" u Nextcloud aplikaciji <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>.</p>"
       },
       "ISSUE_CONTENT": {
         "DESCRIPTION": "Opis",
@@ -359,7 +359,7 @@
       "FEEDBACK_PUBLIC": "Objavi na GitHub Discussions",
       "FEEDBACK_PUBLIC_DESC": "Drugi mogu vidjeti i odgovoriti",
       "FEEDBACK_TITLE": "Kako želiš pomoći?",
-      "TITLE": "Sviđa ti se Super Productivity?",
+      "TITLE": "Sviđa ti se Luc?",
       "TXT": "To je <strong>besplatan projekt otvorenog koda</strong> koji rade entuzijasti — bez praćenja, bez oglasa. Ocjena ili kratka poruka pomaže da ga otkrije više ljudi."
     },
     "DROPBOX": {
@@ -478,7 +478,7 @@
         "TOKEN": "Token za pristup"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Ovdje možeš podesiti Super Productivity da prikazuje otvorene Gitea probleme za određeni repozitorij u ploči za stvaranje zadataka u dnevnom planiranju. Prikazat će se kao prijedlozi i imat će poveznicu na problem kao i dodatne informacije.</p> <p>Također možeš automatski dodati i uvesti sve otvorene probleme.</p><p>Za izbjegavanja ograničenja i dobivanja pristupa, unesi token za pristup.</p>"
+        "HELP": "<p>Ovdje možeš podesiti Luc da prikazuje otvorene Gitea probleme za određeni repozitorij u ploči za stvaranje zadataka u dnevnom planiranju. Prikazat će se kao prijedlozi i imat će poveznicu na problem kao i dodatne informacije.</p> <p>Također možeš automatski dodati i uvesti sve otvorene probleme.</p><p>Za izbjegavanja ograničenja i dobivanja pristupa, unesi token za pristup.</p>"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Dodijeljeno",
@@ -492,14 +492,14 @@
       }
     },
     "ISSUE": {
-      "CROSS_ORIGIN_BROWSER_WARNING": "Ova integracija vjerojatno neće raditi u tvom pregledniku. Preuzmi desktop ili Android verziju Super Productivity!",
+      "CROSS_ORIGIN_BROWSER_WARNING": "Ova integracija vjerojatno neće raditi u tvom pregledniku. Preuzmi desktop ili Android verziju Luc!",
       "DEFAULT": {
         "ISSUE_STR": "zadatak",
         "ISSUES_STR": "zadaci"
       },
       "DEFAULT_NOTE_LABEL": "Zadana bilješka za uvezene zadatke",
       "DEFAULT_PROJECT_DESCRIPTION": "Projekt dodijeljen zadacima stvorenim iz problema.",
-      "DEFAULT_PROJECT_LABEL": "Zadani Super Productivity projekt",
+      "DEFAULT_PROJECT_LABEL": "Zadani Luc projekt",
       "DEFAULT_TAGS_LABEL": "Zadane oznake za uvezene zadatke",
       "FORM": {
         "AUTO_ADD_TO_BACKLOG": "Automatski uvezi u zadani projekt (treba postavljen projekt)",
@@ -678,7 +678,7 @@
         "TITLE": "Jira: Pošalji dnevnik rada"
       },
       "FORM_ADV": {
-        "AUTO_ADD_BACKLOG_JQL_QUERY": "JQL za automatski uvoz problema u Super Productivity",
+        "AUTO_ADD_BACKLOG_JQL_QUERY": "JQL za automatski uvoz problema u Luc",
         "IS_ADD_WORKLOG_ON_SUB_TASK_DONE": "Otvori dijalog za dnevnik rada kada završiš podzadatak",
         "IS_CHECK_TO_RE_ASSIGN_TICKET_ON_TASK_START": "Provjeri je li zadatak dodijeljen tebi kad ga pokreneš",
         "IS_WORKLOG_ENABLED": "Otvori dijalog za dnevnik rada kada završiš zadatak",
@@ -723,7 +723,7 @@
       },
       "S": {
         "ADDED_WORKLOG_FOR": "Jira: Dodan je dnevnik rada za {{issueKey}}",
-        "EXTENSION_NOT_LOADED": "Super Productivity ekstenzija nije učitana. Probaj reload stranice",
+        "EXTENSION_NOT_LOADED": "Luc ekstenzija nije učitana. Probaj reload stranice",
         "INSUFFICIENT_SETTINGS": "Nedovoljno postavki za Jira",
         "INVALID_RESPONSE": "Jira: Neispravan odgovor",
         "NO_AUTO_IMPORT_JQL": "Jira: Nema JQL queryja za automatski uvoz",
@@ -765,7 +765,7 @@
         "FOCUS_SESSION_TRENDS": "Trend fokus sesija",
         "GLOBAL_METRICS": "Globalne metrike",
         "HEATMAP_SHARE_FAILED": "Dijeljenje toplinske karte nije uspjelo",
-        "HEATMAP_SHARE_TAGLINE": "{{title}} – uz aplikaciju Super Productivity",
+        "HEATMAP_SHARE_TAGLINE": "{{title}} – uz aplikaciju Luc",
         "HEATMAP_SHARED_TO_DEVICE": "Toplinska karta spremljena je u pohranu uređaja",
         "HEATMAP_SHARED_TO_PATH": "Toplinska karta spremljena je u {{path}}",
         "NO_ADDITIONAL_DATA_YET": "Još nema dodatnih podataka. Iskoristi obrazac u dnevnom sažetku u ploči \"Evaluacija\".",
@@ -915,7 +915,7 @@
         "TOKEN": "Token za pristup"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Ovdje možeš podesiti Super Productivity da prikazuje otvorene OpenProject zadatke. Napomena: za web verziju možda trebaš podesiti CORS na serveru da dozvoli pristup s app.super-productivity.com</p>"
+        "HELP": "<p>Ovdje možeš podesiti Luc da prikazuje otvorene OpenProject zadatke. Napomena: za web verziju možda trebaš podesiti CORS na serveru da dozvoli pristup s app.super-productivity.com</p>"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Dodijeljeni",
@@ -1384,7 +1384,7 @@
         "WAITING_TITLE": "Dovrši prijavu u pregledniku"
       },
       "D_SYNC_FINISHED": {
-        "ADD_DEVICE": "Za dodavanje drugog uređaja otvori na njemu Super Productivity, odaberi Sinkronizacija, zatim Prijava, i unesi svoju lozinku za šifriranje.",
+        "ADD_DEVICE": "Za dodavanje drugog uređaja otvori na njemu Luc, odaberi Sinkronizacija, zatim Prijava, i unesi svoju lozinku za šifriranje.",
         "BACK": "Natrag na moje zadatke",
         "TASK_COUNT": "Zadaci na ovom uređaju: {{count}}",
         "TEXT": "Ovaj uređaj je sinkroniziran. Nove promjene sinkroniziraju se automatski.",
@@ -1562,7 +1562,7 @@
           "CAPTURE_CONNECTIONS": "Povezani asistenti",
           "CAPTURE_A_COPY_CODE": "Kopiraj kôd za povezivanje",
           "CAPTURE_INFO": "Omogućuje AI asistentima dodavanje zadataka u tvoj Ulazni pretinac. Ne mogu čitati tvoje zadatke ni sinkronizirane podatke.",
-          "CAPTURE_SHARE_INFO": "Na Androidu se sadržaj podijeljen u Super Productivity također šalje na ovaj način, šifriran na telefonu, pa ga tvoji drugi uređaji dobivaju bez otvaranja aplikacije na telefonu.",
+          "CAPTURE_SHARE_INFO": "Na Androidu se sadržaj podijeljen u Luc također šalje na ovaj način, šifriran na telefonu, pa ga tvoji drugi uređaji dobivaju bez otvaranja aplikacije na telefonu.",
           "CAPTURE_L_CLIENT_NAME": "Naziv asistenta",
           "CAPTURE_L_MCP_URL": "URL servera za asistente (MCP)",
           "CAPTURE_L_SETUP": "Claude Code: pokreni ovo u terminalu",
@@ -1661,7 +1661,7 @@
         },
         "TITLE": "Sinkronizacija",
         "WEB_DAV": {
-          "CORS_INFO": "<strong>Kako omogućiti rad u web pregledniku:</strong> Aplikaciji Super Productivity moraš dozvoliti slanje CORS zahtjeva prema tvom serveru. Za Nextcloud, jedan od načina je dozvoliti \"https://app.super-productivity.com\" putem aplikacije <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>. Za više informacija pogledaj <a href='https://github.com/nextcloud/server/issues/3131'>ovu GitHub raspravu</a>.",
+          "CORS_INFO": "<strong>Kako omogućiti rad u web pregledniku:</strong> Aplikaciji Luc moraš dozvoliti slanje CORS zahtjeva prema tvom serveru. Za Nextcloud, jedan od načina je dozvoliti \"https://app.super-productivity.com\" putem aplikacije <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>. Za više informacija pogledaj <a href='https://github.com/nextcloud/server/issues/3131'>ovu GitHub raspravu</a>.",
           "D_SYNC_FOLDER_PATH": "Relativna putanja WebDAV servera gdje će se spremati datoteke za sinkronizaciju (npr. '/super-productivity' ili '/'). Ovo NIJE interna putanja direktorija na tvom serveru.",
           "INFO": "<strong>Upozorenje:</strong> Generička WebDAV sinkronizacija dostupna je <strong>bez podrške i \"kakva jest\"</strong>. Ako koristiš Nextcloud, preporučuje se korištenje opcije za Nextcloud sinkronizaciju.",
           "L_BASE_URL": "Osnovni URL",
@@ -1707,7 +1707,7 @@
         "ERROR_REMOTE_FILE_EMPTY": "Udaljena datoteka sinkronizacije je prazna. To se može dogoditi nakon prekinute sinkronizacije. Želiš li prepisati udaljene podatke s lokalnim podacima?",
         "ERROR_REMOTE_FILE_LOCKED": "Udaljena datoteka sinkronizacije je zaključana od strane servera. To se može riješiti pri sljedećem pokušaju sinkronizacije.",
         "ERROR_REMOTE_RESPONSE_NOT_SYNC_DATA": "Poslužitelj za sinkronizaciju odgovorio je web-stranicom umjesto tvojim podacima za sinkronizaciju (npr. stranicom za prijavu, proxyja ili pogreške). Udaljeni podaci vjerojatno su netaknuti — provjeri URL poslužitelja, vjerodajnice i mrežu pa pokušaj ponovno. Ako se problem nastavi, udaljene podatke možeš prepisati preko Postavke sinkronizacije → Prisilno prepisivanje.",
-        "ERROR_SYNC_VERSION_MISMATCH": "Udaljeni podaci sinkronizacije koriste nekompatibilnu verziju formata. Provjeri da svi uređaji koriste istu Super Productivity verziju.",
+        "ERROR_SYNC_VERSION_MISMATCH": "Udaljeni podaci sinkronizacije koriste nekompatibilnu verziju formata. Provjeri da svi uređaji koriste istu Luc verziju.",
         "ERROR_UNTRUSTED_CERTIFICATE_ANDROID": "Sinkronizacija nije uspjela: certifikat servera nije pouzdan na ovom uređaju, istekao je ili ne odgovara adresi servera.\n\nZa samopotpisani certifikat ili privatni CA potraži \"CA certifikat\" u postavkama Androida i instaliraj ga ondje (ne kao \"VPN i korisnički certifikat aplikacije\"). Certifikat mora navoditi adresu servera kao Subject Alternative Name. <a href=\"https://github.com/super-productivity/super-productivity/wiki/2.25-Sync-WebDAV-with-a-Private-Certificate-on-Android\" target=\"_blank\" rel=\"noopener\">Vodič korak po korak</a>",
         "WARN_CLIENT_ID_REGENERATED": "ID uređaja za sinkronizaciju nije bio valjan i ponovo je generiran. Pri sljedećoj sinkronizaciji može doći do konflikta.",
         "ERROR_UNABLE_TO_READ_REMOTE_DATA": "Greška tijekom sinkronizacije. Nije moguće pročitati udaljene podatke. Možda si uključio/la šifriranje, a lokalna lozinka se ne podudara?",
@@ -2591,11 +2591,11 @@
     "IMPORT_FROM_TICKTICK": "Uvezi iz TickTicka",
     "IMPORT_FROM_TODOIST": "Uvezi iz Todoista",
     "IMPORT_FROM_URL": "Uvezi s URL-a",
-    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Unesi puni URL JSON datoteke Super Productivity sigurnosne kopije za uvoz.",
+    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Unesi puni URL JSON datoteke Luc sigurnosne kopije za uvoz.",
     "IMPORT_FROM_URL_DIALOG_TITLE": "Uvezi s URL-a",
     "OPEN_IMPORT_FROM_URL_DIALOG": "Uvezi s URL-a",
     "PRIVACY_EXPORT": "Izvezi podatke (anonimizirane)",
-    "PRIVACY_EXPORT_DESCRIPTION": "Izvezi anonimizirane podatke (za slanje na adresu contact@super-productivity.com za ispravljanje grešaka)",
+    "PRIVACY_EXPORT_DESCRIPTION": "Izvezi anonimizirane podatke (za slanje na adresu  za ispravljanje grešaka)",
     "S_BACKUP_DOWNLOADED": "Sigurnosna kopija je preuzeta u mapu Android dokumenata",
     "S_ERR_IMPORT_FAILED": "Uvoz podataka nije uspio",
     "S_ERR_IMPORT_UNREPAIRABLE": "Uvoz nije uspio: ova sigurnosna kopija sadrži podatke koje nije moguće popraviti. Pokušaj sa starijom sigurnosnom kopijom, izvezi zapisnike i prijavi problem.",
@@ -2728,7 +2728,7 @@
     },
     "CALENDARS": {
       "AUTO_IMPORT_FOR_CURRENT_DAY": "Automatski uvezi događaje kao zadatke za tekući dan",
-      "BROWSER_WARNING": "Zbog cross-origin ograničenja <b>ovo vjerojatno NEĆE raditi u Super Productivity web pregledniku.<br /> Preuzmi <a href=\"https://super-productivity.com/download/\">desktop verziju</a> za korištenje ove funkcije!</b>",
+      "BROWSER_WARNING": "Zbog cross-origin ograničenja <b>ovo vjerojatno NEĆE raditi u Luc web pregledniku.<br /> Preuzmi desktop verziju za korištenje ove funkcije!</b>",
       "CAL_COLOR": "Boja kalendara",
       "CAL_PATH": "URL iCal izvora",
       "CHECK_UPDATES": "Provjeri udaljena aktualiziranja svakih X",
@@ -2738,7 +2738,7 @@
       "FILTER_INCLUDE_REGEX": "Uključi događaje koji odgovaraju regularnom izrazu (opcionalno)",
       "FILTER_INCLUDE_REGEX_DESCRIPTION": "Prikazat će se samo događaji čiji naslov odgovara ovom regularnom izrazu. Ostavi prazno za uključivanje svih događaja. Primjer: meeting|standup",
       "INVALID_REGEX": "Neispravan regularni izraz",
-      "HELP": "Možeš integrirati kalendare kako bi bio podsjećen i dodao ih kao zadatke u Super Productivity. Integracija koristi iCal format. Za rad, tvoji kalendari moraju biti dostupni putem interneta ili datotečnog sustava.",
+      "HELP": "Možeš integrirati kalendare kako bi bio podsjećen i dodao ih kao zadatke u Luc. Integracija koristi iCal format. Za rad, tvoji kalendari moraju biti dostupni putem interneta ili datotečnog sustava.",
       "REFERENCE_CALENDAR": "Referentni kalendar (samo prikaz, bez stvaranja zadataka)",
       "SHOW_BANNER_THRESHOLD": "Prikaži obavijest X prije događaja (ostavi prazno za deaktivirano)"
     },
@@ -2826,7 +2826,7 @@
       "EXPAND_SUB_TASKS": "Proširi podzadatke",
       "GLOBAL_ADD_NOTE": "Dodaj novu bilješku",
       "GLOBAL_ADD_TASK": "Dodaj novi zadatak",
-      "GLOBAL_SHOW_HIDE": "Prikaži/sakrij Super Productivity",
+      "GLOBAL_SHOW_HIDE": "Prikaži/sakrij Luc",
       "GLOBAL_TOGGLE_TASK_START": "Pokreni/pauziraj praćenje zadatka za posljednji aktivni zadatak",
       "GLOBAL_TOGGLE_TASK_WIDGET": "Prikaži/sakrij widget zadataka",
       "GO_TO_DAILY_AGENDA": "Idi na dnevni plan",
@@ -2959,7 +2959,7 @@
       "IS_LOCAL_REST_API_ENABLED_HINT": "Omogućuje lokalnim skriptama kontrolu pokrenute aplikacije putem http://127.0.0.1:3876. Svaka aplikacija na ovom računalu može čitati i mijenjati vaše zadatke.",
       "LOCAL_REST_API_TOKEN": "Pristupni token",
       "LOCAL_REST_API_TOKEN_REGENERATE": "Generiraj pristupni token ponovno",
-      "LOCAL_REST_API_TOKEN_ERROR": "Pristupni token nije bilo moguće spremiti, pa API nije pokrenut. Provjeri može li Super Productivity pisati u svoju mapu s podacima, a zatim pokušaj ponovno preko Generiraj ponovno.",
+      "LOCAL_REST_API_TOKEN_ERROR": "Pristupni token nije bilo moguće spremiti, pa API nije pokrenut. Provjeri može li Luc pisati u svoju mapu s podacima, a zatim pokušaj ponovno preko Generiraj ponovno.",
       "LOCAL_REST_API_TOKEN_REGENERATE_ERROR": "Novi pristupni token nije bilo moguće spremiti. Prethodni token i dalje vrijedi.",
       "LOCAL_REST_API_TOGGLE_ERROR": "Nije moguće spremiti postavku lokalnog REST API-ja.",
       "LOCAL_REST_API_STATUS_LISTENING": "Radi na {{url}}",
@@ -3018,7 +3018,7 @@
       "DEFAULT_TASK_REMIND_OPTION": "Zadana opcija podsjetnika pri stvaranju zadatka",
       "DISABLE_REMINDERS": "Deaktiviraj sve podsjetnike",
       "DUE_DATE_NOTIFICATION_HOUR": "Sat za prikaz obavijesti o rokovima (0-23)",
-      "HELP": "<p><strong>Važno:</strong> Podsjetnici koriste <strong>lokalne obavijesti</strong>, a ne push obavijesti. To znači da aplikacija mora biti barem jednom otvorena na vašem uređaju kako bi se podsjetnici mogli planirati. Podsjetnici postavljeni na drugom uređaju pojavit će se tek nakon što se aplikacija sinkronizira na ciljanom uređaju.</p><p>Na <strong>iOS</strong>-u, provjer jesu li obavijesti omogućene za Super Productivity u postavkama uređaja pod 'Postavke' > 'Obavijesti'.</p>",
+      "HELP": "<p><strong>Važno:</strong> Podsjetnici koriste <strong>lokalne obavijesti</strong>, a ne push obavijesti. To znači da aplikacija mora biti barem jednom otvorena na vašem uređaju kako bi se podsjetnici mogli planirati. Podsjetnici postavljeni na drugom uređaju pojavit će se tek nakon što se aplikacija sinkronizira na ciljanom uređaju.</p><p>Na <strong>iOS</strong>-u, provjer jesu li obavijesti omogućene za Luc u postavkama uređaja pod 'Postavke' > 'Obavijesti'.</p>",
       "IS_COUNTDOWN_BANNER_ENABLED": "Prikaži odbrojavanje prije nego što podsjetnik bude aktivan",
       "IS_FOCUS_WINDOW": "Fokusiraj prozor aplikacije kada se podsjetnik aktivira",
       "NOTIFY_ON_DUE_DATE": "Prikaži obavijesti za zadatke s rokom za danas",
@@ -3250,8 +3250,8 @@
     "ARCHIVED_PROJECTS": "Arhivirani projekti"
   },
   "MIGRATE": {
-    "C_DOWNLOAD_BACKUP": "Želiš li preuzeti sigurnosnu kopiju svojih starijih podataka (može se koristiti sa starijim verzijama Super Productivity)?",
-    "C_IMPORT_PRE_V13_DATA": "Na ovom uređaju pronađeni su podaci iz Super Productivityja 12 ili starijeg (zadaci: {{tasks}}, projekti: {{projects}}), ali ova ih verzija nije prenijela. Uvesti ih sada? Najprije se nudi kopija za preuzimanje.\n\nAko odustaneš, stari podaci ostaju netaknuti na ovom uređaju, ali više te nećemo pitati.",
+    "C_DOWNLOAD_BACKUP": "Želiš li preuzeti sigurnosnu kopiju svojih starijih podataka (može se koristiti sa starijim verzijama Luc)?",
+    "C_IMPORT_PRE_V13_DATA": "Na ovom uređaju pronađeni su podaci iz Lucja 12 ili starijeg (zadaci: {{tasks}}, projekti: {{projects}}), ali ova ih verzija nije prenijela. Uvesti ih sada? Najprije se nudi kopija za preuzimanje.\n\nAko odustaneš, stari podaci ostaju netaknuti na ovom uređaju, ali više te nećemo pitati.",
     "DETECTED_LEGACY": "Otkriveni stari podaci. Mi ćemo ih migrirati za vas!",
     "DIALOG_MESSAGE": "Aktualiziramo način spremanja tvojih podataka radi bolje pouzdanosti sinkronizacije. Sigurnosna kopija će se automatski preuzeti.",
     "DIALOG_TITLE": "Migracija tvojih podataka",
@@ -3300,7 +3300,7 @@
     },
     "WANT_MORE": {
       "DONE": "Gotovo",
-      "INTRO": "Super Productivity počinje mirno. Više ti je na raspolaganju kad zatreba:",
+      "INTRO": "Luc počinje mirno. Više ti je na raspolaganju kad zatreba:",
       "OPEN_SETTINGS": "Otvori postavke ›",
       "SYNC": "Tvoji podaci ostaju na ovom uređaju. Sinkronizacija i sigurnosne kopije nalaze se u postavke.",
       "TITLE": "Želiš više?"
@@ -3385,7 +3385,7 @@
       "OTHER_ACCOUNT": "Taj račun nije član Spacea ovog projekta. Poveži se računom s kojim si ga podijelio.",
       "RATE_LIMITED": "Previše pokušaja. Pričekaj {{minutes}} min, zatim pokušaj ponovo.",
       "REPLACE": "Zamijeni ključ",
-      "REPLACE_WARNING": "Zamjenom se stari ključ odspaja. Super Productivity na tvojim drugim uređajima dobiva novi ključ pri sinkronizaciji (bez sinkronizacije traže ponovno povezivanje); svaka druga aplikacija koja koristi stari ključ treba novi.",
+      "REPLACE_WARNING": "Zamjenom se stari ključ odspaja. Luc na tvojim drugim uređajima dobiva novi ključ pri sinkronizaciji (bez sinkronizacije traže ponovno povezivanje); svaka druga aplikacija koja koristi stari ključ treba novi.",
       "RESEND": "Ponovo pošalji kôd",
       "RESEND_IN": "Ponovo pošalji za {{seconds}} s",
       "RETRY": "Pokušaj ponovo",
@@ -3443,7 +3443,7 @@
     "SHARE_SUCCESS": "Projekt je podijeljen na Plainspaceu. Zadaci koji su ti dodijeljeni automatski će se uvesti.",
     "SPACE_PICKER": {
       "CREATE_NEW": "Stvori novi prostor",
-      "DATA_NOTICE": "Naslovi zadataka, status završenosti i zakazana vremena dijeljenih zadataka pohranjuju se na {{host}}. Bilješke, podzadaci i praćeno vrijeme ostaju u Super Productivityju.",
+      "DATA_NOTICE": "Naslovi zadataka, status završenosti i zakazana vremena dijeljenih zadataka pohranjuju se na {{host}}. Bilješke, podzadaci i praćeno vrijeme ostaju u Lucju.",
       "DISCONNECT": "Odspoji račun",
       "DISCONNECT_HINT": "Odspajanjem se spremljeni račun uklanja s ovog uređaja. Postojeće integracije projekata nastavljaju se sinkronizirati. Da bi ih zaustavio, otvori svaku odgovarajuću Plainspace integraciju u ploči davatelja zadataka i odaberi ikonu zupčanika → Izbriši.",
       "ERROR": "Plainspace nije dostupan. Provjeri vezu i je li token još valjan, a zatim pokušaj ponovo.",
@@ -3593,11 +3593,11 @@
     "VALIDATION_FAILED": "Validacija nije uspjela: {{errors}}",
     "NODE_EXECUTION_BRIDGE_UNAVAILABLE": "Nije se moguće povezati s mostom za izvršavanje Node.js koda. Pokušaj isključiti i ponovo uključiti dodatak.",
     "PLUGIN_LOAD_FAILED": "Dodatak „{{pluginName}}“ nije se mogao učitati: {{error}}",
-    "INTRO": "Dodaci se izvršavaju unutar aplikacije bez sandboxa. Ugrađene dodatke održava tim Super Productivityja; dodaci koje preneseš nisu pregledani i mogu pristupiti svim tvojim podacima, pa instaliraj samo one kojima vjeruješ.",
+    "INTRO": "Dodaci se izvršavaju unutar aplikacije bez sandboxa. Ugrađene dodatke održava tim Lucja; dodaci koje preneseš nisu pregledani i mogu pristupiti svim tvojim podacima, pa instaliraj samo one kojima vjeruješ.",
     "THIRD_PARTY": "Treće strane",
     "DETAILS": "Pojedinosti",
     "COMMUNITY_PLUGINS": "Dodaci zajednice",
-    "COMMUNITY_WARNING": "Dodatke zajednice ne pregledava tim Super Productivityja. Instaliraj ih na vlastitu odgovornost.",
+    "COMMUNITY_WARNING": "Dodatke zajednice ne pregledava tim Lucja. Instaliraj ih na vlastitu odgovornost.",
     "COMMUNITY_GET_LISTED": "Neka se tvoj dodatak prikaže ovdje",
     "COMMUNITY_INSTALL": "Instaliraj v{{version}}",
     "COMMUNITY_UPDATE": "Ažuriraj na v{{version}}",
@@ -3620,7 +3620,7 @@
       "TITLE_CHANGED": "Podaci koje ovaj dodatak šalje s tvog uređaja (promijenjeno u ovoj verziji)",
       "NONE": "Ne šalje nikakve podatke s tvog uređaja.",
       "NOT_DECLARED": "Ovaj dodatak ne navodi koje podatke šalje.",
-      "DECLARED_BY_AUTHOR": "Deklarirao autor dodatka; Super Productivity to ne može provjeriti.",
+      "DECLARED_BY_AUTHOR": "Deklarirao autor dodatka; Luc to ne može provjeriti.",
       "USER_SERVER": "{{recipient}} (server koji uneseš, prema uvjetima njegova operatera)",
       "ONLY_IF_TURNED_ON": "Samo ako to uključiš: {{data}}",
       "PRIVACY_POLICY": "Pravila privatnosti",

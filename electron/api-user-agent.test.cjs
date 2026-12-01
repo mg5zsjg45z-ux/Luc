@@ -25,6 +25,6 @@ test('ignores non-API GitLab and unrelated requests', () => {
 
 test('user agent is non-browser and carries the app version', () => {
   const ua = getApiUserAgent('19.1.0');
-  assert.equal(ua, 'SuperProductivity/19.1.0');
+  assert.equal(ua, 'Luc/19.1.0');
   assert.doesNotMatch(ua, /Mozilla/);
 });

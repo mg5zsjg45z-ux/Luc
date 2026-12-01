@@ -3,7 +3,7 @@
     "B_INSTALL": {
       "IGNORE": "Negeren",
       "INSTALL": "Installeren",
-      "MSG": "Wil je Super Productivity als PWA (Progressive Web App) installeren?"
+      "MSG": "Wil je Luc als PWA (Progressive Web App) installeren?"
     },
     "B_OFFLINE": "Je hebt geen internetverbinding. Synchroniseren en gegevens opvragen bij je issueproviders werken niet.",
     "B_SUPER_SYNC_ENCRYPTION": {
@@ -19,12 +19,12 @@
     },
     "B_SYNC_SAFETY": {
       "DISMISS": "Niet nu",
-      "MSG": "Je gebruikt Super Productivity al een tijdje. Stel synchronisatie in om een back-up van je gegevens te maken en ze veilig te houden op al je apparaten.",
+      "MSG": "Je gebruikt Luc al een tijdje. Stel synchronisatie in om een back-up van je gegevens te maken en ze veilig te houden op al je apparaten.",
       "SETUP": "Synchronisatie instellen"
     },
     "B_UPDATE_AVAILABLE": {
       "DOWNLOAD": "Downloaden",
-      "MSG": "Er is een nieuwe versie van Super Productivity beschikbaar ({{version}})."
+      "MSG": "Er is een nieuwe versie van Luc beschikbaar ({{version}})."
     },
     "CONTEXT_MENU": {
       "CHANGE_PROJECT_SETTINGS": "Projectinstellingen wijzigen",
@@ -53,7 +53,7 @@
   },
   "CONFIRM": {
     "DELETE_SECTION": "Weet je zeker dat je deze sectie wilt verwijderen? Taken hierin worden verplaatst naar de takenlijst.",
-    "RELOAD_AFTER_IDB_ERROR": "Databasefout - De app wordt opnieuw gestart\n\nSuper Productivity kan geen gegevens opslaan! Dit wordt meestal veroorzaakt door:\n• Onvoldoende schijfruimte (meest voorkomende oorzaak)\n• Een app-update op de achtergrond\n• Linux Snap-gebruikers: voer 'snap set core experimental.refresh-app-awareness=true' uit\n\nJe recente wijzigingen zijn mogelijk niet opgeslagen. Maak indien nodig schijfruimte vrij. De app wordt opnieuw gestart zodra je dit dialoogvenster sluit.",
+    "RELOAD_AFTER_IDB_ERROR": "Databasefout - De app wordt opnieuw gestart\n\nLuc kan geen gegevens opslaan! Dit wordt meestal veroorzaakt door:\n• Onvoldoende schijfruimte (meest voorkomende oorzaak)\n• Een app-update op de achtergrond\n• Linux Snap-gebruikers: voer 'snap set core experimental.refresh-app-awareness=true' uit\n\nJe recente wijzigingen zijn mogelijk niet opgeslagen. Maak indien nodig schijfruimte vrij. De app wordt opnieuw gestart zodra je dit dialoogvenster sluit.",
     "RESTORE_FILE_BACKUP": "Er lijken GEEN GEGEVENS te zijn, maar er zijn back-ups beschikbaar in \"{{dir}}\". Wil je de laatste back-up van {{from}} herstellen?",
     "RESTORE_FILE_BACKUP_ANDROID": "Er lijken GEEN GEGEVENS te zijn, maar er is een back-up beschikbaar. Wil je deze laden?",
     "RESTORE_FILE_BACKUP_MOBILE": "Er zijn geen gegevens gevonden op dit apparaat, maar er is een back-up beschikbaar om te herstellen (taken: {{tasks}}, projecten: {{projects}}). Wil je deze herstellen?",
@@ -91,7 +91,7 @@
   },
   "DONATE_PAGE": {
     "BUTTON_TEXT": "Doneer via GitHub Sponsors",
-    "INTRO_1": "Super Productivity wordt volledig gefinancierd door de gemeenschap. Er is geen tracking, geen advertenties en geen gegevensverzameling — je taken blijven op je apparaat.",
+    "INTRO_1": "Luc wordt volledig gefinancierd door de gemeenschap. Er is geen tracking, geen advertenties en geen gegevensverzameling — je taken blijven op je apparaat.",
     "INTRO_2": "Als je deze aanpak waardeert en het project gezond en in ontwikkeling wilt houden, wordt een vrijwillige donatie zeer op prijs gesteld."
   },
   "EXAMPLE_TASKS": {
@@ -104,7 +104,7 @@
     "IOS_SHARE": {
       "SAVE": "Opslaan",
       "DESTINATION": "Postvak IN",
-      "NEXT_OPEN": "Toegevoegd zodra je Super Productivity de volgende keer opent",
+      "NEXT_OPEN": "Toegevoegd zodra je Luc de volgende keer opent",
       "SAVE_ERROR": "Opslaan is mislukt. Probeer het opnieuw.",
       "IMPORT_ERROR": "Gedeelde inhoud kon niet worden geïmporteerd. De inhoud is op dit apparaat bewaard; open de app opnieuw om het nog eens te proberen.",
       "INVALID": "Deel een link of tekst (maximaal 100.000 tekens)."
@@ -268,9 +268,9 @@
         "POLL_INTERVAL_MINUTES": "Poll-interval (minuten)",
         "TWO_WAY_SYNC_BOTH": "Beide (bidirectioneel)",
         "TWO_WAY_SYNC_CREATE_ON_SERVER": "Een CalDAV-taak aanmaken voor elke nieuwe taak in het standaardproject",
-        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Vereist een \"Standaard Super Productivity-project\" (geavanceerde configuratie). Alleen hoofdtaken die je daar toevoegt; subtaken, herhalende taken en taken die je vanuit een issue toevoegt blijven lokaal. Is er een categoriefilter ingesteld, dan krijgt de nieuwe CalDAV-taak die categorie.",
+        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Vereist een \"Standaard Luc-project\" (geavanceerde configuratie). Alleen hoofdtaken die je daar toevoegt; subtaken, herhalende taken en taken die je vanuit een issue toevoegt blijven lokaal. Is er een categoriefilter ingesteld, dan krijgt de nieuwe CalDAV-taak die categorie.",
         "TWO_WAY_SYNC_DELETE_ON_SERVER": "De CalDAV-taak verwijderen wanneer de gekoppelde taak wordt verwijderd",
-        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Alleen taken die in Super Productivity zijn verwijderd. Een enkele taak wordt op de server verwijderd zodra de ongedaan-maakperiode voorbij is; meerdere geselecteerde taken direct nadat je bevestigt.",
+        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Alleen taken die in Luc zijn verwijderd. Een enkele taak wordt op de server verwijderd zodra de ongedaan-maakperiode voorbij is; meerdere geselecteerde taken direct nadat je bevestigt.",
         "TWO_WAY_SYNC_NOTES": "Synchronisatierichting voor notities/omschrijving",
         "TWO_WAY_SYNC_OFF": "Uit",
         "TWO_WAY_SYNC_PULL_ONLY": "Alleen ophalen (lezen van CalDAV)",
@@ -280,7 +280,7 @@
         "TWO_WAY_SYNC_TITLE": "Synchronisatierichting voor titel"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Hier kun je Super Productivity configureren om niet-voltooide CalDAV-taken voor een specifiek project weer te geven in het taakaanmaakpaneel in de dagelijkse planningsweergave. Ze worden vermeld als suggesties en bieden een link naar de taak en meer informatie erover.</p> <p>Bovendien kun je automatisch alle niet-voltooide taken toevoegen aan en synchroniseren met je backlog.</p><p>Om dit in de webapp met Nextcloud te laten werken, moet je mogelijk \"https://app.super-productivity.com\" toestaan in de Nextcloud-app <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>.</p>"
+        "HELP": "<p>Hier kun je Luc configureren om niet-voltooide CalDAV-taken voor een specifiek project weer te geven in het taakaanmaakpaneel in de dagelijkse planningsweergave. Ze worden vermeld als suggesties en bieden een link naar de taak en meer informatie erover.</p> <p>Bovendien kun je automatisch alle niet-voltooide taken toevoegen aan en synchroniseren met je backlog.</p><p>Om dit in de webapp met Nextcloud te laten werken, moet je mogelijk \"https://app.super-productivity.com\" toestaan in de Nextcloud-app <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>.</p>"
       },
       "ISSUE_CONTENT": {
         "DESCRIPTION": "Beschrijving",
@@ -359,7 +359,7 @@
       "FEEDBACK_PUBLIC": "Plaats op GitHub Discussions",
       "FEEDBACK_PUBLIC_DESC": "Anderen kunnen meelezen en reageren",
       "FEEDBACK_TITLE": "Hoe wil je helpen?",
-      "TITLE": "Gebruik je Super Productivity graag?",
+      "TITLE": "Gebruik je Luc graag?",
       "TXT": "Het is een gratis open-sourceproject gemaakt door enthousiastelingen — geen tracking, geen advertenties. Een beoordeling of korte boodschap helpt meer mensen het te vinden."
     },
     "DROPBOX": {
@@ -478,7 +478,7 @@
         "TOKEN": "Toegangstoken"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Hier kun je Super Productivity configureren om open Gitea-issues voor een specifieke repository te tonen in het paneel voor het aanmaken van taken in de dagelijkse planningsweergave. Ze worden weergegeven als suggesties en geven een link naar het issue en meer informatie over het issue.</p> <p>Daarnaast kun je automatisch alle openstaande issues toevoegen en importeren.</p><p>Om de gebruikslimieten te omzeilen en toegang te krijgen kun je een toegangstoken geven."
+        "HELP": "<p>Hier kun je Luc configureren om open Gitea-issues voor een specifieke repository te tonen in het paneel voor het aanmaken van taken in de dagelijkse planningsweergave. Ze worden weergegeven als suggesties en geven een link naar het issue en meer informatie over het issue.</p> <p>Daarnaast kun je automatisch alle openstaande issues toevoegen en importeren.</p><p>Om de gebruikslimieten te omzeilen en toegang te krijgen kun je een toegangstoken geven."
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Toegewezen aan",
@@ -492,14 +492,14 @@
       }
     },
     "ISSUE": {
-      "CROSS_ORIGIN_BROWSER_WARNING": "Deze integratie werkt waarschijnlijk niet in je browser. Download de desktop- of Android-versie van Super Productivity!",
+      "CROSS_ORIGIN_BROWSER_WARNING": "Deze integratie werkt waarschijnlijk niet in je browser. Download de desktop- of Android-versie van Luc!",
       "DEFAULT": {
         "ISSUE_STR": "issue",
         "ISSUES_STR": "issues"
       },
       "DEFAULT_NOTE_LABEL": "Standaardnotitie voor geïmporteerde taken",
       "DEFAULT_PROJECT_DESCRIPTION": "Project toegewezen aan taken die zijn aangemaakt vanuit issues.",
-      "DEFAULT_PROJECT_LABEL": "Standaard Super Productivity-project",
+      "DEFAULT_PROJECT_LABEL": "Standaard Luc-project",
       "DEFAULT_TAGS_LABEL": "Standaardlabels voor geïmporteerde taken",
       "FORM": {
         "AUTO_ADD_TO_BACKLOG": "Automatisch importeren naar standaardproject (vereist standaardproject)",
@@ -629,7 +629,7 @@
     },
     "JIRA": {
       "BANNER": {
-        "BLOCK_ACCESS_MSG": "Jira: Om te voorkomen dat de API wordt afgesloten, is de toegang geblokkeerd door Super Productivity. Je kunt het beste je Jira-instellingen controleren!",
+        "BLOCK_ACCESS_MSG": "Jira: Om te voorkomen dat de API wordt afgesloten, is de toegang geblokkeerd door Luc. Je kunt het beste je Jira-instellingen controleren!",
         "BLOCK_ACCESS_UNBLOCK": "Deblokkeer"
       },
       "CFG_CMP": {
@@ -678,7 +678,7 @@
         "TITLE": "Jira: Werklog indienen"
       },
       "FORM_ADV": {
-        "AUTO_ADD_BACKLOG_JQL_QUERY": "JQL om automatisch issues naar Super Productivity te importeren",
+        "AUTO_ADD_BACKLOG_JQL_QUERY": "JQL om automatisch issues naar Luc te importeren",
         "IS_ADD_WORKLOG_ON_SUB_TASK_DONE": "Open dialoogvenster om werklog naar Jira te sturen wanneer de subtaak is voltooid",
         "IS_CHECK_TO_RE_ASSIGN_TICKET_ON_TASK_START": "Controleer of het issue waaraan momenteel wordt gewerkt, aan de huidige gebruiker is toegewezen",
         "IS_WORKLOG_ENABLED": "Open dialoogvenster om werklog naar Jira te sturen wanneer de taak is voltooid",
@@ -723,7 +723,7 @@
       },
       "S": {
         "ADDED_WORKLOG_FOR": "Jira: Worklog toegevoegd voor {{issueKey}}",
-        "EXTENSION_NOT_LOADED": "Super Productivity-extensie niet geladen. Het kan helpen om de pagina opnieuw te laden",
+        "EXTENSION_NOT_LOADED": "Luc-extensie niet geladen. Het kan helpen om de pagina opnieuw te laden",
         "INSUFFICIENT_SETTINGS": "Er zijn onvoldoende instellingen voor Jira",
         "INVALID_RESPONSE": "Jira: Antwoord bevat ongeldige gegevens",
         "NO_AUTO_IMPORT_JQL": "Jira: Geen zoekopdracht gedefinieerd voor automatisch importeren",
@@ -765,7 +765,7 @@
         "FOCUS_SESSION_TRENDS": "Focussessies in de loop van de tijd",
         "GLOBAL_METRICS": "Algemene statistieken",
         "HEATMAP_SHARE_FAILED": "Heatmap delen mislukt",
-        "HEATMAP_SHARE_TAGLINE": "{{title}} – met de Super Productivity-app",
+        "HEATMAP_SHARE_TAGLINE": "{{title}} – met de Luc-app",
         "HEATMAP_SHARED_TO_DEVICE": "Heatmap opgeslagen op het apparaat",
         "HEATMAP_SHARED_TO_PATH": "Heatmap opgeslagen in {{path}}",
         "NO_ADDITIONAL_DATA_YET": "Nog geen aanvullende gegevens verzameld. Gebruik hiervoor het formulier in het paneel \"Evaluatie\" van het dagoverzicht.",
@@ -915,7 +915,7 @@
         "TOKEN": "Toegangstoken"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Hier kun je Super Productivity configureren om open OpenProject-werkpakketten weer te geven. Houd er rekening mee dat je voor de browserversie waarschijnlijk CORS moet configureren voor je OpenProject-server, om toegang vanaf app.super-productivity.com toe te staan.</p>"
+        "HELP": "<p>Hier kun je Luc configureren om open OpenProject-werkpakketten weer te geven. Houd er rekening mee dat je voor de browserversie waarschijnlijk CORS moet configureren voor je OpenProject-server, om toegang vanaf app.super-productivity.com toe te staan.</p>"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Toegewezen aan",
@@ -1261,7 +1261,7 @@
       },
       "D_DECRYPT_ERROR": {
         "CHANGE_PW_AND_DECRYPT": "Ontgrendelen",
-        "P1": "Dit apparaat kon je gesynchroniseerde taken niet ontsleutelen. Het wachtwoord is misschien verkeerd getypt of op een ander apparaat gewijzigd, dus voer eerst opnieuw het wachtwoord in dat je op je andere apparaten gebruikt. Werkt het juiste wachtwoord nog steeds niet, dan zijn de gesynchroniseerde gegevens mogelijk beschadigd: schrijf naar contact@super-productivity.com voordat je opnieuw begint.",
+        "P1": "Dit apparaat kon je gesynchroniseerde taken niet ontsleutelen. Het wachtwoord is misschien verkeerd getypt of op een ander apparaat gewijzigd, dus voer eerst opnieuw het wachtwoord in dat je op je andere apparaten gebruikt. Werkt het juiste wachtwoord nog steeds niet, dan zijn de gesynchroniseerde gegevens mogelijk beschadigd: schrijf naar  voordat je opnieuw begint.",
         "P2_FORGOT_PW": "<strong>Vergeten?</strong> Open op een apparaat dat nog synchroniseert de synchronisatie-instellingen en kies Wachtwoord wijzigen. Voer daarna hier het nieuwe wachtwoord in.",
         "P3_START_OVER": "Kun je het wachtwoord niet herstellen, laat de synchronisatieserver dan zoals hij is — je gegevens daar blijven intact. Wil je hem wissen en vanaf dit apparaat opnieuw beginnen, sluit dan dit venster en gebruik <strong>Forceer overschrijven</strong> in Instellingen → Synchronisatie en back-up → Synchronisatie.",
         "PASSWORD": "Versleutelingswachtwoord",
@@ -1384,7 +1384,7 @@
         "WAITING_TITLE": "Rond het aanmelden af in je browser"
       },
       "D_SYNC_FINISHED": {
-        "ADD_DEVICE": "Wil je nog een apparaat toevoegen, open daar dan Super Productivity, kies Synchronisatie en dan Aanmelden, en voer je versleutelingswachtwoord in.",
+        "ADD_DEVICE": "Wil je nog een apparaat toevoegen, open daar dan Luc, kies Synchronisatie en dan Aanmelden, en voer je versleutelingswachtwoord in.",
         "BACK": "Terug naar mijn taken",
         "TASK_COUNT": "Taken op dit apparaat: {{count}}",
         "TEXT": "Dit apparaat is gesynchroniseerd. Nieuwe wijzigingen worden automatisch gesynchroniseerd.",
@@ -1562,7 +1562,7 @@
           "CAPTURE_CONNECTIONS": "Verbonden assistenten",
           "CAPTURE_A_COPY_CODE": "Verbindingscode kopiëren",
           "CAPTURE_INFO": "Laat AI-assistenten taken aan je Postvak IN toevoegen. Ze kunnen je taken of synchronisatiegegevens niet lezen.",
-          "CAPTURE_SHARE_INFO": "Op Android worden ook deelacties naar Super Productivity zo verzonden, versleuteld op de telefoon, zodat je andere apparaten ze krijgen zonder dat de app op de telefoon geopend is.",
+          "CAPTURE_SHARE_INFO": "Op Android worden ook deelacties naar Luc zo verzonden, versleuteld op de telefoon, zodat je andere apparaten ze krijgen zonder dat de app op de telefoon geopend is.",
           "CAPTURE_L_CLIENT_NAME": "Naam van de assistent",
           "CAPTURE_L_MCP_URL": "Server-URL voor assistenten (MCP)",
           "CAPTURE_L_SETUP": "Claude Code: voer dit uit in een terminal",
@@ -1661,9 +1661,9 @@
         },
         "TITLE": "Synchronisatie",
         "WEB_DAV": {
-          "CORS_INFO": "<strong>Werkend krijgen in een webbrowser:</strong> Je moet Super Productivity toestaan CORS-verzoeken naar je server te maken. Voor Nextcloud kan dat bijvoorbeeld door \"https://app.super-productivity.com\" toe te staan via de app <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>. Zie <a href='https://github.com/nextcloud/server/issues/3131'>deze GitHub-thread</a> voor meer informatie.",
+          "CORS_INFO": "<strong>Werkend krijgen in een webbrowser:</strong> Je moet Luc toestaan CORS-verzoeken naar je server te maken. Voor Nextcloud kan dat bijvoorbeeld door \"https://app.super-productivity.com\" toe te staan via de app <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>. Zie <a href='https://github.com/nextcloud/server/issues/3131'>deze GitHub-thread</a> voor meer informatie.",
           "D_SYNC_FOLDER_PATH": "Pad relatief aan de root van de WebDAV-server waar synchronisatiebestanden worden opgeslagen (bijv. '/super-productivity' of '/'). Dit is NIET het interne mappad van je server.",
-          "INFO": "<strong>Waarschuwing:</strong> Algemene WebDAV-synchronisatie is <strong>experimenteel en wordt geleverd zoals het is, zonder ondersteuning</strong>. WebDAV-implementaties verschillen enorm tussen servers, en de overgrote meerderheid van synchronisatieproblemen wordt veroorzaakt door de instelling of eigenaardigheden van je provider (CORS, authenticatie, niet-standaard gedrag, bestandsvergrendeling enz.) — <strong>niet door Super Productivity</strong>. We kunnen individuele WebDAV-servers niet debuggen, dus los zulke problemen op met je provider en meld ze niet bij ons als bugs. Gebruik je Nextcloud, kies dan de aparte Nextcloud-optie. Voor betrouwbare, volledig ondersteunde synchronisatie kun je Dropbox of SuperSync gebruiken.",
+          "INFO": "<strong>Waarschuwing:</strong> Algemene WebDAV-synchronisatie is <strong>experimenteel en wordt geleverd zoals het is, zonder ondersteuning</strong>. WebDAV-implementaties verschillen enorm tussen servers, en de overgrote meerderheid van synchronisatieproblemen wordt veroorzaakt door de instelling of eigenaardigheden van je provider (CORS, authenticatie, niet-standaard gedrag, bestandsvergrendeling enz.) — <strong>niet door Luc</strong>. We kunnen individuele WebDAV-servers niet debuggen, dus los zulke problemen op met je provider en meld ze niet bij ons als bugs. Gebruik je Nextcloud, kies dan de aparte Nextcloud-optie. Voor betrouwbare, volledig ondersteunde synchronisatie kun je Dropbox of SuperSync gebruiken.",
           "L_BASE_URL": "Basis-URL",
           "L_PASSWORD": "Wachtwoord",
           "L_SYNC_FOLDER_PATH": "Pad naar synchronisatiemap",
@@ -1700,7 +1700,7 @@
         "ENCRYPTION_PASSWORD_REQUIRED": "Versleutelde gegevens ontvangen maar er is geen versleutelingswachtwoord geconfigureerd. Stel je versleutelingswachtwoord in bij de synchronisatie-instellingen.",
         "ENCRYPTION_REQUIRED_FOR_SUPERSYNC": "Versleuteling is vereist voor SuperSync. Stel een versleutelingswachtwoord in om te blijven synchroniseren.",
         "ERROR_CORS": "WebDAV-synchronisatiefout: Netwerkverzoek mislukt.\n\nDit kan een CORS-probleem zijn. Zorg ervoor dat:\n• Je WebDAV-server Cross-Origin-verzoeken toestaat\n• De server-URL correct en toegankelijk is\n• Je een werkende internetverbinding hebt",
-        "ERROR_PAYLOAD_TOO_LARGE": "Synchronisatiefout: je gegevens zijn te groot om te uploaden.\n\nDe synchronisatieserver heeft de upload afgewezen als te groot of te complex. De gegevens zijn NIET gesynchroniseerd, maar staan nog op dit apparaat.\n\nSchrijf naar contact@super-productivity.com zodat we kunnen helpen.",
+        "ERROR_PAYLOAD_TOO_LARGE": "Synchronisatiefout: je gegevens zijn te groot om te uploaden.\n\nDe synchronisatieserver heeft de upload afgewezen als te groot of te complex. De gegevens zijn NIET gesynchroniseerd, maar staan nog op dit apparaat.\n\nSchrijf naar  zodat we kunnen helpen.",
         "ERROR_PERMISSION": "Bestandstoegang geweigerd. Controleer je bestandssysteemrechten.",
         "ERROR_PERMISSION_FLATPAK": "Bestandstoegang geweigerd. Verleen bestandssysteemrechten via Flatseal of gebruik een pad binnen ~/.var/app/",
         "ERROR_PERMISSION_SNAP": "Bestandstoegang geweigerd. Voer 'snap connect superproductivity:home' uit of gebruik een pad binnen ~/snap/superproductivity/common/",
@@ -1708,7 +1708,7 @@
         "ERROR_REMOTE_FILE_EMPTY": "Extern synchronisatiebestand is leeg. Dit kan gebeuren na een onderbroken synchronisatie. Externe gegevens overschrijven met je lokale gegevens?",
         "ERROR_REMOTE_FILE_LOCKED": "Extern synchronisatiebestand is door de server vergrendeld. Dit kan bij de volgende synchronisatiepoging worden opgelost.",
         "ERROR_REMOTE_RESPONSE_NOT_SYNC_DATA": "De synchronisatieserver antwoordde met een webpagina in plaats van je synchronisatiegegevens (bijv. een inlog-, proxy- of foutpagina). Je externe gegevens zijn waarschijnlijk intact — controleer de server-URL, inloggegevens en netwerk en probeer het opnieuw. Blijft het probleem bestaan, dan kun je de externe gegevens overschrijven via Synchronisatie-instellingen → Forceer overschrijven.",
-        "ERROR_SYNC_VERSION_MISMATCH": "Externe synchronisatiegegevens gebruiken een incompatibele indelingsversie. Zorg dat alle apparaten dezelfde versie van Super Productivity gebruiken.",
+        "ERROR_SYNC_VERSION_MISMATCH": "Externe synchronisatiegegevens gebruiken een incompatibele indelingsversie. Zorg dat alle apparaten dezelfde versie van Luc gebruiken.",
         "ERROR_UNTRUSTED_CERTIFICATE_ANDROID": "Synchronisatie mislukt: het certificaat van de server wordt niet vertrouwd op dit apparaat, is verlopen of past niet bij het serveradres.\n\nVoor een zelfondertekend certificaat of een eigen CA zoek je in de Android-instellingen op \"CA-certificaat\" en installeer je het daar (niet als \"VPN- en app-gebruikerscertificaat\"). Het certificaat moet het adres van de server als Subject Alternative Name vermelden. <a href=\"https://github.com/super-productivity/super-productivity/wiki/2.25-Sync-WebDAV-with-a-Private-Certificate-on-Android\" target=\"_blank\" rel=\"noopener\">Stap-voor-stapgids</a>",
         "WARN_CLIENT_ID_REGENERATED": "Synchronisatieapparaat-ID was ongeldig en is opnieuw gegenereerd. Bij de volgende synchronisatie kan een conflict optreden.",
         "ERROR_UNABLE_TO_READ_REMOTE_DATA": "Fout bij synchroniseren. Kan externe gegevens niet lezen. Misschien heb je versleuteling ingeschakeld en komt je lokale wachtwoord niet overeen met het wachtwoord waarmee de externe gegevens zijn versleuteld?",
@@ -1761,7 +1761,7 @@
         "UNSUPPORTED_MULTI_ENTITY_CONFLICT": "De synchronisatie is gestopt omdat sommige wijzigingen niet veilig kunnen worden samengevoegd. Kies Oplossen… of synchroniseer handmatig om te kiezen welke versie je wilt houden. Daarbij worden alle gegevens aan één kant vervangen. Meld deze code: {{details}}",
         "UPLOAD_ERROR": "Onbekende uploadfout (instellingen correct?): {{err}}",
         "UPLOAD_REJECTED_REPEATEDLY": "Je wijzigingen konden meerdere synchronisaties op rij niet worden geüpload. Ze blijven op dit apparaat en de synchronisatie blijft het proberen. Als dit aanhoudt, controleer je je synchronisatieserver of proxy-instellingen.",
-        "UPLOAD_OPS_REJECTED": "De synchronisatieserver heeft {{count}} wijziging(en) geweigerd, dus ze bereiken je andere apparaten niet. Als dit blijft gebeuren, schrijf naar contact@super-productivity.com.",
+        "UPLOAD_OPS_REJECTED": "De synchronisatieserver heeft {{count}} wijziging(en) geweigerd, dus ze bereiken je andere apparaten niet. Als dit blijft gebeuren, schrijf naar .",
         "VECTOR_CLOCK_LIMIT_REACHED": "De synchronisatie heeft oude apparaatgegevens opgeruimd ({{originalSize}} → {{maxSize}}). Dit is normaal. Om ze definitief te wissen: synchroniseer alle apparaten en exporteer en importeer daarna een back-up (Instellingen → Importeren/exporteren).",
         "VERSION_TOO_OLD": "Je app-versie is te oud voor de gesynchroniseerde gegevens. Werk bij!",
         "VERSION_UNSUPPORTED": "Kan niet synchroniseren: sommige gesynchroniseerde gegevens komen van een app-versie die niet meer wordt ondersteund. De synchronisatie is ervoor gepauzeerd; de app bijwerken op je andere apparaten kan helpen.",
@@ -2593,11 +2593,11 @@
     "IMPORT_FROM_TICKTICK": "Importeren uit TickTick",
     "IMPORT_FROM_TODOIST": "Importeren uit Todoist",
     "IMPORT_FROM_URL": "Importeren van URL",
-    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Voer de volledige URL in van het Super Productivity-back-up JSON-bestand dat je wilt importeren.",
+    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Voer de volledige URL in van het Luc-back-up JSON-bestand dat je wilt importeren.",
     "IMPORT_FROM_URL_DIALOG_TITLE": "Importeren van URL",
     "OPEN_IMPORT_FROM_URL_DIALOG": "Importeren van URL",
     "PRIVACY_EXPORT": "Gegevens exporteren (geanonimiseerd)",
-    "PRIVACY_EXPORT_DESCRIPTION": "Geanonimiseerde gegevens exporteren (om naar contact@super-productivity.com te sturen voor debugging)",
+    "PRIVACY_EXPORT_DESCRIPTION": "Geanonimiseerde gegevens exporteren (om naar  te sturen voor debugging)",
     "S_BACKUP_DOWNLOADED": "Back-up geëxporteerd",
     "S_ERR_IMPORT_FAILED": "Het importeren van gegevens is mislukt",
     "S_ERR_IMPORT_UNREPAIRABLE": "Import mislukt: deze back-up bevat gegevens die niet kunnen worden hersteld. Probeer een oudere back-up, exporteer je logs en meld het probleem.",
@@ -2730,7 +2730,7 @@
     },
     "CALENDARS": {
       "AUTO_IMPORT_FOR_CURRENT_DAY": "Gebeurtenissen automatisch als taken importeren voor de huidige dag",
-      "BROWSER_WARNING": "Door beperkingen rond cross-origin en WebView <b>werkt dit waarschijnlijk NIET in de browser- of Android-versie van Super Productivity.<br /> <a href=\"https://super-productivity.com/download/\">Download de desktopversie</a> om deze functie te gebruiken!</b>",
+      "BROWSER_WARNING": "Door beperkingen rond cross-origin en WebView <b>werkt dit waarschijnlijk NIET in de browser- of Android-versie van Luc.<br /> Download de desktopversie om deze functie te gebruiken!</b>",
       "CAL_COLOR": "Agendakleur",
       "CAL_PATH": "URL van de iCal-bron",
       "CHECK_UPDATES": "Elke X controleren op externe updates",
@@ -2740,7 +2740,7 @@
       "FILTER_INCLUDE_REGEX": "Gebeurtenissen opnemen die overeenkomen met regex (optioneel)",
       "FILTER_INCLUDE_REGEX_DESCRIPTION": "Alleen gebeurtenissen waarvan de titel overeenkomt met deze reguliere expressie worden getoond. Laat leeg om alle gebeurtenissen op te nemen. Voorbeeld: meeting|standup",
       "INVALID_REGEX": "Ongeldige reguliere expressie",
-      "HELP": "Je kunt kalenders integreren om eraan herinnerd te worden en ze als taken toe te voegen in Super Productivity. De integratie gebruikt het iCal-formaat. Om dit te laten werken moeten je kalenders toegankelijk zijn via internet of via het bestandssysteem.",
+      "HELP": "Je kunt kalenders integreren om eraan herinnerd te worden en ze als taken toe te voegen in Luc. De integratie gebruikt het iCal-formaat. Om dit te laten werken moeten je kalenders toegankelijk zijn via internet of via het bestandssysteem.",
       "REFERENCE_CALENDAR": "Referentieagenda (alleen weergave, geen taakcreatie)",
       "SHOW_BANNER_THRESHOLD": "Toon een melding X voor de gebeurtenis (leeg voor uitgeschakeld)"
     },
@@ -2828,7 +2828,7 @@
       "EXPAND_SUB_TASKS": "Subtaken uitvouwen",
       "GLOBAL_ADD_NOTE": "Nieuwe notitie toevoegen",
       "GLOBAL_ADD_TASK": "Nieuwe taak toevoegen",
-      "GLOBAL_SHOW_HIDE": "Super Productivity tonen / verbergen",
+      "GLOBAL_SHOW_HIDE": "Luc tonen / verbergen",
       "GLOBAL_TOGGLE_TASK_START": "Tijdregistratie starten/stoppen voor de laatst actieve taak",
       "GLOBAL_TOGGLE_TASK_WIDGET": "Taakwidget tonen/verbergen",
       "GO_TO_DAILY_AGENDA": "Ga naar Agenda",
@@ -2961,7 +2961,7 @@
       "IS_LOCAL_REST_API_ENABLED_HINT": "Hiermee kunnen lokale scripts de actieve app aansturen via http://127.0.0.1:3876. Verzoeken vereisen het toegangstoken hieronder; houd het geheim en genereer het opnieuw als het mogelijk is uitgelekt. Elke applicatie die als jij op deze computer draait, kan het token lezen en je taken wijzigen. Deze instelling geldt alleen voor deze computer en wordt niet gesynchroniseerd.",
       "LOCAL_REST_API_TOKEN": "Toegangstoken",
       "LOCAL_REST_API_TOKEN_REGENERATE": "Toegangstoken opnieuw genereren",
-      "LOCAL_REST_API_TOKEN_ERROR": "Het toegangstoken kon niet worden opgeslagen, dus de API draait niet. Controleer of Super Productivity naar zijn gegevensmap kan schrijven en gebruik daarna Opnieuw genereren om het nog eens te proberen.",
+      "LOCAL_REST_API_TOKEN_ERROR": "Het toegangstoken kon niet worden opgeslagen, dus de API draait niet. Controleer of Luc naar zijn gegevensmap kan schrijven en gebruik daarna Opnieuw genereren om het nog eens te proberen.",
       "LOCAL_REST_API_TOKEN_REGENERATE_ERROR": "Het nieuwe toegangstoken kon niet worden opgeslagen. Het vorige token is nog geldig.",
       "LOCAL_REST_API_TOGGLE_ERROR": "De instelling voor de lokale REST-API kon niet worden opgeslagen.",
       "LOCAL_REST_API_STATUS_LISTENING": "Actief op {{url}}",
@@ -3020,7 +3020,7 @@
       "DEFAULT_TASK_REMIND_OPTION": "Standaard herinneringsoptie geselecteerd bij het aanmaken van taken",
       "DISABLE_REMINDERS": "Alle herinneringen uitschakelen",
       "DUE_DATE_NOTIFICATION_HOUR": "Uur om meldingen voor geplande taken te tonen (0-23)",
-      "HELP": "<p><strong>Belangrijk:</strong> Herinneringen gebruiken <strong>lokale meldingen</strong>, geen push-meldingen. Dit betekent dat de app minstens één keer op je apparaat geopend moet zijn om herinneringen in te plannen. Herinneringen die op een ander apparaat zijn ingesteld, verschijnen pas na synchronisatie op het doelapparaat.</p><p>Op <strong>iOS</strong> zorg je ervoor dat meldingen zijn ingeschakeld voor Super Productivity in je apparaatinstellingen onder 'Instellingen' > 'Meldingen'.</p>",
+      "HELP": "<p><strong>Belangrijk:</strong> Herinneringen gebruiken <strong>lokale meldingen</strong>, geen push-meldingen. Dit betekent dat de app minstens één keer op je apparaat geopend moet zijn om herinneringen in te plannen. Herinneringen die op een ander apparaat zijn ingesteld, verschijnen pas na synchronisatie op het doelapparaat.</p><p>Op <strong>iOS</strong> zorg je ervoor dat meldingen zijn ingeschakeld voor Luc in je apparaatinstellingen onder 'Instellingen' > 'Meldingen'.</p>",
       "IS_COUNTDOWN_BANNER_ENABLED": "Aftelbanner tonen voordat herinneringen aflopen",
       "IS_FOCUS_WINDOW": "App-venster naar voren brengen wanneer herinnering wordt geactiveerd",
       "NOTIFY_ON_DUE_DATE": "Meldingen tonen voor taken die voor vandaag gepland staan",
@@ -3252,8 +3252,8 @@
     "ARCHIVED_PROJECTS": "Gearchiveerde projecten"
   },
   "MIGRATE": {
-    "C_DOWNLOAD_BACKUP": "Wil je een back-up van je oude gegevens downloaden (te gebruiken met oudere versies van Super Productivity)?",
-    "C_IMPORT_PRE_V13_DATA": "Er zijn gegevens van Super Productivity 12 of ouder op dit apparaat gevonden ({{tasks}} taken, {{projects}} projecten), maar deze versie heeft ze niet overgenomen. Nu importeren? Er wordt eerst een kopie als download aangeboden.\n\nAls je annuleert, blijven de oude gegevens onaangeroerd op dit apparaat staan, maar word je er niet meer naar gevraagd.",
+    "C_DOWNLOAD_BACKUP": "Wil je een back-up van je oude gegevens downloaden (te gebruiken met oudere versies van Luc)?",
+    "C_IMPORT_PRE_V13_DATA": "Er zijn gegevens van Luc 12 of ouder op dit apparaat gevonden ({{tasks}} taken, {{projects}} projecten), maar deze versie heeft ze niet overgenomen. Nu importeren? Er wordt eerst een kopie als download aangeboden.\n\nAls je annuleert, blijven de oude gegevens onaangeroerd op dit apparaat staan, maar word je er niet meer naar gevraagd.",
     "DETECTED_LEGACY": "Oude gegevens gevonden. We migreren ze voor je!",
     "DIALOG_MESSAGE": "We werken bij hoe je gegevens worden opgeslagen voor betere synchronisatiebetrouwbaarheid. Een back-up wordt automatisch gedownload.",
     "DIALOG_TITLE": "Je gegevens worden gemigreerd",
@@ -3387,7 +3387,7 @@
       "OTHER_ACCOUNT": "Dat account is geen lid van de Space van dit project. Verbind met het account waarmee je hem hebt gedeeld.",
       "RATE_LIMITED": "Te veel pogingen. Wacht {{minutes}} minuten en probeer het daarna opnieuw.",
       "REPLACE": "Sleutel vervangen",
-      "REPLACE_WARNING": "Vervangen verbreekt de oude sleutel. Super Productivity op je andere apparaten krijgt de nieuwe sleutel bij de volgende synchronisatie (zonder synchronisatie vragen ze je opnieuw te verbinden); elke andere app die de oude sleutel gebruikt, heeft de nieuwe nodig.",
+      "REPLACE_WARNING": "Vervangen verbreekt de oude sleutel. Luc op je andere apparaten krijgt de nieuwe sleutel bij de volgende synchronisatie (zonder synchronisatie vragen ze je opnieuw te verbinden); elke andere app die de oude sleutel gebruikt, heeft de nieuwe nodig.",
       "RESEND": "Code opnieuw versturen",
       "RESEND_IN": "Opnieuw versturen over {{seconds}} s",
       "RETRY": "Opnieuw proberen",
@@ -3445,7 +3445,7 @@
     "SHARE_SUCCESS": "Project gedeeld op Plainspace. Taken die aan jou zijn toegewezen, worden automatisch geïmporteerd.",
     "SPACE_PICKER": {
       "CREATE_NEW": "Nieuwe Space maken",
-      "DATA_NOTICE": "Taaktitels, voltooiingsstatus en geplande tijden van gedeelde taken worden op {{host}} opgeslagen. Notities, subtaken en bijgehouden tijd blijven in Super Productivity.",
+      "DATA_NOTICE": "Taaktitels, voltooiingsstatus en geplande tijden van gedeelde taken worden op {{host}} opgeslagen. Notities, subtaken en bijgehouden tijd blijven in Luc.",
       "DISCONNECT": "Account loskoppelen",
       "DISCONNECT_HINT": "Bij het loskoppelen wordt het opgeslagen account van dit apparaat verwijderd. Bestaande projectintegraties blijven synchroniseren. Om die te stoppen, open je elke betreffende Plainspace-integratie in het issueprovider-paneel en kies je het tandwielpictogram → Verwijderen.",
       "ERROR": "Plainspace kon niet worden bereikt. Controleer je verbinding en of je token nog geldig is. Probeer het daarna opnieuw.",
@@ -3595,11 +3595,11 @@
     "VALIDATION_FAILED": "Validatie mislukt: {{errors}}",
     "NODE_EXECUTION_BRIDGE_UNAVAILABLE": "Er kon geen verbinding worden gemaakt met de uitvoeringsbridge van Node.js. Probeer de plugin uit en weer in te schakelen.",
     "PLUGIN_LOAD_FAILED": "Plugin \"{{pluginName}}\" kon niet worden geladen: {{error}}",
-    "INTRO": "Plugins draaien zonder sandbox in de app. Ingebouwde plugins worden onderhouden door het Super Productivity-team; plugins die je zelf uploadt worden niet gecontroleerd en hebben toegang tot al je gegevens, dus installeer alleen plugins die je vertrouwt.",
+    "INTRO": "Plugins draaien zonder sandbox in de app. Ingebouwde plugins worden onderhouden door het Luc-team; plugins die je zelf uploadt worden niet gecontroleerd en hebben toegang tot al je gegevens, dus installeer alleen plugins die je vertrouwt.",
     "THIRD_PARTY": "Van derden",
     "DETAILS": "Details",
     "COMMUNITY_PLUGINS": "Communityplugins",
-    "COMMUNITY_WARNING": "Communityplugins worden niet gecontroleerd door het Super Productivity-team. Installeer ze op eigen risico.",
+    "COMMUNITY_WARNING": "Communityplugins worden niet gecontroleerd door het Luc-team. Installeer ze op eigen risico.",
     "COMMUNITY_GET_LISTED": "Laat je plugin hier verschijnen",
     "COMMUNITY_INSTALL": "v{{version}} installeren",
     "COMMUNITY_UPDATE": "Bijwerken naar v{{version}}",
@@ -3622,7 +3622,7 @@
       "TITLE_CHANGED": "Gegevens die deze plugin van je apparaat verstuurt (gewijzigd in deze versie)",
       "NONE": "Verstuurt geen gegevens van je apparaat.",
       "NOT_DECLARED": "Deze plugin vermeldt niet welke gegevens hij verstuurt.",
-      "DECLARED_BY_AUTHOR": "Opgegeven door de auteur van de plugin; Super Productivity kan dit niet controleren.",
+      "DECLARED_BY_AUTHOR": "Opgegeven door de auteur van de plugin; Luc kan dit niet controleren.",
       "USER_SERVER": "{{recipient}} (de server die je invult, onder de voorwaarden van de beheerder)",
       "ONLY_IF_TURNED_ON": "Alleen als je het aanzet: {{data}}",
       "PRIVACY_POLICY": "Privacybeleid",

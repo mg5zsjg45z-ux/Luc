@@ -19,12 +19,12 @@
     },
     "B_SYNC_SAFETY": {
       "DISMISS": "Teď ne",
-      "MSG": "Super Productivity používáte už nějakou dobu. Nastavte synchronizaci, abyste zálohovali svá data a udrželi je v bezpečí na všech zařízeních.",
+      "MSG": "Luc používáte už nějakou dobu. Nastavte synchronizaci, abyste zálohovali svá data a udrželi je v bezpečí na všech zařízeních.",
       "SETUP": "Nastavit synchronizaci"
     },
     "B_UPDATE_AVAILABLE": {
       "DOWNLOAD": "Stáhnout",
-      "MSG": "Je k dispozici nová verze Super Productivity ({{version}})."
+      "MSG": "Je k dispozici nová verze Luc ({{version}})."
     },
     "CONTEXT_MENU": {
       "CHANGE_PROJECT_SETTINGS": "Změnit nastavení projektu",
@@ -91,7 +91,7 @@
   },
   "DONATE_PAGE": {
     "BUTTON_TEXT": "Přispět přes GitHub Sponsors",
-    "INTRO_1": "Super Productivity je financována výhradně komunitou. Neexistuje žádné sledování, žádné reklamy a žádný sběr dat – vaše úkoly zůstávají ve vašem zařízení.",
+    "INTRO_1": "Luc je financována výhradně komunitou. Neexistuje žádné sledování, žádné reklamy a žádný sběr dat – vaše úkoly zůstávají ve vašem zařízení.",
     "INTRO_2": "Pokud si tohoto přístupu vážíte a chcete projekt udržet zdravý a vyvíjející se, dobrovolný dar velmi oceníme."
   },
   "EXAMPLE_TASKS": {
@@ -104,7 +104,7 @@
     "IOS_SHARE": {
       "SAVE": "Uložit",
       "DESTINATION": "Příchozí",
-      "NEXT_OPEN": "Přidá se při příštím otevření Super Productivity",
+      "NEXT_OPEN": "Přidá se při příštím otevření Luc",
       "SAVE_ERROR": "Nepodařilo se uložit. Zkuste to prosím znovu.",
       "IMPORT_ERROR": "Sdílený obsah se nepodařilo importovat. Zůstal uložen v tomto zařízení; pro nový pokus aplikaci znovu otevřete.",
       "INVALID": "Sdílejte odkaz nebo text (až 100 000 znaků)."
@@ -268,9 +268,9 @@
         "POLL_INTERVAL_MINUTES": "Interval dotazování (v minutách)",
         "TWO_WAY_SYNC_BOTH": "Oboje (obousměrně)",
         "TWO_WAY_SYNC_CREATE_ON_SERVER": "Vytvořit úkol CalDAV pro každý nový úkol ve výchozím projektu",
-        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Vyžaduje „Výchozí projekt Super Productivity“ (Pokročilá konfigurace). Jen úkoly nejvyšší úrovně, které tam přidáte; podúkoly, opakující se úkoly a úkoly přidané z problému zůstávají místní. Pokud je nastaven filtr kategorie, nový úkol CalDAV dostane tuto kategorii.",
+        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Vyžaduje „Výchozí projekt Luc“ (Pokročilá konfigurace). Jen úkoly nejvyšší úrovně, které tam přidáte; podúkoly, opakující se úkoly a úkoly přidané z problému zůstávají místní. Pokud je nastaven filtr kategorie, nový úkol CalDAV dostane tuto kategorii.",
         "TWO_WAY_SYNC_DELETE_ON_SERVER": "Smazat úkol CalDAV při smazání propojeného úkolu",
-        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Jen úkoly smazané v Super Productivity. Jednotlivý úkol se na serveru smaže po uplynutí lhůty pro vrácení; více vybraných úkolů hned po potvrzení.",
+        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Jen úkoly smazané v Luc. Jednotlivý úkol se na serveru smaže po uplynutí lhůty pro vrácení; více vybraných úkolů hned po potvrzení.",
         "TWO_WAY_SYNC_NOTES": "Směr synchronizace poznámek / popisu",
         "TWO_WAY_SYNC_OFF": "Vypnuto",
         "TWO_WAY_SYNC_PULL_ONLY": "Pouze stahování (čtení z CalDAV)",
@@ -280,7 +280,7 @@
         "TWO_WAY_SYNC_TITLE": "Směr synchronizace názvu"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Zde můžete nakonfigurovat SuperProductivity tak, aby v seznamu úkolů pro konkrétní projekt v panelu vytváření úkolů v denním plánovacím zobrazení zobrazoval neukončené úkoly CalDav. Budou uvedeny jako návrhy a poskytnou odkaz na úkol a další informace o něm.</p> <p>Kromě toho můžete automaticky přidat a synchronizovat všechny neukončené úkoly do vašeho backlogu úkolů.</p><p>Aby to fungovalo v Nextcloud ve webové aplikaci, možná budete muset přidat „https://app.super-productivity.com“ na bílý seznam pomocí aplikace Nextcloud <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>.</p>"
+        "HELP": "<p>Zde můžete nakonfigurovat Luc tak, aby v seznamu úkolů pro konkrétní projekt v panelu vytváření úkolů v denním plánovacím zobrazení zobrazoval neukončené úkoly CalDav. Budou uvedeny jako návrhy a poskytnou odkaz na úkol a další informace o něm.</p> <p>Kromě toho můžete automaticky přidat a synchronizovat všechny neukončené úkoly do vašeho backlogu úkolů.</p><p>Aby to fungovalo v Nextcloud ve webové aplikaci, možná budete muset přidat „https://app.super-productivity.com“ na bílý seznam pomocí aplikace Nextcloud <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>.</p>"
       },
       "ISSUE_CONTENT": {
         "DESCRIPTION": "Popis",
@@ -359,7 +359,7 @@
       "FEEDBACK_PUBLIC": "Napsat na GitHub Discussions",
       "FEEDBACK_PUBLIC_DESC": "Ostatní mohou vidět a reagovat",
       "FEEDBACK_TITLE": "Jak chcete pomoci?",
-      "TITLE": "Líbí se vám Super Productivity?",
+      "TITLE": "Líbí se vám Luc?",
       "TXT": "Je to <strong>bezplatný projekt s otevřeným zdrojovým kódem</strong>, který vytvářejí nadšenci – žádné sledování, žádné reklamy. Hodnocení nebo krátká zpráva pomáhá, aby si jej našlo více lidí."
     },
     "DROPBOX": {
@@ -478,7 +478,7 @@
         "TOKEN": "Přístupový token"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Zde můžete nakonfigurovat SuperProductivity tak, aby zobrazoval otevřené problémy Gitea pro konkrétní repozitář v panelu vytváření úkolů v denním plánovacím zobrazení. Budou uvedeny jako návrhy a poskytnou odkaz na problém a další informace o něm.</p> <p>Kromě toho můžete automaticky přidat a importovat všechny otevřené problémy.</p><p>Pro překročení omezení a přístup můžete poskytnout přístupový token."
+        "HELP": "<p>Zde můžete nakonfigurovat Luc tak, aby zobrazoval otevřené problémy Gitea pro konkrétní repozitář v panelu vytváření úkolů v denním plánovacím zobrazení. Budou uvedeny jako návrhy a poskytnou odkaz na problém a další informace o něm.</p> <p>Kromě toho můžete automaticky přidat a importovat všechny otevřené problémy.</p><p>Pro překročení omezení a přístup můžete poskytnout přístupový token."
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Přiřazený",
@@ -492,14 +492,14 @@
       }
     },
     "ISSUE": {
-      "CROSS_ORIGIN_BROWSER_WARNING": "Tato integrace pravděpodobně nebude fungovat ve vašem webovém prohlížeči. Stáhněte si prosím verzi Super Productivity pro Desktop nebo Android!",
+      "CROSS_ORIGIN_BROWSER_WARNING": "Tato integrace pravděpodobně nebude fungovat ve vašem webovém prohlížeči. Stáhněte si prosím verzi Luc pro Desktop nebo Android!",
       "DEFAULT": {
         "ISSUE_STR": "úkol",
         "ISSUES_STR": "úkolů"
       },
       "DEFAULT_NOTE_LABEL": "Výchozí poznámka pro importované úkoly",
       "DEFAULT_PROJECT_DESCRIPTION": "Projekt přiřazený k úkolům vytvořeným z issue trackeru.",
-      "DEFAULT_PROJECT_LABEL": "Výchozí projekt Super Productivity",
+      "DEFAULT_PROJECT_LABEL": "Výchozí projekt Luc",
       "DEFAULT_TAGS_LABEL": "Výchozí štítky pro importované úkoly",
       "FORM": {
         "AUTO_ADD_TO_BACKLOG": "Automaticky importovat do výchozího projektu (vyžaduje výchozí projekt)",
@@ -629,7 +629,7 @@
     },
     "JIRA": {
       "BANNER": {
-        "BLOCK_ACCESS_MSG": "Jira: Aby se předešlo uzamčení API, přístup byl blokován pomocí Super Productivity. Pravděpodobně byste měli zkontrolovat nastavení vaší Jiry!",
+        "BLOCK_ACCESS_MSG": "Jira: Aby se předešlo uzamčení API, přístup byl blokován pomocí Luc. Pravděpodobně byste měli zkontrolovat nastavení vaší Jiry!",
         "BLOCK_ACCESS_UNBLOCK": "Odblokovat"
       },
       "CFG_CMP": {
@@ -678,7 +678,7 @@
         "TITLE": "Jira: Odeslat pracovní záznam"
       },
       "FORM_ADV": {
-        "AUTO_ADD_BACKLOG_JQL_QUERY": "JQL použité pro automatický import úkolů do Super Productivity",
+        "AUTO_ADD_BACKLOG_JQL_QUERY": "JQL použité pro automatický import úkolů do Luc",
         "IS_ADD_WORKLOG_ON_SUB_TASK_DONE": "Otevřít dialog pro odeslání pracovního záznamu do Jiry, když je podúkol hotov",
         "IS_CHECK_TO_RE_ASSIGN_TICKET_ON_TASK_START": "Zkontrolovat, zda je aktuálně pracovaný úkol přiřazen aktuálnímu uživateli",
         "IS_WORKLOG_ENABLED": "Otevřít dialog pro odeslání pracovního záznamu do Jiry, když je úkol hotov",
@@ -723,7 +723,7 @@
       },
       "S": {
         "ADDED_WORKLOG_FOR": "Jira: Přidán pracovní záznam pro {{issueKey}}",
-        "EXTENSION_NOT_LOADED": "Rozšíření Super Productivity není načteno. Obnovení stránky by mohlo pomoci",
+        "EXTENSION_NOT_LOADED": "Rozšíření Luc není načteno. Obnovení stránky by mohlo pomoci",
         "INSUFFICIENT_SETTINGS": "Nedostatečná nastavení pro Jiru",
         "INVALID_RESPONSE": "Jira: Odpověď obsahovala neplatná data",
         "NO_AUTO_IMPORT_JQL": "Jira: Není definován žádný dotaz pro automatický import",
@@ -765,7 +765,7 @@
         "FOCUS_SESSION_TRENDS": "Trendy soustředěných bloků v čase",
         "GLOBAL_METRICS": "Celosvětová měřítka",
         "HEATMAP_SHARE_FAILED": "Sdílení mapy aktivity se nezdařilo",
-        "HEATMAP_SHARE_TAGLINE": "{{title}} – s aplikací Super Productivity",
+        "HEATMAP_SHARE_TAGLINE": "{{title}} – s aplikací Luc",
         "HEATMAP_SHARED_TO_DEVICE": "Mapa aktivity uložena do úložiště zařízení",
         "HEATMAP_SHARED_TO_PATH": "Mapa aktivity uložena do {{path}}",
         "NO_ADDITIONAL_DATA_YET": "Zatím nebyla shromážděna žádná další data. Použijte k tomu formulář na panelu „Hodnocení“ denního souhrnu.",
@@ -915,7 +915,7 @@
         "TOKEN": "Přístupový token"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Zde můžete nakonfigurovat SuperProductivity k zobrazení otevřených pracovních balíčků OpenProject. Upozorňujeme, že pro toto fungování v prohlížeči pravděpodobně musíte nakonfigurovat CORS pro váš server OpenProject, aby umožnil přístup z app.super-productivity.com</p>"
+        "HELP": "<p>Zde můžete nakonfigurovat Luc k zobrazení otevřených pracovních balíčků OpenProject. Upozorňujeme, že pro toto fungování v prohlížeči pravděpodobně musíte nakonfigurovat CORS pro váš server OpenProject, aby umožnil přístup z app.super-productivity.com</p>"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Přiřazený",
@@ -1385,7 +1385,7 @@
         "WAITING_TITLE": "Dokončete přihlášení v prohlížeči"
       },
       "D_SYNC_FINISHED": {
-        "ADD_DEVICE": "Chcete-li přidat další zařízení, otevřete na něm Super Productivity, zvolte Synchronizace, poté Přihlásit se a zadejte své šifrovací heslo.",
+        "ADD_DEVICE": "Chcete-li přidat další zařízení, otevřete na něm Luc, zvolte Synchronizace, poté Přihlásit se a zadejte své šifrovací heslo.",
         "BACK": "Zpět na mé úkoly",
         "TASK_COUNT": "Úkoly v tomto zařízení: {{count}}",
         "TEXT": "Toto zařízení je synchronizováno. Nové změny se synchronizují automaticky.",
@@ -1563,7 +1563,7 @@
           "CAPTURE_CONNECTIONS": "Připojení asistenti",
           "CAPTURE_A_COPY_CODE": "Kopírovat kód připojení",
           "CAPTURE_INFO": "Umožňuje AI asistentům přidávat úkoly do Příchozích. Nemohou číst vaše úkoly ani synchronizovaná data.",
-          "CAPTURE_SHARE_INFO": "Na Androidu se tímto způsobem odesílá i obsah sdílený do Super Productivity, šifrovaný v telefonu, takže jej vaše ostatní zařízení dostanou, aniž by bylo nutné otevřít aplikaci v telefonu.",
+          "CAPTURE_SHARE_INFO": "Na Androidu se tímto způsobem odesílá i obsah sdílený do Luc, šifrovaný v telefonu, takže jej vaše ostatní zařízení dostanou, aniž by bylo nutné otevřít aplikaci v telefonu.",
           "CAPTURE_L_CLIENT_NAME": "Název asistenta",
           "CAPTURE_L_MCP_URL": "URL serveru pro asistenty (MCP)",
           "CAPTURE_L_SETUP": "Claude Code: spusťte toto v terminálu",
@@ -1662,9 +1662,9 @@
         },
         "TITLE": "Synchronizace",
         "WEB_DAV": {
-          "CORS_INFO": "<strong>Jak to funguje v prohlížeči:</strong> Aby to fungovalo v prohlížeči, musíte povolit Super Productivity pro CORS požadavky pro vaši instanci Nextcloud. To může mít negativní bezpečnostní dopady! Podívejte se na <a href='https://github.com/nextcloud/server/issues/3131'>tuto diskuzi pro více informací</a>. Jeden z přístupů k tomu, aby to fungovalo na mobilu, je povolení \"https://app.super-productivity.com\" prostřednictvím aplikace Nextcloud <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>. Používejte na vlastní nebezpečí!</p>",
+          "CORS_INFO": "<strong>Jak to funguje v prohlížeči:</strong> Aby to fungovalo v prohlížeči, musíte povolit Luc pro CORS požadavky pro vaši instanci Nextcloud. To může mít negativní bezpečnostní dopady! Podívejte se na <a href='https://github.com/nextcloud/server/issues/3131'>tuto diskuzi pro více informací</a>. Jeden z přístupů k tomu, aby to fungovalo na mobilu, je povolení \"https://app.super-productivity.com\" prostřednictvím aplikace Nextcloud <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>. Používejte na vlastní nebezpečí!</p>",
           "D_SYNC_FOLDER_PATH": "Cesta relativní ke kořenu serveru WebDAV, kde budou uloženy synchronizační soubory (např. '/super-productivity' nebo '/'). Toto NENÍ interní adresářová cesta vašeho serveru.",
-          "INFO": "Implementace WebDAV se bohužel značně liší. Je známo, že Super Productivity funguje dobře s Nextcloud, <strong>ale s vaším poskytovatelem nemusí fungovat</strong>.",
+          "INFO": "Implementace WebDAV se bohužel značně liší. Je známo, že Luc funguje dobře s Nextcloud, <strong>ale s vaším poskytovatelem nemusí fungovat</strong>.",
           "L_BASE_URL": "Základní adresa URL",
           "L_PASSWORD": "Heslo",
           "L_SYNC_FOLDER_PATH": "Cesta k synchronizační složce",
@@ -1708,7 +1708,7 @@
         "ERROR_REMOTE_FILE_EMPTY": "Vzdálený synchronizační soubor je prázdný. K tomu může dojít po přerušené synchronizaci. Přepsat vzdálená data lokálními?",
         "ERROR_REMOTE_FILE_LOCKED": "Vzdálený synchronizační soubor je uzamčen serverem. Problém se může vyřešit při příštím pokusu o synchronizaci.",
         "ERROR_REMOTE_RESPONSE_NOT_SYNC_DATA": "Synchronizační server odpověděl webovou stránkou místo tvých synchronizačních dat (např. přihlašovací, proxy nebo chybovou stránkou). Vzdálená data jsou pravděpodobně v pořádku — zkontroluj URL serveru, přihlašovací údaje a síť a zkus to znovu. Pokud problém přetrvává, můžeš vzdálená data přepsat přes Nastavení synchronizace → Vynutit přepsání.",
-        "ERROR_SYNC_VERSION_MISMATCH": "Vzdálená synchronizační data používají nekompatibilní verzi formátu. Ověřte, že všechna zařízení používají stejnou verzi Super Productivity.",
+        "ERROR_SYNC_VERSION_MISMATCH": "Vzdálená synchronizační data používají nekompatibilní verzi formátu. Ověřte, že všechna zařízení používají stejnou verzi Luc.",
         "ERROR_UNTRUSTED_CERTIFICATE_ANDROID": "Synchronizace selhala: certifikát serveru není v tomto zařízení důvěryhodný, vypršela jeho platnost nebo neodpovídá adrese serveru.\n\nU certifikátu podepsaného sebou samým nebo soukromé CA vyhledejte v Nastavení Androidu „certifikát CA“ a nainstalujte jej tam (ne jako „certifikát uživatele VPN a aplikací“). Certifikát musí uvádět adresu serveru jako Subject Alternative Name. <a href=\"https://github.com/super-productivity/super-productivity/wiki/2.25-Sync-WebDAV-with-a-Private-Certificate-on-Android\" target=\"_blank\" rel=\"noopener\">Podrobný návod</a>",
         "WARN_CLIENT_ID_REGENERATED": "ID synchronizačního zařízení bylo neplatné a bylo vygenerováno znovu. Při příští synchronizaci může dojít ke konfliktu.",
         "ERROR_UNABLE_TO_READ_REMOTE_DATA": "Chyba při synchronizaci. Nelze číst vzdálená data. Možná jste zapnuli šifrování a vaše lokální heslo neodpovídá heslu použitému k šifrování vzdálených dat?",
@@ -2592,11 +2592,11 @@
     "IMPORT_FROM_TICKTICK": "Importovat z TickTick",
     "IMPORT_FROM_TODOIST": "Importovat z Todoist",
     "IMPORT_FROM_URL": "Importovat z URL",
-    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Zadejte úplnou URL adresu záložního JSON souboru ze Super Productivity, který chcete importovat.",
+    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Zadejte úplnou URL adresu záložního JSON souboru ze Luc, který chcete importovat.",
     "IMPORT_FROM_URL_DIALOG_TITLE": "Importovat z URL",
     "OPEN_IMPORT_FROM_URL_DIALOG": "Importovat z URL",
     "PRIVACY_EXPORT": "Exportovat data (anonymizovaná)",
-    "PRIVACY_EXPORT_DESCRIPTION": "Exportovat anonymizovaná data (pro odeslání na contact@super-productivity.com pro ladění)",
+    "PRIVACY_EXPORT_DESCRIPTION": "Exportovat anonymizovaná data (pro odeslání na  pro ladění)",
     "S_BACKUP_DOWNLOADED": "Záloha byla stažena do složky dokumentů Android",
     "S_ERR_IMPORT_FAILED": "Importování dat selhalo",
     "S_ERR_IMPORT_UNREPAIRABLE": "Import selhal: tato záloha obsahuje data, která nelze opravit. Zkuste prosím starší zálohu, exportujte své logy a nahlaste problém.",
@@ -2729,7 +2729,7 @@
     },
     "CALENDARS": {
       "AUTO_IMPORT_FOR_CURRENT_DAY": "Automaticky importovat události jako úkoly pro aktuální den",
-      "BROWSER_WARNING": "Kvůli omezením křížového původu (CORS) <b>toto pravděpodobně NEBUDE fungovat ve webové verzi Super Productivity.<br /> Chcete-li tuto funkci používat, <a href=\"https://super-productivity.com/download/\">stáhněte si prosím desktopovou verzi</a>!</b>",
+      "BROWSER_WARNING": "Kvůli omezením křížového původu (CORS) <b>toto pravděpodobně NEBUDE fungovat ve webové verzi Luc.<br /> Chcete-li tuto funkci používat, stáhněte si prosím desktopovou verzi!</b>",
       "CAL_COLOR": "Barva kalendáře",
       "CAL_PATH": "URL zdrojového iCal",
       "CHECK_UPDATES": "Kontrolovat vzdálené aktualizace každých X",
@@ -2739,7 +2739,7 @@
       "FILTER_INCLUDE_REGEX": "Zahrnout události odpovídající regulárnímu výrazu (volitelné)",
       "FILTER_INCLUDE_REGEX_DESCRIPTION": "Zobrazí se pouze události, jejichž název odpovídá tomuto regulárnímu výrazu. Chcete-li zahrnout všechny události, ponechte pole prázdné. Příklad: meeting|standup",
       "INVALID_REGEX": "Neplatný regulární výraz",
-      "HELP": "Můžete integrovat kalendáře, aby vám připomínaly události, a přidávat je jako úkoly v rámci Super Productivity. Integrace funguje pomocí formátu iCal. Aby to fungovalo, musí být vaše kalendáře přístupné buď přes internet, nebo přes souborový systém.",
+      "HELP": "Můžete integrovat kalendáře, aby vám připomínaly události, a přidávat je jako úkoly v rámci Luc. Integrace funguje pomocí formátu iCal. Aby to fungovalo, musí být vaše kalendáře přístupné buď přes internet, nebo přes souborový systém.",
       "REFERENCE_CALENDAR": "Referenční kalendář (pouze zobrazení, bez vytváření úkolů)",
       "SHOW_BANNER_THRESHOLD": "Zobrazit oznámení X před událostí (ponechte prázdné pro zakázání)"
     },
@@ -2827,7 +2827,7 @@
       "EXPAND_SUB_TASKS": "Rozbalit podúkoly",
       "GLOBAL_ADD_NOTE": "Přidat novou poznámku",
       "GLOBAL_ADD_TASK": "Přidat nový úkol",
-      "GLOBAL_SHOW_HIDE": "Zobrazit/skrýt Super Productivity",
+      "GLOBAL_SHOW_HIDE": "Zobrazit/skrýt Luc",
       "GLOBAL_TOGGLE_TASK_START": "Přepnout sledování času pro poslední aktivní úkol",
       "GLOBAL_TOGGLE_TASK_WIDGET": "Zobrazit/skrýt widget úkolu",
       "GO_TO_DAILY_AGENDA": "Přejít na program",
@@ -2960,7 +2960,7 @@
       "IS_LOCAL_REST_API_ENABLED_HINT": "Umožňuje lokálním skriptům ovládat spuštěnou aplikaci prostřednictvím http://127.0.0.1:3876. Kterákoli aplikace spuštěná v tomto počítači bude moci číst a upravovat vaše úkoly.",
       "LOCAL_REST_API_TOKEN": "Přístupový token",
       "LOCAL_REST_API_TOKEN_REGENERATE": "Vygenerovat přístupový token znovu",
-      "LOCAL_REST_API_TOKEN_ERROR": "Přístupový token se nepodařilo uložit, takže API neběží. Zkontroluj, zda může Super Productivity zapisovat do svojí datové složky, a pak to zkus znovu přes Vygenerovat znovu.",
+      "LOCAL_REST_API_TOKEN_ERROR": "Přístupový token se nepodařilo uložit, takže API neběží. Zkontroluj, zda může Luc zapisovat do svojí datové složky, a pak to zkus znovu přes Vygenerovat znovu.",
       "LOCAL_REST_API_TOKEN_REGENERATE_ERROR": "Nový přístupový token se nepodařilo uložit. Předchozí token je stále platný.",
       "LOCAL_REST_API_TOGGLE_ERROR": "Nastavení místního REST API se nepodařilo uložit.",
       "LOCAL_REST_API_STATUS_LISTENING": "Běží na {{url}}",
@@ -3019,7 +3019,7 @@
       "DEFAULT_TASK_REMIND_OPTION": "Výchozí možnost připomenutí vybraná při vytváření úkolů",
       "DISABLE_REMINDERS": "Zakázat všechna připomenutí",
       "DUE_DATE_NOTIFICATION_HOUR": "Hodina zobrazení upozornění na termín (0-23)",
-      "HELP": "<p><strong>Důležité:</strong> Připomínky používají <strong>lokální oznámení</strong>, ne push oznámení. To znamená, že aplikace musí být na vašem zařízení alespoň jednou otevřena, aby mohly být připomínky naplánovány. Připomínky nastavené na jiném zařízení se zobrazí až po synchronizaci aplikace na cílovém zařízení.</p><p>Na <strong>iOS</strong> se ujistěte, že jsou povolena oznámení pro Super Productivity v nastavení zařízení v \"Nastavení\" > \"Oznámení\".</p>",
+      "HELP": "<p><strong>Důležité:</strong> Připomínky používají <strong>lokální oznámení</strong>, ne push oznámení. To znamená, že aplikace musí být na vašem zařízení alespoň jednou otevřena, aby mohly být připomínky naplánovány. Připomínky nastavené na jiném zařízení se zobrazí až po synchronizaci aplikace na cílovém zařízení.</p><p>Na <strong>iOS</strong> se ujistěte, že jsou povolena oznámení pro Luc v nastavení zařízení v \"Nastavení\" > \"Oznámení\".</p>",
       "IS_COUNTDOWN_BANNER_ENABLED": "Zobrazit banner s odpočtem před termínem připomenutí",
       "IS_FOCUS_WINDOW": "Zaostřit okno aplikace při spuštění připomínky",
       "NOTIFY_ON_DUE_DATE": "Zobrazit oznámení pro úkoly s termínem dnes",
@@ -3251,8 +3251,8 @@
     "ARCHIVED_PROJECTS": "Archivované projekty"
   },
   "MIGRATE": {
-    "C_DOWNLOAD_BACKUP": "Chcete stáhnout zálohu svých starších dat (lze použít se staršími verzemi Super Productivity)?",
-    "C_IMPORT_PRE_V13_DATA": "V tomto zařízení byla nalezena data ze Super Productivity 12 nebo starší (úkoly: {{tasks}}, projekty: {{projects}}), ale tato verze je nepřevzala. Importovat je nyní? Nejprve vám bude nabídnuta kopie ke stažení.\n\nPokud zrušíte, stará data zůstanou v tomto zařízení nedotčena, ale znovu se vás již nezeptáme.",
+    "C_DOWNLOAD_BACKUP": "Chcete stáhnout zálohu svých starších dat (lze použít se staršími verzemi Luc)?",
+    "C_IMPORT_PRE_V13_DATA": "V tomto zařízení byla nalezena data ze Luc 12 nebo starší (úkoly: {{tasks}}, projekty: {{projects}}), ale tato verze je nepřevzala. Importovat je nyní? Nejprve vám bude nabídnuta kopie ke stažení.\n\nPokud zrušíte, stará data zůstanou v tomto zařízení nedotčena, ale znovu se vás již nezeptáme.",
     "DETECTED_LEGACY": "Zjištěna starší data. Provedeme migraci za vás!",
     "DIALOG_MESSAGE": "Aktualizujeme způsob ukládání dat pro lepší spolehlivost synchronizace. Záloha bude automaticky stažena.",
     "DIALOG_TITLE": "Migrace vašich dat",
@@ -3301,7 +3301,7 @@
     },
     "WANT_MORE": {
       "DONE": "Hotovo",
-      "INTRO": "Super Productivity začíná v klidu. Víc je po ruce, až to budete potřebovat:",
+      "INTRO": "Luc začíná v klidu. Víc je po ruce, až to budete potřebovat:",
       "OPEN_SETTINGS": "Otevřít nastavení ›",
       "SYNC": "Vaše data zůstávají v tomto zařízení. Synchronizace a zálohy jsou v Nastavení.",
       "TITLE": "Chcete víc?"
@@ -3386,7 +3386,7 @@
       "OTHER_ACCOUNT": "Tento účet není členem Space tohoto projektu. Připojte se účtem, se kterým jste jej sdíleli.",
       "RATE_LIMITED": "Příliš mnoho pokusů. Počkejte prosím {{minutes}} min a zkuste to znovu.",
       "REPLACE": "Nahradit klíč",
-      "REPLACE_WARNING": "Nahrazením odpojíte starý klíč. Super Productivity na vašich ostatních zařízeních dostane nový klíč při synchronizaci (bez synchronizace vás požádají o opětovné připojení); jakákoli jiná aplikace používající starý klíč potřebuje nový.",
+      "REPLACE_WARNING": "Nahrazením odpojíte starý klíč. Luc na vašich ostatních zařízeních dostane nový klíč při synchronizaci (bez synchronizace vás požádají o opětovné připojení); jakákoli jiná aplikace používající starý klíč potřebuje nový.",
       "RESEND": "Znovu poslat kód",
       "RESEND_IN": "Znovu poslat za {{seconds}} s",
       "RETRY": "Zkusit znovu",
@@ -3444,7 +3444,7 @@
     "SHARE_SUCCESS": "Projekt byl sdílen v Plainspace. Úkoly, které vám byly přiřazeny, se budou automaticky importovat.",
     "SPACE_PICKER": {
       "CREATE_NEW": "Vytvořit nový prostor",
-      "DATA_NOTICE": "Názvy, stav dokončení a naplánované časy sdílených úkolů se ukládají na {{host}}. Poznámky, podúkoly a sledovaný čas zůstávají v Super Productivity.",
+      "DATA_NOTICE": "Názvy, stav dokončení a naplánované časy sdílených úkolů se ukládají na {{host}}. Poznámky, podúkoly a sledovaný čas zůstávají v Luc.",
       "DISCONNECT": "Odpojit účet",
       "DISCONNECT_HINT": "Odpojením se uložený účet odstraní z tohoto zařízení. Stávající integrace projektů se dál synchronizují. Chceš-li je zastavit, otevři každou příslušnou integraci Plainspace v panelu poskytovatelů úkolů a zvol ikonu ozubeného kola → Smazat.",
       "ERROR": "Plainspace není dostupný. Zkontrolujte připojení i platnost tokenu a zkuste to znovu.",
@@ -3594,11 +3594,11 @@
     "VALIDATION_FAILED": "Validace selhala: {{errors}}",
     "NODE_EXECUTION_BRIDGE_UNAVAILABLE": "Nepodařilo se připojit k mostu pro spouštění Node.js. Zkuste plugin vypnout a znovu zapnout.",
     "PLUGIN_LOAD_FAILED": "Plugin „{{pluginName}}“ se nepodařilo načíst: {{error}}",
-    "INTRO": "Pluginy běží uvnitř aplikace bez sandboxu. Vestavěné pluginy spravuje tým Super Productivity; pluginy, které nahrajete, nejsou kontrolovány a mají přístup ke všem vašim datům, proto instalujte jen ty, kterým důvěřujete.",
+    "INTRO": "Pluginy běží uvnitř aplikace bez sandboxu. Vestavěné pluginy spravuje tým Luc; pluginy, které nahrajete, nejsou kontrolovány a mají přístup ke všem vašim datům, proto instalujte jen ty, kterým důvěřujete.",
     "THIRD_PARTY": "Třetí strana",
     "DETAILS": "Podrobnosti",
     "COMMUNITY_PLUGINS": "Komunitní pluginy",
-    "COMMUNITY_WARNING": "Komunitní pluginy tým Super Productivity nekontroluje. Instalujete je na vlastní riziko.",
+    "COMMUNITY_WARNING": "Komunitní pluginy tým Luc nekontroluje. Instalujete je na vlastní riziko.",
     "COMMUNITY_GET_LISTED": "Jak dostat svůj plugin sem",
     "COMMUNITY_INSTALL": "Nainstalovat v{{version}}",
     "COMMUNITY_UPDATE": "Aktualizovat na v{{version}}",
@@ -3621,7 +3621,7 @@
       "TITLE_CHANGED": "Data, která tento plugin odesílá z vašeho zařízení (v této verzi změněno)",
       "NONE": "Neodesílá z vašeho zařízení žádná data.",
       "NOT_DECLARED": "Tento plugin neuvádí, jaká data odesílá.",
-      "DECLARED_BY_AUTHOR": "Deklarováno autorem pluginu; Super Productivity to nemůže ověřit.",
+      "DECLARED_BY_AUTHOR": "Deklarováno autorem pluginu; Luc to nemůže ověřit.",
       "USER_SERVER": "{{recipient}} (server, který zadáte, za podmínek jeho provozovatele)",
       "ONLY_IF_TURNED_ON": "Jen pokud to zapnete: {{data}}",
       "PRIVACY_POLICY": "Zásady ochrany osobních údajů",

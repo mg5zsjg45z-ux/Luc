@@ -2,7 +2,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { SyncConfig } from '../../features/config/global-config.model';
 import { SyncProviderId } from '../../op-log/sync-providers/provider.const';
 import { DialogSyncCfgComponent } from './dialog-sync-cfg/dialog-sync-cfg.component';
-import { DialogSyncSetupComponent } from './dialog-sync-setup/dialog-sync-setup.component';
 import { openSyncSettingsDialog } from './open-sync-settings-dialog';
 
 describe('openSyncSettingsDialog', () => {
@@ -12,7 +11,7 @@ describe('openSyncSettingsDialog', () => {
     matDialog = jasmine.createSpyObj('MatDialog', ['open']);
   });
 
-  it('opens the sign-in dialog while sync is off or has no provider', async () => {
+  it('opens the sync settings while sync is off or has no provider', async () => {
     for (const sync of [
       undefined,
       { isEnabled: false, syncProvider: SyncProviderId.WebDAV },
@@ -20,7 +19,7 @@ describe('openSyncSettingsDialog', () => {
     ]) {
       matDialog.open.calls.reset();
       await openSyncSettingsDialog(matDialog, sync as SyncConfig | undefined);
-      expect(matDialog.open).toHaveBeenCalledWith(DialogSyncSetupComponent);
+      expect(matDialog.open).toHaveBeenCalledWith(DialogSyncCfgComponent);
     }
   });
 

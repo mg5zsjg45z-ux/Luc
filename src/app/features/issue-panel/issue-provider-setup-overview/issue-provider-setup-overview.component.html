@@ -85,14 +85,7 @@
   </button>
   <!-- Gitea, Linear, Azure DevOps and Nextcloud Deck are bundled plugins now —
        rendered via the pluginProviders / disabledPluginProviders loops below. -->
-  <button
-    class="provider-tile focus-ring"
-    type="button"
-    (click)="openSetupDialog('PLAINSPACE')"
-  >
-    <mat-icon svgIcon="plainspace"></mat-icon>
-    <span>Plainspace</span>
-  </button>
+  <!-- Luc: Plainspace (the upstream author's service) is hidden. -->
   @for (provider of pluginProviders(); track provider.pluginId) {
     <button
       class="provider-tile focus-ring"

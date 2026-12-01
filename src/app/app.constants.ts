@@ -1,6 +1,5 @@
 import { InjectionToken } from '@angular/core';
 import { IS_ANDROID_WEB_VIEW } from './util/is-android-web-view';
-import { IS_IOS_NATIVE } from './util/is-native-platform';
 
 // Other Electron apps can embed the web app without our preload bridge.
 export const IS_ELECTRON =
@@ -41,11 +40,10 @@ export const isDonationUiRestricted = ({
 // around In-App Purchase (Guideline 3.1.1). Apply the restriction to every
 // macOS Electron build so App Store, direct-download and local review behavior
 // cannot diverge based on the unreliable process.mas signal.
-export const IS_DONATION_UI_RESTRICTED = isDonationUiRestricted({
-  isIosNative: IS_IOS_NATIVE,
-  isElectron: IS_ELECTRON,
-  isMacOS: IS_ELECTRON && window.ea.isMacOS(),
-});
+//
+// Luc: donation/contribution UI belongs to the upstream project, so it is
+// hidden on every platform. isDonationUiRestricted stays for its unit tests.
+export const IS_DONATION_UI_RESTRICTED = true;
 
 export const IS_DONATION_UI_RESTRICTED_TOKEN = new InjectionToken<boolean>(
   'IS_DONATION_UI_RESTRICTED',
@@ -62,6 +60,9 @@ export const DRAG_DELAY_FOR_TOUCH = 500;
 // User docs on the website (built from docs/wiki/ and docs/public/). Never add
 // query params (utm, version, locale): they would turn a help link into telemetry.
 export const DOCS_URL = 'https://super-productivity.com/docs/';
+
+// Luc: where a new Luc installer can be downloaded (Jonathan's own releases).
+export const LUC_DOWNLOAD_URL = 'https://github.com/mg5zsjg45z-ux/Luc/releases/latest';
 
 // Maximum wall-clock gap credited on iOS resume when the WebView was suspended
 // in the background. Larger gaps are capped to this value so an overnight

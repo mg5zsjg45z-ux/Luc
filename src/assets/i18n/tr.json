@@ -19,12 +19,12 @@
     },
     "B_SYNC_SAFETY": {
       "DISMISS": "Şimdi değil",
-      "MSG": "Super Productivity'yi bir süredir kullanıyorsunuz. Verilerinizi yedeklemek ve tüm cihazlarınızda güvende tutmak için senkronizasyonu ayarlayın.",
+      "MSG": "Luc'yi bir süredir kullanıyorsunuz. Verilerinizi yedeklemek ve tüm cihazlarınızda güvende tutmak için senkronizasyonu ayarlayın.",
       "SETUP": "Senkronizasyonu ayarla"
     },
     "B_UPDATE_AVAILABLE": {
       "DOWNLOAD": "İndir",
-      "MSG": "Super Productivity'nin yeni bir sürümü mevcut ({{version}})."
+      "MSG": "Luc'nin yeni bir sürümü mevcut ({{version}})."
     },
     "CONTEXT_MENU": {
       "CHANGE_PROJECT_SETTINGS": "Proje Ayarlarını Değiştir",
@@ -91,7 +91,7 @@
   },
   "DONATE_PAGE": {
     "BUTTON_TEXT": "Github Sponsorları ile Bağış Yapın",
-    "INTRO_1": "Super Productivity tamamen topluluk tarafından finanse edilmektedir. Takip, reklam veya veri toplama yoktur — görevleriniz cihazınızda kalır.",
+    "INTRO_1": "Luc tamamen topluluk tarafından finanse edilmektedir. Takip, reklam veya veri toplama yoktur — görevleriniz cihazınızda kalır.",
     "INTRO_2": "Bu yaklaşımı değerli buluyorsanız ve projenin sağlıklı ve gelişen kalmasını istiyorsanız, gönüllü bir bağış büyük takdirle karşılanır."
   },
   "EXAMPLE_TASKS": {
@@ -104,7 +104,7 @@
     "IOS_SHARE": {
       "SAVE": "Kaydet",
       "DESTINATION": "Gelen Kutusu",
-      "NEXT_OPEN": "Super Productivity'yi bir sonraki açışınızda eklenecek",
+      "NEXT_OPEN": "Luc'yi bir sonraki açışınızda eklenecek",
       "SAVE_ERROR": "Kaydedilemedi. Lütfen tekrar deneyin.",
       "IMPORT_ERROR": "Paylaşılan içerik içe aktarılamadı. Bu cihazda tutuldu; yeniden denemek için uygulamayı tekrar açın.",
       "INVALID": "Bir bağlantı veya metin paylaşın (en fazla 100.000 karakter)."
@@ -268,9 +268,9 @@
         "POLL_INTERVAL_MINUTES": "Sorgulama aralığı (dakika)",
         "TWO_WAY_SYNC_BOTH": "Her ikisi (çift yönlü)",
         "TWO_WAY_SYNC_CREATE_ON_SERVER": "Varsayılan projedeki her yeni görev için bir CalDAV görevi oluştur",
-        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Bir \"Varsayılan Super Productivity Projesi\" gerektirir (Gelişmiş Yapılandırma). Yalnızca oraya eklediğin üst düzey görevler; alt görevler, tekrarlanan görevler ve bir sorundan eklenen görevler yerel kalır. Bir kategori filtresi ayarlıysa yeni CalDAV görevi o kategoriyi alır.",
+        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Bir \"Varsayılan Luc Projesi\" gerektirir (Gelişmiş Yapılandırma). Yalnızca oraya eklediğin üst düzey görevler; alt görevler, tekrarlanan görevler ve bir sorundan eklenen görevler yerel kalır. Bir kategori filtresi ayarlıysa yeni CalDAV görevi o kategoriyi alır.",
         "TWO_WAY_SYNC_DELETE_ON_SERVER": "Bağlantılı görev silindiğinde CalDAV görevini sil",
-        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Yalnızca Super Productivity'de silinen görevler. Tek bir görev, geri alma süresi geçtikten sonra sunucuda silinir; seçili birden fazla görev ise onayladıktan hemen sonra.",
+        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Yalnızca Luc'de silinen görevler. Tek bir görev, geri alma süresi geçtikten sonra sunucuda silinir; seçili birden fazla görev ise onayladıktan hemen sonra.",
         "TWO_WAY_SYNC_NOTES": "Notlar / Açıklama senkronizasyon yönü",
         "TWO_WAY_SYNC_OFF": "Kapalı",
         "TWO_WAY_SYNC_PULL_ONLY": "Yalnızca çekme (CalDAV'dan oku)",
@@ -280,7 +280,7 @@
         "TWO_WAY_SYNC_TITLE": "Başlık senkronizasyon yönü"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Burada, SuperProductivity'yi günlük planlama görünümündeki görev oluşturma panelinde belirli bir proje için tamamlanmamış CalDav yapılacak işleri listeleyecek şekilde yapılandırabilirsiniz. Öneriler olarak listelenecekler ve yapılacaklar için bir bağlantı ve bununla ilgili daha fazla bilgi sağlayacaklar.</p> <p>Ek olarak, tamamlanmamış tüm görevleri görev biriktirme listesine otomatik olarak ekleyebilir ve senkronize edebilirsiniz.</p>"
+        "HELP": "<p>Burada, Luc'yi günlük planlama görünümündeki görev oluşturma panelinde belirli bir proje için tamamlanmamış CalDav yapılacak işleri listeleyecek şekilde yapılandırabilirsiniz. Öneriler olarak listelenecekler ve yapılacaklar için bir bağlantı ve bununla ilgili daha fazla bilgi sağlayacaklar.</p> <p>Ek olarak, tamamlanmamış tüm görevleri görev biriktirme listesine otomatik olarak ekleyebilir ve senkronize edebilirsiniz.</p>"
       },
       "ISSUE_CONTENT": {
         "DESCRIPTION": "Açıklama",
@@ -359,7 +359,7 @@
       "FEEDBACK_PUBLIC": "GitHub Discussions'a yaz",
       "FEEDBACK_PUBLIC_DESC": "Başkaları görebilir ve yanıtlayabilir",
       "FEEDBACK_TITLE": "Nasıl yardım etmek istersin?",
-      "TITLE": "Super Productivity'yi beğeniyor musun?",
+      "TITLE": "Luc'yi beğeniyor musun?",
       "TXT": "Bu, meraklılar tarafından yapılmış <strong>ücretsiz ve açık kaynaklı</strong> bir projedir — takip yok, reklam yok. Bir puan veya kısa bir mesaj, daha fazla kişinin uygulamayı bulmasına yardımcı olur."
     },
     "DROPBOX": {
@@ -478,7 +478,7 @@
         "TOKEN": "Erişim Jetonu"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Burada SuperProductivity'yi, günlük planlama görünümündeki görev oluşturma panelinde belirli bir depo için açık Gitea sorunlarını listeleyecek şekilde yapılandırabilirsiniz. Öneriler olarak listelenecekler ve konuyla ilgili bir bağlantının yanı sıra konuyla ilgili daha fazla bilgi sağlayacaklar.</p> <p>Ek olarak, tüm açık sorunları otomatik olarak görev biriktirme listenize ekleyebilir ve senkronize edebilirsiniz.</p><p>Kullanım sınırlarını aşmak ve erişim sağlamak için bir erişim jetonu sağlayabilirsiniz."
+        "HELP": "<p>Burada Luc'yi, günlük planlama görünümündeki görev oluşturma panelinde belirli bir depo için açık Gitea sorunlarını listeleyecek şekilde yapılandırabilirsiniz. Öneriler olarak listelenecekler ve konuyla ilgili bir bağlantının yanı sıra konuyla ilgili daha fazla bilgi sağlayacaklar.</p> <p>Ek olarak, tüm açık sorunları otomatik olarak görev biriktirme listenize ekleyebilir ve senkronize edebilirsiniz.</p><p>Kullanım sınırlarını aşmak ve erişim sağlamak için bir erişim jetonu sağlayabilirsiniz."
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Atanan",
@@ -492,14 +492,14 @@
       }
     },
     "ISSUE": {
-      "CROSS_ORIGIN_BROWSER_WARNING": "Bu entegrasyon muhtemelen tarayıcınızda çalışmayacaktır. Lütfen Super Productivity'nin Masaüstü veya Android sürümünü indirin!",
+      "CROSS_ORIGIN_BROWSER_WARNING": "Bu entegrasyon muhtemelen tarayıcınızda çalışmayacaktır. Lütfen Luc'nin Masaüstü veya Android sürümünü indirin!",
       "DEFAULT": {
         "ISSUE_STR": "Sorun",
         "ISSUES_STR": "Sorunlar"
       },
       "DEFAULT_NOTE_LABEL": "İçe aktarılan görevler için varsayılan not",
       "DEFAULT_PROJECT_DESCRIPTION": "Sorunlardan oluşturulan görevlere atanan proje.",
-      "DEFAULT_PROJECT_LABEL": "Varsayılan Super Productivity Projesi",
+      "DEFAULT_PROJECT_LABEL": "Varsayılan Luc Projesi",
       "DEFAULT_TAGS_LABEL": "İçe aktarılan görevler için varsayılan etiketler",
       "FORM": {
         "AUTO_ADD_TO_BACKLOG": "Varsayılan projeye otomatik aktar (varsayılan proje gerektirir)",
@@ -629,7 +629,7 @@
     },
     "JIRA": {
       "BANNER": {
-        "BLOCK_ACCESS_MSG": "Jira: Api'nin kapatılmasını önlemek için erişim Super Productivity tarafından engellendi. Muhtemelen jira ayarlarınızı kontrol etmelisiniz!",
+        "BLOCK_ACCESS_MSG": "Jira: Api'nin kapatılmasını önlemek için erişim Luc tarafından engellendi. Muhtemelen jira ayarlarınızı kontrol etmelisiniz!",
         "BLOCK_ACCESS_UNBLOCK": "Engeli kaldır"
       },
       "CFG_CMP": {
@@ -765,7 +765,7 @@
         "FOCUS_SESSION_TRENDS": "Zaman içinde odaklanılan oturumlar",
         "GLOBAL_METRICS": "Küresel İstatistikler",
         "HEATMAP_SHARE_FAILED": "Isı haritası paylaşılamadı",
-        "HEATMAP_SHARE_TAGLINE": "{{title}} – Super Productivity Uygulaması ile",
+        "HEATMAP_SHARE_TAGLINE": "{{title}} – Luc Uygulaması ile",
         "HEATMAP_SHARED_TO_DEVICE": "Isı haritası cihaz depolama alanına kaydedildi",
         "HEATMAP_SHARED_TO_PATH": "Isı haritası {{path}} konumuna kaydedildi",
         "NO_ADDITIONAL_DATA_YET": "Henüz ek veri toplanmadı. Bunu yapmak için günlük değerlendirme \"Değerlendirme\" panelindeki formu kullanın.",
@@ -915,7 +915,7 @@
         "TOKEN": "Erişim Jetonu"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Burada SuperProductivity'yi açık OpenProject iş paketlerini listeleyecek şekilde yapılandırabilirsiniz. Lütfen bunun tarayıcıda çalışması için, app.super-productivity.com adresinden erişime izin vermek üzere OpenProject sunucunuz için CORS'u yapılandırmanız gerektiğini unutmayın</p>"
+        "HELP": "<p>Burada Luc'yi açık OpenProject iş paketlerini listeleyecek şekilde yapılandırabilirsiniz. Lütfen bunun tarayıcıda çalışması için, app.super-productivity.com adresinden erişime izin vermek üzere OpenProject sunucunuz için CORS'u yapılandırmanız gerektiğini unutmayın</p>"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Atanan",
@@ -1384,7 +1384,7 @@
         "WAITING_TITLE": "Girişi tarayıcında tamamla"
       },
       "D_SYNC_FINISHED": {
-        "ADD_DEVICE": "Başka bir cihaz eklemek için orada Super Productivity'yi aç, Senkronizasyon'u, ardından Giriş yap'ı seç ve şifreleme parolanı gir.",
+        "ADD_DEVICE": "Başka bir cihaz eklemek için orada Luc'yi aç, Senkronizasyon'u, ardından Giriş yap'ı seç ve şifreleme parolanı gir.",
         "BACK": "Görevlerime dön",
         "TASK_COUNT": "Bu cihazdaki görevler: {{count}}",
         "TEXT": "Bu cihaz senkronize. Yeni değişiklikler otomatik olarak senkronize edilir.",
@@ -1562,7 +1562,7 @@
           "CAPTURE_CONNECTIONS": "Bağlı asistanlar",
           "CAPTURE_A_COPY_CODE": "Bağlantı kodunu kopyala",
           "CAPTURE_INFO": "Yapay zekâ asistanlarının Gelen Kutuna görev eklemesini sağlar. Görevlerini veya senkronizasyon verilerini okuyamazlar.",
-          "CAPTURE_SHARE_INFO": "Android'de Super Productivity'ye yapılan paylaşımlar da bu yolla, telefonda şifrelenerek gönderilir; böylece diğer cihazların, uygulama telefonda açılmadan bunları alır.",
+          "CAPTURE_SHARE_INFO": "Android'de Luc'ye yapılan paylaşımlar da bu yolla, telefonda şifrelenerek gönderilir; böylece diğer cihazların, uygulama telefonda açılmadan bunları alır.",
           "CAPTURE_L_CLIENT_NAME": "Asistan adı",
           "CAPTURE_L_MCP_URL": "Asistanlar için sunucu URL'si (MCP)",
           "CAPTURE_L_SETUP": "Claude Code: bunu bir terminalde çalıştır",
@@ -1707,7 +1707,7 @@
         "ERROR_REMOTE_FILE_EMPTY": "Uzak eşitleme dosyası boş. Bu, kesintiye uğramış bir eşitlemeden sonra olabilir. Uzaktaki verilerin üzerine yerel verileriniz yazılsın mı?",
         "ERROR_REMOTE_FILE_LOCKED": "Uzak eşitleme dosyası sunucu tarafından kilitli. Bu durum bir sonraki eşitleme denemesinde çözülebilir.",
         "ERROR_REMOTE_RESPONSE_NOT_SYNC_DATA": "Eşitleme sunucusu, eşitleme verilerin yerine bir web sayfasıyla yanıt verdi (örneğin bir oturum açma, vekil sunucu veya hata sayfası). Uzak verilerin büyük olasılıkla sağlam — sunucu adresini, kimlik bilgilerini ve ağı kontrol edip tekrar dene. Sorun devam ederse uzak verileri Eşitleme Ayarları → Zorla Üzerine Yaz ile değiştirebilirsin.",
-        "ERROR_SYNC_VERSION_MISMATCH": "Uzak senkronizasyon verileri uyumsuz bir format sürümü kullanıyor. Tüm cihazların aynı Super Productivity sürümünü çalıştırdığından emin olun.",
+        "ERROR_SYNC_VERSION_MISMATCH": "Uzak senkronizasyon verileri uyumsuz bir format sürümü kullanıyor. Tüm cihazların aynı Luc sürümünü çalıştırdığından emin olun.",
         "ERROR_UNTRUSTED_CERTIFICATE_ANDROID": "Senkronizasyon başarısız: sunucunun sertifikasına bu cihazda güvenilmiyor, süresi dolmuş veya sunucu adresiyle eşleşmiyor.\n\nKendinden imzalı bir sertifika veya özel bir CA için Android Ayarları'nda \"CA sertifikası\" araması yap ve sertifikayı oraya yükle (\"VPN ve uygulama kullanıcı sertifikası\" olarak değil). Sertifika, sunucunun adresini bir Subject Alternative Name olarak içermelidir. <a href=\"https://github.com/super-productivity/super-productivity/wiki/2.25-Sync-WebDAV-with-a-Private-Certificate-on-Android\" target=\"_blank\" rel=\"noopener\">Adım adım kılavuz</a>",
         "WARN_CLIENT_ID_REGENERATED": "Senkronizasyon cihaz kimliği geçersizdi ve yeniden oluşturuldu. Bir sonraki senkronizasyonda bir senkronizasyon çakışması oluşabilir.",
         "ERROR_UNABLE_TO_READ_REMOTE_DATA": "Senkronize ederken hata. Uzak veri okunamıyor. Belki şifrelemeyi etkinleştirdiniz ve yerel parolanız uzak veriyi şifrelemek için kullanılanla eşleşmiyor?",
@@ -2591,11 +2591,11 @@
     "IMPORT_FROM_TICKTICK": "TickTick'ten içe aktar",
     "IMPORT_FROM_TODOIST": "Todoist'ten aktar",
     "IMPORT_FROM_URL": "URL'den İçe Aktar",
-    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Lütfen içe aktarmak istediğiniz Super Productivity yedek JSON dosyasının tam URL'sini girin.",
+    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Lütfen içe aktarmak istediğiniz Luc yedek JSON dosyasının tam URL'sini girin.",
     "IMPORT_FROM_URL_DIALOG_TITLE": "URL'den İçe Aktar",
     "OPEN_IMPORT_FROM_URL_DIALOG": "URL'den İçe Aktar",
     "PRIVACY_EXPORT": "Verileri Dışa Aktar (Anonimleştirilmiş)",
-    "PRIVACY_EXPORT_DESCRIPTION": "Anonimleştirilmiş verileri dışa aktarın (hata ayıklama için contact@super-productivity.com adresine göndermek üzere)",
+    "PRIVACY_EXPORT_DESCRIPTION": "Anonimleştirilmiş verileri dışa aktarın (hata ayıklama için  adresine göndermek üzere)",
     "S_BACKUP_DOWNLOADED": "Android belgeler klasörüne indirilen yedekleme",
     "S_ERR_IMPORT_FAILED": "Verileri içeri aktarma başarısız oldu",
     "S_ERR_IMPORT_UNREPAIRABLE": "İçe aktarma başarısız oldu: Bu yedekleme, onarılamayan veriler içeriyor. Lütfen daha eski bir yedekleme deneyin, günlüklerinizi dışarı aktarın ve sorunu bildirin.",
@@ -2728,7 +2728,7 @@
     },
     "CALENDARS": {
       "AUTO_IMPORT_FOR_CURRENT_DAY": "Bugün için olan etkinlikleri görev olarak otomatik içe aktar",
-      "BROWSER_WARNING": "Çapraz kaynak kısıtlamaları nedeniyle <b>bu muhtemelen Super Productivity'nin Tarayıcı sürümüyle ÇALIŞMAYACAKTIR.<br /> Bu özelliği kullanmak için lütfen <a href=\"https://super-productivity.com/download/\">masaüstü sürümünü indirin</a>!</b>",
+      "BROWSER_WARNING": "Çapraz kaynak kısıtlamaları nedeniyle <b>bu muhtemelen Luc'nin Tarayıcı sürümüyle ÇALIŞMAYACAKTIR.<br /> Bu özelliği kullanmak için lütfen masaüstü sürümünü indirin!</b>",
       "CAL_COLOR": "Takvim rengi",
       "CAL_PATH": "iCal kaynağının URL'si",
       "CHECK_UPDATES": "Her X'te bir uzaktan güncellemeleri kontrol edin",
@@ -2738,7 +2738,7 @@
       "FILTER_INCLUDE_REGEX": "Regex ile eşleşen etkinlikleri dahil et (isteğe bağlı)",
       "FILTER_INCLUDE_REGEX_DESCRIPTION": "Yalnızca başlığı bu düzenli ifadeyle eşleşen etkinlikler gösterilecektir. Tüm etkinlikleri dahil etmek için boş bırakın. Örnek: toplantı|standup",
       "INVALID_REGEX": "Geçersiz düzenli ifade",
-      "HELP": "Hatırlatılacak takvimleri entegre edebilir ve bunları Super Productivity içinde görev olarak ekleyebilirsiniz. Entegrasyon iCal biçimini kullanarak çalışır. Bunun çalışması için takvimlerinizin internet üzerinden veya dosya sistemi aracılığıyla erişilebilir olması gerekir.",
+      "HELP": "Hatırlatılacak takvimleri entegre edebilir ve bunları Luc içinde görev olarak ekleyebilirsiniz. Entegrasyon iCal biçimini kullanarak çalışır. Bunun çalışması için takvimlerinizin internet üzerinden veya dosya sistemi aracılığıyla erişilebilir olması gerekir.",
       "REFERENCE_CALENDAR": "Referans takvim (yalnızca görüntüleme, görev oluşturmaz)",
       "SHOW_BANNER_THRESHOLD": "Etkinlikten önce bir bildirim X göster (devre dışı bırakmak için boş bırak)"
     },
@@ -2959,7 +2959,7 @@
       "IS_LOCAL_REST_API_ENABLED_HINT": "Yerel betiklerin çalışan uygulamayı http://127.0.0.1:3876 üzerinden kontrol etmesini sağlar. Bu bilgisayarda çalışan herhangi bir uygulama görevlerinizi okuyabilir ve değiştirebilir.",
       "LOCAL_REST_API_TOKEN": "Erişim Token'ı",
       "LOCAL_REST_API_TOKEN_REGENERATE": "Erişim Token'ını Yeniden Oluştur",
-      "LOCAL_REST_API_TOKEN_ERROR": "Erişim token'ı kaydedilemedi, bu nedenle API çalışmıyor. Super Productivity'nin kendi veri klasörüne yazabildiğinden emin olun ve yeniden denemek için Yeniden Oluştur'u kullanın.",
+      "LOCAL_REST_API_TOKEN_ERROR": "Erişim token'ı kaydedilemedi, bu nedenle API çalışmıyor. Luc'nin kendi veri klasörüne yazabildiğinden emin olun ve yeniden denemek için Yeniden Oluştur'u kullanın.",
       "LOCAL_REST_API_TOKEN_REGENERATE_ERROR": "Yeni erişim token'ı kaydedilemedi. Önceki token hala geçerli.",
       "LOCAL_REST_API_TOGGLE_ERROR": "Yerel REST API ayarı kaydedilemedi.",
       "LOCAL_REST_API_STATUS_LISTENING": "{{url}} adresinde çalışıyor",
@@ -3018,7 +3018,7 @@
       "DEFAULT_TASK_REMIND_OPTION": "Görev oluştururken varsayılan hatırlatma seçeneği",
       "DISABLE_REMINDERS": "Tüm hatırlatıcıları devre dışı bırak",
       "DUE_DATE_NOTIFICATION_HOUR": "Son tarih bildirimlerinin gösterileceği saat (0-23)",
-      "HELP": "<p><strong>Önemli:</strong> Hatırlatıcılar push bildirimleri değil, <strong>yerel bildirimler</strong> kullanır. Bu, hatırlatıcıların planlanabilmesi için uygulamanın cihazınızda en az bir kez açılmış olması gerektiği anlamına gelir. Başka bir cihazda ayarlanan hatırlatıcılar, yalnızca uygulama hedef cihazda senkronize olduktan sonra görünecektir.</p><p><strong>iOS</strong>'ta, 'Ayarlar' > 'Bildirimler' altında Super Productivity için bildirimlerin etkinleştirildiğinden emin olun.</p>",
+      "HELP": "<p><strong>Önemli:</strong> Hatırlatıcılar push bildirimleri değil, <strong>yerel bildirimler</strong> kullanır. Bu, hatırlatıcıların planlanabilmesi için uygulamanın cihazınızda en az bir kez açılmış olması gerektiği anlamına gelir. Başka bir cihazda ayarlanan hatırlatıcılar, yalnızca uygulama hedef cihazda senkronize olduktan sonra görünecektir.</p><p><strong>iOS</strong>'ta, 'Ayarlar' > 'Bildirimler' altında Luc için bildirimlerin etkinleştirildiğinden emin olun.</p>",
       "IS_COUNTDOWN_BANNER_ENABLED": "Hatırlatıcıların son teslim tarihinden önce geri sayım afişini göster",
       "IS_FOCUS_WINDOW": "Hatırlatıcı tetiklendiğinde uygulama penceresine odaklan",
       "NOTIFY_ON_DUE_DATE": "Bugün son tarihi olan görevler için bildirim göster",
@@ -3251,7 +3251,7 @@
   },
   "MIGRATE": {
     "C_DOWNLOAD_BACKUP": "Eski verilerinizin bir yedeğini indirmek istiyor musunuz (Süper Üretkenlik'in eski sürümleriyle kullanılabilir)?",
-    "C_IMPORT_PRE_V13_DATA": "Bu cihazda Super Productivity 12 veya daha eski bir sürümden veriler bulundu ({{tasks}} görev, {{projects}} proje), ancak bu sürüm bunları aktarmadı. Şimdi içe aktarılsın mı? Önce bir kopya indirme olarak sunulur.\n\nİptal edersen eski veriler bu cihazda olduğu gibi kalır, ancak sana bir daha sorulmaz.",
+    "C_IMPORT_PRE_V13_DATA": "Bu cihazda Luc 12 veya daha eski bir sürümden veriler bulundu ({{tasks}} görev, {{projects}} proje), ancak bu sürüm bunları aktarmadı. Şimdi içe aktarılsın mı? Önce bir kopya indirme olarak sunulur.\n\nİptal edersen eski veriler bu cihazda olduğu gibi kalır, ancak sana bir daha sorulmaz.",
     "DETECTED_LEGACY": "Algılanan eski veriler. Sizin için taşıyacağız!",
     "DIALOG_MESSAGE": "Gelişmiş senkronizasyon güvenilirliği için verilerinizin saklanma şeklini güncelliyoruz. Yedek otomatik olarak indirilecektir.",
     "DIALOG_TITLE": "Verileriniz Taşınıyor",
@@ -3300,7 +3300,7 @@
     },
     "WANT_MORE": {
       "DONE": "Tamam",
-      "INTRO": "Super Productivity sakin başlar. İhtiyaç duyduğunuzda daha fazlası hazır:",
+      "INTRO": "Luc sakin başlar. İhtiyaç duyduğunuzda daha fazlası hazır:",
       "OPEN_SETTINGS": "Ayarlar aç ›",
       "SYNC": "Verileriniz bu cihazda kalır. Senkronizasyon ve yedekler Ayarlar içindedir.",
       "TITLE": "Daha fazlası ister misiniz?"
@@ -3385,7 +3385,7 @@
       "OTHER_ACCOUNT": "Bu hesap, bu projenin Space'inin bir üyesi değil. Projeyi paylaştığın hesapla bağlan.",
       "RATE_LIMITED": "Çok fazla deneme. Lütfen {{minutes}} dakika bekle, sonra tekrar dene.",
       "REPLACE": "Anahtarı değiştir",
-      "REPLACE_WARNING": "Değiştirmek eski anahtarın bağlantısını keser. Diğer cihazlarındaki Super Productivity yeni anahtarı senkronizasyon sırasında alır (senkronizasyon yoksa yeniden bağlanmanı isterler); eski anahtarı kullanan diğer uygulamaların yeni anahtara ihtiyacı olur.",
+      "REPLACE_WARNING": "Değiştirmek eski anahtarın bağlantısını keser. Diğer cihazlarındaki Luc yeni anahtarı senkronizasyon sırasında alır (senkronizasyon yoksa yeniden bağlanmanı isterler); eski anahtarı kullanan diğer uygulamaların yeni anahtara ihtiyacı olur.",
       "RESEND": "Kodu yeniden gönder",
       "RESEND_IN": "{{seconds}} sn içinde yeniden gönder",
       "RETRY": "Yeniden dene",
@@ -3443,7 +3443,7 @@
     "SHARE_SUCCESS": "Proje Plainspace'te paylaşıldı. Size atanan görevler otomatik olarak içe aktarılacaktır.",
     "SPACE_PICKER": {
       "CREATE_NEW": "Yeni alan oluştur",
-      "DATA_NOTICE": "Paylaşılan görevlerin başlıkları, tamamlanma durumu ve planlanan saatleri {{host}} üzerinde saklanır. Notlar, alt görevler ve izlenen süre Super Productivity'de kalır.",
+      "DATA_NOTICE": "Paylaşılan görevlerin başlıkları, tamamlanma durumu ve planlanan saatleri {{host}} üzerinde saklanır. Notlar, alt görevler ve izlenen süre Luc'de kalır.",
       "DISCONNECT": "Hesabın bağlantısını kes",
       "DISCONNECT_HINT": "Bağlantıyı kesmek, kayıtlı hesabı bu cihazdan kaldırır. Mevcut proje entegrasyonları eşitlenmeye devam eder. Bunları durdurmak için sorun sağlayıcı panelinde ilgili her Plainspace entegrasyonunu aç ve dişli simgesi → Sil'i seç.",
       "ERROR": "Plainspace'e ulaşılamadı. Bağlantınızı ve tokenin hala geçerli olduğunu kontrol edin, ardından tekrar deneyin.",
@@ -3593,11 +3593,11 @@
     "VALIDATION_FAILED": "Doğrulama başarısız oldu: {{errors}}",
     "NODE_EXECUTION_BRIDGE_UNAVAILABLE": "Node.js yürütme köprüsüne bağlanılamadı. Lütfen eklentiyi devre dışı bırakıp yeniden etkinleştirmeyi deneyin.",
     "PLUGIN_LOAD_FAILED": "\"{{pluginName}}\" eklentisi yüklenemedi: {{error}}",
-    "INTRO": "Eklentiler uygulama içinde korumalı alan (sandbox) olmadan çalışır. Yerleşik eklentiler Super Productivity ekibi tarafından sürdürülür; yüklediğiniz eklentiler incelenmez ve tüm verilerinize erişebilir, bu nedenle yalnızca güvendiğiniz eklentileri yükleyin.",
+    "INTRO": "Eklentiler uygulama içinde korumalı alan (sandbox) olmadan çalışır. Yerleşik eklentiler Luc ekibi tarafından sürdürülür; yüklediğiniz eklentiler incelenmez ve tüm verilerinize erişebilir, bu nedenle yalnızca güvendiğiniz eklentileri yükleyin.",
     "THIRD_PARTY": "Üçüncü taraf",
     "DETAILS": "Ayrıntılar",
     "COMMUNITY_PLUGINS": "Topluluk Eklentileri",
-    "COMMUNITY_WARNING": "Topluluk eklentileri Super Productivity ekibi tarafından incelenmez. Bunları kendi sorumluluğunuzda yükleyin.",
+    "COMMUNITY_WARNING": "Topluluk eklentileri Luc ekibi tarafından incelenmez. Bunları kendi sorumluluğunuzda yükleyin.",
     "COMMUNITY_GET_LISTED": "Eklentinizin burada görünmesini sağlayın",
     "COMMUNITY_INSTALL": "v{{version}} sürümünü yükle",
     "COMMUNITY_UPDATE": "v{{version}} sürümüne güncelle",
@@ -3620,7 +3620,7 @@
       "TITLE_CHANGED": "Bu eklentinin cihazından dışarı gönderdiği veriler (bu sürümde değişti)",
       "NONE": "Cihazından dışarı veri göndermez.",
       "NOT_DECLARED": "Bu eklenti hangi verileri gönderdiğini belirtmiyor.",
-      "DECLARED_BY_AUTHOR": "Eklentinin yazarı tarafından beyan edildi; Super Productivity bunu doğrulayamaz.",
+      "DECLARED_BY_AUTHOR": "Eklentinin yazarı tarafından beyan edildi; Luc bunu doğrulayamaz.",
       "USER_SERVER": "{{recipient}} (girdiğin sunucu, operatörünün koşullarına tabi)",
       "ONLY_IF_TURNED_ON": "Yalnızca açarsan: {{data}}",
       "PRIVACY_POLICY": "Gizlilik politikası",
