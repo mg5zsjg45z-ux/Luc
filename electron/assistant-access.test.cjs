@@ -51,10 +51,9 @@ test('initialize echoes a supported version and advertises tools only', async ()
     protocolVersion: '2025-06-18',
     capabilities: { tools: {} },
     serverInfo: {
-      name: 'super-productivity',
-      title: 'Super Productivity',
+      name: 'luc',
+      title: 'Luc',
       version: '1.2.3',
-      websiteUrl: 'https://super-productivity.com',
     },
   });
 });

@@ -3,7 +3,7 @@
     "B_INSTALL": {
       "IGNORE": "무시",
       "INSTALL": "설치",
-      "MSG": "PWA로 Super Productivity를 설치하시겠습니까?"
+      "MSG": "PWA로 Luc를 설치하시겠습니까?"
     },
     "B_OFFLINE": "인터넷 연결이 끊어졌습니다. 이슈 제공자 데이터 동기화 및 요청이 작동하지 않습니다.",
     "B_SUPER_SYNC_ENCRYPTION": {
@@ -19,12 +19,12 @@
     },
     "B_SYNC_SAFETY": {
       "DISMISS": "나중에",
-      "MSG": "Super Productivity를 사용하신 지 꽤 되셨네요. 동기화를 설정하여 데이터를 백업하고 모든 기기에서 안전하게 보관하세요.",
+      "MSG": "Luc를 사용하신 지 꽤 되셨네요. 동기화를 설정하여 데이터를 백업하고 모든 기기에서 안전하게 보관하세요.",
       "SETUP": "동기화 설정"
     },
     "B_UPDATE_AVAILABLE": {
       "DOWNLOAD": "다운로드",
-      "MSG": "Super Productivity의 새 버전을 사용할 수 있습니다 ({{version}})."
+      "MSG": "Luc의 새 버전을 사용할 수 있습니다 ({{version}})."
     },
     "CONTEXT_MENU": {
       "CHANGE_PROJECT_SETTINGS": "프로젝트 설정 변경",
@@ -91,7 +91,7 @@
   },
   "DONATE_PAGE": {
     "BUTTON_TEXT": "GitHub Sponsors로 후원하기",
-    "INTRO_1": "Super Productivity는 전적으로 커뮤니티의 지원으로 운영됩니다. 추적, 광고, 데이터 수집이 없으며 — 작업 데이터는 기기에 보관됩니다.",
+    "INTRO_1": "Luc는 전적으로 커뮤니티의 지원으로 운영됩니다. 추적, 광고, 데이터 수집이 없으며 — 작업 데이터는 기기에 보관됩니다.",
     "INTRO_2": "이러한 접근 방식을 중요하게 생각하시고 프로젝트가 건강하게 발전하기를 원하신다면, 자발적인 후원을 크게 감사드립니다."
   },
   "EXAMPLE_TASKS": {
@@ -104,7 +104,7 @@
     "IOS_SHARE": {
       "SAVE": "저장",
       "DESTINATION": "받은 편지함",
-      "NEXT_OPEN": "다음에 Super Productivity를 열 때 추가됩니다",
+      "NEXT_OPEN": "다음에 Luc를 열 때 추가됩니다",
       "SAVE_ERROR": "저장할 수 없습니다. 다시 시도하세요.",
       "IMPORT_ERROR": "공유된 콘텐츠를 가져올 수 없습니다. 이 기기에 보관되어 있으며, 앱을 다시 열면 재시도합니다.",
       "INVALID": "링크 또는 텍스트(최대 100,000자)를 공유하세요."
@@ -268,9 +268,9 @@
         "POLL_INTERVAL_MINUTES": "확인 간격(분)",
         "TWO_WAY_SYNC_BOTH": "양방향",
         "TWO_WAY_SYNC_CREATE_ON_SERVER": "기본 프로젝트의 새 작업마다 CalDAV 작업 만들기",
-        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "\"기본 Super Productivity 프로젝트\"(고급 설정)가 필요합니다. 그곳에 추가한 최상위 작업만 해당되며, 하위 작업, 반복 작업 및 이슈에서 추가한 작업은 로컬에 남습니다. 카테고리 필터가 설정되어 있으면 새 CalDAV 작업에 해당 카테고리가 지정됩니다.",
+        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "\"기본 Luc 프로젝트\"(고급 설정)가 필요합니다. 그곳에 추가한 최상위 작업만 해당되며, 하위 작업, 반복 작업 및 이슈에서 추가한 작업은 로컬에 남습니다. 카테고리 필터가 설정되어 있으면 새 CalDAV 작업에 해당 카테고리가 지정됩니다.",
         "TWO_WAY_SYNC_DELETE_ON_SERVER": "연결된 작업이 삭제되면 CalDAV 작업 삭제",
-        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Super Productivity에서 삭제한 작업만 해당됩니다. 단일 작업은 실행 취소 기간이 지난 후 서버에서 삭제되고, 여러 개를 선택한 작업은 확인 직후 삭제됩니다.",
+        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Luc에서 삭제한 작업만 해당됩니다. 단일 작업은 실행 취소 기간이 지난 후 서버에서 삭제되고, 여러 개를 선택한 작업은 확인 직후 삭제됩니다.",
         "TWO_WAY_SYNC_NOTES": "노트 / 설명 동기화 방향",
         "TWO_WAY_SYNC_OFF": "끄기",
         "TWO_WAY_SYNC_PULL_ONLY": "가져오기만 (CalDAV에서 읽기)",
@@ -280,7 +280,7 @@
         "TWO_WAY_SYNC_TITLE": "제목 동기화 방향"
       },
       "FORM_SECTION": {
-        "HELP": "<p>여기에서 일일 계획 보기의 작업 생성 패널에서 특정 프로젝트에 대해 완료되지 않은 CalDAV 할 일을 나열하도록 SuperProductivity를 구성할 수 있습니다. 제안 사항으로 나열되며 할 일에 대한 링크와 이에 대한 추가 정보를 제공합니다.</p> <p>또한 완료되지 않은 모든 할 일을 작업 백로그에 자동으로 추가하고 동기화할 수 있습니다.</p><p>웹 앱에서 Nextcloud를 사용하려면 Nextcloud 앱 <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>를 통해 \"https://app.super-productivity.com\"을 허용 목록에 추가해야 할 수 있습니다.</p>"
+        "HELP": "<p>여기에서 일일 계획 보기의 작업 생성 패널에서 특정 프로젝트에 대해 완료되지 않은 CalDAV 할 일을 나열하도록 Luc를 구성할 수 있습니다. 제안 사항으로 나열되며 할 일에 대한 링크와 이에 대한 추가 정보를 제공합니다.</p> <p>또한 완료되지 않은 모든 할 일을 작업 백로그에 자동으로 추가하고 동기화할 수 있습니다.</p><p>웹 앱에서 Nextcloud를 사용하려면 Nextcloud 앱 <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>를 통해 \"https://app.super-productivity.com\"을 허용 목록에 추가해야 할 수 있습니다.</p>"
       },
       "ISSUE_CONTENT": {
         "DESCRIPTION": "설명",
@@ -359,7 +359,7 @@
       "FEEDBACK_PUBLIC": "GitHub Discussions에 게시",
       "FEEDBACK_PUBLIC_DESC": "다른 사람이 보고 답글 가능",
       "FEEDBACK_TITLE": "어떻게 도와주시겠어요?",
-      "TITLE": "Super Productivity가 마음에 드시나요?",
+      "TITLE": "Luc가 마음에 드시나요?",
       "TXT": "<strong>무료 오픈소스 프로젝트</strong>로 애호가들이 만들었습니다 — 추적도 광고도 없습니다. 평가나 짧은 메시지가 더 많은 사람들이 이 앱을 발견하는 데 도움이 됩니다."
     },
     "DROPBOX": {
@@ -478,7 +478,7 @@
         "TOKEN": "액세스 토큰"
       },
       "FORM_SECTION": {
-        "HELP": "<p>여기에서 일일 계획 보기의 작업 만들기 패널에서 특정 리포지토리에 대해 열려 있는 Gitea 이슈를 나열하도록 SuperProductivity를 구성할 수 있습니다. 이슈는 제안 사항으로 나열되며 이슈에 대한 링크와 자세한 정보를 제공합니다.</p> <p>또한 열려 있는 모든 이슈를 자동으로 추가하고 가져올 수 있습니다.</p><p>사용량 제한을 통과하고 액세스하려면 액세스 토큰을 제공할 수 있습니다."
+        "HELP": "<p>여기에서 일일 계획 보기의 작업 만들기 패널에서 특정 리포지토리에 대해 열려 있는 Gitea 이슈를 나열하도록 Luc를 구성할 수 있습니다. 이슈는 제안 사항으로 나열되며 이슈에 대한 링크와 자세한 정보를 제공합니다.</p> <p>또한 열려 있는 모든 이슈를 자동으로 추가하고 가져올 수 있습니다.</p><p>사용량 제한을 통과하고 액세스하려면 액세스 토큰을 제공할 수 있습니다."
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "담당자",
@@ -492,14 +492,14 @@
       }
     },
     "ISSUE": {
-      "CROSS_ORIGIN_BROWSER_WARNING": "이 통합 기능은 브라우저에서 작동하지 않을 수 있습니다. 데스크톱 또는 Android 버전의 Super Productivity를 다운로드하세요!",
+      "CROSS_ORIGIN_BROWSER_WARNING": "이 통합 기능은 브라우저에서 작동하지 않을 수 있습니다. 데스크톱 또는 Android 버전의 Luc를 다운로드하세요!",
       "DEFAULT": {
         "ISSUE_STR": "이슈",
         "ISSUES_STR": "이슈"
       },
       "DEFAULT_NOTE_LABEL": "가져온 작업의 기본 메모",
       "DEFAULT_PROJECT_DESCRIPTION": "이슈에서 생성된 작업에 프로젝트가 할당됩니다.",
-      "DEFAULT_PROJECT_LABEL": "기본 Super Productivity 프로젝트",
+      "DEFAULT_PROJECT_LABEL": "기본 Luc 프로젝트",
       "DEFAULT_TAGS_LABEL": "가져온 작업의 기본 태그",
       "FORM": {
         "AUTO_ADD_TO_BACKLOG": "기본 프로젝트로 자동 가져오기(기본 프로젝트 필요)",
@@ -629,7 +629,7 @@
     },
     "JIRA": {
       "BANNER": {
-        "BLOCK_ACCESS_MSG": "Jira: API에서 종료되는 것을 막기 위해 Super Productivity가 액세스를 차단했습니다. 아마도 Jira 설정을 확인해야 합니다!",
+        "BLOCK_ACCESS_MSG": "Jira: API에서 종료되는 것을 막기 위해 Luc가 액세스를 차단했습니다. 아마도 Jira 설정을 확인해야 합니다!",
         "BLOCK_ACCESS_UNBLOCK": "차단 해제"
       },
       "CFG_CMP": {
@@ -723,7 +723,7 @@
       },
       "S": {
         "ADDED_WORKLOG_FOR": "Jira: {{issueKey}}에 대한 작업 기록 추가됨",
-        "EXTENSION_NOT_LOADED": "Super Productivity 확장 프로그램이 로드되지 않았습니다. 페이지를 새로고침하면 해결될 수 있습니다.",
+        "EXTENSION_NOT_LOADED": "Luc 확장 프로그램이 로드되지 않았습니다. 페이지를 새로고침하면 해결될 수 있습니다.",
         "INSUFFICIENT_SETTINGS": "Jira에 대한 설정이 충분하지 않음",
         "INVALID_RESPONSE": "Jira: 응답에 잘못된 데이터가 포함되어 있습니다.",
         "NO_AUTO_IMPORT_JQL": "Jira: 자동 가져오기에 대해 정의된 검색어가 없습니다.",
@@ -765,7 +765,7 @@
         "FOCUS_SESSION_TRENDS": "시간별 집중 세션 추이",
         "GLOBAL_METRICS": "글로벌 지표",
         "HEATMAP_SHARE_FAILED": "히트맵을 공유하지 못했습니다",
-        "HEATMAP_SHARE_TAGLINE": "{{title}} – Super Productivity 앱으로",
+        "HEATMAP_SHARE_TAGLINE": "{{title}} – Luc 앱으로",
         "HEATMAP_SHARED_TO_DEVICE": "히트맵을 기기 저장소에 저장했습니다",
         "HEATMAP_SHARED_TO_PATH": "히트맵을 {{path}}에 저장했습니다",
         "NO_ADDITIONAL_DATA_YET": "아직 추가 데이터를 수집하지 않았습니다. 일일 요약의 '평가' 패널에서 양식을 사용하세요.",
@@ -915,7 +915,7 @@
         "TOKEN": "액세스 토큰"
       },
       "FORM_SECTION": {
-        "HELP": "<p>여기에서 열려 있는 OpenProject 작업 패키지를 나열하도록 SuperProductivity를 구성할 수 있습니다. 브라우저에서 작동하려면 app.super-productivity.com에서 접근을 허용하도록 OpenProject 서버의 CORS를 구성해야 합니다.</p>"
+        "HELP": "<p>여기에서 열려 있는 OpenProject 작업 패키지를 나열하도록 Luc를 구성할 수 있습니다. 브라우저에서 작동하려면 app.super-productivity.com에서 접근을 허용하도록 OpenProject 서버의 CORS를 구성해야 합니다.</p>"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "담당자",
@@ -1384,7 +1384,7 @@
         "WAITING_TITLE": "브라우저에서 로그인을 완료하세요"
       },
       "D_SYNC_FINISHED": {
-        "ADD_DEVICE": "다른 기기를 추가하려면 해당 기기에서 Super Productivity를 열고 동기화, 로그인을 차례로 선택한 다음 암호화 비밀번호를 입력하세요.",
+        "ADD_DEVICE": "다른 기기를 추가하려면 해당 기기에서 Luc를 열고 동기화, 로그인을 차례로 선택한 다음 암호화 비밀번호를 입력하세요.",
         "BACK": "내 작업으로 돌아가기",
         "TASK_COUNT": "이 기기의 작업: {{count}}",
         "TEXT": "이 기기는 동기화되었습니다. 새 변경 사항은 자동으로 동기화됩니다.",
@@ -1562,7 +1562,7 @@
           "CAPTURE_CONNECTIONS": "연결된 어시스턴트",
           "CAPTURE_A_COPY_CODE": "연결 코드 복사",
           "CAPTURE_INFO": "AI 어시스턴트가 받은 편지함에 작업을 추가할 수 있습니다. 어시스턴트는 작업이나 동기화 데이터를 읽을 수 없습니다.",
-          "CAPTURE_SHARE_INFO": "Android에서는 Super Productivity로 공유한 항목도 이 방식으로 휴대폰에서 암호화되어 전송되므로, 휴대폰에서 앱을 열지 않아도 다른 기기에서 받을 수 있습니다.",
+          "CAPTURE_SHARE_INFO": "Android에서는 Luc로 공유한 항목도 이 방식으로 휴대폰에서 암호화되어 전송되므로, 휴대폰에서 앱을 열지 않아도 다른 기기에서 받을 수 있습니다.",
           "CAPTURE_L_CLIENT_NAME": "어시스턴트 이름",
           "CAPTURE_L_MCP_URL": "어시스턴트용 서버 URL (MCP)",
           "CAPTURE_L_SETUP": "Claude Code: 터미널에서 실행",
@@ -1661,9 +1661,9 @@
         },
         "TITLE": "동기화",
         "WEB_DAV": {
-          "CORS_INFO": "<strong>웹 브라우저에서 사용하려면:</strong> 서버가 Super Productivity의 CORS 요청을 허용해야 합니다. Nextcloud에서는 <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a> 앱으로 \"https://app.super-productivity.com\"을 허용하는 방법이 있습니다. 자세한 내용은 <a href='https://github.com/nextcloud/server/issues/3131'>GitHub 스레드</a>를 참조하세요.",
+          "CORS_INFO": "<strong>웹 브라우저에서 사용하려면:</strong> 서버가 Luc의 CORS 요청을 허용해야 합니다. Nextcloud에서는 <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a> 앱으로 \"https://app.super-productivity.com\"을 허용하는 방법이 있습니다. 자세한 내용은 <a href='https://github.com/nextcloud/server/issues/3131'>GitHub 스레드</a>를 참조하세요.",
           "D_SYNC_FOLDER_PATH": "동기화 파일이 저장될 WebDAV 서버 루트 기준 경로 (예: '/super-productivity' 또는 '/'). 서버의 내부 디렉토리 경로가 아닙니다.",
-          "INFO": "<strong>경고:</strong> WebDAV 구현은 매우 다양합니다. Super Productivity는 Nextcloud에서 잘 작동하는 것으로 알려져 있지만, <strong>다른 제공자에서는 작동하지 않을 수 있습니다</strong>. 의존하기 전에 철저히 테스트하세요.",
+          "INFO": "<strong>경고:</strong> WebDAV 구현은 매우 다양합니다. Luc는 Nextcloud에서 잘 작동하는 것으로 알려져 있지만, <strong>다른 제공자에서는 작동하지 않을 수 있습니다</strong>. 의존하기 전에 철저히 테스트하세요.",
           "L_BASE_URL": "기본 URL",
           "L_PASSWORD": "암호",
           "L_SYNC_FOLDER_PATH": "폴더 경로 동기화",
@@ -1707,7 +1707,7 @@
         "ERROR_REMOTE_FILE_EMPTY": "원격 동기화 파일이 비어 있습니다. 동기화가 중단된 후 발생할 수 있습니다. 로컬 데이터로 원격 데이터를 덮어쓸까요?",
         "ERROR_REMOTE_FILE_LOCKED": "원격 동기화 파일이 서버에 의해 잠겨 있습니다. 다음 동기화 시도에서 해결될 수 있습니다.",
         "ERROR_REMOTE_RESPONSE_NOT_SYNC_DATA": "동기화 서버가 동기화 데이터 대신 웹 페이지(예: 로그인, 프록시, 오류 페이지)를 반환했습니다. 원격 데이터는 손상되지 않고 안전할 것입니다. 서버 URL, 자격 증명, 네트워크 상태를 확인한 후 다시 시도하세요. 문제가 계속되면 동기화 설정 → 강제 덮어쓰기에서 원격 데이터를 덮어쓸 수 있습니다.",
-        "ERROR_SYNC_VERSION_MISMATCH": "원격 동기화 데이터가 호환되지 않는 형식 버전을 사용합니다. 모든 기기에서 같은 버전의 Super Productivity를 실행하는지 확인하세요.",
+        "ERROR_SYNC_VERSION_MISMATCH": "원격 동기화 데이터가 호환되지 않는 형식 버전을 사용합니다. 모든 기기에서 같은 버전의 Luc를 실행하는지 확인하세요.",
         "ERROR_UNTRUSTED_CERTIFICATE_ANDROID": "동기화 실패: 서버의 인증서가 이 기기에서 신뢰되지 않거나, 만료되었거나, 서버 주소와 일치하지 않습니다.\n\n자체 서명 인증서나 사설 CA의 경우 Android 설정에서 \"CA 인증서\"를 검색하여 그곳에 설치하세요(\"VPN 및 앱 사용자 인증서\"로 설치하지 마세요). 인증서에는 서버 주소가 주체 대체 이름(Subject Alternative Name)으로 포함되어 있어야 합니다. <a href=\"https://github.com/super-productivity/super-productivity/wiki/2.25-Sync-WebDAV-with-a-Private-Certificate-on-Android\" target=\"_blank\" rel=\"noopener\">단계별 가이드</a>",
         "WARN_CLIENT_ID_REGENERATED": "동기화 기기 ID가 유효하지 않아 다시 생성되었습니다. 다음 동기화에서 충돌이 발생할 수 있습니다.",
         "ERROR_UNABLE_TO_READ_REMOTE_DATA": "동기화 중 오류. 원격 데이터를 읽을 수 없습니다. 암호화를 활성화했는데 로컬 비밀번호가 원격 데이터를 암호화하는 데 사용된 비밀번호와 일치하지 않을 수 있습니다.",
@@ -2591,11 +2591,11 @@
     "IMPORT_FROM_TICKTICK": "TickTick에서 가져오기",
     "IMPORT_FROM_TODOIST": "Todoist에서 가져오기",
     "IMPORT_FROM_URL": "URL에서 가져오기",
-    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "가져오려는 Super Productivity 백업 JSON 파일의 전체 URL을 입력하세요.",
+    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "가져오려는 Luc 백업 JSON 파일의 전체 URL을 입력하세요.",
     "IMPORT_FROM_URL_DIALOG_TITLE": "URL에서 가져오기",
     "OPEN_IMPORT_FROM_URL_DIALOG": "URL에서 가져오기",
     "PRIVACY_EXPORT": "데이터 내보내기(익명화됨)",
-    "PRIVACY_EXPORT_DESCRIPTION": "익명화된 데이터 내보내기(디버깅을 위해 contact@super-productivity.com 으로 보내기)",
+    "PRIVACY_EXPORT_DESCRIPTION": "익명화된 데이터 내보내기(디버깅을 위해  으로 보내기)",
     "S_BACKUP_DOWNLOADED": "백업은 안드로이드 문서 폴더에 다운로드되었습니다.",
     "S_ERR_IMPORT_FAILED": "데이터 가져오기 실패",
     "S_ERR_IMPORT_UNREPAIRABLE": "가져오기 실패: 이 백업에 복구할 수 없는 데이터가 포함되어 있습니다. 이전 백업을 시도하고, 로그를 내보내 문제를 보고해 주세요.",
@@ -2728,7 +2728,7 @@
     },
     "CALENDARS": {
       "AUTO_IMPORT_FOR_CURRENT_DAY": "현재 날짜의 이벤트를 작업으로 자동 가져오기",
-      "BROWSER_WARNING": "교차 출처 및 WebView 제한으로 인해 <b>웹 브라우저 또는 Android 앱 버전의 Super Productivity에서는 작동하지 않을 수 있습니다.<br />이 기능을 사용하려면 <a href=\"https://super-productivity.com/download/\">데스크톱 버전을 다운로드하세요</a>!</b>",
+      "BROWSER_WARNING": "교차 출처 및 WebView 제한으로 인해 <b>웹 브라우저 또는 Android 앱 버전의 Luc에서는 작동하지 않을 수 있습니다.<br />이 기능을 사용하려면 데스크톱 버전을 다운로드하세요!</b>",
       "CAL_COLOR": "캘린더 색상",
       "CAL_PATH": "ICal 소스의 URL",
       "CHECK_UPDATES": "X마다 원격 업데이트 확인",
@@ -2738,7 +2738,7 @@
       "FILTER_INCLUDE_REGEX": "정규식과 일치하는 이벤트 포함(선택 사항)",
       "FILTER_INCLUDE_REGEX_DESCRIPTION": "제목이 이 정규식과 일치하는 이벤트만 표시합니다. 모든 이벤트를 포함하려면 비워 두세요. 예: meeting|standup",
       "INVALID_REGEX": "잘못된 정규식",
-      "HELP": "캘린더를 통합하여 알림을 받고 Super Productivity 내에서 작업으로 추가할 수 있습니다. 통합은 iCal 형식을 사용하여 작동합니다. 이 기능을 사용하려면 인터넷이나 파일 시스템을 통해 캘린더에 액세스할 수 있어야 합니다.",
+      "HELP": "캘린더를 통합하여 알림을 받고 Luc 내에서 작업으로 추가할 수 있습니다. 통합은 iCal 형식을 사용하여 작동합니다. 이 기능을 사용하려면 인터넷이나 파일 시스템을 통해 캘린더에 액세스할 수 있어야 합니다.",
       "REFERENCE_CALENDAR": "참조 캘린더(표시 전용, 작업 생성 없음)",
       "SHOW_BANNER_THRESHOLD": "이벤트 전에 알림 X 표시(비활성화하면 비어 있음)"
     },
@@ -2959,7 +2959,7 @@
       "IS_LOCAL_REST_API_ENABLED_HINT": "로컬 스크립트가 http://127.0.0.1:3876을 통해 실행 중인 앱을 제어할 수 있게 합니다. 이 컴퓨터에서 실행 중인 모든 애플리케이션이 작업을 읽고 수정할 수 있습니다.",
       "LOCAL_REST_API_TOKEN": "액세스 토큰",
       "LOCAL_REST_API_TOKEN_REGENERATE": "액세스 토큰 다시 생성",
-      "LOCAL_REST_API_TOKEN_ERROR": "액세스 토큰을 저장하지 못해 API를 실행할 수 없습니다. Super Productivity가 데이터 폴더에 쓰기 권한이 있는지 확인한 후, 토큰 재발급을 시도하세요.",
+      "LOCAL_REST_API_TOKEN_ERROR": "액세스 토큰을 저장하지 못해 API를 실행할 수 없습니다. Luc가 데이터 폴더에 쓰기 권한이 있는지 확인한 후, 토큰 재발급을 시도하세요.",
       "LOCAL_REST_API_TOKEN_REGENERATE_ERROR": "새 액세스 토큰을 저장하지 못했습니다. 이전 토큰은 계속 유효합니다.",
       "LOCAL_REST_API_TOGGLE_ERROR": "로컬 REST API 설정을 저장할 수 없습니다.",
       "LOCAL_REST_API_STATUS_LISTENING": "{{url}}에서 실행 중",
@@ -3018,7 +3018,7 @@
       "DEFAULT_TASK_REMIND_OPTION": "작업 생성 시 기본 알림 옵션 선택",
       "DISABLE_REMINDERS": "모든 알림 비활성화",
       "DUE_DATE_NOTIFICATION_HOUR": "마감일 알림 표시 시간 (0-23)",
-      "HELP": "<p><strong>중요:</strong> 알림은 푸시 알림이 아닌 <strong>로컬 알림</strong>을 사용합니다. 알림이 예약되려면 기기에서 앱이 한 번 이상 열려 있어야 합니다. 다른 기기에서 설정한 알림은 대상 기기에서 앱이 동기화된 후에만 표시됩니다.</p><p><strong>iOS</strong>에서는 기기 설정 > '알림'에서 Super Productivity에 대한 알림이 활성화되어 있는지 확인하세요.</p>",
+      "HELP": "<p><strong>중요:</strong> 알림은 푸시 알림이 아닌 <strong>로컬 알림</strong>을 사용합니다. 알림이 예약되려면 기기에서 앱이 한 번 이상 열려 있어야 합니다. 다른 기기에서 설정한 알림은 대상 기기에서 앱이 동기화된 후에만 표시됩니다.</p><p><strong>iOS</strong>에서는 기기 설정 > '알림'에서 Luc에 대한 알림이 활성화되어 있는지 확인하세요.</p>",
       "IS_COUNTDOWN_BANNER_ENABLED": "미리 알림 기한 전에 카운트다운 배너 표시하기",
       "IS_FOCUS_WINDOW": "알림 트리거 시 앱 창 포커스",
       "NOTIFY_ON_DUE_DATE": "오늘 마감인 작업에 대한 알림 표시",
@@ -3250,8 +3250,8 @@
     "ARCHIVED_PROJECTS": "보관된 프로젝트"
   },
   "MIGRATE": {
-    "C_DOWNLOAD_BACKUP": "레거시 데이터의 백업을 다운로드하시겠습니까(이전 버전의 Super Productivity와 함께 사용할 수 있음)?",
-    "C_IMPORT_PRE_V13_DATA": "이 기기에서 Super Productivity 12 이하 버전의 데이터(작업 {{tasks}}개, 프로젝트 {{projects}}개)가 발견되었지만, 이 버전으로 옮겨지지 않았습니다. 지금 가져오시겠습니까? 먼저 사본을 다운로드할 수 있습니다.\n\n취소하면 이전 데이터는 이 기기에 그대로 남지만, 다시 묻지 않습니다.",
+    "C_DOWNLOAD_BACKUP": "레거시 데이터의 백업을 다운로드하시겠습니까(이전 버전의 Luc와 함께 사용할 수 있음)?",
+    "C_IMPORT_PRE_V13_DATA": "이 기기에서 Luc 12 이하 버전의 데이터(작업 {{tasks}}개, 프로젝트 {{projects}}개)가 발견되었지만, 이 버전으로 옮겨지지 않았습니다. 지금 가져오시겠습니까? 먼저 사본을 다운로드할 수 있습니다.\n\n취소하면 이전 데이터는 이 기기에 그대로 남지만, 다시 묻지 않습니다.",
     "DETECTED_LEGACY": "이전 형식의 데이터를 발견했습니다. 마이그레이션을 진행합니다!",
     "DIALOG_MESSAGE": "동기화 안정성 향상을 위해 데이터 저장 방식을 업데이트하고 있습니다. 백업이 자동으로 다운로드됩니다.",
     "DIALOG_TITLE": "데이터 마이그레이션 중",
@@ -3300,7 +3300,7 @@
     },
     "WANT_MORE": {
       "DONE": "완료",
-      "INTRO": "Super Productivity는 차분하게 시작합니다. 필요할 때 더 많은 기능이 준비되어 있어요:",
+      "INTRO": "Luc는 차분하게 시작합니다. 필요할 때 더 많은 기능이 준비되어 있어요:",
       "OPEN_SETTINGS": "설정 열기 ›",
       "SYNC": "데이터는 이 기기에 보관됩니다. 동기화와 백업은 설정에 있어요.",
       "TITLE": "더 알아볼까요?"
@@ -3385,7 +3385,7 @@
       "OTHER_ACCOUNT": "해당 계정은 이 프로젝트 스페이스의 멤버가 아닙니다. 공유할 때 사용한 계정으로 연결하세요.",
       "RATE_LIMITED": "시도 횟수가 너무 많습니다. {{minutes}}분 후에 다시 시도하세요.",
       "REPLACE": "키 교체",
-      "REPLACE_WARNING": "교체하면 이전 키의 연결이 끊어집니다. 다른 기기의 Super Productivity는 동기화할 때 새 키를 받습니다(동기화하지 않으면 다시 연결하라는 요청이 표시됩니다). 이전 키를 사용하는 다른 앱에는 새 키가 필요합니다.",
+      "REPLACE_WARNING": "교체하면 이전 키의 연결이 끊어집니다. 다른 기기의 Luc는 동기화할 때 새 키를 받습니다(동기화하지 않으면 다시 연결하라는 요청이 표시됩니다). 이전 키를 사용하는 다른 앱에는 새 키가 필요합니다.",
       "RESEND": "코드 다시 보내기",
       "RESEND_IN": "{{seconds}}초 후 다시 보내기",
       "RETRY": "다시 시도",
@@ -3443,7 +3443,7 @@
     "SHARE_SUCCESS": "프로젝트를 Plainspace에 공유했습니다. 나에게 할당된 작업을 자동으로 가져옵니다.",
     "SPACE_PICKER": {
       "CREATE_NEW": "새 Space 만들기",
-      "DATA_NOTICE": "공유 작업의 제목, 완료 상태 및 예정 시간은 {{host}}에 저장됩니다. 노트, 하위 작업 및 추적한 시간은 Super Productivity에 남습니다.",
+      "DATA_NOTICE": "공유 작업의 제목, 완료 상태 및 예정 시간은 {{host}}에 저장됩니다. 노트, 하위 작업 및 추적한 시간은 Luc에 남습니다.",
       "DISCONNECT": "계정 연결 해제",
       "DISCONNECT_HINT": "연결을 해제하면 저장된 계정이 이 기기에서 제거됩니다. 기존 프로젝트 통합은 계속 동기화됩니다. 이를 중지하려면 이슈 제공자 패널에서 해당 Plainspace 통합을 각각 열고 톱니바퀴 아이콘 → 삭제를 선택하세요.",
       "ERROR": "Plainspace에 연결할 수 없습니다. 연결 상태와 토큰의 유효성을 확인한 후 다시 시도하세요.",
@@ -3593,11 +3593,11 @@
     "VALIDATION_FAILED": "유효성 검사 실패: {{errors}}",
     "NODE_EXECUTION_BRIDGE_UNAVAILABLE": "Node.js 실행 브리지에 연결할 수 없습니다. 플러그인을 비활성화한 후 다시 활성화해 보세요.",
     "PLUGIN_LOAD_FAILED": "플러그인 \"{{pluginName}}\"을(를) 불러오지 못했습니다: {{error}}",
-    "INTRO": "플러그인은 샌드박스 없이 앱 내부에서 실행됩니다. 기본 제공 플러그인은 Super Productivity 팀이 관리하지만, 업로드한 플러그인은 검토되지 않으며 모든 데이터에 액세스할 수 있으므로 신뢰할 수 있는 것만 설치하세요.",
+    "INTRO": "플러그인은 샌드박스 없이 앱 내부에서 실행됩니다. 기본 제공 플러그인은 Luc 팀이 관리하지만, 업로드한 플러그인은 검토되지 않으며 모든 데이터에 액세스할 수 있으므로 신뢰할 수 있는 것만 설치하세요.",
     "THIRD_PARTY": "타사",
     "DETAILS": "세부 정보",
     "COMMUNITY_PLUGINS": "커뮤니티 플러그인",
-    "COMMUNITY_WARNING": "커뮤니티 플러그인은 Super Productivity 팀의 검토를 받지 않았습니다. 설치에 따른 위험은 사용자에게 있습니다.",
+    "COMMUNITY_WARNING": "커뮤니티 플러그인은 Luc 팀의 검토를 받지 않았습니다. 설치에 따른 위험은 사용자에게 있습니다.",
     "COMMUNITY_GET_LISTED": "내 플러그인을 여기에 표시하기",
     "COMMUNITY_INSTALL": "v{{version}} 설치",
     "COMMUNITY_UPDATE": "v{{version}}(으)로 업데이트",
@@ -3620,7 +3620,7 @@
       "TITLE_CHANGED": "이 플러그인이 기기 밖으로 보내는 데이터 (이 버전에서 변경됨)",
       "NONE": "기기 밖으로 데이터를 보내지 않습니다.",
       "NOT_DECLARED": "이 플러그인은 어떤 데이터를 보내는지 밝히지 않습니다.",
-      "DECLARED_BY_AUTHOR": "플러그인 작성자가 선언한 내용이며, Super Productivity에서 확인할 수 없습니다.",
+      "DECLARED_BY_AUTHOR": "플러그인 작성자가 선언한 내용이며, Luc에서 확인할 수 없습니다.",
       "USER_SERVER": "{{recipient}} (입력한 서버, 해당 운영자의 약관 적용)",
       "ONLY_IF_TURNED_ON": "켠 경우에만: {{data}}",
       "PRIVACY_POLICY": "개인정보 처리방침",

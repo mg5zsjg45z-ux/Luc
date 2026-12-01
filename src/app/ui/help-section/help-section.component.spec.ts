@@ -22,19 +22,15 @@ describe('HelpSectionComponent', () => {
     expect(fixture.nativeElement.querySelector('.help-text')).toBeNull();
   });
 
-  it('links the docs page in a new tab when open', () => {
+  it('never links the upstream docs page, even when given one (Luc)', () => {
     fixture.componentRef.setInput('isShowHelp', true);
     fixture.componentRef.setInput(
       'docsUrl',
       'https://super-productivity.com/docs/reference/keyboard-shortcuts/',
     );
     fixture.detectChanges();
-    const link = docsLink();
-    expect(link?.href).toBe(
-      'https://super-productivity.com/docs/reference/keyboard-shortcuts/',
-    );
-    expect(link?.target).toBe('_blank');
-    expect(link?.rel).toBe('noopener');
+    expect(fixture.nativeElement.querySelector('.help-text')).not.toBeNull();
+    expect(docsLink()).toBeNull();
   });
 
   it('shows no docs link for a section without a docs page', () => {

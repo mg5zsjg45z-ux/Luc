@@ -1,5 +1,12 @@
 appId: com.jonathan.luc
 productName: Luc
+copyright: Copyright © 2026 Jonathan
+# Luc is based on Super Productivity (MIT). The MIT license requires shipping
+# its copyright and permission notice with every copy, so it goes into the
+# app's resources folder (not shown in the UI).
+extraResources:
+  - from: LICENSE
+    to: LICENSE.txt
 artifactName: ${name}-${arch}.${ext}
 
 files:

@@ -3,7 +3,7 @@
     "B_INSTALL": {
       "IGNORE": "忽略",
       "INSTALL": "安裝",
-      "MSG": "您想將 Super Productivity 安裝為 PWA 嗎？"
+      "MSG": "您想將 Luc 安裝為 PWA 嗎？"
     },
     "B_OFFLINE": "您已斷開與網際網路的連接。同步和資料請求將失效。",
     "B_SUPER_SYNC_ENCRYPTION": {
@@ -19,12 +19,12 @@
     },
     "B_SYNC_SAFETY": {
       "DISMISS": "暫不",
-      "MSG": "您已經使用 Super Productivity 一段時間了。設定同步以備份您的資料，並在所有裝置上保持安全。",
+      "MSG": "您已經使用 Luc 一段時間了。設定同步以備份您的資料，並在所有裝置上保持安全。",
       "SETUP": "設定同步"
     },
     "B_UPDATE_AVAILABLE": {
       "DOWNLOAD": "下載",
-      "MSG": "Super Productivity 有新版本可用（{{version}}）。"
+      "MSG": "Luc 有新版本可用（{{version}}）。"
     },
     "CONTEXT_MENU": {
       "CHANGE_PROJECT_SETTINGS": "變更專案設定",
@@ -53,7 +53,7 @@
   },
   "CONFIRM": {
     "DELETE_SECTION": "確定要刪除此區段嗎？其中的任務會移到任務清單。",
-    "RELOAD_AFTER_IDB_ERROR": "資料庫錯誤 - 應用程式即將重新啟動\n\nSuper Productivity 無法儲存資料！這通常是由以下原因造成的：\n• 硬碟空間不足（最常見）\n• 應用程式在背景更新\n• Linux Snap 使用者：請執行 'snap set core experimental.refresh-app-awareness=true'\n\n您最近的變更可能尚未儲存。如果硬碟空間不足，請釋放空間。關閉此對話方塊後應用程式將重新啟動。",
+    "RELOAD_AFTER_IDB_ERROR": "資料庫錯誤 - 應用程式即將重新啟動\n\nLuc 無法儲存資料！這通常是由以下原因造成的：\n• 硬碟空間不足（最常見）\n• 應用程式在背景更新\n• Linux Snap 使用者：請執行 'snap set core experimental.refresh-app-awareness=true'\n\n您最近的變更可能尚未儲存。如果硬碟空間不足，請釋放空間。關閉此對話方塊後應用程式將重新啟動。",
     "RESTORE_FILE_BACKUP": "似乎沒有資料，但是\"{{dir}}\"處有可用的備份。您是否要從 {{from}} 恢復最新備份？",
     "RESTORE_FILE_BACKUP_ANDROID": "似乎沒有資料，但是有可用備份。是否要從備份載入？",
     "RESTORE_FILE_BACKUP_MOBILE": "此裝置上找不到資料，但有可還原的備份（任務：{{tasks}}，專案：{{projects}}）。要還原嗎？",
@@ -91,7 +91,7 @@
   },
   "DONATE_PAGE": {
     "BUTTON_TEXT": "透過 GitHub Sponsors 贊助",
-    "INTRO_1": "Super Productivity 完全由社群資助。沒有追蹤、沒有廣告、不收集資料 —— 您的工作保留在您的裝置上。",
+    "INTRO_1": "Luc 完全由社群資助。沒有追蹤、沒有廣告、不收集資料 —— 您的工作保留在您的裝置上。",
     "INTRO_2": "如果您認同這種做法並希望讓專案保持健康發展，非常感謝您的自願贊助。"
   },
   "EXAMPLE_TASKS": {
@@ -104,7 +104,7 @@
     "IOS_SHARE": {
       "SAVE": "儲存",
       "DESTINATION": "收件匣",
-      "NEXT_OPEN": "將在下次開啟 Super Productivity 時新增",
+      "NEXT_OPEN": "將在下次開啟 Luc 時新增",
       "SAVE_ERROR": "無法儲存，請再試一次。",
       "IMPORT_ERROR": "無法匯入分享的內容。內容已保留在此裝置上；重新開啟應用程式即可重試。",
       "INVALID": "請分享連結或文字（最多 100,000 個字元）。"
@@ -268,9 +268,9 @@
         "POLL_INTERVAL_MINUTES": "輪詢間隔（分鐘）",
         "TWO_WAY_SYNC_BOTH": "雙向（雙向同步）",
         "TWO_WAY_SYNC_CREATE_ON_SERVER": "為預設專案中的每個新任務建立 CalDAV 任務",
-        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "需要設定「預設 Super Productivity 專案」（進階設定）。僅適用於您在其中新增的頂層任務；子任務、重複任務以及從議題新增的任務會留在本機。若已設定類別篩選，新的 CalDAV 任務會套用該類別。",
+        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "需要設定「預設 Luc 專案」（進階設定）。僅適用於您在其中新增的頂層任務；子任務、重複任務以及從議題新增的任務會留在本機。若已設定類別篩選，新的 CalDAV 任務會套用該類別。",
         "TWO_WAY_SYNC_DELETE_ON_SERVER": "刪除連結的任務時，一併刪除 CalDAV 任務",
-        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "僅限在 Super Productivity 中刪除的任務。單一任務會在復原期限過後從伺服器刪除；多個選取的任務則會在您確認後立即刪除。",
+        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "僅限在 Luc 中刪除的任務。單一任務會在復原期限過後從伺服器刪除；多個選取的任務則會在您確認後立即刪除。",
         "TWO_WAY_SYNC_NOTES": "備註 / 描述同步方向",
         "TWO_WAY_SYNC_OFF": "關閉",
         "TWO_WAY_SYNC_PULL_ONLY": "僅拉取（從 CalDAV 讀取）",
@@ -280,7 +280,7 @@
         "TWO_WAY_SYNC_TITLE": "標題同步方向"
       },
       "FORM_SECTION": {
-        "HELP": "<p>在此您可以設定 Super Productivity 在每日規劃檢視的工作建立面板中列出特定專案的未完成 CalDAV 待辦事項。它們將作為建議列出，並提供待辦事項的連結以及更多相關資訊。</p> <p>此外，您可以自動新增並同步所有未完成的待辦事項到您的工作待辦事項。</p><p>要在網頁應用程式中讓 Nextcloud 運作，您可能需要透過 Nextcloud 應用程式 <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a> 將 \"https://app.super-productivity.com\" 加入白名單。</p>"
+        "HELP": "<p>在此您可以設定 Luc 在每日規劃檢視的工作建立面板中列出特定專案的未完成 CalDAV 待辦事項。它們將作為建議列出，並提供待辦事項的連結以及更多相關資訊。</p> <p>此外，您可以自動新增並同步所有未完成的待辦事項到您的工作待辦事項。</p><p>要在網頁應用程式中讓 Nextcloud 運作，您可能需要透過 Nextcloud 應用程式 <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a> 將 \"https://app.super-productivity.com\" 加入白名單。</p>"
       },
       "ISSUE_CONTENT": {
         "DESCRIPTION": "描述",
@@ -359,7 +359,7 @@
       "FEEDBACK_PUBLIC": "在 GitHub Discussions 發文",
       "FEEDBACK_PUBLIC_DESC": "他人可看到並回覆",
       "FEEDBACK_TITLE": "您想如何協助？",
-      "TITLE": "喜歡 Super Productivity 嗎？",
+      "TITLE": "喜歡 Luc 嗎？",
       "TXT": "這是一個由愛好者打造的<strong>免費開源專案</strong>——沒有追蹤、沒有廣告。一個評分或簡短訊息能幫助更多人發現它。"
     },
     "DROPBOX": {
@@ -478,7 +478,7 @@
         "TOKEN": "存取權杖"
       },
       "FORM_SECTION": {
-        "HELP": "<p>在此您可以設定 Super Productivity 在每日規劃檢視的工作建立面板中列出特定程式碼庫的開放 Gitea 議題。它們將作為建議列出，並提供議題的連結以及更多相關資訊。</p> <p>此外，您可以自動新增和匯入所有開放議題。</p><p>為了繞過使用限制並存取，您可以提供存取權杖。"
+        "HELP": "<p>在此您可以設定 Luc 在每日規劃檢視的工作建立面板中列出特定程式碼庫的開放 Gitea 議題。它們將作為建議列出，並提供議題的連結以及更多相關資訊。</p> <p>此外，您可以自動新增和匯入所有開放議題。</p><p>為了繞過使用限制並存取，您可以提供存取權杖。"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "指派人",
@@ -492,14 +492,14 @@
       }
     },
     "ISSUE": {
-      "CROSS_ORIGIN_BROWSER_WARNING": "此整合可能無法在您的瀏覽器中運作。請下載 Super Productivity 的桌面版或 Android 版！",
+      "CROSS_ORIGIN_BROWSER_WARNING": "此整合可能無法在您的瀏覽器中運作。請下載 Luc 的桌面版或 Android 版！",
       "DEFAULT": {
         "ISSUE_STR": "議題",
         "ISSUES_STR": "議題"
       },
       "DEFAULT_NOTE_LABEL": "匯入任務的預設備註",
       "DEFAULT_PROJECT_DESCRIPTION": "從議題建立的工作所指派的專案。",
-      "DEFAULT_PROJECT_LABEL": "預設 Super Productivity 專案",
+      "DEFAULT_PROJECT_LABEL": "預設 Luc 專案",
       "DEFAULT_TAGS_LABEL": "匯入任務的預設標籤",
       "FORM": {
         "AUTO_ADD_TO_BACKLOG": "自動匯入到預設專案（需要預設專案）",
@@ -629,7 +629,7 @@
     },
     "JIRA": {
       "BANNER": {
-        "BLOCK_ACCESS_MSG": "Jira：為防止被 API 封鎖，Super Productivity 已阻止存取。您可能需要檢查您的 Jira 設定！",
+        "BLOCK_ACCESS_MSG": "Jira：為防止被 API 封鎖，Luc 已阻止存取。您可能需要檢查您的 Jira 設定！",
         "BLOCK_ACCESS_UNBLOCK": "解除封鎖"
       },
       "CFG_CMP": {
@@ -678,7 +678,7 @@
         "TITLE": "Jira：提交工作記錄"
       },
       "FORM_ADV": {
-        "AUTO_ADD_BACKLOG_JQL_QUERY": "用於自動匯入議題到 Super Productivity 的 JQL",
+        "AUTO_ADD_BACKLOG_JQL_QUERY": "用於自動匯入議題到 Luc 的 JQL",
         "IS_ADD_WORKLOG_ON_SUB_TASK_DONE": "子工作完成時開啟對話方塊以提交工作記錄到 Jira",
         "IS_CHECK_TO_RE_ASSIGN_TICKET_ON_TASK_START": "檢查目前工作的議題是否指派給目前使用者",
         "IS_WORKLOG_ENABLED": "工作完成時開啟對話方塊以提交工作記錄到 Jira",
@@ -723,7 +723,7 @@
       },
       "S": {
         "ADDED_WORKLOG_FOR": "Jira：已為 {{issueKey}} 新增工作記錄",
-        "EXTENSION_NOT_LOADED": "Super Productivity 擴充功能未載入。重新載入頁面可能有幫助",
+        "EXTENSION_NOT_LOADED": "Luc 擴充功能未載入。重新載入頁面可能有幫助",
         "INSUFFICIENT_SETTINGS": "為 Jira 提供的設定不足",
         "INVALID_RESPONSE": "Jira：回應包含無效資料",
         "NO_AUTO_IMPORT_JQL": "Jira：未定義自動匯入的搜尋查詢",
@@ -765,7 +765,7 @@
         "FOCUS_SESSION_TRENDS": "專注時段趨勢",
         "GLOBAL_METRICS": "全域指標",
         "HEATMAP_SHARE_FAILED": "無法分享熱圖",
-        "HEATMAP_SHARE_TAGLINE": "{{title}} – 使用 Super Productivity 應用程式",
+        "HEATMAP_SHARE_TAGLINE": "{{title}} – 使用 Luc 應用程式",
         "HEATMAP_SHARED_TO_DEVICE": "熱圖已儲存到裝置儲存空間",
         "HEATMAP_SHARED_TO_PATH": "熱圖已儲存至 {{path}}",
         "NO_ADDITIONAL_DATA_YET": "尚未收集其他資料。請在每日總結的「評估」面板中使用表單來收集。",
@@ -915,7 +915,7 @@
         "TOKEN": "存取權杖"
       },
       "FORM_SECTION": {
-        "HELP": "<p>在此您可以設定 Super Productivity 列出開放的 OpenProject 工作套件。請注意，要在瀏覽器中運作，您可能需要為 OpenProject 伺服器設定 CORS，以允許從 app.super-productivity.com 存取</p>"
+        "HELP": "<p>在此您可以設定 Luc 列出開放的 OpenProject 工作套件。請注意，要在瀏覽器中運作，您可能需要為 OpenProject 伺服器設定 CORS，以允許從 app.super-productivity.com 存取</p>"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "受託人",
@@ -1384,7 +1384,7 @@
         "WAITING_TITLE": "請在瀏覽器中完成登入"
       },
       "D_SYNC_FINISHED": {
-        "ADD_DEVICE": "若要新增其他裝置，請在該裝置上開啟 Super Productivity，選擇「同步」，再選擇「登入」，然後輸入您的加密密碼。",
+        "ADD_DEVICE": "若要新增其他裝置，請在該裝置上開啟 Luc，選擇「同步」，再選擇「登入」，然後輸入您的加密密碼。",
         "BACK": "返回我的任務",
         "TASK_COUNT": "此裝置上的任務：{{count}}",
         "TEXT": "此裝置已同步。新的變更會自動同步。",
@@ -1562,7 +1562,7 @@
           "CAPTURE_CONNECTIONS": "已連接的助理",
           "CAPTURE_A_COPY_CODE": "複製連線代碼",
           "CAPTURE_INFO": "讓 AI 助理將任務新增到您的收件匣。它們無法讀取您的任務或同步資料。",
-          "CAPTURE_SHARE_INFO": "在 Android 上，分享到 Super Productivity 的內容也會以這種方式傳送，並在手機上加密，因此即使不在手機上開啟應用程式，您的其他裝置也能收到。",
+          "CAPTURE_SHARE_INFO": "在 Android 上，分享到 Luc 的內容也會以這種方式傳送，並在手機上加密，因此即使不在手機上開啟應用程式，您的其他裝置也能收到。",
           "CAPTURE_L_CLIENT_NAME": "助理名稱",
           "CAPTURE_L_MCP_URL": "供助理使用的伺服器 URL（MCP）",
           "CAPTURE_L_SETUP": "Claude Code：在終端機中執行此指令",
@@ -1661,9 +1661,9 @@
         },
         "TITLE": "同步",
         "WEB_DAV": {
-          "CORS_INFO": "<strong>在瀏覽器中使用：</strong>允許 Super Productivity 向您的 WebDAV 伺服器發送 CORS 請求。這可能會帶來安全隱患！對於 Nextcloud，請參考 <a href='https://github.com/nextcloud/server/issues/3131'>此 GitHub 討論串</a>以取得更多資訊。在行動裝置上使此功能運作的一種方法是透過 Nextcloud 應用程式 <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a> 將 \"https://app.super-productivity.com\" 加入白名單。風險自負！</p>",
+          "CORS_INFO": "<strong>在瀏覽器中使用：</strong>允許 Luc 向您的 WebDAV 伺服器發送 CORS 請求。這可能會帶來安全隱患！對於 Nextcloud，請參考 <a href='https://github.com/nextcloud/server/issues/3131'>此 GitHub 討論串</a>以取得更多資訊。在行動裝置上使此功能運作的一種方法是透過 Nextcloud 應用程式 <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a> 將 \"https://app.super-productivity.com\" 加入白名單。風險自負！</p>",
           "D_SYNC_FOLDER_PATH": "相對於 WebDAV 伺服器根目錄的路徑，用於儲存同步檔案（例如 '/super-productivity' 或 '/'）。這不是伺服器的內部目錄路徑。",
-          "INFO": "<strong>警告：</strong>WebDAV 的實作方式差異很大。Super Productivity 已知可與 Nextcloud 良好配合，<strong>但可能無法與您的提供者一起使用</strong>。在正式使用前請徹底測試。",
+          "INFO": "<strong>警告：</strong>WebDAV 的實作方式差異很大。Luc 已知可與 Nextcloud 良好配合，<strong>但可能無法與您的提供者一起使用</strong>。在正式使用前請徹底測試。",
           "L_BASE_URL": "基本網址",
           "L_PASSWORD": "密碼",
           "L_SYNC_FOLDER_PATH": "同步資料夾路徑",
@@ -1707,7 +1707,7 @@
         "ERROR_REMOTE_FILE_EMPTY": "遠端同步檔案是空的。這可能發生在同步中斷之後。要用本機資料覆寫遠端資料嗎？",
         "ERROR_REMOTE_FILE_LOCKED": "遠端同步檔案被伺服器鎖定。下次嘗試同步時可能會解決。",
         "ERROR_REMOTE_RESPONSE_NOT_SYNC_DATA": "同步伺服器回傳的是網頁而不是你的同步資料（例如登入頁、代理伺服器頁或錯誤頁）。你的遠端資料很可能完好——請檢查伺服器網址、憑證與網路，然後再試一次。若問題持續，可透過 同步設定 → 強制覆寫 覆寫遠端資料。",
-        "ERROR_SYNC_VERSION_MISMATCH": "遠端同步資料使用不相容的格式版本。請確保所有裝置都執行相同版本的 Super Productivity。",
+        "ERROR_SYNC_VERSION_MISMATCH": "遠端同步資料使用不相容的格式版本。請確保所有裝置都執行相同版本的 Luc。",
         "ERROR_UNTRUSTED_CERTIFICATE_ANDROID": "同步失敗：伺服器的憑證在此裝置上不受信任、已過期，或與伺服器位址不符。\n\n若使用自簽憑證或私人 CA，請在 Android 設定中搜尋「CA 憑證」並在該處安裝（不要安裝為「VPN 和應用程式使用者憑證」）。憑證必須將伺服器位址列為主體別名（Subject Alternative Name）。<a href=\"https://github.com/super-productivity/super-productivity/wiki/2.25-Sync-WebDAV-with-a-Private-Certificate-on-Android\" target=\"_blank\" rel=\"noopener\">逐步指南</a>",
         "WARN_CLIENT_ID_REGENERATED": "同步裝置 ID 無效，已重新產生。下次同步時可能會發生同步衝突。",
         "ERROR_UNABLE_TO_READ_REMOTE_DATA": "同步時發生錯誤。無法讀取遠端資料。也許您啟用了加密，但您的本地密碼與用於加密遠端資料的密碼不符？",
@@ -2594,11 +2594,11 @@
     "IMPORT_FROM_MS_TODO": "從 Microsoft To Do 匯入",
     "IMPORT_FROM_TODOIST": "從 Todoist 匯入",
     "IMPORT_FROM_URL": "從網址匯入",
-    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "請輸入要匯入的 Super Productivity 備份 JSON 檔案的完整網址。",
+    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "請輸入要匯入的 Luc 備份 JSON 檔案的完整網址。",
     "IMPORT_FROM_URL_DIALOG_TITLE": "從網址匯入",
     "OPEN_IMPORT_FROM_URL_DIALOG": "從網址匯入",
     "PRIVACY_EXPORT": "匯出資料（匿名）",
-    "PRIVACY_EXPORT_DESCRIPTION": "匯出匿名資料（傳送至 contact@super-productivity.com 以進行除錯）",
+    "PRIVACY_EXPORT_DESCRIPTION": "匯出匿名資料（傳送至  以進行除錯）",
     "S_BACKUP_DOWNLOADED": "備份已下載至 Android 文件資料夾",
     "S_ERR_IMPORT_FAILED": "匯入資料失敗",
     "S_ERR_IMPORT_UNREPAIRABLE": "匯入失敗：此備份包含無法修復的資料。請嘗試較舊的備份，並匯出記錄檔回報此問題。",
@@ -2732,7 +2732,7 @@
     },
     "CALENDARS": {
       "AUTO_IMPORT_FOR_CURRENT_DAY": "自動將當天事件匯入為任務",
-      "BROWSER_WARNING": "由於跨來源限制，<b>這可能無法在 Super Productivity 的網頁瀏覽器版本中運作。<br />請<a href=\"https://super-productivity.com/download/\">下載桌面版</a>以使用此功能！</b>",
+      "BROWSER_WARNING": "由於跨來源限制，<b>這可能無法在 Luc 的網頁瀏覽器版本中運作。<br />請下載桌面版以使用此功能！</b>",
       "CAL_COLOR": "行事曆顏色",
       "CAL_PATH": "iCal 來源的網址",
       "CHECK_UPDATES": "每 X 檢查遠端更新一次",
@@ -2742,7 +2742,7 @@
       "FILTER_INCLUDE_REGEX": "包含符合正規表示式的事件（選填）",
       "FILTER_INCLUDE_REGEX_DESCRIPTION": "只顯示標題符合此正規表示式的事件。留空則包含所有事件。範例：meeting|standup",
       "INVALID_REGEX": "正規表示式無效",
-      "HELP": "您可以整合行事曆以在 Super Productivity 中收到提醒並將其新增為工作。此整合使用 iCal 格式運作。為此，您的行事曆必須可透過網際網路或檔案系統存取。",
+      "HELP": "您可以整合行事曆以在 Luc 中收到提醒並將其新增為工作。此整合使用 iCal 格式運作。為此，您的行事曆必須可透過網際網路或檔案系統存取。",
       "REFERENCE_CALENDAR": "參考行事曆（僅顯示，不建立任務）",
       "SHOW_BANNER_THRESHOLD": "在事件前 X 顯示通知（留空則停用）"
     },
@@ -2831,7 +2831,7 @@
       "EXPAND_SUB_TASKS": "展開子工作",
       "GLOBAL_ADD_NOTE": "新增筆記",
       "GLOBAL_ADD_TASK": "新增工作",
-      "GLOBAL_SHOW_HIDE": "顯示/隱藏 Super Productivity",
+      "GLOBAL_SHOW_HIDE": "顯示/隱藏 Luc",
       "GLOBAL_TOGGLE_TASK_START": "切換最後使用工作的時間追蹤",
       "GLOBAL_TOGGLE_TASK_WIDGET": "顯示/隱藏任務小工具",
       "GO_TO_DAILY_AGENDA": "前往議程",
@@ -2965,7 +2965,7 @@
       "IS_LOCAL_REST_API_ENABLED_HINT": "允許本機指令碼透過 http://127.0.0.1:3876 控制執行中的應用程式。此電腦上執行的任何應用程式都能讀取和修改你的任務。",
       "LOCAL_REST_API_TOKEN": "存取權杖",
       "LOCAL_REST_API_TOKEN_REGENERATE": "重新產生存取權杖",
-      "LOCAL_REST_API_TOKEN_ERROR": "無法儲存存取權杖，因此 API 未執行。請確認 Super Productivity 能寫入其資料資料夾，然後使用「重新產生」再試一次。",
+      "LOCAL_REST_API_TOKEN_ERROR": "無法儲存存取權杖，因此 API 未執行。請確認 Luc 能寫入其資料資料夾，然後使用「重新產生」再試一次。",
       "LOCAL_REST_API_TOKEN_REGENERATE_ERROR": "無法儲存新的存取權杖。先前的權杖仍然有效。",
       "LOCAL_REST_API_TOGGLE_ERROR": "無法儲存本機 REST API 設定。",
       "LOCAL_REST_API_STATUS_LISTENING": "正在 {{url}} 執行",
@@ -3024,7 +3024,7 @@
       "DEFAULT_TASK_REMIND_OPTION": "建立工作時選擇的預設提醒選項",
       "DISABLE_REMINDERS": "停用所有提醒",
       "DUE_DATE_NOTIFICATION_HOUR": "顯示到期通知的時間（0-23）",
-      "HELP": "<p><strong>重要：</strong>提醒使用<strong>本地通知</strong>，而非推播通知。這意味著應用程式需要在您的裝置上至少開啟過一次才能排定提醒。在另一台裝置上設定的提醒只有在應用程式在目標裝置上同步後才會顯示。</p><p>在 <strong>iOS</strong> 上，請確保在裝置設定的「設定」>「通知」中為 Super Productivity 啟用通知。</p>",
+      "HELP": "<p><strong>重要：</strong>提醒使用<strong>本地通知</strong>，而非推播通知。這意味著應用程式需要在您的裝置上至少開啟過一次才能排定提醒。在另一台裝置上設定的提醒只有在應用程式在目標裝置上同步後才會顯示。</p><p>在 <strong>iOS</strong> 上，請確保在裝置設定的「設定」>「通知」中為 Luc 啟用通知。</p>",
       "IS_COUNTDOWN_BANNER_ENABLED": "在提醒到期前顯示倒數計時橫幅",
       "IS_FOCUS_WINDOW": "提醒觸發時聚焦應用程式視窗",
       "NOTIFY_ON_DUE_DATE": "顯示今天到期任務的通知",
@@ -3256,8 +3256,8 @@
     "ARCHIVED_PROJECTS": "已封存專案"
   },
   "MIGRATE": {
-    "C_DOWNLOAD_BACKUP": "是否要下載舊版資料的備份（可用於較舊版本的 Super Productivity）？",
-    "C_IMPORT_PRE_V13_DATA": "在此裝置上找到 Super Productivity 12 或更早版本的資料（{{tasks}} 個任務，{{projects}} 個專案），但此版本並未將其轉移過來。要立即匯入嗎？系統會先提供一份副本供您下載。\n\n如果取消，舊資料會原封不動地保留在此裝置上，但不會再詢問您。",
+    "C_DOWNLOAD_BACKUP": "是否要下載舊版資料的備份（可用於較舊版本的 Luc）？",
+    "C_IMPORT_PRE_V13_DATA": "在此裝置上找到 Luc 12 或更早版本的資料（{{tasks}} 個任務，{{projects}} 個專案），但此版本並未將其轉移過來。要立即匯入嗎？系統會先提供一份副本供您下載。\n\n如果取消，舊資料會原封不動地保留在此裝置上，但不會再詢問您。",
     "DETECTED_LEGACY": "偵測到舊版資料。我們將為您進行遷移！",
     "DIALOG_MESSAGE": "我們正在更新資料儲存方式以提高同步可靠性。備份將自動下載。",
     "DIALOG_TITLE": "正在遷移您的資料",
@@ -3306,7 +3306,7 @@
     },
     "WANT_MORE": {
       "DONE": "完成",
-      "INTRO": "Super Productivity 一開始很簡潔。需要時，還有更多功能：",
+      "INTRO": "Luc 一開始很簡潔。需要時，還有更多功能：",
       "OPEN_SETTINGS": "開啟設定 ›",
       "SYNC": "你的資料會留在這部裝置上。同步與備份在設定中。",
       "TITLE": "想要更多嗎？"
@@ -3391,7 +3391,7 @@
       "OTHER_ACCOUNT": "該帳戶不是此專案所屬空間的成員。請使用您分享此專案時所用的帳戶連線。",
       "RATE_LIMITED": "嘗試次數過多。請等待 {{minutes}} 分鐘後再試一次。",
       "REPLACE": "更換金鑰",
-      "REPLACE_WARNING": "更換後舊金鑰將失效。您其他裝置上的 Super Productivity 會在同步時取得新金鑰（若未同步，會要求您重新連線）；任何使用舊金鑰的其他應用程式都需要改用新金鑰。",
+      "REPLACE_WARNING": "更換後舊金鑰將失效。您其他裝置上的 Luc 會在同步時取得新金鑰（若未同步，會要求您重新連線）；任何使用舊金鑰的其他應用程式都需要改用新金鑰。",
       "RESEND": "重新傳送驗證碼",
       "RESEND_IN": "{{seconds}} 秒後可重新傳送",
       "RETRY": "重試",
@@ -3449,7 +3449,7 @@
     "SHARE_SUCCESS": "專案已在 Plainspace 上分享。指派給您的任務會自動匯入。",
     "SPACE_PICKER": {
       "CREATE_NEW": "建立新空間",
-      "DATA_NOTICE": "共享任務的標題、完成狀態和排程時間會儲存在 {{host}} 上。備註、子任務和追蹤的時間則保留在 Super Productivity 中。",
+      "DATA_NOTICE": "共享任務的標題、完成狀態和排程時間會儲存在 {{host}} 上。備註、子任務和追蹤的時間則保留在 Luc 中。",
       "DISCONNECT": "中斷帳戶連接",
       "DISCONNECT_HINT": "中斷連接會從本裝置移除已儲存的帳戶。現有的專案整合仍會繼續同步。若要停止，請在問題提供者面板中開啟每個相關的 Plainspace 整合，並選擇其齒輪圖示 → 刪除。",
       "ERROR": "無法連線 Plainspace。請檢查網路連線並確認權杖仍然有效，然後再試一次。",
@@ -3599,11 +3599,11 @@
     "VALIDATION_FAILED": "驗證失敗：{{errors}}",
     "NODE_EXECUTION_BRIDGE_UNAVAILABLE": "無法連線至 Node.js 執行橋接器。請嘗試停用此外掛後再重新啟用。",
     "PLUGIN_LOAD_FAILED": "外掛「{{pluginName}}」載入失敗：{{error}}",
-    "INTRO": "外掛在應用程式內執行，沒有沙箱隔離。內建外掛由 Super Productivity 團隊維護；您上傳的外掛未經審查，且可存取您所有的資料，因此請只安裝您信任的外掛。",
+    "INTRO": "外掛在應用程式內執行，沒有沙箱隔離。內建外掛由 Luc 團隊維護；您上傳的外掛未經審查，且可存取您所有的資料，因此請只安裝您信任的外掛。",
     "THIRD_PARTY": "第三方",
     "DETAILS": "詳細資料",
     "COMMUNITY_PLUGINS": "社群外掛",
-    "COMMUNITY_WARNING": "社群外掛未經 Super Productivity 團隊審查。安裝風險請自行承擔。",
+    "COMMUNITY_WARNING": "社群外掛未經 Luc 團隊審查。安裝風險請自行承擔。",
     "COMMUNITY_GET_LISTED": "讓您的外掛出現在這裡",
     "COMMUNITY_INSTALL": "安裝 v{{version}}",
     "COMMUNITY_UPDATE": "更新至 v{{version}}",
@@ -3626,7 +3626,7 @@
       "TITLE_CHANGED": "此外掛會傳送到裝置以外的資料（此版本有變更）",
       "NONE": "不會將任何資料傳送到裝置以外。",
       "NOT_DECLARED": "此外掛未說明會傳送哪些資料。",
-      "DECLARED_BY_AUTHOR": "由外掛作者宣告；Super Productivity 無法驗證。",
+      "DECLARED_BY_AUTHOR": "由外掛作者宣告；Luc 無法驗證。",
       "USER_SERVER": "{{recipient}}（您輸入的伺服器，受其營運者的條款規範）",
       "ONLY_IF_TURNED_ON": "僅在您開啟時：{{data}}",
       "PRIVACY_POLICY": "隱私權政策",

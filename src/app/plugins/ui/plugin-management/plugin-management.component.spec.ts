@@ -108,7 +108,7 @@ describe('PluginManagementComponent', () => {
       minSupVersion: '1.0.0',
       hooks: [],
       permissions: [],
-      author: '  Super Productivity  ',
+      author: '  Someone  ',
     };
 
     expect(
@@ -117,7 +117,29 @@ describe('PluginManagementComponent', () => {
         loaded: false,
         isEnabled: false,
       }),
-    ).toBe('Super Productivity');
+    ).toBe('Someone');
+  });
+
+  it('hides the upstream project as author of built-in plugins (Luc)', () => {
+    for (const author of [
+      'Super Productivity',
+      'SuperProductivity',
+      'Super Productivity Community',
+    ]) {
+      const manifest: PluginManifestWithAuthor = {
+        id: 'test-plugin',
+        name: 'Test Plugin',
+        manifestVersion: 1,
+        version: '1.0.0',
+        minSupVersion: '1.0.0',
+        hooks: [],
+        permissions: [],
+        author,
+      };
+      expect(
+        component.getPluginAuthor({ manifest, loaded: false, isEnabled: false }),
+      ).toBeNull();
+    }
   });
 
   it('hides missing or blank plugin authors', () => {
@@ -382,6 +404,7 @@ describe('PluginManagementComponent', () => {
       // A fixture instead of the real community-plugins.json, whose first entry
       // may lack the optional authorUrl or release.
       (component as { isInAppInstall: boolean }).isInAppInstall = true;
+      (component as { isCommunityListShown: boolean }).isCommunityListShown = true;
       component.communityPlugins.set([plugin]);
       fixture.detectChanges();
     });
@@ -438,13 +461,14 @@ describe('PluginManagementComponent', () => {
     });
   });
 
-  it('links the plugin guide from the install card', () => {
+  it('links no upstream plugin guide and hides the community list (Luc)', () => {
     fixture.detectChanges();
     const guideLink = fixture.nativeElement.querySelector(
       '.install-card a[href$="/docs/plugin-development.md"]',
     );
 
-    expect(guideLink?.textContent?.trim()).toBe('PLUGINS.BUILD_YOUR_OWN_LINK');
+    expect(guideLink).toBeNull();
+    expect(fixture.nativeElement.querySelector('.community-plugins-card')).toBeNull();
   });
 
   it('navigates to the work view and opens the issue panel', async () => {

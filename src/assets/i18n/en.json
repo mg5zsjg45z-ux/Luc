@@ -3,7 +3,7 @@
     "B_INSTALL": {
       "IGNORE": "Ignore",
       "INSTALL": "Install",
-      "MSG": "Do you want to install Super Productivity as a PWA (Progressive Web App)?"
+      "MSG": "Do you want to install Luc as a PWA (Progressive Web App)?"
     },
     "B_OFFLINE": "You are disconnected from the internet. Syncing and requesting issue provider data will not work.",
     "B_SUPER_SYNC_ENCRYPTION": {
@@ -19,12 +19,12 @@
     },
     "B_SYNC_SAFETY": {
       "DISMISS": "Not now",
-      "MSG": "You've been using Super Productivity for a while. Set up sync to back up your data and keep it safe across devices.",
+      "MSG": "You've been using Luc for a while. Set up sync to back up your data and keep it safe across devices.",
       "SETUP": "Set up sync"
     },
     "B_UPDATE_AVAILABLE": {
       "DOWNLOAD": "Download",
-      "MSG": "A new version of Super Productivity is available ({{version}})."
+      "MSG": "A new version of Luc is available ({{version}})."
     },
     "CONTEXT_MENU": {
       "CHANGE_PROJECT_SETTINGS": "Change Project Settings",
@@ -53,7 +53,7 @@
   },
   "CONFIRM": {
     "DELETE_SECTION": "Are you sure you want to delete this section? Tasks in it will be moved to the task list.",
-    "RELOAD_AFTER_IDB_ERROR": "Database Error - App Will Restart\n\nSuper Productivity cannot save data! This is usually caused by:\n• Low disk space (most common)\n• App update in background\n• Linux Snap users: run 'snap set core experimental.refresh-app-awareness=true'\n\nYour recent changes may not have been saved. Please free up disk space if low. The app will restart after you close this dialog.",
+    "RELOAD_AFTER_IDB_ERROR": "Database Error - App Will Restart\n\nLuc cannot save data! This is usually caused by:\n• Low disk space (most common)\n• App update in background\n• Linux Snap users: run 'snap set core experimental.refresh-app-awareness=true'\n\nYour recent changes may not have been saved. Please free up disk space if low. The app will restart after you close this dialog.",
     "RESTORE_FILE_BACKUP": "There seems to be NO DATA, but there are backups available at \"{{dir}}\". Do you want to restore the latest backup from {{from}}?",
     "RESTORE_FILE_BACKUP_ANDROID": "There seems to be NO DATA, but there is a backup available. Do you want to load it?",
     "RESTORE_FILE_BACKUP_MOBILE": "No data was found on this device, but a backup is available to restore (tasks: {{tasks}}, projects: {{projects}}). Restore it?",
@@ -91,7 +91,7 @@
   },
   "DONATE_PAGE": {
     "BUTTON_TEXT": "Donate via GitHub Sponsors",
-    "INTRO_1": "Super Productivity is funded entirely by the community. There is no tracking, no ads, and no data collection — your tasks stay on your device.",
+    "INTRO_1": "Luc is funded entirely by the community. There is no tracking, no ads, and no data collection — your tasks stay on your device.",
     "INTRO_2": "If you value this approach and want to keep the project healthy and evolving, a voluntary donation is greatly appreciated."
   },
   "EXAMPLE_TASKS": {
@@ -104,7 +104,7 @@
     "IOS_SHARE": {
       "SAVE": "Save",
       "DESTINATION": "Inbox",
-      "NEXT_OPEN": "Added when you next open Super Productivity",
+      "NEXT_OPEN": "Added when you next open Luc",
       "SAVE_ERROR": "Could not save. Please try again.",
       "IMPORT_ERROR": "Could not import shared content. It has been kept on this device; reopen the app to retry.",
       "INVALID": "Share a link or text (up to 100,000 characters)."
@@ -270,9 +270,9 @@
         "POLL_INTERVAL_MINUTES": "Poll interval (minutes)",
         "TWO_WAY_SYNC_BOTH": "Both (bidirectional)",
         "TWO_WAY_SYNC_CREATE_ON_SERVER": "Create a CalDAV task for each new task in the default project",
-        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Needs a \"Default Super Productivity Project\" (Advanced Config). Only top-level tasks you add there; subtasks, repeating tasks and tasks added from an issue stay local. If a category filter is set, the new CalDAV task gets that category.",
+        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Needs a \"Default Luc Project\" (Advanced Config). Only top-level tasks you add there; subtasks, repeating tasks and tasks added from an issue stay local. If a category filter is set, the new CalDAV task gets that category.",
         "TWO_WAY_SYNC_DELETE_ON_SERVER": "Delete the CalDAV task when the linked task is deleted",
-        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Only tasks deleted in Super Productivity. A single task is deleted on the server once its undo period has passed; several selected tasks right after you confirm.",
+        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Only tasks deleted in Luc. A single task is deleted on the server once its undo period has passed; several selected tasks right after you confirm.",
         "TWO_WAY_SYNC_NOTES": "Notes / Description sync direction",
         "TWO_WAY_SYNC_OFF": "Off",
         "TWO_WAY_SYNC_PULL_ONLY": "Pull only (read from CalDAV)",
@@ -361,7 +361,7 @@
       "FEEDBACK_PUBLIC": "Post on GitHub Discussions",
       "FEEDBACK_PUBLIC_DESC": "Others can see and respond",
       "FEEDBACK_TITLE": "How would you like to help?",
-      "TITLE": "Enjoying Super Productivity?",
+      "TITLE": "Enjoying Luc?",
       "TXT": "It's a free, open-source project built by enthusiasts – no tracking, no ads. A rating or short message helps more people find it."
     },
     "DROPBOX": {
@@ -480,7 +480,7 @@
         "TOKEN": "Access Token"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Here you can configure Super Productivity to list open Gitea issues for a specific repository in the task creation panel in the daily planning view. They will be listed as suggestions and will provide a link to the issue as well as more information about it.</p><p>In addition, you can automatically add and import all open issues.</p><p>To get by usage limits and gain access, you can provide an access token."
+        "HELP": "<p>Here you can configure Luc to list open Gitea issues for a specific repository in the task creation panel in the daily planning view. They will be listed as suggestions and will provide a link to the issue as well as more information about it.</p><p>In addition, you can automatically add and import all open issues.</p><p>To get by usage limits and gain access, you can provide an access token."
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Assignee",
@@ -494,14 +494,14 @@
       }
     },
     "ISSUE": {
-      "CROSS_ORIGIN_BROWSER_WARNING": "This integration will likely not work in your web browser. Please download the desktop or Android version of Super Productivity!",
+      "CROSS_ORIGIN_BROWSER_WARNING": "This integration will likely not work in your web browser. Please download the desktop or Android version of Luc!",
       "DEFAULT": {
         "ISSUE_STR": "issue",
         "ISSUES_STR": "issues"
       },
       "DEFAULT_NOTE_LABEL": "Default note for imported tasks",
       "DEFAULT_PROJECT_DESCRIPTION": "Project assigned to tasks created from issues.",
-      "DEFAULT_PROJECT_LABEL": "Default Super Productivity Project",
+      "DEFAULT_PROJECT_LABEL": "Default Luc Project",
       "DEFAULT_TAGS_LABEL": "Default tags for imported tasks",
       "FORM": {
         "AUTO_ADD_TO_BACKLOG": "Auto import to default project (requires a default project)",
@@ -631,7 +631,7 @@
     },
     "JIRA": {
       "BANNER": {
-        "BLOCK_ACCESS_MSG": "Jira: To prevent API lock out, access has been blocked by Super Productivity. You probably should check your Jira settings!",
+        "BLOCK_ACCESS_MSG": "Jira: To prevent API lock out, access has been blocked by Luc. You probably should check your Jira settings!",
         "BLOCK_ACCESS_UNBLOCK": "Unblock"
       },
       "CFG_CMP": {
@@ -680,7 +680,7 @@
         "TITLE": "Jira: Submit Worklog"
       },
       "FORM_ADV": {
-        "AUTO_ADD_BACKLOG_JQL_QUERY": "JQL used for importing issues to Super Productivity automatically",
+        "AUTO_ADD_BACKLOG_JQL_QUERY": "JQL used for importing issues to Luc automatically",
         "IS_ADD_WORKLOG_ON_SUB_TASK_DONE": "Open dialog to submit worklog to Jira when subtask is completed",
         "IS_CHECK_TO_RE_ASSIGN_TICKET_ON_TASK_START": "Check if the currently worked on issue is assigned to current user",
         "IS_WORKLOG_ENABLED": "Open dialog to submit worklog to Jira when task is completed",
@@ -726,7 +726,7 @@
       },
       "S": {
         "ADDED_WORKLOG_FOR": "Jira: Added worklog for {{issueKey}}",
-        "EXTENSION_NOT_LOADED": "Super Productivity Extension not loaded. Reloading the page may help",
+        "EXTENSION_NOT_LOADED": "Luc Extension not loaded. Reloading the page may help",
         "INSUFFICIENT_SETTINGS": "Insufficient settings provided for Jira",
         "INVALID_RESPONSE": "Jira: Response contained invalid data",
         "NO_AUTO_IMPORT_JQL": "Jira: No search query defined for auto-import",
@@ -768,7 +768,7 @@
         "FOCUS_SESSION_TRENDS": "Focus sessions over time",
         "GLOBAL_METRICS": "Global Metrics",
         "HEATMAP_SHARE_FAILED": "Failed to share heatmap",
-        "HEATMAP_SHARE_TAGLINE": "{{title}} – With the Super Productivity App",
+        "HEATMAP_SHARE_TAGLINE": "{{title}} – With the Luc App",
         "HEATMAP_SHARED_TO_DEVICE": "Heatmap saved to device storage",
         "HEATMAP_SHARED_TO_PATH": "Heatmap saved to {{path}}",
         "NO_ADDITIONAL_DATA_YET": "No additional data collected yet. Use the form on the daily summary \"Evaluation\" panel to do so.",
@@ -1203,7 +1203,7 @@
     "SYNC": {
       "A": {
         "REMOTE_MODEL_VERSION_NEWER": "The remote model version is newer than the local one. Please update your local app to the newest version!",
-        "SERVER_STORAGE_FULL": "Sync storage is full! Your changes are saved on this device but are NOT syncing. Your account has reached its storage limit on the sync server. If you host the server yourself, raise this account's storage quota in its database. Otherwise, write to contact@super-productivity.com."
+        "SERVER_STORAGE_FULL": "Sync storage is full! Your changes are saved on this device but are NOT syncing. Your account has reached its storage limit on the sync server. If you host the server yourself, raise this account's storage quota in its database. Otherwise, free up space by archiving or deleting old data."
       },
       "B": {
         "CONTENT_CONFLICT_RESOLVED": "Conflicting edits to {{taskList}} were auto-resolved by keeping the most recent version. Older edits may have been discarded — please double-check.",
@@ -1267,7 +1267,7 @@
       },
       "D_DECRYPT_ERROR": {
         "CHANGE_PW_AND_DECRYPT": "Unlock",
-        "P1": "This device could not decrypt your synced tasks. The password may be mistyped or may have been changed on another device, so first re-enter the password you use on your other devices. If the right password still fails, the synced data may be damaged: write to contact@super-productivity.com before you start over.",
+        "P1": "This device could not decrypt your synced tasks. The password may be mistyped or may have been changed on another device, so first re-enter the password you use on your other devices. If the right password still fails, the synced data may be damaged.",
         "P2_FORGOT_PW": "<strong>Forgot it?</strong> On a device that still syncs, open the sync settings and choose Change Password. Then enter the new password here.",
         "P3_START_OVER": "If you cannot recover the password, leave the sync server as it is \u2014 your data there stays intact. To erase it and start over from this device, close this window and use <strong>Force Overwrite</strong> in Settings \u2192 Sync & Backup \u2192 Sync.",
         "PASSWORD": "Encryption password",
@@ -1391,7 +1391,7 @@
         "WAITING_TITLE": "Finish signing in in your browser"
       },
       "D_SYNC_FINISHED": {
-        "ADD_DEVICE": "To add another device, open Super Productivity there, choose Sync, then Sign in, and enter your encryption password.",
+        "ADD_DEVICE": "To add another device, open Luc there, choose Sync, then Sign in, and enter your encryption password.",
         "BACK": "Back to my tasks",
         "TASK_COUNT": "Tasks on this device: {{count}}",
         "TEXT": "This device is in sync. New changes sync automatically.",
@@ -1569,7 +1569,7 @@
           "CAPTURE_CONNECTIONS": "Connected assistants",
           "CAPTURE_A_COPY_CODE": "Copy connection code",
           "CAPTURE_INFO": "Lets AI assistants add tasks to your Inbox. They can't read your tasks or sync data.",
-          "CAPTURE_SHARE_INFO": "On Android, shares to Super Productivity are also sent this way, encrypted on the phone, so your other devices get them without the app being opened on the phone.",
+          "CAPTURE_SHARE_INFO": "On Android, shares to Luc are also sent this way, encrypted on the phone, so your other devices get them without the app being opened on the phone.",
           "CAPTURE_L_CLIENT_NAME": "Assistant name",
           "CAPTURE_L_MCP_URL": "Server URL for assistants (MCP)",
           "CAPTURE_L_SETUP": "Claude Code: run this in a terminal",
@@ -1655,7 +1655,7 @@
         },
         "ONEDRIVE": {
           "CLIENT_ID_DESCRIPTION": "Application (client) ID from your Microsoft Entra app registration",
-          "INFO_TEXT": "Microsoft 365 authentication uses OAuth. Fill in client and tenant first, then authenticate. <strong>Using your own Entra app registration?</strong> On desktop, register the redirect URI <code>superproductivity://oauth-callback/onedrive</code> under \"Mobile and desktop applications\", enable \"Allow public client flows\", and grant the <code>Files.ReadWrite.AppFolder</code> delegated permission. See the <a href=\"https://super-productivity.com/docs/how-to/configure-sync-backend/#onedrive\" target=\"_blank\" rel=\"noopener\">OneDrive setup guide</a>.",
+          "INFO_TEXT": "Microsoft 365 authentication uses OAuth. Fill in client and tenant first, then authenticate. <strong>Using your own Entra app registration?</strong> On desktop, register the redirect URI <code>superproductivity://oauth-callback/onedrive</code> under \"Mobile and desktop applications\", enable \"Allow public client flows\", and grant the <code>Files.ReadWrite.AppFolder</code> delegated permission. See the OneDrive setup guide.",
           "L_CLIENT_ID": "Application (Client) ID",
           "L_SYNC_FOLDER_PATH": "Sync Folder Path",
           "L_TENANT_ID": "Tenant ID",
@@ -1668,9 +1668,9 @@
         },
         "TITLE": "Sync",
         "WEB_DAV": {
-          "CORS_INFO": "<strong>Making it work in a web browser:</strong> You need to allow Super Productivity to make CORS requests to your server. For Nextcloud, one approach is allowing \"https://app.super-productivity.com\" via the <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a> app. Refer to <a href='https://github.com/nextcloud/server/issues/3131'>this GitHub thread</a> for more information.",
+          "CORS_INFO": "<strong>Making it work in a web browser:</strong> You need to allow Luc to make CORS requests to your server. For Nextcloud, one approach is allowing \"https://app.super-productivity.com\" via the <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a> app. Refer to <a href='https://github.com/nextcloud/server/issues/3131'>this GitHub thread</a> for more information.",
           "D_SYNC_FOLDER_PATH": "Path relative to the WebDAV server root where sync files will be stored (e.g. '/super-productivity' or '/'). This is NOT your server's internal directory path.",
-          "INFO": "<strong>Warning:</strong> Generic WebDAV sync is <strong>experimental and provided as-is, without support</strong>. WebDAV implementations differ enormously between servers, and the vast majority of sync problems are caused by your provider's setup or quirks (CORS, authentication, non-standard behavior, file locking, etc.) — <strong>not by Super Productivity</strong>. We cannot debug individual WebDAV servers, so please troubleshoot such issues with your provider and do not report them to us as bugs. If you are using Nextcloud, use the dedicated Nextcloud option instead. For reliable, fully supported sync consider Dropbox or SuperSync.",
+          "INFO": "<strong>Warning:</strong> Generic WebDAV sync is <strong>experimental and provided as-is, without support</strong>. WebDAV implementations differ enormously between servers, and the vast majority of sync problems are caused by your provider's setup or quirks (CORS, authentication, non-standard behavior, file locking, etc.) — <strong>not by Luc</strong>. We cannot debug individual WebDAV servers, so please troubleshoot such issues with your provider and do not report them to us as bugs. If you are using Nextcloud, use the dedicated Nextcloud option instead. For reliable, fully supported sync consider Dropbox or SuperSync.",
           "L_BASE_URL": "Base URL",
           "L_PASSWORD": "Password",
           "L_SYNC_FOLDER_PATH": "Sync Folder Path",
@@ -1707,7 +1707,7 @@
         "ENCRYPTION_PASSWORD_REQUIRED": "Encrypted data received but no encryption password is configured. Please set your encryption password in sync settings.",
         "ENCRYPTION_REQUIRED_FOR_SUPERSYNC": "Encryption is required for SuperSync. Please set an encryption password to continue syncing.",
         "ERROR_CORS": "WebDAV Sync Error: Network request failed.\n\nThis may be a CORS issue. Please ensure:\n• Your WebDAV server allows Cross-Origin requests\n• The server URL is correct and accessible\n• You have a working internet connection",
-        "ERROR_PAYLOAD_TOO_LARGE": "Sync Error: Your data is too large to upload.\n\nThe sync server rejected the upload as too big or too complex. It was NOT synced, but it is still on this device.\n\nPlease write to contact@super-productivity.com so we can help.",
+        "ERROR_PAYLOAD_TOO_LARGE": "Sync Error: Your data is too large to upload.\n\nThe sync server rejected the upload as too big or too complex. It was NOT synced, but it is still on this device.\n\nTry archiving or deleting old data, then sync again.",
         "ERROR_PERMISSION": "File access denied. Please check your filesystem permissions.",
         "ERROR_PERMISSION_FLATPAK": "File access denied. Grant filesystem permission via Flatseal or use a path inside ~/.var/app/",
         "ERROR_PERMISSION_SNAP": "File access denied. Run 'snap connect superproductivity:home' or use a path inside ~/snap/superproductivity/common/",
@@ -1715,8 +1715,8 @@
         "ERROR_REMOTE_FILE_EMPTY": "Remote sync file is empty. This can happen after an interrupted sync. Overwrite remote with your local data?",
         "ERROR_REMOTE_FILE_LOCKED": "Remote sync file is locked by the server. This may resolve on the next sync attempt.",
         "ERROR_REMOTE_RESPONSE_NOT_SYNC_DATA": "The sync server answered with a web page instead of your sync data (e.g. a login, proxy or error page). Your remote data is probably intact — check your server URL, credentials and network, then try again. If the problem persists, you can overwrite the remote via Sync Settings → Force Overwrite.",
-        "ERROR_SYNC_VERSION_MISMATCH": "Remote sync data uses an incompatible format version. Ensure all devices run the same version of Super Productivity.",
-        "ERROR_UNTRUSTED_CERTIFICATE_ANDROID": "Sync failed: the server's certificate is not trusted on this device, has expired, or does not match the server address.\n\nFor a self-signed certificate or private CA, search Android Settings for \"CA certificate\" and install it there (not as a \"VPN & app user certificate\"). The certificate must list the server's address as a Subject Alternative Name. <a href=\"https://super-productivity.com/docs/how-to/sync-webdav-with-a-private-certificate-on-android/\" target=\"_blank\" rel=\"noopener\">Step-by-step guide</a>",
+        "ERROR_SYNC_VERSION_MISMATCH": "Remote sync data uses an incompatible format version. Ensure all devices run the same version of Luc.",
+        "ERROR_UNTRUSTED_CERTIFICATE_ANDROID": "Sync failed: the server's certificate is not trusted on this device, has expired, or does not match the server address.\n\nFor a self-signed certificate or private CA, search Android Settings for \"CA certificate\" and install it there (not as a \"VPN & app user certificate\"). The certificate must list the server's address as a Subject Alternative Name. Step-by-step guide",
         "WARN_CLIENT_ID_REGENERATED": "Sync device ID was invalid and has been regenerated. A sync conflict may occur on next sync.",
         "ERROR_UNABLE_TO_READ_REMOTE_DATA": "Error while syncing. Unable to read remote data. Maybe you enabled encryption and your local password does not match the one used to encrypt the remote data?",
         "FINISH_DAY_SYNC_ERROR": "Sync error while finishing day. Please try again.",
@@ -1744,7 +1744,7 @@
         "NETWORK_ERROR": "Sync request failed because of a temporary network problem. Your changes remain local and sync will retry.",
         "NEWER_VERSION_AVAILABLE": "Some changes are from a newer app version. Consider updating for full compatibility.",
         "OAUTH_STATE_INVALID": "OAuth state mismatch — the callback URL did not match this device's request. Please try authenticating again.",
-        "ONEDRIVE_AUTH_FAILED": "OneDrive sign-in failed at the token step ({{error}}). This usually means your Microsoft Entra app registration isn't set up as a public client. See the <a href=\"https://super-productivity.com/docs/how-to/configure-sync-backend/#onedrive\" target=\"_blank\" rel=\"noopener\">OneDrive setup guide</a>.",
+        "ONEDRIVE_AUTH_FAILED": "OneDrive sign-in failed at the token step ({{error}}). This usually means your Microsoft Entra app registration isn't set up as a public client. See the OneDrive setup guide.",
         "OPERATION_PERMANENTLY_FAILED": "Some sync operations failed and could not be applied. Data may be incomplete.",
         "OVERWRITE_SERVER_FAILED": "Failed to overwrite server data: {{message}}",
         "PARTIAL_APPLY_FAILURE": "Some downloaded changes could not be applied. Sync is paused to protect your data. Restart the app to retry.",
@@ -1769,7 +1769,7 @@
         "UNSUPPORTED_MULTI_ENTITY_CONFLICT": "Sync stopped because some changes cannot be merged safely. Choose Resolve… or sync manually to choose which version to keep. This replaces all data on one side. Please report this code: {{details}}",
         "UPLOAD_ERROR": "Unknown Upload Error (Settings correct?): {{err}}",
         "UPLOAD_REJECTED_REPEATEDLY": "Your changes couldn't be uploaded for several syncs in a row. They stay on this device and sync keeps retrying. If this continues, check your sync server or proxy settings.",
-        "UPLOAD_OPS_REJECTED": "The sync server rejected {{count}} change(s), so they will not reach your other devices. If this keeps happening, write to contact@super-productivity.com.",
+        "UPLOAD_OPS_REJECTED": "The sync server rejected {{count}} change(s), so they will not reach your other devices.",
         "VECTOR_CLOCK_LIMIT_REACHED": "Sync tidied up old device entries ({{originalSize}} → {{maxSize}}). This is normal. To clear them for good: sync all devices, then export and re-import a backup (Settings → Import/Export).",
         "VERSION_TOO_OLD": "Your app version is too old for the synced data. Please update!",
         "VERSION_UNSUPPORTED": "Cannot sync: some synced data is from an app version that is no longer supported. Sync is paused before it; updating the app on your other devices may help.",
@@ -2609,11 +2609,11 @@
     "IMPORT_FROM_MS_TODO": "Import from Microsoft To Do",
     "IMPORT_FROM_TODOIST": "Import from Todoist",
     "IMPORT_FROM_URL": "Import from URL",
-    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Please enter the full URL of the Super Productivity backup JSON file to import.",
+    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Please enter the full URL of the Luc backup JSON file to import.",
     "IMPORT_FROM_URL_DIALOG_TITLE": "Import from URL",
     "OPEN_IMPORT_FROM_URL_DIALOG": "Import from URL",
     "PRIVACY_EXPORT": "Export Data (anonymized)",
-    "PRIVACY_EXPORT_DESCRIPTION": "Export anonymized data (to send to contact@super-productivity.com for debugging)",
+    "PRIVACY_EXPORT_DESCRIPTION": "Export anonymized data (for debugging)",
     "S_BACKUP_DOWNLOADED": "Backup exported",
     "S_ERR_IMPORT_FAILED": "Importing data failed",
     "S_ERR_IMPORT_UNREPAIRABLE": "Import failed: this backup contains data that can't be repaired. Please try an older backup, and export your logs and report the issue.",
@@ -2749,7 +2749,7 @@
     },
     "CALENDARS": {
       "AUTO_IMPORT_FOR_CURRENT_DAY": "Auto import events as tasks for current day",
-      "BROWSER_WARNING": "Due to cross-origin and WebView restrictions <b>this will likely NOT work with the web browser or Android app versions of Super Productivity.<br /> Please <a href=\"https://super-productivity.com/download/\">download the desktop version</a> to use this feature!</b>",
+      "BROWSER_WARNING": "Due to cross-origin and WebView restrictions <b>this will likely NOT work with the web browser or Android app versions of Luc.<br /> Please download the desktop version to use this feature!</b>",
       "CAL_COLOR": "Calendar color",
       "CAL_PATH": "URL of the iCal source",
       "CHECK_UPDATES": "Check for remote updates every X",
@@ -2848,7 +2848,7 @@
       "EXPAND_SUB_TASKS": "Expand subtasks",
       "GLOBAL_ADD_NOTE": "Add new note",
       "GLOBAL_ADD_TASK": "Add new task",
-      "GLOBAL_SHOW_HIDE": "Show/hide Super Productivity",
+      "GLOBAL_SHOW_HIDE": "Show/hide Luc",
       "GLOBAL_TOGGLE_TASK_START": "Start/stop time tracking for last active task",
       "GLOBAL_TOGGLE_TASK_WIDGET": "Show/hide task widget",
       "GO_TO_DAILY_AGENDA": "Go to agenda",
@@ -2982,7 +2982,7 @@
       "IS_LOCAL_REST_API_ENABLED_HINT": "Allows local scripts to control the running app via http://127.0.0.1:3876. Requests require the access token shown below; keep it private and regenerate it if it may have been exposed. Any application running as you on this computer can read the token and modify your tasks. This setting applies to this computer only and is not synced.",
       "LOCAL_REST_API_TOKEN": "Access Token",
       "LOCAL_REST_API_TOKEN_REGENERATE": "Regenerate Access Token",
-      "LOCAL_REST_API_TOKEN_ERROR": "Could not store the access token, so the API is not running. Check that Super Productivity can write to its data folder, then use Regenerate to retry.",
+      "LOCAL_REST_API_TOKEN_ERROR": "Could not store the access token, so the API is not running. Check that Luc can write to its data folder, then use Regenerate to retry.",
       "LOCAL_REST_API_TOKEN_REGENERATE_ERROR": "Could not save the new access token. The previous token is still valid.",
       "LOCAL_REST_API_TOGGLE_ERROR": "Could not save the local REST API setting.",
       "LOCAL_REST_API_STATUS_LISTENING": "Running at {{url}}",
@@ -3041,7 +3041,7 @@
       "DEFAULT_TASK_REMIND_OPTION": "Default remind option selected when creating tasks",
       "DISABLE_REMINDERS": "Disable all reminders",
       "DUE_DATE_NOTIFICATION_HOUR": "Hour to show planned-task notifications (0-23)",
-      "HELP": "<p><strong>Important:</strong> Reminders use <strong>local notifications</strong>, not push notifications. This means the app needs to have been opened at least once on your device for reminders to be scheduled. Reminders set on another device will only appear after the app syncs on the target device.</p><p>On <strong>iOS</strong>, make sure notifications are enabled for Super Productivity in your device settings under 'Settings' > 'Notifications'.</p>",
+      "HELP": "<p><strong>Important:</strong> Reminders use <strong>local notifications</strong>, not push notifications. This means the app needs to have been opened at least once on your device for reminders to be scheduled. Reminders set on another device will only appear after the app syncs on the target device.</p><p>On <strong>iOS</strong>, make sure notifications are enabled for Luc in your device settings under 'Settings' > 'Notifications'.</p>",
       "IS_COUNTDOWN_BANNER_ENABLED": "Show countdown banner before reminders are due",
       "IS_FOCUS_WINDOW": "Focus application window when reminder is triggered",
       "NOTIFY_ON_DUE_DATE": "Show notifications for tasks planned for today",
@@ -3273,8 +3273,8 @@
     "ARCHIVED_PROJECTS": "Archived Projects"
   },
   "MIGRATE": {
-    "C_DOWNLOAD_BACKUP": "Do you want to download a backup of your legacy data (can be used with older versions of Super Productivity)?",
-    "C_IMPORT_PRE_V13_DATA": "Data from Super Productivity 12 or older was found on this device ({{tasks}} tasks, {{projects}} projects), but this version did not carry it over. Import it now? A copy is offered as a download first.\n\nIf you cancel, the old data stays untouched on this device, but you will not be asked again.",
+    "C_DOWNLOAD_BACKUP": "Do you want to download a backup of your legacy data (can be used with older versions of Luc)?",
+    "C_IMPORT_PRE_V13_DATA": "Data from Luc 12 or older was found on this device ({{tasks}} tasks, {{projects}} projects), but this version did not carry it over. Import it now? A copy is offered as a download first.\n\nIf you cancel, the old data stays untouched on this device, but you will not be asked again.",
     "DETECTED_LEGACY": "Detected legacy data. We will migrate it for you!",
     "DIALOG_MESSAGE": "We're updating how your data is stored for improved sync reliability. A backup will be downloaded automatically.",
     "DIALOG_TITLE": "Migrating Your Data",
@@ -3378,7 +3378,7 @@
     "ADD_UNASSIGNED_TASK": "Add unassigned task",
     "CLAIM": "Claim",
     "CLAIM_ALREADY_TAKEN": "Someone else already claimed this task.",
-    "CLAIM_IMPORT_FAILED": "Task claimed in Plainspace. Super Productivity couldn't add it to your list.",
+    "CLAIM_IMPORT_FAILED": "Task claimed in Plainspace. Luc couldn't add it to your list.",
     "CLAIM_POOL_TITLE": "Available to claim",
     "CLAIM_REQUEST_FAILED": "Couldn't claim this task. Check your connection and try again.",
     "CLAIM_SUCCESS": "Task claimed and added to your list.",
@@ -3413,7 +3413,7 @@
       "OTHER_ACCOUNT": "That account isn't a member of this project's Space. Connect with the account you shared it with.",
       "RATE_LIMITED": "Too many attempts. Please wait {{minutes}} minutes, then try again.",
       "REPLACE": "Replace key",
-      "REPLACE_WARNING": "Replacing it disconnects the old key. Super Productivity on your other devices gets the new key when it syncs (without sync, they ask you to reconnect); any other app using the old key needs the new one.",
+      "REPLACE_WARNING": "Replacing it disconnects the old key. Luc on your other devices gets the new key when it syncs (without sync, they ask you to reconnect); any other app using the old key needs the new one.",
       "RESEND": "Resend code",
       "RESEND_IN": "Resend in {{seconds}} s",
       "RETRY": "Retry",
@@ -3471,7 +3471,7 @@
     "SHARE_SUCCESS": "Project shared on Plainspace. Tasks assigned to you will import automatically.",
     "SPACE_PICKER": {
       "CREATE_NEW": "Create new space",
-      "DATA_NOTICE": "Task titles, done state and scheduled times of shared tasks are stored on {{host}}. Notes, subtasks and tracked time stay in Super Productivity.",
+      "DATA_NOTICE": "Task titles, done state and scheduled times of shared tasks are stored on {{host}}. Notes, subtasks and tracked time stay in Luc.",
       "DISCONNECT": "Disconnect account",
       "DISCONNECT_HINT": "Disconnecting removes the saved account from this device. Existing project integrations keep syncing. To stop them, open each relevant Plainspace integration in the issue provider panel and choose its gear icon → Delete.",
       "ERROR": "Couldn't reach Plainspace. Check your connection and that your token is still valid, then try again.",
@@ -3607,7 +3607,7 @@
       "COPY_PROMPT": "Copy prompt for your AI",
       "COPY_FAILED": "Copying to the clipboard failed.",
       "COPY_PROMPT_HINT": "Paste the copied prompt into an AI chat like ChatGPT, Claude or Gemini. Then paste its answer here.",
-      "SAFETY_HINT": "Plugins can read and change your data. Try new ones on test data first, e.g. at test-app.super-productivity.com.",
+      "SAFETY_HINT": "Plugins can read and change your data. Try new ones on test data first.",
       "NEXT": "Next: paste the answer",
       "STEP_PASTE": "2. Paste the AI's answer",
       "ANSWER_LABEL": "The AI's complete answer",
@@ -3634,11 +3634,11 @@
     "VALIDATION_FAILED": "Validation failed: {{errors}}",
     "NODE_EXECUTION_BRIDGE_UNAVAILABLE": "Could not connect to the Node.js execution bridge. Please try disabling and re-enabling the plugin.",
     "PLUGIN_LOAD_FAILED": "Plugin \"{{pluginName}}\" failed to load: {{error}}",
-    "INTRO": "Plugins run inside the app without a sandbox. Built-in plugins are maintained by the Super Productivity team; plugins you upload are not reviewed and can access all your data, so only install ones you trust.",
+    "INTRO": "Plugins run inside the app without a sandbox. Built-in plugins come with the app; plugins you upload are not reviewed and can access all your data, so only install ones you trust.",
     "THIRD_PARTY": "Third-party",
     "DETAILS": "Details",
     "COMMUNITY_PLUGINS": "Community Plugins",
-    "COMMUNITY_WARNING": "Community plugins are not reviewed by the Super Productivity team. Install them at your own risk.",
+    "COMMUNITY_WARNING": "Community plugins are not reviewed. Install them at your own risk.",
     "COMMUNITY_GET_LISTED": "Get your plugin to show up here",
     "COMMUNITY_INSTALL": "Install v{{version}}",
     "COMMUNITY_UPDATE": "Update to v{{version}}",
@@ -3661,7 +3661,7 @@
       "TITLE_CHANGED": "Data this plugin sends off your device (changed in this version)",
       "NONE": "Sends no data off your device.",
       "NOT_DECLARED": "This plugin doesn't say what data it sends.",
-      "DECLARED_BY_AUTHOR": "Declared by the plugin's author; Super Productivity can't check it.",
+      "DECLARED_BY_AUTHOR": "Declared by the plugin's author; Luc can't check it.",
       "USER_SERVER": "{{recipient}} (the server you enter, under its operator's terms)",
       "ONLY_IF_TURNED_ON": "Only if you turn it on: {{data}}",
       "PRIVACY_POLICY": "Privacy policy",

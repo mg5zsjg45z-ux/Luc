@@ -91,7 +91,7 @@
   },
   "DONATE_PAGE": {
     "BUTTON_TEXT": "Doe via GitHub Sponsors",
-    "INTRO_1": "O Super Productivity é financiado inteiramente pela comunidade. Não há rastreamento, nem anúncios, nem coleta de dados — suas tarefas ficam no seu dispositivo.",
+    "INTRO_1": "O Luc é financiado inteiramente pela comunidade. Não há rastreamento, nem anúncios, nem coleta de dados — suas tarefas ficam no seu dispositivo.",
     "INTRO_2": "Se você valoriza essa abordagem e quer manter o projeto saudável e em evolução, uma doação voluntária é imensamente apreciada."
   },
   "EXAMPLE_TASKS": {
@@ -492,7 +492,7 @@
       }
     },
     "ISSUE": {
-      "CROSS_ORIGIN_BROWSER_WARNING": "Esta integração provavelmente não funcionará no seu navegador. Por favor, baixe a versão para desktop ou Android do Super Productivity!",
+      "CROSS_ORIGIN_BROWSER_WARNING": "Esta integração provavelmente não funcionará no seu navegador. Por favor, baixe a versão para desktop ou Android do Luc!",
       "DEFAULT": {
         "ISSUE_STR": "issue",
         "ISSUES_STR": "issues"
@@ -1562,7 +1562,7 @@
           "CAPTURE_CONNECTIONS": "Assistentes conectados",
           "CAPTURE_A_COPY_CODE": "Copiar código de conexão",
           "CAPTURE_INFO": "Permite que assistentes de IA adicionem tarefas à sua Entrada. Eles não podem ler suas tarefas nem seus dados de sincronização.",
-          "CAPTURE_SHARE_INFO": "No Android, os compartilhamentos para o Super Productivity também são enviados desta forma, criptografados no celular, para que seus outros dispositivos os recebam sem que o app precise ser aberto no celular.",
+          "CAPTURE_SHARE_INFO": "No Android, os compartilhamentos para o Luc também são enviados desta forma, criptografados no celular, para que seus outros dispositivos os recebam sem que o app precise ser aberto no celular.",
           "CAPTURE_L_CLIENT_NAME": "Nome do assistente",
           "CAPTURE_L_MCP_URL": "URL do servidor para assistentes (MCP)",
           "CAPTURE_L_SETUP": "Claude Code: execute isto em um terminal",
@@ -2598,7 +2598,7 @@
     "IMPORT_FROM_URL_DIALOG_TITLE": "Importar de URL",
     "OPEN_IMPORT_FROM_URL_DIALOG": "Importar de URL",
     "PRIVACY_EXPORT": "Exportar Dados (anônimo)",
-    "PRIVACY_EXPORT_DESCRIPTION": "Exportar dados anonimizados (para enviar para contact@super-productivity.com para depuração)",
+    "PRIVACY_EXPORT_DESCRIPTION": "Exportar dados anonimizados (para depuração)",
     "S_BACKUP_DOWNLOADED": "Backup baixado na pasta de documentos do Android",
     "S_ERR_IMPORT_FAILED": "Falha ao importar dados",
     "S_ERR_IMPORT_UNREPAIRABLE": "Falha na importação: este backup contém dados que não podem ser reparados. Tente um backup mais antigo, exporte seus logs e relate o problema.",
@@ -2732,7 +2732,7 @@
     },
     "CALENDARS": {
       "AUTO_IMPORT_FOR_CURRENT_DAY": "Importar eventos automaticamente como tarefas para o dia atual",
-      "BROWSER_WARNING": "Devido a restrições de cross-origin, <b>isso provavelmente NÃO funcionará na versão de navegador do Super Productivity.<br /> Por favor, <a href=\"https://super-productivity.com/download/\">baixe a versão desktop</a> para usar este recurso!</b>",
+      "BROWSER_WARNING": "Devido a restrições de cross-origin, <b>isso provavelmente NÃO funcionará na versão de navegador do Luc.<br /> Por favor, baixe a versão desktop para usar este recurso!</b>",
       "CAL_COLOR": "Cor do calendário",
       "CAL_PATH": "URL da fonte iCal",
       "CHECK_UPDATES": "Verificar atualizações remotas a cada X",
@@ -3256,8 +3256,8 @@
     "ARCHIVED_PROJECTS": "Projetos arquivados"
   },
   "MIGRATE": {
-    "C_DOWNLOAD_BACKUP": "Deseja baixar um backup dos seus dados legados (pode ser usado com versões mais antigas do Super Productivity)?",
-    "C_IMPORT_PRE_V13_DATA": "Foram encontrados neste dispositivo dados do Super Productivity 12 ou anterior ({{tasks}} tarefas, {{projects}} projetos), mas esta versão não os transferiu. Importá-los agora? Uma cópia é oferecida para download primeiro.\n\nSe você cancelar, os dados antigos permanecem intactos neste dispositivo, mas você não será perguntado novamente.",
+    "C_DOWNLOAD_BACKUP": "Deseja baixar um backup dos seus dados legados (pode ser usado com versões mais antigas do Luc)?",
+    "C_IMPORT_PRE_V13_DATA": "Foram encontrados neste dispositivo dados do Luc 12 ou anterior ({{tasks}} tarefas, {{projects}} projetos), mas esta versão não os transferiu. Importá-los agora? Uma cópia é oferecida para download primeiro.\n\nSe você cancelar, os dados antigos permanecem intactos neste dispositivo, mas você não será perguntado novamente.",
     "DETECTED_LEGACY": "Dados legados detectados. Vamos migrá-los para você!",
     "DIALOG_MESSAGE": "Estamos atualizando a forma como seus dados são armazenados para melhorar a confiabilidade da sincronização. Um backup será baixado automaticamente.",
     "DIALOG_TITLE": "Migrando Seus Dados",
@@ -3572,7 +3572,7 @@
       "COPY_PROMPT": "Copiar prompt para sua IA",
       "COPY_FAILED": "Falha ao copiar para a área de transferência.",
       "COPY_PROMPT_HINT": "Cole o prompt copiado em um chat de IA como ChatGPT, Claude ou Gemini. Depois cole a resposta aqui.",
-      "SAFETY_HINT": "Plugins podem ler e alterar seus dados. Experimente os novos primeiro com dados de teste, ex.: em test-app.super-productivity.com.",
+      "SAFETY_HINT": "Plugins podem ler e alterar seus dados. Experimente os novos primeiro com dados de teste.",
       "NEXT": "Próximo: colar a resposta",
       "STEP_PASTE": "2. Cole a resposta da IA",
       "ANSWER_LABEL": "A resposta completa da IA",
@@ -3599,11 +3599,11 @@
     "VALIDATION_FAILED": "A validação falhou: {{errors}}",
     "NODE_EXECUTION_BRIDGE_UNAVAILABLE": "Não foi possível se conectar à ponte de execução do Node.js. Tente desativar e reativar o plugin.",
     "PLUGIN_LOAD_FAILED": "Falha ao carregar o plugin \"{{pluginName}}\": {{error}}",
-    "INTRO": "Plugins são executados dentro do app sem sandbox. Os plugins incluídos são mantidos pela equipe do Super Productivity; os plugins que você envia não são revisados e podem acessar todos os seus dados, então instale apenas os que você confia.",
+    "INTRO": "Plugins são executados dentro do app sem sandbox. Os plugins incluídos vêm com o app; os plugins que você envia não são revisados e podem acessar todos os seus dados, então instale apenas os que você confia.",
     "THIRD_PARTY": "De terceiros",
     "DETAILS": "Detalhes",
     "COMMUNITY_PLUGINS": "Plugins da comunidade",
-    "COMMUNITY_WARNING": "Plugins da comunidade não são revisados pela equipe do Super Productivity. Instale-os por sua conta e risco.",
+    "COMMUNITY_WARNING": "Plugins da comunidade não são revisados. Instale-os por sua conta e risco.",
     "COMMUNITY_GET_LISTED": "Faça seu plugin aparecer aqui",
     "COMMUNITY_INSTALL": "Instalar v{{version}}",
     "COMMUNITY_UPDATE": "Atualizar para v{{version}}",
@@ -3626,7 +3626,7 @@
       "TITLE_CHANGED": "Dados que este plugin envia para fora do seu dispositivo (alterados nesta versão)",
       "NONE": "Não envia nenhum dado para fora do seu dispositivo.",
       "NOT_DECLARED": "Este plugin não informa quais dados envia.",
-      "DECLARED_BY_AUTHOR": "Declarado pelo autor do plugin; o Super Productivity não pode verificar isso.",
+      "DECLARED_BY_AUTHOR": "Declarado pelo autor do plugin; o Luc não pode verificar isso.",
       "USER_SERVER": "{{recipient}} (o servidor que você informar, sob os termos do operador dele)",
       "ONLY_IF_TURNED_ON": "Apenas se você ativar: {{data}}",
       "PRIVACY_POLICY": "Política de privacidade",

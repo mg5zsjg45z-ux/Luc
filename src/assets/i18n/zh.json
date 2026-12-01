@@ -19,12 +19,12 @@
     },
     "B_SYNC_SAFETY": {
       "DISMISS": "暂不",
-      "MSG": "您已经使用 Super Productivity 一段时间了。设置同步以备份您的数据，并在所有设备上保持安全。",
+      "MSG": "您已经使用 Luc 一段时间了。设置同步以备份您的数据，并在所有设备上保持安全。",
       "SETUP": "设置同步"
     },
     "B_UPDATE_AVAILABLE": {
       "DOWNLOAD": "下载",
-      "MSG": "Super Productivity 有新版本可用（{{version}}）。"
+      "MSG": "Luc 有新版本可用（{{version}}）。"
     },
     "CONTEXT_MENU": {
       "CHANGE_PROJECT_SETTINGS": "更改项目设置",
@@ -91,7 +91,7 @@
   },
   "DONATE_PAGE": {
     "BUTTON_TEXT": "通过 GitHub Sponsors 捐赠",
-    "INTRO_1": "Super Productivity 完全由社区资助。没有追踪、没有广告、也没有数据收集——您的任务数据仅存于本地设备。",
+    "INTRO_1": "Luc 完全由社区资助。没有追踪、没有广告、也没有数据收集——您的任务数据仅存于本地设备。",
     "INTRO_2": "如果您认同这种方式，并希望项目持续健康地发展，您的自愿性捐赠我们将非常感激。"
   },
   "EXAMPLE_TASKS": {
@@ -104,7 +104,7 @@
     "IOS_SHARE": {
       "SAVE": "保存",
       "DESTINATION": "收件箱",
-      "NEXT_OPEN": "下次打开 Super Productivity 时添加",
+      "NEXT_OPEN": "下次打开 Luc 时添加",
       "SAVE_ERROR": "无法保存，请重试。",
       "IMPORT_ERROR": "无法导入分享的内容。内容已保留在此设备上；重新打开应用即可重试。",
       "INVALID": "请分享链接或文本（最多 100,000 个字符）。"
@@ -268,9 +268,9 @@
         "POLL_INTERVAL_MINUTES": "轮询间隔（分钟）",
         "TWO_WAY_SYNC_BOTH": "双向（双向同步）",
         "TWO_WAY_SYNC_CREATE_ON_SERVER": "为默认项目中的每个新任务创建 CalDAV 任务",
-        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "需要设置“默认 Super Productivity 项目”（高级配置）。只对您在其中添加的顶级任务生效；子任务、重复任务以及从问题添加的任务会留在本地。如果设置了类别筛选，新的 CalDAV 任务会使用该类别。",
+        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "需要设置“默认 Luc 项目”（高级配置）。只对您在其中添加的顶级任务生效；子任务、重复任务以及从问题添加的任务会留在本地。如果设置了类别筛选，新的 CalDAV 任务会使用该类别。",
         "TWO_WAY_SYNC_DELETE_ON_SERVER": "关联任务被删除时删除 CalDAV 任务",
-        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "仅限在 Super Productivity 中删除的任务。单个任务会在撤销期结束后从服务器删除；批量选中的任务则在确认后立即删除。",
+        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "仅限在 Luc 中删除的任务。单个任务会在撤销期结束后从服务器删除；批量选中的任务则在确认后立即删除。",
         "TWO_WAY_SYNC_NOTES": "笔记/描述同步方向",
         "TWO_WAY_SYNC_OFF": "关闭",
         "TWO_WAY_SYNC_PULL_ONLY": "仅拉取（从 CalDAV 读取）",
@@ -280,7 +280,7 @@
         "TWO_WAY_SYNC_TITLE": "标题同步方向"
       },
       "FORM_SECTION": {
-        "HELP": "<p>在这里，您可以将 SuperProductivity 配置为在每日规划视图的任务创建面板中列出特定项目的未完成 CalDav 待办事项。它们将列为建议，并提供指向待办事项的链接以及有关它的更多信息。</p> <p>此外，您还可以自动添加并同步所有未完成的待办事项到您的任务待办事项列表。</p><p>要在网页应用中为 nextcloud 启用此功能，您可能需要通过 nextcloud 应用 <a href='https://apps.nextcloud.com/apps/webapppassword '>webapppassword</a> 将 \"https://app.super-productivity.com \" 加入白名单。</p>"
+        "HELP": "<p>在这里，您可以将 Luc 配置为在每日规划视图的任务创建面板中列出特定项目的未完成 CalDav 待办事项。它们将列为建议，并提供指向待办事项的链接以及有关它的更多信息。</p> <p>此外，您还可以自动添加并同步所有未完成的待办事项到您的任务待办事项列表。</p><p>要在网页应用中为 nextcloud 启用此功能，您可能需要通过 nextcloud 应用 <a href='https://apps.nextcloud.com/apps/webapppassword '>webapppassword</a> 将 \"https://app.super-productivity.com \" 加入白名单。</p>"
       },
       "ISSUE_CONTENT": {
         "DESCRIPTION": "描述",
@@ -359,7 +359,7 @@
       "FEEDBACK_PUBLIC": "在 GitHub Discussions 发帖",
       "FEEDBACK_PUBLIC_DESC": "他人可以看到并回复",
       "FEEDBACK_TITLE": "您想如何帮助？",
-      "TITLE": "喜欢 Super Productivity 吗？",
+      "TITLE": "喜欢 Luc 吗？",
       "TXT": "这是一个由爱好者打造的<strong>免费开源项目</strong> —— 没有追踪，没有广告。一条评分或简短留言能帮助更多人发现它。"
     },
     "DROPBOX": {
@@ -478,7 +478,7 @@
         "TOKEN": "访问令牌"
       },
       "FORM_SECTION": {
-        "HELP": "<p>在这里，您可以将 SuperProductivity 配置为在每日规划视图的任务创建面板中列出特定存储库的未结 Gitea 问题。它们将列为建议，并提供指向问题的链接以及有关它的更多信息。</p> <p>此外，您还可以自动添加和导入所有未结问题。</p><p>为了通过使用限制并访问，您可以提供一个访问令牌。"
+        "HELP": "<p>在这里，您可以将 Luc 配置为在每日规划视图的任务创建面板中列出特定存储库的未结 Gitea 问题。它们将列为建议，并提供指向问题的链接以及有关它的更多信息。</p> <p>此外，您还可以自动添加和导入所有未结问题。</p><p>为了通过使用限制并访问，您可以提供一个访问令牌。"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "负责人",
@@ -765,7 +765,7 @@
         "FOCUS_SESSION_TRENDS": "专注会话超时",
         "GLOBAL_METRICS": "全局指标",
         "HEATMAP_SHARE_FAILED": "分享热力图失败",
-        "HEATMAP_SHARE_TAGLINE": "{{title}} – 使用 Super Productivity 应用",
+        "HEATMAP_SHARE_TAGLINE": "{{title}} – 使用 Luc 应用",
         "HEATMAP_SHARED_TO_DEVICE": "热力图已保存到设备存储",
         "HEATMAP_SHARED_TO_PATH": "热力图已保存到 {{path}}",
         "NO_ADDITIONAL_DATA_YET": "尚未收集额外数据。使用每日摘要 \"评估\" 面板上的表单进行操作。",
@@ -915,7 +915,7 @@
         "TOKEN": "访问令牌"
       },
       "FORM_SECTION": {
-        "HELP": "<p>在这里，您可以将 SuperProductivity 配置为列出未结的 OpenProject 工作包。请注意，为了使其在浏览器中工作，您可能需要为您的 OpenProject 服务器配置跨域资源共享，以允许从 app.super-productivity.com 访问</p>"
+        "HELP": "<p>在这里，您可以将 Luc 配置为列出未结的 OpenProject 工作包。请注意，为了使其在浏览器中工作，您可能需要为您的 OpenProject 服务器配置跨域资源共享，以允许从 app.super-productivity.com 访问</p>"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "负责人",
@@ -1384,7 +1384,7 @@
         "WAITING_TITLE": "请在浏览器中完成登录"
       },
       "D_SYNC_FINISHED": {
-        "ADD_DEVICE": "要添加其他设备，请在那里打开 Super Productivity，选择同步，再选择登录，并输入您的加密密码。",
+        "ADD_DEVICE": "要添加其他设备，请在那里打开 Luc，选择同步，再选择登录，并输入您的加密密码。",
         "BACK": "返回我的任务",
         "TASK_COUNT": "此设备上的任务：{{count}}",
         "TEXT": "此设备已同步。新的更改会自动同步。",
@@ -1562,7 +1562,7 @@
           "CAPTURE_CONNECTIONS": "已连接的助手",
           "CAPTURE_A_COPY_CODE": "复制连接码",
           "CAPTURE_INFO": "让 AI 助手把任务添加到您的收件箱。它们无法读取您的任务或同步数据。",
-          "CAPTURE_SHARE_INFO": "在 Android 上，分享给 Super Productivity 的内容也会以这种方式发送，并在手机上加密，因此无需在手机上打开应用，您的其他设备也能收到。",
+          "CAPTURE_SHARE_INFO": "在 Android 上，分享给 Luc 的内容也会以这种方式发送，并在手机上加密，因此无需在手机上打开应用，您的其他设备也能收到。",
           "CAPTURE_L_CLIENT_NAME": "助手名称",
           "CAPTURE_L_MCP_URL": "助手使用的服务器 URL（MCP）",
           "CAPTURE_L_SETUP": "Claude Code：在终端中运行此命令",
@@ -1661,9 +1661,9 @@
         },
         "TITLE": "同步",
         "WEB_DAV": {
-          "CORS_INFO": "<strong>在浏览器中使其工作：</strong> 要使此功能在浏览器中工作，您需要将 Super Productivity 添加到您的 WebDAV 服务器的 CORS 请求白名单中。这可能会带来安全风险！对于 Nextcloud，请<a href='https://github.com/nextcloud/server/issues/3131'>参考此线程获取更多信息</a>。一种在移动设备上实现的方法是，通过 Nextcloud 应用 <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a> 将 \"https://app.super-productivity.com\" 加入白名单。风险自负！",
+          "CORS_INFO": "<strong>在浏览器中使其工作：</strong> 要使此功能在浏览器中工作，您需要将 Luc 添加到您的 WebDAV 服务器的 CORS 请求白名单中。这可能会带来安全风险！对于 Nextcloud，请<a href='https://github.com/nextcloud/server/issues/3131'>参考此线程获取更多信息</a>。一种在移动设备上实现的方法是，通过 Nextcloud 应用 <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a> 将 \"https://app.super-productivity.com\" 加入白名单。风险自负！",
           "D_SYNC_FOLDER_PATH": "同步文件将存储在 WebDAV 服务器根目录下的相对路径（例如 '/super-productivity' 或 '/'）。这不是您服务器的内部目录路径。",
-          "INFO": "不幸的是，WebDAV 的实现方式差异很大。已知 Super Productivity 与 Nextcloud 配合良好，但可能不适用于您的提供商。",
+          "INFO": "不幸的是，WebDAV 的实现方式差异很大。已知 Luc 与 Nextcloud 配合良好，但可能不适用于您的提供商。",
           "L_BASE_URL": "基础 URL",
           "L_PASSWORD": "密码",
           "L_SYNC_FOLDER_PATH": "同步文件夹路径",
@@ -1707,7 +1707,7 @@
         "ERROR_REMOTE_FILE_EMPTY": "远程同步文件为空。这可能发生在同步中断之后。要用本地数据覆盖远程数据吗？",
         "ERROR_REMOTE_FILE_LOCKED": "远程同步文件被服务器锁定。下次尝试同步时可能会解决。",
         "ERROR_REMOTE_RESPONSE_NOT_SYNC_DATA": "同步服务器返回的是一个网页而不是您的同步数据（例如登录页、代理页或错误页）。您的远程数据很可能完好——请检查服务器地址、凭据和网络，然后重试。如果问题持续，可以通过 同步设置 → 强制覆盖 覆盖远程数据。",
-        "ERROR_SYNC_VERSION_MISMATCH": "远程同步数据使用不兼容的格式版本。请确保所有设备运行相同版本的 Super Productivity。",
+        "ERROR_SYNC_VERSION_MISMATCH": "远程同步数据使用不兼容的格式版本。请确保所有设备运行相同版本的 Luc。",
         "ERROR_UNTRUSTED_CERTIFICATE_ANDROID": "同步失败：服务器证书在本设备上不受信任、已过期，或与服务器地址不匹配。\n\n如果使用的是自签名证书或私有 CA，请在 Android 设置中搜索“CA 证书”并在那里安装（不要安装为“VPN 和应用用户证书”）。证书必须把服务器地址列为主体备用名称（Subject Alternative Name）。",
         "WARN_CLIENT_ID_REGENERATED": "同步设备 ID 无效，已重新生成。下次同步时可能会发生同步冲突。",
         "ERROR_UNABLE_TO_READ_REMOTE_DATA": "同步时出错。无法读取远程数据。可能是您启用了加密，而您的本地密码与用于加密远程数据的密码不匹配？",
@@ -2598,7 +2598,7 @@
     "IMPORT_FROM_URL_DIALOG_TITLE": "从 URL 导入",
     "OPEN_IMPORT_FROM_URL_DIALOG": "从 URL 导入",
     "PRIVACY_EXPORT": "导出数据（匿名化）",
-    "PRIVACY_EXPORT_DESCRIPTION": "导出匿名化数据（发送至 contact@super-productivity.com 进行调试）",
+    "PRIVACY_EXPORT_DESCRIPTION": "导出匿名化数据（发送至  进行调试）",
     "S_BACKUP_DOWNLOADED": "备份已下载至安卓文档文件夹",
     "S_ERR_IMPORT_FAILED": "导入数据失败",
     "S_ERR_IMPORT_UNREPAIRABLE": "导入失败：此备份包含无法修复的数据。请尝试较旧的备份，并导出日志报告此问题。",
@@ -2732,7 +2732,7 @@
     },
     "CALENDARS": {
       "AUTO_IMPORT_FOR_CURRENT_DAY": "自动将当天事件导入为任务",
-      "BROWSER_WARNING": "由于跨源限制，<b>超级生产力的浏览器版本可能无法使用此功能。<br />请 <a href=\"https://super-productivity.com/download/ \">下载桌面版本</a> 以使用此功能！</b>",
+      "BROWSER_WARNING": "由于跨源限制，<b>超级生产力的浏览器版本可能无法使用此功能。<br />请 下载桌面版本 以使用此功能！</b>",
       "CAL_COLOR": "日历颜色",
       "CAL_PATH": "iCal 源的 URL",
       "CHECK_UPDATES": "每 X 检查远程更新",
@@ -2965,7 +2965,7 @@
       "IS_LOCAL_REST_API_ENABLED_HINT": "允许本地脚本通过 http://127.0.0.1:3876 控制正在运行的应用。此计算机上运行的任何应用都将能够读取和修改您的任务。",
       "LOCAL_REST_API_TOKEN": "访问令牌",
       "LOCAL_REST_API_TOKEN_REGENERATE": "重新生成访问令牌",
-      "LOCAL_REST_API_TOKEN_ERROR": "无法保存访问令牌，因此 API 未运行。请检查 Super Productivity 是否能写入其数据文件夹，然后使用“重新生成”重试。",
+      "LOCAL_REST_API_TOKEN_ERROR": "无法保存访问令牌，因此 API 未运行。请检查 Luc 是否能写入其数据文件夹，然后使用“重新生成”重试。",
       "LOCAL_REST_API_TOKEN_REGENERATE_ERROR": "无法保存新的访问令牌。之前的令牌仍然有效。",
       "LOCAL_REST_API_TOGGLE_ERROR": "无法保存本地 REST API 设置。",
       "LOCAL_REST_API_STATUS_LISTENING": "运行于 {{url}}",
@@ -3024,7 +3024,7 @@
       "DEFAULT_TASK_REMIND_OPTION": "创建任务时默认选中的提醒方式",
       "DISABLE_REMINDERS": "禁用所有提醒",
       "DUE_DATE_NOTIFICATION_HOUR": "显示到期通知的时间（0-23）",
-      "HELP": "<p><strong>重要：</strong>提醒使用<strong>本地通知</strong>，而非推送通知。这意味着应用需要在您的设备上至少打开过一次才能安排提醒。在另一台设备上设置的提醒只有在应用在目标设备上同步后才会显示。</p><p>在 <strong>iOS</strong> 上，请确保在设备设置的\"设置\">\"通知\"中为 Super Productivity 启用通知。</p>",
+      "HELP": "<p><strong>重要：</strong>提醒使用<strong>本地通知</strong>，而非推送通知。这意味着应用需要在您的设备上至少打开过一次才能安排提醒。在另一台设备上设置的提醒只有在应用在目标设备上同步后才会显示。</p><p>在 <strong>iOS</strong> 上，请确保在设备设置的\"设置\">\"通知\"中为 Luc 启用通知。</p>",
       "IS_COUNTDOWN_BANNER_ENABLED": "提醒到期前显示倒计时横幅",
       "IS_FOCUS_WINDOW": "提醒触发时，将应用程序窗口设为焦点",
       "NOTIFY_ON_DUE_DATE": "显示今天到期任务的通知",
@@ -3256,8 +3256,8 @@
     "ARCHIVED_PROJECTS": "已归档项目"
   },
   "MIGRATE": {
-    "C_DOWNLOAD_BACKUP": "是否要下载旧版数据的备份（可用于旧版本的 Super Productivity）？",
-    "C_IMPORT_PRE_V13_DATA": "在本设备上发现了 Super Productivity 12 或更早版本的数据（{{tasks}} 个任务，{{projects}} 个项目），但此版本没有将其导入。现在导入吗？会先提供一份副本供下载。\n\n如果取消，旧数据会原样保留在本设备上，但不会再询问您。",
+    "C_DOWNLOAD_BACKUP": "是否要下载旧版数据的备份（可用于旧版本的 Luc）？",
+    "C_IMPORT_PRE_V13_DATA": "在本设备上发现了 Luc 12 或更早版本的数据（{{tasks}} 个任务，{{projects}} 个项目），但此版本没有将其导入。现在导入吗？会先提供一份副本供下载。\n\n如果取消，旧数据会原样保留在本设备上，但不会再询问您。",
     "DETECTED_LEGACY": "检测到旧版数据。我们将为您自动迁移！",
     "DIALOG_MESSAGE": "我们正在更新数据存储方式以提升同步可靠性。系统将自动下载备份。",
     "DIALOG_TITLE": "正在迁移您的数据",
@@ -3306,7 +3306,7 @@
     },
     "WANT_MORE": {
       "DONE": "完成",
-      "INTRO": "Super Productivity 一开始很简洁。需要时，还有更多功能：",
+      "INTRO": "Luc 一开始很简洁。需要时，还有更多功能：",
       "OPEN_SETTINGS": "打开设置 ›",
       "SYNC": "您的数据会留在这台设备上。同步与备份在设置中。",
       "TITLE": "想要更多吗？"
@@ -3391,7 +3391,7 @@
       "OTHER_ACCOUNT": "该账户不是此项目所在空间的成员。请改用您共享此项目时使用的账户连接。",
       "RATE_LIMITED": "尝试次数过多。请等待 {{minutes}} 分钟后再试。",
       "REPLACE": "更换密钥",
-      "REPLACE_WARNING": "更换会断开旧密钥。其他设备上的 Super Productivity 会在同步时获得新密钥（未同步的设备会提示您重新连接）；使用旧密钥的其他应用需要换成新密钥。",
+      "REPLACE_WARNING": "更换会断开旧密钥。其他设备上的 Luc 会在同步时获得新密钥（未同步的设备会提示您重新连接）；使用旧密钥的其他应用需要换成新密钥。",
       "RESEND": "重新发送验证码",
       "RESEND_IN": "{{seconds}} 秒后重新发送",
       "RETRY": "重试",
@@ -3449,7 +3449,7 @@
     "SHARE_SUCCESS": "项目已在 Plainspace 上共享。分配给您的任务会自动导入。",
     "SPACE_PICKER": {
       "CREATE_NEW": "创建新空间",
-      "DATA_NOTICE": "共享任务的任务标题、完成状态和计划时间会存储在 {{host}} 上。备注、子任务和追踪的时间仍保留在 Super Productivity 中。",
+      "DATA_NOTICE": "共享任务的任务标题、完成状态和计划时间会存储在 {{host}} 上。备注、子任务和追踪的时间仍保留在 Luc 中。",
       "DISCONNECT": "断开账户连接",
       "DISCONNECT_HINT": "断开连接会从本设备移除已保存的账户。现有的项目集成仍会继续同步。要停止它们，请在问题提供方面板中打开每个相关的 Plainspace 集成，并选择其齿轮图标 → 删除。",
       "ERROR": "无法连接 Plainspace。请检查网络连接，并确认令牌仍然有效，然后重试。",
@@ -3599,11 +3599,11 @@
     "VALIDATION_FAILED": "验证失败：{{errors}}",
     "NODE_EXECUTION_BRIDGE_UNAVAILABLE": "无法连接到 Node.js 执行桥。请尝试先禁用再重新启用此插件。",
     "PLUGIN_LOAD_FAILED": "插件“{{pluginName}}”加载失败：{{error}}",
-    "INTRO": "插件在应用内运行，没有沙箱隔离。内置插件由 Super Productivity 团队维护；您上传的插件未经审核，可以访问您的所有数据，因此请只安装您信任的插件。",
+    "INTRO": "插件在应用内运行，没有沙箱隔离。内置插件由 Luc 团队维护；您上传的插件未经审核，可以访问您的所有数据，因此请只安装您信任的插件。",
     "THIRD_PARTY": "第三方",
     "DETAILS": "详情",
     "COMMUNITY_PLUGINS": "社区插件",
-    "COMMUNITY_WARNING": "社区插件未经 Super Productivity 团队审核。安装风险自负。",
+    "COMMUNITY_WARNING": "社区插件未经 Luc 团队审核。安装风险自负。",
     "COMMUNITY_GET_LISTED": "让您的插件出现在这里",
     "COMMUNITY_INSTALL": "安装 v{{version}}",
     "COMMUNITY_UPDATE": "更新到 v{{version}}",
@@ -3626,7 +3626,7 @@
       "TITLE_CHANGED": "此插件发送到设备外的数据（此版本有变更）",
       "NONE": "不会将任何数据发送到设备外。",
       "NOT_DECLARED": "此插件未说明会发送哪些数据。",
-      "DECLARED_BY_AUTHOR": "由插件作者声明；Super Productivity 无法核实。",
+      "DECLARED_BY_AUTHOR": "由插件作者声明；Luc 无法核实。",
       "USER_SERVER": "{{recipient}}（您填写的服务器，遵循其运营方的条款）",
       "ONLY_IF_TURNED_ON": "仅在您开启时：{{data}}",
       "PRIVACY_POLICY": "隐私政策",

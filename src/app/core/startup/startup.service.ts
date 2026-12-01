@@ -25,8 +25,6 @@ import { download } from '../../util/download';
 import { BannerId } from '../banner/banner.model';
 import { isOnline$ } from '../../util/is-online';
 import { LS } from '../persistence/storage-keys.const';
-// eslint-disable-next-line @typescript-eslint/no-restricted-imports -- grandfathered layer-boundary debt
-import { RatePromptService } from '../../features/dialog-please-rate/rate-prompt.service';
 import { map, switchMap, take } from 'rxjs/operators';
 import { combineLatest } from 'rxjs';
 import { Store } from '@ngrx/store';
@@ -74,7 +72,6 @@ export class StartupService {
   private _localBackupService = inject(LocalBackupService);
   private _globalConfigService = inject(GlobalConfigService);
   private _snackService = inject(SnackService);
-  private _ratePromptService = inject(RatePromptService);
   private _pluginService = inject(PluginService);
   private _syncWrapperService = inject(SyncWrapperService);
   private _bannerService = inject(BannerService);
@@ -194,7 +191,6 @@ export class StartupService {
         }
       }
 
-      this._ratePromptService.init();
       await this._initPlugins();
       // Last in the deferred body: the snack it may open is persistent and the
       // single snack slot must not be reclaimed by the productivity tip above.

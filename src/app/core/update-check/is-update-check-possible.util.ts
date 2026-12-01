@@ -12,6 +12,9 @@ import { DistChannel } from '../../util/get-app-version-str';
  * user's software-center setup (auto on GNOME Software defaults, manual for
  * CLI users), so flatpak users still get the once-per-version notice.
  */
+/** Luc builds never check the upstream release feed. */
+const IS_LUC_BUILD = true;
+
 const SELF_UPDATING_CHANNELS: readonly DistChannel[] = [
   'win-store',
   'mac-store',
@@ -20,6 +23,11 @@ const SELF_UPDATING_CHANNELS: readonly DistChannel[] = [
 
 /** Whether this build has no update channel of its own and should check for updates. */
 export const isUpdateCheckPossible = (): boolean => {
+  // Luc: never ask the upstream project's GitHub releases for updates. Luc
+  // updates come from Jonathan's own installer, so the check is off everywhere.
+  if (IS_LUC_BUILD) {
+    return false;
+  }
   if (!IS_ELECTRON) {
     // Mobile builds update via their stores; the web app updates via the
     // service worker (InitialPwaUpdateCheckService).

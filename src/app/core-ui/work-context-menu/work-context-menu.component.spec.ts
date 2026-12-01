@@ -546,25 +546,14 @@ describe('WorkContextMenuComponent', () => {
   });
 
   describe('rendered Collaborate-on-Plainspace action', () => {
-    it('renders the action for an active, not-yet-shared project and wires it up', async () => {
+    it('never renders the action, even for an active, not-yet-shared project (Luc)', async () => {
       mockProjectService.getByIdLive$.and.returnValue(
         of({ id: 'project-123', isArchived: false } as any),
-      );
-      mockProjectService.getByIdOnce$.and.returnValue(
-        of({ id: 'project-123', title: 'Demo project' } as any),
       );
       isSharedOnPlainspace$ = of(false);
       openMenu();
 
-      const shareBtn = menuButtonByIcon('group_add');
-      expect(shareBtn).toBeTruthy();
-
-      shareBtn!.click();
-      await fixture.whenStable();
-      expect(mockPlainspaceShareService.shareProjectOnPlainspace).toHaveBeenCalledWith(
-        'project-123',
-        'Demo project',
-      );
+      expect(menuButtonByIcon('group_add')).toBeNull();
     });
 
     it('hides the action once the project is already shared', async () => {

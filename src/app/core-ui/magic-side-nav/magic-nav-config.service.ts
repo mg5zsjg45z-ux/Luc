@@ -11,7 +11,6 @@ import { TourId } from '../../features/shepherd/shepherd-steps.const';
 import { QuickTourService } from '../../features/onboarding/quick-tour.service';
 import { T } from '../../t.const';
 import { LS } from '../../core/persistence/storage-keys.const';
-import { getGithubErrorUrl } from '../../core/error-handler/global-error-handler.util';
 import { DialogPromptComponent } from '../../ui/dialog-prompt/dialog-prompt.component';
 import {
   DialogCreateTagComponent,
@@ -38,9 +37,8 @@ import {
 import { GlobalConfigService } from '../../features/config/global-config.service';
 import { AppFeaturesConfig } from '../../features/config/global-config.model';
 import { SnackService } from '../../core/snack/snack.service';
-import { DOCS_URL, IS_DONATION_UI_RESTRICTED } from '../../app.constants';
+import { IS_DONATION_UI_RESTRICTED } from '../../app.constants';
 import { DIALOG_AUTO_FOCUS_TYPING } from '../../util/dialog-auto-focus';
-import { openBuildPluginDialog } from '../../plugins/ui/dialog-build-plugin/open-build-plugin-dialog';
 
 @Injectable({
   providedIn: 'root',
@@ -278,54 +276,6 @@ export class MagicNavConfigService {
         label: T.MH.HELP,
         icon: 'help_center',
         children: [
-          {
-            type: 'href',
-            id: 'help-online',
-            label: T.MH.HM.GET_HELP_ONLINE,
-            icon: 'help_center',
-            href: DOCS_URL,
-          },
-          {
-            type: 'action',
-            id: 'help-report',
-            label: T.MH.HM.REPORT_A_PROBLEM,
-            icon: 'bug_report',
-            action: () => this._openBugReport(),
-          },
-          {
-            type: 'href',
-            id: 'help-feedback',
-            label: T.MH.HM.SEND_FEEDBACK,
-            icon: 'feedback',
-            href: 'https://github.com/super-productivity/super-productivity/discussions',
-          },
-          // Donation links are disabled on native iOS and every macOS desktop
-          // build to keep App Store review behavior deterministic.
-          ...(!IS_DONATION_UI_RESTRICTED
-            ? [
-                {
-                  type: 'href' as const,
-                  id: 'help-contribute',
-                  label: T.MH.HM.CONTRIBUTE,
-                  icon: 'volunteer_activism',
-                  href: 'https://github.com/super-productivity/super-productivity/blob/master/CONTRIBUTING.md',
-                },
-              ]
-            : []),
-          {
-            type: 'href',
-            id: 'help-reddit',
-            label: T.MH.HM.REDDIT_COMMUNITY,
-            icon: 'forum',
-            href: 'https://www.reddit.com/r/superProductivity/',
-          },
-          {
-            type: 'action',
-            id: 'help-build-plugin',
-            label: T.MH.HM.BUILD_PLUGIN,
-            icon: 'extension',
-            action: () => openBuildPluginDialog(this._matDialog),
-          },
           {
             type: 'action',
             id: 'help-quick-tour',
@@ -617,10 +567,6 @@ export class MagicNavConfigService {
           });
         }
       });
-  }
-
-  private _openBugReport(): void {
-    window.open(getGithubErrorUrl('', undefined, true), '_blank');
   }
 
   private _startQuickTour(): void {

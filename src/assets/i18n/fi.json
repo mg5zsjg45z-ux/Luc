@@ -3,7 +3,7 @@
     "B_INSTALL": {
       "IGNORE": "Ohita",
       "INSTALL": "Asenna",
-      "MSG": "Haluatko asentaa Super Productivityn PWA-sovellukseksi?"
+      "MSG": "Haluatko asentaa Lucn PWA-sovellukseksi?"
     },
     "B_OFFLINE": "Olet irti internetistä. Synkronointi ja tiedustelut ongelmanantajien tiedoista eivät toimi.",
     "B_SUPER_SYNC_ENCRYPTION": {
@@ -19,12 +19,12 @@
     },
     "B_SYNC_SAFETY": {
       "DISMISS": "Ei nyt",
-      "MSG": "Olet käyttänyt Super Productivitya jo jonkin aikaa. Määritä synkronointi varmuuskopioidaksesi tietosi ja pitääksesi ne turvassa kaikilla laitteilla.",
+      "MSG": "Olet käyttänyt Luca jo jonkin aikaa. Määritä synkronointi varmuuskopioidaksesi tietosi ja pitääksesi ne turvassa kaikilla laitteilla.",
       "SETUP": "Määritä synkronointi"
     },
     "B_UPDATE_AVAILABLE": {
       "DOWNLOAD": "Lataa",
-      "MSG": "Uusi versio Super Productivitysta on saatavilla ({{version}})."
+      "MSG": "Uusi versio Lucsta on saatavilla ({{version}})."
     },
     "CONTEXT_MENU": {
       "CHANGE_PROJECT_SETTINGS": "Muuta projektin asetuksia",
@@ -91,7 +91,7 @@
   },
   "DONATE_PAGE": {
     "BUTTON_TEXT": "Lahjoita GitHub Sponsorsin kautta",
-    "INTRO_1": "Super Productivity on täysin yhteisön rahoittama. Ei seurantaa, ei mainoksia eikä tiedonkeruuta — tehtäväsi pysyvät laitteellasi.",
+    "INTRO_1": "Luc on täysin yhteisön rahoittama. Ei seurantaa, ei mainoksia eikä tiedonkeruuta — tehtäväsi pysyvät laitteellasi.",
     "INTRO_2": "Jos arvostat tätä lähestymistapaa ja haluat pitää projektin terveenä ja kehittyvänä, vapaaehtoinen lahjoitus on erittäin arvostettu."
   },
   "EXAMPLE_TASKS": {
@@ -104,7 +104,7 @@
     "IOS_SHARE": {
       "SAVE": "Tallenna",
       "DESTINATION": "Saapuneet",
-      "NEXT_OPEN": "Lisätään, kun avaat Super Productivityn seuraavan kerran",
+      "NEXT_OPEN": "Lisätään, kun avaat Lucn seuraavan kerran",
       "SAVE_ERROR": "Tallennus epäonnistui. Yritä uudelleen.",
       "IMPORT_ERROR": "Jaetun sisällön tuonti epäonnistui. Se on säilytetty tällä laitteella; avaa sovellus uudelleen yrittääksesi uudelleen.",
       "INVALID": "Jaa linkki tai tekstiä (enintään 100 000 merkkiä)."
@@ -268,9 +268,9 @@
         "POLL_INTERVAL_MINUTES": "Kyselyväli (minuutteina)",
         "TWO_WAY_SYNC_BOTH": "Molemmat (kaksisuuntainen)",
         "TWO_WAY_SYNC_CREATE_ON_SERVER": "Luo CalDAV-tehtävä jokaiselle uudelle tehtävälle oletusprojektissa",
-        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Vaatii \"Oletus Super Productivity -projektin\" (Lisäasetukset). Koskee vain sinne lisäämiäsi päätason tehtäviä; alitehtävät, toistuvat tehtävät ja ongelmista lisätyt tehtävät pysyvät paikallisina. Jos kategoriasuodatin on asetettu, uusi CalDAV-tehtävä saa sen kategorian.",
+        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Vaatii \"Oletus Luc -projektin\" (Lisäasetukset). Koskee vain sinne lisäämiäsi päätason tehtäviä; alitehtävät, toistuvat tehtävät ja ongelmista lisätyt tehtävät pysyvät paikallisina. Jos kategoriasuodatin on asetettu, uusi CalDAV-tehtävä saa sen kategorian.",
         "TWO_WAY_SYNC_DELETE_ON_SERVER": "Poista CalDAV-tehtävä, kun linkitetty tehtävä poistetaan",
-        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Koskee vain Super Productivityssä poistettuja tehtäviä. Yksittäinen tehtävä poistetaan palvelimelta, kun sen kumoamisaika on kulunut; useat valitut tehtävät heti vahvistuksen jälkeen.",
+        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Koskee vain Lucssä poistettuja tehtäviä. Yksittäinen tehtävä poistetaan palvelimelta, kun sen kumoamisaika on kulunut; useat valitut tehtävät heti vahvistuksen jälkeen.",
         "TWO_WAY_SYNC_NOTES": "Muistiinpanojen / kuvauksen synkronointisuunta",
         "TWO_WAY_SYNC_OFF": "Pois päältä",
         "TWO_WAY_SYNC_PULL_ONLY": "Vain nouto (lue CalDAV:stä)",
@@ -280,7 +280,7 @@
         "TWO_WAY_SYNC_TITLE": "Otsikon synkronointisuunta"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Tässä voit määrittää SuperProductivityn listamaan keskeneräiset CalDav-tehtävät tietyn projektin osalta tehtävänluontipaneelissa päivittäisessä suunnittelinäkymässä. Ne listataan ehdotuksina ja tarjoavat linkin tehtävään sekä lisätietoja siitä.</p> <p>Lisäksi voit automaattisesti lisätä ja synkronoida kaikki keskeneräiset tehtävät taakkaputkeesi.</p><p>Jotta se toimisi nextcloudissa verkkosovelluksessa, sinun on ehkä sallittava \"https://app.super-productivity.com\" nextcloud-sovelluksen <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a> kautta.</p>"
+        "HELP": "<p>Tässä voit määrittää Lucn listamaan keskeneräiset CalDav-tehtävät tietyn projektin osalta tehtävänluontipaneelissa päivittäisessä suunnittelinäkymässä. Ne listataan ehdotuksina ja tarjoavat linkin tehtävään sekä lisätietoja siitä.</p> <p>Lisäksi voit automaattisesti lisätä ja synkronoida kaikki keskeneräiset tehtävät taakkaputkeesi.</p><p>Jotta se toimisi nextcloudissa verkkosovelluksessa, sinun on ehkä sallittava \"https://app.super-productivity.com\" nextcloud-sovelluksen <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a> kautta.</p>"
       },
       "ISSUE_CONTENT": {
         "DESCRIPTION": "Kuvaus",
@@ -359,7 +359,7 @@
       "FEEDBACK_PUBLIC": "Kirjoita GitHub Discussionsiin",
       "FEEDBACK_PUBLIC_DESC": "Muut näkevät ja voivat vastata",
       "FEEDBACK_TITLE": "Miten haluaisit auttaa?",
-      "TITLE": "Pidätkö Super Productivitysta?",
+      "TITLE": "Pidätkö Lucsta?",
       "TXT": "Se on <strong>ilmainen avoimen lähdekoodin projekti</strong>, jonka tekevät innokkaat harrastajat – ei seurantaa eikä mainoksia. Arvostelu tai lyhyt viesti auttaa useampia löytämään sen."
     },
     "DROPBOX": {
@@ -478,7 +478,7 @@
         "TOKEN": "Käyttöoikeustunnus"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Tässä voit määrittää SuperProductivityn listamaan avoimet Gitea-ongelmat tietystä arkistosta tehtävänluontipaneelissa päivittäisessä suunnittelinäkymässä. Ne listataan ehdotuksina ja tarjoavat linkin ongelmaan sekä lisätietoja siitä.</p> <p>Lisäksi voit automaattisesti lisätä ja tuoda kaikki avoimet ongelmat.</p><p>Käyttörajoitusten ja pääsyn saamiseksi voit antaa käyttöoikeustunnuksen."
+        "HELP": "<p>Tässä voit määrittää Lucn listamaan avoimet Gitea-ongelmat tietystä arkistosta tehtävänluontipaneelissa päivittäisessä suunnittelinäkymässä. Ne listataan ehdotuksina ja tarjoavat linkin ongelmaan sekä lisätietoja siitä.</p> <p>Lisäksi voit automaattisesti lisätä ja tuoda kaikki avoimet ongelmat.</p><p>Käyttörajoitusten ja pääsyn saamiseksi voit antaa käyttöoikeustunnuksen."
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Vastuuhenkilö",
@@ -492,14 +492,14 @@
       }
     },
     "ISSUE": {
-      "CROSS_ORIGIN_BROWSER_WARNING": "Tämä integraatio ei todennäköisesti toimi selaimessasi. Lataa Super Productivityn työpöytä- tai Android-versio!",
+      "CROSS_ORIGIN_BROWSER_WARNING": "Tämä integraatio ei todennäköisesti toimi selaimessasi. Lataa Lucn työpöytä- tai Android-versio!",
       "DEFAULT": {
         "ISSUE_STR": "ongelma",
         "ISSUES_STR": "ongelmaa"
       },
       "DEFAULT_NOTE_LABEL": "Tuotujen tehtävien oletusmuistiinpano",
       "DEFAULT_PROJECT_DESCRIPTION": "Projekti, joka on osoitettu ongelmista luoduille tehtäville.",
-      "DEFAULT_PROJECT_LABEL": "Oletus Super Productivity -projekti",
+      "DEFAULT_PROJECT_LABEL": "Oletus Luc -projekti",
       "DEFAULT_TAGS_LABEL": "Tuotujen tehtävien oletustunnisteet",
       "FORM": {
         "AUTO_ADD_TO_BACKLOG": "Tuo automaattisesti oletusprojektiin (vaatii oletusprojektin)",
@@ -629,7 +629,7 @@
     },
     "JIRA": {
       "BANNER": {
-        "BLOCK_ACCESS_MSG": "Jira: Estääkseen pääsyn API:sta, Super Productivity on estänyt pääsyn. Sinun pitäisi todennäköisesti tarkistaa Jira-asetuksesi!",
+        "BLOCK_ACCESS_MSG": "Jira: Estääkseen pääsyn API:sta, Luc on estänyt pääsyn. Sinun pitäisi todennäköisesti tarkistaa Jira-asetuksesi!",
         "BLOCK_ACCESS_UNBLOCK": "Poista esto"
       },
       "CFG_CMP": {
@@ -678,7 +678,7 @@
         "TITLE": "Jira: Lähetä työloki"
       },
       "FORM_ADV": {
-        "AUTO_ADD_BACKLOG_JQL_QUERY": "JQL, jota käytetään ongelmien automaattiseen tuomiseen Super Productivityyn",
+        "AUTO_ADD_BACKLOG_JQL_QUERY": "JQL, jota käytetään ongelmien automaattiseen tuomiseen Lucyn",
         "IS_ADD_WORKLOG_ON_SUB_TASK_DONE": "Avaa ikkuna työlokin lähettämiseen Jiraan, kun alitehtävä on valmis",
         "IS_CHECK_TO_RE_ASSIGN_TICKET_ON_TASK_START": "Tarkista onko tällä hetkellä työn alla oleva ongelma osoitettu nykyiselle käyttäjälle",
         "IS_WORKLOG_ENABLED": "Avaa ikkuna työlokin lähettämiseen Jiraan, kun tehtävä on valmis",
@@ -723,7 +723,7 @@
       },
       "S": {
         "ADDED_WORKLOG_FOR": "Jira: Lisättiin työloki kohteelle {{issueKey}}",
-        "EXTENSION_NOT_LOADED": "Super Productivity -laajennusta ei ladattu. Sivun uudelleenlataus saattaa auttaa",
+        "EXTENSION_NOT_LOADED": "Luc -laajennusta ei ladattu. Sivun uudelleenlataus saattaa auttaa",
         "INSUFFICIENT_SETTINGS": "Riittämättömät asetukset Jiralle",
         "INVALID_RESPONSE": "Jira: Vastaus sisälsi virheellisiä tietoja",
         "NO_AUTO_IMPORT_JQL": "Jira: Ei hakukyselyä määritetty automaattiseen tuontiin",
@@ -765,7 +765,7 @@
         "FOCUS_SESSION_TRENDS": "Keskittymissessiot ajan myötä",
         "GLOBAL_METRICS": "Globaalit mittarit",
         "HEATMAP_SHARE_FAILED": "Lämpökartan jakaminen epäonnistui",
-        "HEATMAP_SHARE_TAGLINE": "{{title}} – Super Productivity -sovelluksella",
+        "HEATMAP_SHARE_TAGLINE": "{{title}} – Luc -sovelluksella",
         "HEATMAP_SHARED_TO_DEVICE": "Lämpökartta tallennettu laitteen tallennustilaan",
         "HEATMAP_SHARED_TO_PATH": "Lämpökartta tallennettu kohteeseen {{path}}",
         "NO_ADDITIONAL_DATA_YET": "Ei vielä kerättyjä lisätietoja. Käytä lomaketta päivittäisen yhteenvedon \"Arviointi\"-paneelissa tehdäksesi niin.",
@@ -915,7 +915,7 @@
         "TOKEN": "Käyttöoikeustunnus"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Tässä voit määrittää SuperProductivityn listamaan avoimet OpenProject-työpaketit. Huomaa, että jotta tämä toimisi selaimessa, sinun on todennäköisesti määritettävä CORS OpenProject-palvelimellesi, jotta pääsy app.super-productivity.com:sta sallitaan</p>"
+        "HELP": "<p>Tässä voit määrittää Lucn listamaan avoimet OpenProject-työpaketit. Huomaa, että jotta tämä toimisi selaimessa, sinun on todennäköisesti määritettävä CORS OpenProject-palvelimellesi, jotta pääsy app.super-productivity.com:sta sallitaan</p>"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Vastuuhenkilö",
@@ -1384,7 +1384,7 @@
         "WAITING_TITLE": "Viimeistele kirjautuminen selaimessa"
       },
       "D_SYNC_FINISHED": {
-        "ADD_DEVICE": "Lisätäksesi toisen laitteen avaa Super Productivity siellä, valitse Synkronointi ja sitten Kirjaudu ja syötä salaussalasanasi.",
+        "ADD_DEVICE": "Lisätäksesi toisen laitteen avaa Luc siellä, valitse Synkronointi ja sitten Kirjaudu ja syötä salaussalasanasi.",
         "BACK": "Takaisin tehtäviini",
         "TASK_COUNT": "Tehtäviä tällä laitteella: {{count}}",
         "TEXT": "Tämä laite on synkronoitu. Uudet muutokset synkronoidaan automaattisesti.",
@@ -1562,7 +1562,7 @@
           "CAPTURE_CONNECTIONS": "Yhdistetyt avustajat",
           "CAPTURE_A_COPY_CODE": "Kopioi yhdistämiskoodi",
           "CAPTURE_INFO": "Antaa tekoälyavustajien lisätä tehtäviä Saapuneisiin. Ne eivät voi lukea tehtäviäsi tai synkronointitietojasi.",
-          "CAPTURE_SHARE_INFO": "Androidilla Super Productivityyn tehdyt jaot lähetetään myös tätä kautta puhelimessa salattuina, joten muut laitteesi saavat ne ilman, että sovellusta avataan puhelimessa.",
+          "CAPTURE_SHARE_INFO": "Androidilla Lucyn tehdyt jaot lähetetään myös tätä kautta puhelimessa salattuina, joten muut laitteesi saavat ne ilman, että sovellusta avataan puhelimessa.",
           "CAPTURE_L_CLIENT_NAME": "Avustajan nimi",
           "CAPTURE_L_MCP_URL": "Palvelimen URL avustajille (MCP)",
           "CAPTURE_L_SETUP": "Claude Code: suorita tämä päätteessä",
@@ -1661,9 +1661,9 @@
         },
         "TITLE": "Synkronointi",
         "WEB_DAV": {
-          "CORS_INFO": "<strong>Saadaksesi sen toimimaan selaimessa:</strong> Jotta tämä toimisi selaimessa, sinun on sallittava Super Productivity CORS-pyynnöille webdav-palvelimellasi. Tällä voi olla negatiivisia tietoturvavaikutuksia! Nextcloudille katso <a href='https://github.com/nextcloud/server/issues/3131'>tämä ketju lisätietoja varten</a>. Yksi tapa saada tämä toimimaan mobiilissa on sallia \"https://app.super-productivity.com\" nextcloud-sovelluksen <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a> kautta. Käytä omalla vastuullasi!</p>",
+          "CORS_INFO": "<strong>Saadaksesi sen toimimaan selaimessa:</strong> Jotta tämä toimisi selaimessa, sinun on sallittava Luc CORS-pyynnöille webdav-palvelimellasi. Tällä voi olla negatiivisia tietoturvavaikutuksia! Nextcloudille katso <a href='https://github.com/nextcloud/server/issues/3131'>tämä ketju lisätietoja varten</a>. Yksi tapa saada tämä toimimaan mobiilissa on sallia \"https://app.super-productivity.com\" nextcloud-sovelluksen <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a> kautta. Käytä omalla vastuullasi!</p>",
           "D_SYNC_FOLDER_PATH": "Polku suhteessa WebDAV-palvelimen juureen, johon synkronointitiedostot tallennetaan (esim. '/super-productivity' tai '/'). Tämä EI ole palvelimesi sisäinen hakemistopolku.",
-          "INFO": "WebDAV-toteutukset valitettavasti eroavat toisistaan paljon. Super Productivity tiedetään toimivan hyvin Nextcloudin kanssa, <strong>mutta se ei välttämättä toimi tarjoajasi kanssa</strong>.",
+          "INFO": "WebDAV-toteutukset valitettavasti eroavat toisistaan paljon. Luc tiedetään toimivan hyvin Nextcloudin kanssa, <strong>mutta se ei välttämättä toimi tarjoajasi kanssa</strong>.",
           "L_BASE_URL": "Perus-URL",
           "L_PASSWORD": "Salasana",
           "L_SYNC_FOLDER_PATH": "Synkronointikansion polku",
@@ -1707,7 +1707,7 @@
         "ERROR_REMOTE_FILE_EMPTY": "Etäsynkronointitiedosto on tyhjä. Näin voi käydä keskeytyneen synkronoinnin jälkeen. Korvataanko etätiedot paikallisilla tiedoillasi?",
         "ERROR_REMOTE_FILE_LOCKED": "Palvelin on lukinnut etäsynkronointitiedoston. Ongelma voi ratketa seuraavalla synkronointiyrityksellä.",
         "ERROR_REMOTE_RESPONSE_NOT_SYNC_DATA": "Synkronointipalvelin vastasi verkkosivulla synkronointitietojesi sijaan (esim. kirjautumis-, välityspalvelin- tai virhesivulla). Etätietosi ovat todennäköisesti ehjät — tarkista palvelimen osoite, tunnukset ja verkkoyhteys ja yritä uudelleen. Jos ongelma jatkuu, voit ylikirjoittaa etätiedot kohdasta Synkronointiasetukset → Pakota ylikirjoitus.",
-        "ERROR_SYNC_VERSION_MISMATCH": "Etäsynkronointitiedot käyttävät yhteensopimatonta muotoversiota. Varmista, että kaikilla laitteilla on sama Super Productivity -versio.",
+        "ERROR_SYNC_VERSION_MISMATCH": "Etäsynkronointitiedot käyttävät yhteensopimatonta muotoversiota. Varmista, että kaikilla laitteilla on sama Luc -versio.",
         "ERROR_UNTRUSTED_CERTIFICATE_ANDROID": "Synkronointi epäonnistui: palvelimen varmenteeseen ei luoteta tällä laitteella, se on vanhentunut tai se ei vastaa palvelimen osoitetta.\n\nItse allekirjoitetun varmenteen tai yksityisen varmentajan tapauksessa hae Androidin asetuksista \"CA-varmenne\" ja asenna se sieltä (ei \"VPN- ja sovelluskäyttäjän varmenteena\"). Varmenteessa on oltava palvelimen osoite Subject Alternative Name -kentässä. <a href=\"https://github.com/super-productivity/super-productivity/wiki/2.25-Sync-WebDAV-with-a-Private-Certificate-on-Android\" target=\"_blank\" rel=\"noopener\">Vaiheittainen opas</a>",
         "WARN_CLIENT_ID_REGENERATED": "Synkronointilaitteen tunnus oli virheellinen, joten se luotiin uudelleen. Seuraavassa synkronoinnissa voi ilmetä ristiriita.",
         "ERROR_UNABLE_TO_READ_REMOTE_DATA": "Synkronointivirhe. Etätietojen lukeminen epäonnistui. Ehkä otit salauksen käyttöön ja paikallinen salasanasi ei vastaa etätietojen salaukseen käytettyä salasanaa?",
@@ -2591,11 +2591,11 @@
     "IMPORT_FROM_TICKTICK": "Tuo TickTickistä",
     "IMPORT_FROM_TODOIST": "Tuo Todoistista",
     "IMPORT_FROM_URL": "Tuo URL-osoitteesta",
-    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Anna koko URL-osoite Super Productivityn varmuuskopio JSON-tiedostolle, jonka haluat tuoda.",
+    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Anna koko URL-osoite Lucn varmuuskopio JSON-tiedostolle, jonka haluat tuoda.",
     "IMPORT_FROM_URL_DIALOG_TITLE": "Tuo URL-osoitteesta",
     "OPEN_IMPORT_FROM_URL_DIALOG": "Tuo URL-osoitteesta",
     "PRIVACY_EXPORT": "Vie tiedot (anonyymit)",
-    "PRIVACY_EXPORT_DESCRIPTION": "Vie anonyymit tiedot (lähetettäväksi osoitteeseen contact@super-productivity.com vianetsintää varten)",
+    "PRIVACY_EXPORT_DESCRIPTION": "Vie anonyymit tiedot (lähetettäväksi osoitteeseen  vianetsintää varten)",
     "S_BACKUP_DOWNLOADED": "Varmuuskopio ladattu android-asiakirjakansioon",
     "S_ERR_IMPORT_FAILED": "Tietojen tuonti epäonnistui",
     "S_ERR_IMPORT_UNREPAIRABLE": "Tuonti epäonnistui: tämä varmuuskopio sisältää tietoja, joita ei voi korjata. Kokeile vanhempaa varmuuskopiota, vie lokisi ja ilmoita ongelmasta.",
@@ -2728,7 +2728,7 @@
     },
     "CALENDARS": {
       "AUTO_IMPORT_FOR_CURRENT_DAY": "Tuo nykyisen päivän tapahtumat automaattisesti tehtäviksi",
-      "BROWSER_WARNING": "Alkuperäisen rajoitusten vuoksi <b>tämä todennäköisesti EI toimi Super Productivityn selainversiossa.<br /> Ole hyvä <a href=\"https://super-productivity.com/download/\">lataa työpöytäversio</a> käyttääksesi tätä ominaisuutta!</b>",
+      "BROWSER_WARNING": "Alkuperäisen rajoitusten vuoksi <b>tämä todennäköisesti EI toimi Lucn selainversiossa.<br /> Ole hyvä lataa työpöytäversio käyttääksesi tätä ominaisuutta!</b>",
       "CAL_COLOR": "Kalenterin väri",
       "CAL_PATH": "iCal-lähteen URL",
       "CHECK_UPDATES": "Tarkista etäpäivitykset joka X",
@@ -2738,7 +2738,7 @@
       "FILTER_INCLUDE_REGEX": "Sisällytä säännölliseen lausekkeeseen täsmäävät tapahtumat (valinnainen)",
       "FILTER_INCLUDE_REGEX_DESCRIPTION": "Vain tapahtumat, joiden otsikko täsmää tähän säännölliseen lausekkeeseen, näytetään. Jätä tyhjäksi sisällyttääksesi kaikki tapahtumat. Esimerkki: meeting|standup",
       "INVALID_REGEX": "Virheellinen säännöllinen lauseke",
-      "HELP": "Voit integroida kalenterit saadaksesi muistutuksia ja lisätäksesi niitä tehtävinä Super Productivityyn. Integraatio toimii käyttämällä iCal-muotoa. Jotta tämä toimii, kalenterisi täytyy olla saatavilla joko internetin kautta tai tiedostojärjestelmän kautta.",
+      "HELP": "Voit integroida kalenterit saadaksesi muistutuksia ja lisätäksesi niitä tehtävinä Lucyn. Integraatio toimii käyttämällä iCal-muotoa. Jotta tämä toimii, kalenterisi täytyy olla saatavilla joko internetin kautta tai tiedostojärjestelmän kautta.",
       "REFERENCE_CALENDAR": "Viitekalenteri (vain näyttö, ei tehtävien luontia)",
       "SHOW_BANNER_THRESHOLD": "Näytä ilmoitus X ennen tapahtumaa (tyhjä pois käytöstä)"
     },
@@ -2826,7 +2826,7 @@
       "EXPAND_SUB_TASKS": "Laajenna alitehtävät",
       "GLOBAL_ADD_NOTE": "Lisää uusi muistiinpano",
       "GLOBAL_ADD_TASK": "Lisää uusi tehtävä",
-      "GLOBAL_SHOW_HIDE": "Näytä/Piilota Super Productivity",
+      "GLOBAL_SHOW_HIDE": "Näytä/Piilota Luc",
       "GLOBAL_TOGGLE_TASK_START": "Vaihda ajanseuranta viimeisimmälle aktiiviselle tehtävälle",
       "GLOBAL_TOGGLE_TASK_WIDGET": "Näytä tai piilota tehtäväpienoisohjelma",
       "GO_TO_DAILY_AGENDA": "Siirry asialistaan",
@@ -2959,7 +2959,7 @@
       "IS_LOCAL_REST_API_ENABLED_HINT": "Sallii paikallisten komentosarjojen ohjata käynnissä olevaa sovellusta osoitteen http://127.0.0.1:3876 kautta. Mikä tahansa tällä tietokoneella toimiva sovellus voi tällöin lukea ja muokata tehtäviäsi.",
       "LOCAL_REST_API_TOKEN": "Käyttöoikeustunniste",
       "LOCAL_REST_API_TOKEN_REGENERATE": "Luo käyttöoikeustunniste uudelleen",
-      "LOCAL_REST_API_TOKEN_ERROR": "Käyttöoikeustunnistetta ei voitu tallentaa, joten API ei ole käynnissä. Tarkista, että Super Productivity voi kirjoittaa datakansioonsa, ja yritä sitten uudelleen Luo uudelleen -toiminnolla.",
+      "LOCAL_REST_API_TOKEN_ERROR": "Käyttöoikeustunnistetta ei voitu tallentaa, joten API ei ole käynnissä. Tarkista, että Luc voi kirjoittaa datakansioonsa, ja yritä sitten uudelleen Luo uudelleen -toiminnolla.",
       "LOCAL_REST_API_TOKEN_REGENERATE_ERROR": "Uutta käyttöoikeustunnistetta ei voitu tallentaa. Edellinen tunniste on yhä voimassa.",
       "LOCAL_REST_API_TOGGLE_ERROR": "Paikallisen REST API -asetuksen tallentaminen epäonnistui.",
       "LOCAL_REST_API_STATUS_LISTENING": "Käynnissä osoitteessa {{url}}",
@@ -3018,7 +3018,7 @@
       "DEFAULT_TASK_REMIND_OPTION": "Oletusmuistutusvaihtoehto valittu tehtäviä luotaessa",
       "DISABLE_REMINDERS": "Poista kaikki muistutukset käytöstä",
       "DUE_DATE_NOTIFICATION_HOUR": "Tunti, jolloin eräpäiväilmoitukset näytetään (0-23)",
-      "HELP": "<p><strong>Tärkeää:</strong> Muistutukset käyttävät <strong>paikallisia ilmoituksia</strong>, eivät push-ilmoituksia. Tämä tarkoittaa, että sovellus on täytynyt avata vähintään kerran laitteellasi, jotta muistutukset ajoitetaan. Toisella laitteella asetetut muistutukset näkyvät vasta, kun sovellus synkronoi kohdelaitteella.</p><p><strong>iOS</strong>-laitteella varmista, että ilmoitukset on otettu käyttöön Super Productivitylle laitteen asetuksissa kohdassa 'Asetukset' > 'Ilmoitukset'.</p>",
+      "HELP": "<p><strong>Tärkeää:</strong> Muistutukset käyttävät <strong>paikallisia ilmoituksia</strong>, eivät push-ilmoituksia. Tämä tarkoittaa, että sovellus on täytynyt avata vähintään kerran laitteellasi, jotta muistutukset ajoitetaan. Toisella laitteella asetetut muistutukset näkyvät vasta, kun sovellus synkronoi kohdelaitteella.</p><p><strong>iOS</strong>-laitteella varmista, että ilmoitukset on otettu käyttöön Luclle laitteen asetuksissa kohdassa 'Asetukset' > 'Ilmoitukset'.</p>",
       "IS_COUNTDOWN_BANNER_ENABLED": "Näytä laskuribanneri ennen kuin muistutukset erääntyvät",
       "IS_FOCUS_WINDOW": "Tuo sovellusikkuna etualalle muistutuksen lauetessa",
       "NOTIFY_ON_DUE_DATE": "Näytä ilmoitukset tänään erääntyville tehtäville",
@@ -3250,8 +3250,8 @@
     "ARCHIVED_PROJECTS": "Arkistoidut projektit"
   },
   "MIGRATE": {
-    "C_DOWNLOAD_BACKUP": "Haluatko ladata varmuuskopion vanhoista tiedoistasi (voidaan käyttää Super Productivityn vanhempien versioiden kanssa)?",
-    "C_IMPORT_PRE_V13_DATA": "Tältä laitteelta löytyi Super Productivity 12:n tai vanhemman version tietoja ({{tasks}} tehtävää, {{projects}} projektia), mutta tämä versio ei siirtänyt niitä. Tuodaanko ne nyt? Kopio tarjotaan ensin ladattavaksi.\n\nJos peruutat, vanhat tiedot säilyvät koskemattomina tällä laitteella, mutta sinulta ei kysytä uudelleen.",
+    "C_DOWNLOAD_BACKUP": "Haluatko ladata varmuuskopion vanhoista tiedoistasi (voidaan käyttää Lucn vanhempien versioiden kanssa)?",
+    "C_IMPORT_PRE_V13_DATA": "Tältä laitteelta löytyi Luc 12:n tai vanhemman version tietoja ({{tasks}} tehtävää, {{projects}} projektia), mutta tämä versio ei siirtänyt niitä. Tuodaanko ne nyt? Kopio tarjotaan ensin ladattavaksi.\n\nJos peruutat, vanhat tiedot säilyvät koskemattomina tällä laitteella, mutta sinulta ei kysytä uudelleen.",
     "DETECTED_LEGACY": "Havaittiin vanhat tiedot. Siirrämme ne puolestasi!",
     "DIALOG_MESSAGE": "Päivitämme tietojesi tallennustapaa synkronoinnin luotettavuuden parantamiseksi. Varmuuskopio ladataan automaattisesti.",
     "DIALOG_TITLE": "Tietojesi siirto",
@@ -3300,7 +3300,7 @@
     },
     "WANT_MORE": {
       "DONE": "Valmis",
-      "INTRO": "Super Productivity alkaa rauhallisena. Lisää on tarjolla, kun tarvitset sitä:",
+      "INTRO": "Luc alkaa rauhallisena. Lisää on tarjolla, kun tarvitset sitä:",
       "OPEN_SETTINGS": "Avaa asetukset ›",
       "SYNC": "Tietosi pysyvät tällä laitteella. Synkronointi ja varmuuskopiot löytyvät kohdasta Asetukset.",
       "TITLE": "Haluatko lisää?"
@@ -3385,7 +3385,7 @@
       "OTHER_ACCOUNT": "Tämä tili ei ole tämän projektin Spacen jäsen. Yhdistä tilillä, jonka kanssa jaoit sen.",
       "RATE_LIMITED": "Liian monta yritystä. Odota {{minutes}} minuuttia ja yritä sitten uudelleen.",
       "REPLACE": "Korvaa avain",
-      "REPLACE_WARNING": "Korvaaminen katkaisee vanhan avaimen yhteyden. Super Productivity muilla laitteillasi saa uuden avaimen synkronoidessaan (ilman synkronointia ne pyytävät yhdistämään uudelleen); kaikki muut vanhaa avainta käyttävät sovellukset tarvitsevat uuden.",
+      "REPLACE_WARNING": "Korvaaminen katkaisee vanhan avaimen yhteyden. Luc muilla laitteillasi saa uuden avaimen synkronoidessaan (ilman synkronointia ne pyytävät yhdistämään uudelleen); kaikki muut vanhaa avainta käyttävät sovellukset tarvitsevat uuden.",
       "RESEND": "Lähetä koodi uudelleen",
       "RESEND_IN": "Lähetä uudelleen {{seconds}} s kuluttua",
       "RETRY": "Yritä uudelleen",
@@ -3443,7 +3443,7 @@
     "SHARE_SUCCESS": "Projekti jaettiin Plainspacessa. Sinulle osoitetut tehtävät tuodaan automaattisesti.",
     "SPACE_PICKER": {
       "CREATE_NEW": "Luo uusi työtila",
-      "DATA_NOTICE": "Jaettujen tehtävien otsikot, valmiustila ja aikataulutetut ajat tallennetaan palvelimelle {{host}}. Muistiinpanot, alitehtävät ja seurattu aika pysyvät Super Productivityssä.",
+      "DATA_NOTICE": "Jaettujen tehtävien otsikot, valmiustila ja aikataulutetut ajat tallennetaan palvelimelle {{host}}. Muistiinpanot, alitehtävät ja seurattu aika pysyvät Lucssä.",
       "DISCONNECT": "Katkaise tilin yhteys",
       "DISCONNECT_HINT": "Yhteyden katkaiseminen poistaa tallennetun tilin tältä laitteelta. Olemassa olevat projekti-integraatiot jatkavat synkronointia. Pysäytä ne avaamalla kukin Plainspace-integraatio tehtävälähteiden paneelissa ja valitsemalla sen rataskuvake → Poista.",
       "ERROR": "Plainspaceen ei saatu yhteyttä. Tarkista yhteys ja varmista, että tunnus on edelleen voimassa, ja yritä sitten uudelleen.",
@@ -3593,11 +3593,11 @@
     "VALIDATION_FAILED": "Vahvistus epäonnistui: {{errors}}",
     "NODE_EXECUTION_BRIDGE_UNAVAILABLE": "Node.js-suoritussiltaan ei voitu muodostaa yhteyttä. Kokeile poistaa lisäosa käytöstä ja ottaa se uudelleen käyttöön.",
     "PLUGIN_LOAD_FAILED": "Lisäosan \"{{pluginName}}\" lataaminen epäonnistui: {{error}}",
-    "INTRO": "Laajennukset toimivat sovelluksen sisällä ilman hiekkalaatikkoa. Sisäänrakennettuja laajennuksia ylläpitää Super Productivity -tiimi; lataamiasi laajennuksia ei tarkasteta ja ne voivat käyttää kaikkia tietojasi, joten asenna vain luotettavia.",
+    "INTRO": "Laajennukset toimivat sovelluksen sisällä ilman hiekkalaatikkoa. Sisäänrakennettuja laajennuksia ylläpitää Luc -tiimi; lataamiasi laajennuksia ei tarkasteta ja ne voivat käyttää kaikkia tietojasi, joten asenna vain luotettavia.",
     "THIRD_PARTY": "Kolmannen osapuolen",
     "DETAILS": "Tiedot",
     "COMMUNITY_PLUGINS": "Yhteisön laajennukset",
-    "COMMUNITY_WARNING": "Super Productivity -tiimi ei tarkasta yhteisön laajennuksia. Asennat ne omalla vastuullasi.",
+    "COMMUNITY_WARNING": "Luc -tiimi ei tarkasta yhteisön laajennuksia. Asennat ne omalla vastuullasi.",
     "COMMUNITY_GET_LISTED": "Saa laajennuksesi näkymään täällä",
     "COMMUNITY_INSTALL": "Asenna v{{version}}",
     "COMMUNITY_UPDATE": "Päivitä versioon v{{version}}",
@@ -3620,7 +3620,7 @@
       "TITLE_CHANGED": "Tiedot, jotka tämä laajennus lähettää laitteeltasi (muuttunut tässä versiossa)",
       "NONE": "Ei lähetä tietoja laitteeltasi.",
       "NOT_DECLARED": "Tämä laajennus ei kerro, mitä tietoja se lähettää.",
-      "DECLARED_BY_AUTHOR": "Laajennuksen tekijän ilmoittama; Super Productivity ei voi tarkistaa sitä.",
+      "DECLARED_BY_AUTHOR": "Laajennuksen tekijän ilmoittama; Luc ei voi tarkistaa sitä.",
       "USER_SERVER": "{{recipient}} (antamasi palvelin, sen ylläpitäjän ehdoin)",
       "ONLY_IF_TURNED_ON": "Vain jos otat sen käyttöön: {{data}}",
       "PRIVACY_POLICY": "Tietosuojakäytäntö",

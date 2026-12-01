@@ -119,7 +119,6 @@ export const createErrorAlert = (
   }
   // it seems for whatever reason, sometimes we get tags in our error which break the html
   const errEscaped = _cleanHtml(err);
-  const githubUrl = getGithubErrorUrl(errEscaped, stackTrace, origErr);
 
   const errorAlert = document.createElement('div');
   errorAlert.classList.add('global-error-alert');
@@ -131,7 +130,6 @@ export const createErrorAlert = (
   errorAlert.innerHTML = `
     <div id="error-alert-inner-wrapper">
     <h2 id="error-alert-title" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 2px;"></h2>
-    <p><a id="error-alert-github-link" class="github-issue-urlX" target="_blank">! Please copy & report !</a></p>
     <pre id="error-alert-additional-log" style="line-height: 1; font-size: 11px; display: none;"></pre>
 
     <div id="error-fetching-info-wrapper">
@@ -147,8 +145,6 @@ export const createErrorAlert = (
 
   const titleEl = errorAlert.querySelector('#error-alert-title');
   if (titleEl) titleEl.textContent = errEscaped;
-  const linkEl = errorAlert.querySelector('#error-alert-github-link');
-  if (linkEl) linkEl.setAttribute('href', githubUrl);
   if (typeof origErr === 'object' && origErr && 'additionalLog' in origErr) {
     const logEl = errorAlert.querySelector<HTMLElement>('#error-alert-additional-log');
     if (logEl) {
@@ -182,10 +178,7 @@ export const createErrorAlert = (
     btnExport.innerText = 'Export data';
     btnExport.addEventListener('click', async () => {
       try {
-        await download(
-          'super-productivity-crash-user-data-export.json',
-          JSON.stringify(userData),
-        );
+        await download('luc-crash-user-data-export.json', JSON.stringify(userData));
       } catch (e) {
         Log.error(e);
       }
@@ -194,13 +187,12 @@ export const createErrorAlert = (
 
     const btnPrivacyExport = document.createElement('BUTTON');
     btnPrivacyExport.innerText = 'PE';
-    btnPrivacyExport.title =
-      'Export anonymized data (to send to contact@super-productivity.com for debugging)';
+    btnPrivacyExport.title = 'Export anonymized data';
     btnPrivacyExport.addEventListener('click', async () => {
       // Type assertion needed for privacy export function
       try {
         await download(
-          'ANONYMIZED-super-productivity-crash-user-data-export.json',
+          'ANONYMIZED-luc-crash-user-data-export.json',
           privacyExport(userData as Parameters<typeof privacyExport>[0]),
         );
       } catch (e) {
@@ -220,15 +212,6 @@ export const createErrorAlert = (
     }
   });
   innerWrapper.append(btnLogs);
-
-  const tagReport = document.createElement('A');
-  const btnReport = document.createElement('BUTTON');
-  btnReport.innerText = 'Report';
-  tagReport.append(btnReport);
-  tagReport.setAttribute('href', githubUrl);
-  tagReport.setAttribute('class', 'github-issue-urlX');
-  tagReport.setAttribute('target', '_blank');
-  innerWrapper.append(tagReport);
 
   isWasErrorAlertCreated = true;
 

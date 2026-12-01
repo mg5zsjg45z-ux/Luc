@@ -11,5 +11,4 @@ export const isGitLabApiUrl = (url: string): boolean =>
  * challenge any UA containing "Mozilla" and answer with an HTML proof-of-work
  * page instead of JSON.
  */
-export const getApiUserAgent = (appVersion: string): string =>
-  `SuperProductivity/${appVersion}`;
+export const getApiUserAgent = (appVersion: string): string => `Luc/${appVersion}`;

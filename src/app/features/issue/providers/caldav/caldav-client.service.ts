@@ -701,7 +701,7 @@ export class CaldavClientService {
     const now = ICAL.Time.fromJSDate(new Date(), true);
     const vcalendar = new ICAL.Component(['vcalendar', [], []]);
     vcalendar.updatePropertyWithValue('version', '2.0');
-    vcalendar.updatePropertyWithValue('prodid', '-//Super Productivity//EN');
+    vcalendar.updatePropertyWithValue('prodid', '-//Luc//EN');
     const todo = new ICAL.Component('vtodo');
     todo.updatePropertyWithValue('uid', uid);
     todo.updatePropertyWithValue('dtstamp', now);

@@ -1,4 +1,5 @@
 import { inject, Injectable, Injector } from '@angular/core';
+import { LUC_DOWNLOAD_URL } from '../../app.constants';
 import { Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 import { applyRemoteOperations } from '@sp/sync-core';
@@ -580,8 +581,7 @@ export class RemoteOpsProcessingService {
           type: 'ERROR',
           msg: T.F.SYNC.S.VERSION_TOO_OLD,
           actionStr: T.PS.UPDATE_APP,
-          actionFn: () =>
-            window.open('https://super-productivity.com/download', '_blank'),
+          actionFn: () => window.open(LUC_DOWNLOAD_URL, '_blank'),
         });
       }
     }

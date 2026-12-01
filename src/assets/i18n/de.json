@@ -3,7 +3,7 @@
     "B_INSTALL": {
       "IGNORE": "Ignorieren",
       "INSTALL": "Installieren",
-      "MSG": "Möchtest du Super Productivity als PWA installieren?"
+      "MSG": "Möchtest du Luc als PWA installieren?"
     },
     "B_OFFLINE": "Du bist vom Internet getrennt. Das Synchronisieren und Anfordern von Daten des Issue-Providers funktioniert nicht.",
     "B_SUPER_SYNC_ENCRYPTION": {
@@ -19,12 +19,12 @@
     },
     "B_SYNC_SAFETY": {
       "DISMISS": "Jetzt nicht",
-      "MSG": "Du nutzt Super Productivity schon eine Weile. Richte die Synchronisierung ein, um deine Daten zu sichern und geräteübergreifend zu schützen.",
+      "MSG": "Du nutzt Luc schon eine Weile. Richte die Synchronisierung ein, um deine Daten zu sichern und geräteübergreifend zu schützen.",
       "SETUP": "Synchronisierung einrichten"
     },
     "B_UPDATE_AVAILABLE": {
       "DOWNLOAD": "Herunterladen",
-      "MSG": "Eine neue Version von Super Productivity ist verfügbar ({{version}})."
+      "MSG": "Eine neue Version von Luc ist verfügbar ({{version}})."
     },
     "CONTEXT_MENU": {
       "CHANGE_PROJECT_SETTINGS": "Projekteinstellungen ändern",
@@ -91,7 +91,7 @@
   },
   "DONATE_PAGE": {
     "BUTTON_TEXT": "Über GitHub Sponsors spenden",
-    "INTRO_1": "Super Productivity wird vollständig von der Community finanziert. Es gibt kein Tracking, keine Werbung und keine Datenerfassung – deine Aufgaben bleiben auf deinem Gerät.",
+    "INTRO_1": "Luc wird vollständig von der Community finanziert. Es gibt kein Tracking, keine Werbung und keine Datenerfassung – deine Aufgaben bleiben auf deinem Gerät.",
     "INTRO_2": "Wenn du diesen Ansatz schätzt und das Projekt gesund und weiterentwickelt halten möchtest, wird eine freiwillige Spende sehr geschätzt."
   },
   "EXAMPLE_TASKS": {
@@ -104,7 +104,7 @@
     "IOS_SHARE": {
       "SAVE": "Speichern",
       "DESTINATION": "Eingang",
-      "NEXT_OPEN": "Wird beim nächsten Öffnen von Super Productivity hinzugefügt",
+      "NEXT_OPEN": "Wird beim nächsten Öffnen von Luc hinzugefügt",
       "SAVE_ERROR": "Speichern fehlgeschlagen. Bitte versuche es erneut.",
       "IMPORT_ERROR": "Geteilte Inhalte konnten nicht importiert werden. Sie bleiben auf diesem Gerät erhalten; öffne die App erneut, um es noch einmal zu versuchen.",
       "INVALID": "Teile einen Link oder Text (bis zu 100.000 Zeichen)."
@@ -270,7 +270,7 @@
         "TWO_WAY_SYNC_CREATE_ON_SERVER": "Für jede neue Aufgabe im Standardprojekt eine CalDAV-Aufgabe erstellen",
         "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Benötigt ein „Standard-Super-Productivity-Projekt“ (Erweiterte Konfiguration). Nur Aufgaben der obersten Ebene, die du dort hinzufügst; Unteraufgaben, wiederkehrende Aufgaben und aus einem Issue hinzugefügte Aufgaben bleiben lokal. Ist ein Kategoriefilter gesetzt, erhält die neue CalDAV-Aufgabe diese Kategorie.",
         "TWO_WAY_SYNC_DELETE_ON_SERVER": "CalDAV-Aufgabe löschen, wenn die verknüpfte Aufgabe gelöscht wird",
-        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Nur in Super Productivity gelöschte Aufgaben. Eine einzelne Aufgabe wird auf dem Server gelöscht, sobald ihre Rückgängig-Frist abgelaufen ist; mehrere ausgewählte Aufgaben direkt nach deiner Bestätigung.",
+        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Nur in Luc gelöschte Aufgaben. Eine einzelne Aufgabe wird auf dem Server gelöscht, sobald ihre Rückgängig-Frist abgelaufen ist; mehrere ausgewählte Aufgaben direkt nach deiner Bestätigung.",
         "TWO_WAY_SYNC_NOTES": "Notizen / Beschreibung Synchronisationsrichtung",
         "TWO_WAY_SYNC_OFF": "Aus",
         "TWO_WAY_SYNC_PULL_ONLY": "Nur empfangen (von CalDAV lesen)",
@@ -280,7 +280,7 @@
         "TWO_WAY_SYNC_TITLE": "Titel-Synchronisationsrichtung"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Hier kannst du SuperProductivity so konfigurieren, dass unvollständige CalDav-Aufgaben für ein bestimmtes Projekt im Aufgabenerstellungsfenster in der täglichen Planungsansicht aufgelistet werden. Sie werden als Vorschläge angezeigt und enthalten einen Link zur Aufgabe sowie weitere Informationen dazu.</p> <p>Außerdem kannst du automatisch alle nicht abgeschlossenen Aufgaben zu deinem Aufgaben-Backlog hinzufügen und synchronisieren.</p>"
+        "HELP": "<p>Hier kannst du Luc so konfigurieren, dass unvollständige CalDav-Aufgaben für ein bestimmtes Projekt im Aufgabenerstellungsfenster in der täglichen Planungsansicht aufgelistet werden. Sie werden als Vorschläge angezeigt und enthalten einen Link zur Aufgabe sowie weitere Informationen dazu.</p> <p>Außerdem kannst du automatisch alle nicht abgeschlossenen Aufgaben zu deinem Aufgaben-Backlog hinzufügen und synchronisieren.</p>"
       },
       "ISSUE_CONTENT": {
         "DESCRIPTION": "Beschreibung",
@@ -359,7 +359,7 @@
       "FEEDBACK_PUBLIC": "In GitHub Discussions posten",
       "FEEDBACK_PUBLIC_DESC": "Andere können sehen und antworten",
       "FEEDBACK_TITLE": "Wie möchtest du helfen?",
-      "TITLE": "Gefällt dir Super Productivity?",
+      "TITLE": "Gefällt dir Luc?",
       "TXT": "Es ist ein <strong>kostenloses Open-Source-Projekt</strong>, gebaut von Enthusiasten – kein Tracking, keine Werbung. Eine Bewertung oder kurze Nachricht hilft, dass es mehr Leute finden."
     },
     "DROPBOX": {
@@ -478,7 +478,7 @@
         "TOKEN": "Zugangstoken"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Hier kannst du SuperProductivity so konfigurieren, dass offene Gitea-Issues für ein bestimmtes Repository im Aufgabenerstellungsfenster in der Tagesplanungsansicht aufgelistet werden. Sie werden als Vorschläge angezeigt und enthalten einen Link zum Issue sowie weitere Informationen dazu.</p><p> Darüber hinaus kannst du alle offenen Issues automatisch hinzufügen und importieren.</p><p> Um Nutzungsbeschränkungen zu umgehen und Zugriff zu erhalten, kannst du ein Zugriffstoken bereitstellen."
+        "HELP": "<p>Hier kannst du Luc so konfigurieren, dass offene Gitea-Issues für ein bestimmtes Repository im Aufgabenerstellungsfenster in der Tagesplanungsansicht aufgelistet werden. Sie werden als Vorschläge angezeigt und enthalten einen Link zum Issue sowie weitere Informationen dazu.</p><p> Darüber hinaus kannst du alle offenen Issues automatisch hinzufügen und importieren.</p><p> Um Nutzungsbeschränkungen zu umgehen und Zugriff zu erhalten, kannst du ein Zugriffstoken bereitstellen."
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Bearbeiter",
@@ -492,7 +492,7 @@
       }
     },
     "ISSUE": {
-      "CROSS_ORIGIN_BROWSER_WARNING": "Diese Integration wird in deinem Browser wahrscheinlich nicht funktionieren. Bitte lade die Desktop- oder Android-Version von Super Productivity herunter!",
+      "CROSS_ORIGIN_BROWSER_WARNING": "Diese Integration wird in deinem Browser wahrscheinlich nicht funktionieren. Bitte lade die Desktop- oder Android-Version von Luc herunter!",
       "DEFAULT": {
         "ISSUE_STR": "Issue",
         "ISSUES_STR": "Issues"
@@ -629,7 +629,7 @@
     },
     "JIRA": {
       "BANNER": {
-        "BLOCK_ACCESS_MSG": "Jira: Um zu verhindern, dass das API geschlossen wird, wurde der Zugriff von Super Productivity blockiert. du solltest wahrscheinlich deine Jira-Einstellungen überprüfen!",
+        "BLOCK_ACCESS_MSG": "Jira: Um zu verhindern, dass das API geschlossen wird, wurde der Zugriff von Luc blockiert. du solltest wahrscheinlich deine Jira-Einstellungen überprüfen!",
         "BLOCK_ACCESS_UNBLOCK": "Entsperren"
       },
       "CFG_CMP": {
@@ -723,7 +723,7 @@
       },
       "S": {
         "ADDED_WORKLOG_FOR": "Jira: Worklog für {{issueKey}} hinzugefügt",
-        "EXTENSION_NOT_LOADED": "Super Productivity Extension nicht geladen. Das Neuladen der Seite könnte helfen",
+        "EXTENSION_NOT_LOADED": "Luc Extension nicht geladen. Das Neuladen der Seite könnte helfen",
         "INSUFFICIENT_SETTINGS": "Unzureichende Einstellungen für Jira",
         "INVALID_RESPONSE": "Jira: Antwort enthielt ungültige Daten",
         "NO_AUTO_IMPORT_JQL": "Jira: Keine Suchabfrage für den automatischen Import definiert",
@@ -765,7 +765,7 @@
         "FOCUS_SESSION_TRENDS": "Fokussitzung im Laufe der Zeit",
         "GLOBAL_METRICS": "Globale Metriken",
         "HEATMAP_SHARE_FAILED": "Heatmap konnte nicht geteilt werden",
-        "HEATMAP_SHARE_TAGLINE": "{{title}} – Mit der Super Productivity App",
+        "HEATMAP_SHARE_TAGLINE": "{{title}} – Mit der Luc App",
         "HEATMAP_SHARED_TO_DEVICE": "Heatmap im Gerätespeicher gespeichert",
         "HEATMAP_SHARED_TO_PATH": "Heatmap unter {{path}} gespeichert",
         "NO_ADDITIONAL_DATA_YET": "Es wurden noch keine zusätzlichen Daten gesammelt. Verwende dazu das Formular in der täglichen Zusammenfassung \"Bewertung\".",
@@ -915,7 +915,7 @@
         "TOKEN": "Zugangstoken"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Hier kannst du SuperProductivity konfigurieren, um offene OpenProject-Arbeitspakete aufzulisten. Bitte beachte, dass du, damit dies im Browser funktioniert, wahrscheinlich CORS für deinen OpenProject-Server konfigurieren musst, um den Zugriff von app.super-productivity.com zu ermöglichen</p>"
+        "HELP": "<p>Hier kannst du Luc konfigurieren, um offene OpenProject-Arbeitspakete aufzulisten. Bitte beachte, dass du, damit dies im Browser funktioniert, wahrscheinlich CORS für deinen OpenProject-Server konfigurieren musst, um den Zugriff von app.super-productivity.com zu ermöglichen</p>"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Bearbeiter",
@@ -1384,7 +1384,7 @@
         "WAITING_TITLE": "Schließe die Anmeldung in deinem Browser ab"
       },
       "D_SYNC_FINISHED": {
-        "ADD_DEVICE": "Um ein weiteres Gerät hinzuzufügen, öffne dort Super Productivity, wähle Sync, dann Anmelden, und gib dein Verschlüsselungspasswort ein.",
+        "ADD_DEVICE": "Um ein weiteres Gerät hinzuzufügen, öffne dort Luc, wähle Sync, dann Anmelden, und gib dein Verschlüsselungspasswort ein.",
         "BACK": "Zurück zu meinen Aufgaben",
         "TASK_COUNT": "Aufgaben auf diesem Gerät: {{count}}",
         "TEXT": "Dieses Gerät ist synchronisiert. Neue Änderungen werden automatisch synchronisiert.",
@@ -1562,7 +1562,7 @@
           "CAPTURE_CONNECTIONS": "Verbundene Assistenten",
           "CAPTURE_A_COPY_CODE": "Verbindungscode kopieren",
           "CAPTURE_INFO": "Lässt KI-Assistenten Aufgaben zu deinem Eingang hinzufügen. Sie können weder deine Aufgaben noch deine Sync-Daten lesen.",
-          "CAPTURE_SHARE_INFO": "Unter Android werden Inhalte, die du mit Super Productivity teilst, ebenfalls auf diesem Weg gesendet – verschlüsselt auf dem Telefon –, sodass deine anderen Geräte sie erhalten, ohne dass die App auf dem Telefon geöffnet werden muss.",
+          "CAPTURE_SHARE_INFO": "Unter Android werden Inhalte, die du mit Luc teilst, ebenfalls auf diesem Weg gesendet – verschlüsselt auf dem Telefon –, sodass deine anderen Geräte sie erhalten, ohne dass die App auf dem Telefon geöffnet werden muss.",
           "CAPTURE_L_CLIENT_NAME": "Name des Assistenten",
           "CAPTURE_L_MCP_URL": "Server-URL für Assistenten (MCP)",
           "CAPTURE_L_SETUP": "Claude Code: Führe dies in einem Terminal aus",
@@ -1661,9 +1661,9 @@
         },
         "TITLE": "Sync",
         "WEB_DAV": {
-          "CORS_INFO": "<p><strong>Experimental!!</strong> <strong>Damit dies für Mobil oder den Browser funktioniert, musst du Super Productivity für CORS-Anfragen bei deiner Nextcloud-Instanz auf die Whitelist setzen</strong>, dies kann negative Auswirkungen auf die Sicherheit haben! Weitere Informationen findest du <a href='https://github.com/nextcloud/server/issues/3131'>in diesem Thread</a>. Ein Ansatz, um dies auch mobil zu ermöglichen, ist das Whitelisting \"https://app.super-productivity.com\" über die Nextcloud-App <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>. Benutzung auf eigene Gefahr!",
+          "CORS_INFO": "<p><strong>Experimental!!</strong> <strong>Damit dies für Mobil oder den Browser funktioniert, musst du Luc für CORS-Anfragen bei deiner Nextcloud-Instanz auf die Whitelist setzen</strong>, dies kann negative Auswirkungen auf die Sicherheit haben! Weitere Informationen findest du <a href='https://github.com/nextcloud/server/issues/3131'>in diesem Thread</a>. Ein Ansatz, um dies auch mobil zu ermöglichen, ist das Whitelisting \"https://app.super-productivity.com\" über die Nextcloud-App <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>. Benutzung auf eigene Gefahr!",
           "D_SYNC_FOLDER_PATH": "Pfad relativ zum WebDAV-Server-Stamm, in dem die Synchronisationsdateien gespeichert werden (z.B. '/super-productivity' oder '/'). Dies ist NICHT der interne Verzeichnispfad deines Servers.",
-          "INFO": "Leider unterscheiden sich WebDAV-Implementierungen stark voneinander. Super Productivity funktioniert bekanntermaßen gut mit Nextcloud, <strong>aber möglicherweise nicht mit deinem Anbieter</strong>.",
+          "INFO": "Leider unterscheiden sich WebDAV-Implementierungen stark voneinander. Luc funktioniert bekanntermaßen gut mit Nextcloud, <strong>aber möglicherweise nicht mit deinem Anbieter</strong>.",
           "L_BASE_URL": "Basis-URL",
           "L_PASSWORD": "Passwort",
           "L_SYNC_FOLDER_PATH": "Sync-Ordnerpfad",
@@ -1707,7 +1707,7 @@
         "ERROR_REMOTE_FILE_EMPTY": "Remote-Synchronisationsdatei ist leer. Das kann nach einer unterbrochenen Synchronisation passieren. Remote-Daten mit deinen lokalen Daten überschreiben?",
         "ERROR_REMOTE_FILE_LOCKED": "Remote-Synchronisationsdatei ist vom Server gesperrt. Das kann sich beim nächsten Synchronisationsversuch lösen.",
         "ERROR_REMOTE_RESPONSE_NOT_SYNC_DATA": "Der Sync-Server hat mit einer Webseite statt mit deinen Sync-Daten geantwortet (z. B. einer Login-, Proxy- oder Fehlerseite). Deine entfernten Daten sind wahrscheinlich unversehrt – prüfe Server-URL, Zugangsdaten und Netzwerk und versuche es erneut. Falls das Problem bestehen bleibt, kannst du die entfernten Daten über Sync-Einstellungen → Überschreiben erzwingen überschreiben.",
-        "ERROR_SYNC_VERSION_MISMATCH": "Remote-Synchronisationsdaten verwenden eine inkompatible Formatversion. Stelle sicher, dass auf allen Geräten dieselbe Version von Super Productivity läuft.",
+        "ERROR_SYNC_VERSION_MISMATCH": "Remote-Synchronisationsdaten verwenden eine inkompatible Formatversion. Stelle sicher, dass auf allen Geräten dieselbe Version von Luc läuft.",
         "ERROR_UNTRUSTED_CERTIFICATE_ANDROID": "Synchronisierung fehlgeschlagen: Das Zertifikat des Servers wird auf diesem Gerät nicht als vertrauenswürdig eingestuft, ist abgelaufen oder passt nicht zur Serveradresse.\n\nSuche bei einem selbstsignierten Zertifikat oder einer privaten CA in den Android-Einstellungen nach „CA-Zertifikat“ und installiere es dort (nicht als „VPN- & App-Nutzerzertifikat“). Das Zertifikat muss die Adresse des Servers als Subject Alternative Name enthalten. <a href=\"https://github.com/super-productivity/super-productivity/wiki/2.25-Sync-WebDAV-with-a-Private-Certificate-on-Android\" target=\"_blank\" rel=\"noopener\">Schritt-für-Schritt-Anleitung</a>",
         "WARN_CLIENT_ID_REGENERATED": "Synchronisations-Geräte-ID war ungültig und wurde neu erstellt. Bei der nächsten Synchronisation kann ein Konflikt auftreten.",
         "ERROR_UNABLE_TO_READ_REMOTE_DATA": "Fehler bei der Synchronisierung. Remote-Daten konnten nicht gelesen werden. Hast du vielleicht die Verschlüsselung aktiviert und dein lokales Passwort stimmt nicht mit dem überein, das zum Verschlüsseln der Remote-Daten verwendet wurde?",
@@ -2591,11 +2591,11 @@
     "IMPORT_FROM_TICKTICK": "Aus TickTick importieren",
     "IMPORT_FROM_TODOIST": "Aus Todoist importieren",
     "IMPORT_FROM_URL": "Aus URL importieren",
-    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Bitte gib die vollständige URL der Super Productivity-Backup-JSON-Datei ein, die du importieren möchtest.",
+    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Bitte gib die vollständige URL der Luc-Backup-JSON-Datei ein, die du importieren möchtest.",
     "IMPORT_FROM_URL_DIALOG_TITLE": "Aus URL importieren",
     "OPEN_IMPORT_FROM_URL_DIALOG": "Aus URL importieren",
     "PRIVACY_EXPORT": "Daten exportieren (anonymisiert)",
-    "PRIVACY_EXPORT_DESCRIPTION": "Exportiere anonymisierte Daten (zum Senden an contact@super-productivity.com zur Fehlersuche)",
+    "PRIVACY_EXPORT_DESCRIPTION": "Exportiere anonymisierte Daten (zum Senden an  zur Fehlersuche)",
     "S_BACKUP_DOWNLOADED": "Backup in den Android-Dokumentenordner heruntergeladen",
     "S_ERR_IMPORT_FAILED": "Datenimport fehlgeschlagen",
     "S_ERR_IMPORT_UNREPAIRABLE": "Import fehlgeschlagen: Dieses Backup enthält Daten, die nicht repariert werden können. Bitte versuche ein älteres Backup, exportiere deine Logs und melde das Problem.",
@@ -2728,7 +2728,7 @@
     },
     "CALENDARS": {
       "AUTO_IMPORT_FOR_CURRENT_DAY": "Ereignisse für den aktuellen Tag automatisch als Aufgaben importieren",
-      "BROWSER_WARNING": "<b>Dies funktioniert wahrscheinlich NICHT mit der Browserversion von Super Productivity.<br /> Bitte <a href=\"https://super-productivity.com/download/\">lade die Desktop-Version herunter</a>, um diese Funktion zu nutzen!</b>",
+      "BROWSER_WARNING": "<b>Dies funktioniert wahrscheinlich NICHT mit der Browserversion von Luc.<br /> Bitte lade die Desktop-Version herunter, um diese Funktion zu nutzen!</b>",
       "CAL_COLOR": "Kalenderfarbe",
       "CAL_PATH": "URL der iCal-Quelle",
       "CHECK_UPDATES": "Alle X mal nach Remote-Updates suchen",
@@ -2738,7 +2738,7 @@
       "FILTER_INCLUDE_REGEX": "Ereignisse einschließen, die mit dem regulären Ausdruck übereinstimmen (optional)",
       "FILTER_INCLUDE_REGEX_DESCRIPTION": "Nur Ereignisse, deren Titel mit diesem regulären Ausdruck übereinstimmt, werden angezeigt. Leer lassen, um alle Ereignisse einzuschließen. Beispiel: Meeting|Standup",
       "INVALID_REGEX": "Ungültiger regulärer Ausdruck",
-      "HELP": "Du kannst Kalender zur Erinnerung integrieren und diese als Aufgaben in Super Productivity hinzufügen. Die Integration funktioniert über das iCal-Format. Damit dies funktioniert, müssen deine Kalender entweder über das Internet oder über ein Dateisystem zugänglich sein.",
+      "HELP": "Du kannst Kalender zur Erinnerung integrieren und diese als Aufgaben in Luc hinzufügen. Die Integration funktioniert über das iCal-Format. Damit dies funktioniert, müssen deine Kalender entweder über das Internet oder über ein Dateisystem zugänglich sein.",
       "REFERENCE_CALENDAR": "Referenzkalender (nur Anzeige, keine Aufgabenerstellung)",
       "SHOW_BANNER_THRESHOLD": "Vor dem Ereignis eine Benachrichtigung anzeigen (leer für deaktiviert)"
     },
@@ -2826,7 +2826,7 @@
       "EXPAND_SUB_TASKS": "Erweitern der Unteraufgaben",
       "GLOBAL_ADD_NOTE": "Neue Notiz hinzufügen",
       "GLOBAL_ADD_TASK": "Neue Aufgabe hinzufügen",
-      "GLOBAL_SHOW_HIDE": "Super Productivity ein- oder ausblenden",
+      "GLOBAL_SHOW_HIDE": "Luc ein- oder ausblenden",
       "GLOBAL_TOGGLE_TASK_START": "Schaltet die Zeiterfassung für die zuletzt aktive Aufgabe um",
       "GLOBAL_TOGGLE_TASK_WIDGET": "Aufgaben-Widget ein-/ausblenden",
       "GO_TO_DAILY_AGENDA": "Gehe zur Agenda",
@@ -2959,7 +2959,7 @@
       "IS_LOCAL_REST_API_ENABLED_HINT": "Erlaubt lokalen Skripten, die laufende App über http://127.0.0.1:3876 zu steuern. Jede Anwendung auf diesem Computer kann dann deine Aufgaben lesen und ändern.",
       "LOCAL_REST_API_TOKEN": "Zugriffstoken",
       "LOCAL_REST_API_TOKEN_REGENERATE": "Zugriffstoken neu generieren",
-      "LOCAL_REST_API_TOKEN_ERROR": "Das Zugriffstoken konnte nicht gespeichert werden, daher läuft die API nicht. Prüfe, ob Super Productivity in seinen Datenordner schreiben darf, und versuche es dann über „Neu generieren“ erneut.",
+      "LOCAL_REST_API_TOKEN_ERROR": "Das Zugriffstoken konnte nicht gespeichert werden, daher läuft die API nicht. Prüfe, ob Luc in seinen Datenordner schreiben darf, und versuche es dann über „Neu generieren“ erneut.",
       "LOCAL_REST_API_TOKEN_REGENERATE_ERROR": "Das neue Zugriffstoken konnte nicht gespeichert werden. Das bisherige Token ist weiterhin gültig.",
       "LOCAL_REST_API_TOGGLE_ERROR": "Die Einstellung für die lokale REST-API konnte nicht gespeichert werden.",
       "LOCAL_REST_API_STATUS_LISTENING": "Läuft unter {{url}}",
@@ -3018,7 +3018,7 @@
       "DEFAULT_TASK_REMIND_OPTION": "Standardmäßig ausgewählte Erinnerungsoption beim Erstellen von Aufgaben",
       "DISABLE_REMINDERS": "Alle Erinnerungen deaktivieren",
       "DUE_DATE_NOTIFICATION_HOUR": "Uhrzeit für Fälligkeitsbenachrichtigungen (0–23)",
-      "HELP": "<p><strong>Wichtig:</strong> Erinnerungen verwenden <strong>lokale Benachrichtigungen</strong>, keine Push-Benachrichtigungen. Das bedeutet, dass die App mindestens einmal auf deinem Gerät geöffnet worden sein muss, damit Erinnerungen geplant werden können. Erinnerungen, die auf einem anderen Gerät gesetzt werden, erscheinen erst nach der Synchronisierung der App auf dem Zielgerät.</p><p>Auf <strong>iOS</strong> stelle sicher, dass Benachrichtigungen für Super Productivity in deinen Geräteeinstellungen unter 'Einstellungen' > 'Mitteilungen' aktiviert sind.</p>",
+      "HELP": "<p><strong>Wichtig:</strong> Erinnerungen verwenden <strong>lokale Benachrichtigungen</strong>, keine Push-Benachrichtigungen. Das bedeutet, dass die App mindestens einmal auf deinem Gerät geöffnet worden sein muss, damit Erinnerungen geplant werden können. Erinnerungen, die auf einem anderen Gerät gesetzt werden, erscheinen erst nach der Synchronisierung der App auf dem Zielgerät.</p><p>Auf <strong>iOS</strong> stelle sicher, dass Benachrichtigungen für Luc in deinen Geräteeinstellungen unter 'Einstellungen' > 'Mitteilungen' aktiviert sind.</p>",
       "IS_COUNTDOWN_BANNER_ENABLED": "Countdown-Banner anzeigen, bevor Erinnerungen fällig werden",
       "IS_FOCUS_WINDOW": "Anwendungsfenster fokussieren, wenn eine Erinnerung ausgelöst wird",
       "NOTIFY_ON_DUE_DATE": "Benachrichtigungen für heute fällige Aufgaben anzeigen",
@@ -3250,8 +3250,8 @@
     "ARCHIVED_PROJECTS": "Archivierte Projekte"
   },
   "MIGRATE": {
-    "C_DOWNLOAD_BACKUP": "Möchtest du ein Backup deiner alten Daten herunterladen (kann mit älteren Versionen von Super Productivity verwendet werden)?",
-    "C_IMPORT_PRE_V13_DATA": "Auf diesem Gerät wurden Daten von Super Productivity 12 oder älter gefunden ({{tasks}} Aufgaben, {{projects}} Projekte), die diese Version nicht übernommen hat. Jetzt importieren? Vorher wird eine Kopie zum Download angeboten.\n\nWenn du abbrichst, bleiben die alten Daten unverändert auf diesem Gerät, aber du wirst nicht erneut gefragt.",
+    "C_DOWNLOAD_BACKUP": "Möchtest du ein Backup deiner alten Daten herunterladen (kann mit älteren Versionen von Luc verwendet werden)?",
+    "C_IMPORT_PRE_V13_DATA": "Auf diesem Gerät wurden Daten von Luc 12 oder älter gefunden ({{tasks}} Aufgaben, {{projects}} Projekte), die diese Version nicht übernommen hat. Jetzt importieren? Vorher wird eine Kopie zum Download angeboten.\n\nWenn du abbrichst, bleiben die alten Daten unverändert auf diesem Gerät, aber du wirst nicht erneut gefragt.",
     "DETECTED_LEGACY": "Alte Daten erkannt. Wir werden sie jetzt migrieren!",
     "DIALOG_MESSAGE": "Wir aktualisieren die Art der Datenspeicherung für eine verbesserte Synchronisierungszuverlässigkeit. Ein Backup wird automatisch heruntergeladen.",
     "DIALOG_TITLE": "Deine Daten werden migriert",
@@ -3300,7 +3300,7 @@
     },
     "WANT_MORE": {
       "DONE": "Erledigt",
-      "INTRO": "Super Productivity startet ruhig. Mehr ist da, wenn du es brauchst:",
+      "INTRO": "Luc startet ruhig. Mehr ist da, wenn du es brauchst:",
       "OPEN_SETTINGS": "Einstellungen öffnen ›",
       "SYNC": "Deine Daten bleiben auf diesem Gerät. Sync und Backups findest du unter Einstellungen.",
       "TITLE": "Mehr gewünscht?"
@@ -3385,7 +3385,7 @@
       "OTHER_ACCOUNT": "Dieses Konto ist kein Mitglied des Space dieses Projekts. Verbinde dich mit dem Konto, mit dem du es geteilt hast.",
       "RATE_LIMITED": "Zu viele Versuche. Bitte warte {{minutes}} Minuten und versuche es dann erneut.",
       "REPLACE": "Schlüssel ersetzen",
-      "REPLACE_WARNING": "Beim Ersetzen wird der alte Schlüssel getrennt. Super Productivity auf deinen anderen Geräten erhält den neuen Schlüssel bei der Synchronisierung (ohne Sync wirst du dort aufgefordert, dich neu zu verbinden); jede andere App, die den alten Schlüssel verwendet, braucht den neuen.",
+      "REPLACE_WARNING": "Beim Ersetzen wird der alte Schlüssel getrennt. Luc auf deinen anderen Geräten erhält den neuen Schlüssel bei der Synchronisierung (ohne Sync wirst du dort aufgefordert, dich neu zu verbinden); jede andere App, die den alten Schlüssel verwendet, braucht den neuen.",
       "RESEND": "Code erneut senden",
       "RESEND_IN": "Erneut senden in {{seconds}} s",
       "RETRY": "Erneut versuchen",
@@ -3443,7 +3443,7 @@
     "SHARE_SUCCESS": "Projekt auf Plainspace geteilt. Dir zugewiesene Aufgaben werden automatisch importiert.",
     "SPACE_PICKER": {
       "CREATE_NEW": "Neuen Space erstellen",
-      "DATA_NOTICE": "Aufgabentitel, Erledigt-Status und geplante Zeiten geteilter Aufgaben werden auf {{host}} gespeichert. Notizen, Unteraufgaben und erfasste Zeit bleiben in Super Productivity.",
+      "DATA_NOTICE": "Aufgabentitel, Erledigt-Status und geplante Zeiten geteilter Aufgaben werden auf {{host}} gespeichert. Notizen, Unteraufgaben und erfasste Zeit bleiben in Luc.",
       "DISCONNECT": "Konto trennen",
       "DISCONNECT_HINT": "Beim Trennen wird das gespeicherte Konto von diesem Gerät entfernt. Bestehende Projekt-Integrationen synchronisieren weiter. Um sie zu beenden, öffne jede betroffene Plainspace-Integration im Vorgangsanbieter-Panel und wähle dort das Zahnrad-Symbol → Löschen.",
       "ERROR": "Plainspace konnte nicht erreicht werden. Überprüfe deine Verbindung und ob dein Token noch gültig ist, und versuche es erneut.",
@@ -3620,7 +3620,7 @@
       "TITLE_CHANGED": "Daten, die dieses Plugin von deinem Gerät sendet (in dieser Version geändert)",
       "NONE": "Sendet keine Daten von deinem Gerät.",
       "NOT_DECLARED": "Dieses Plugin gibt nicht an, welche Daten es sendet.",
-      "DECLARED_BY_AUTHOR": "Angegeben vom Autor des Plugins; Super Productivity kann das nicht überprüfen.",
+      "DECLARED_BY_AUTHOR": "Angegeben vom Autor des Plugins; Luc kann das nicht überprüfen.",
       "USER_SERVER": "{{recipient}} (der Server, den du eingibst, gemäß den Bedingungen seines Betreibers)",
       "ONLY_IF_TURNED_ON": "Nur wenn du es einschaltest: {{data}}",
       "PRIVACY_POLICY": "Datenschutzerklärung",

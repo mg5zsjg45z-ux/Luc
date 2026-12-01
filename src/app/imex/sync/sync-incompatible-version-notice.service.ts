@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { LUC_DOWNLOAD_URL } from '../../app.constants';
 import { SnackService } from '../../core/snack/snack.service';
 import {
   ClientUpdateRequiredSPError,
@@ -42,8 +43,7 @@ export class SyncIncompatibleVersionNoticeService {
           type: 'ERROR',
           msg: T.F.SYNC.S.VERSION_TOO_OLD,
           actionStr: T.PS.UPDATE_APP,
-          actionFn: () =>
-            window.open('https://super-productivity.com/download', '_blank'),
+          actionFn: () => window.open(LUC_DOWNLOAD_URL, '_blank'),
         });
       }
       return;

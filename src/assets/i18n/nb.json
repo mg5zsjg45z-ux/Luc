@@ -3,7 +3,7 @@
     "B_INSTALL": {
       "IGNORE": "Overse",
       "INSTALL": "Installere",
-      "MSG": "Vil du installere Super Productivity som en PWA?"
+      "MSG": "Vil du installere Luc som en PWA?"
     },
     "B_OFFLINE": "Du er koblet fra internett. Synkronisering og å be om data fra leverandører fungerer ikke.",
     "B_SUPER_SYNC_ENCRYPTION": {
@@ -19,12 +19,12 @@
     },
     "B_SYNC_SAFETY": {
       "DISMISS": "Ikke nå",
-      "MSG": "Du har brukt Super Productivity en stund. Sett opp synkronisering for å sikkerhetskopiere dataene dine og holde dem trygge på tvers av enheter.",
+      "MSG": "Du har brukt Luc en stund. Sett opp synkronisering for å sikkerhetskopiere dataene dine og holde dem trygge på tvers av enheter.",
       "SETUP": "Sett opp synkronisering"
     },
     "B_UPDATE_AVAILABLE": {
       "DOWNLOAD": "Last ned",
-      "MSG": "En ny versjon av Super Productivity er tilgjengelig ({{version}})."
+      "MSG": "En ny versjon av Luc er tilgjengelig ({{version}})."
     },
     "CONTEXT_MENU": {
       "CHANGE_PROJECT_SETTINGS": "Endre prosjektinnstillinger",
@@ -91,7 +91,7 @@
   },
   "DONATE_PAGE": {
     "BUTTON_TEXT": "Doner via GitHub Sponsors",
-    "INTRO_1": "Super Productivity finansieres helt av fellesskapet. Det er ingen sporing, ingen annonser, og ingen datainnsamling — oppgavene dine forblir på enheten din.",
+    "INTRO_1": "Luc finansieres helt av fellesskapet. Det er ingen sporing, ingen annonser, og ingen datainnsamling — oppgavene dine forblir på enheten din.",
     "INTRO_2": "Hvis du verdsetter denne tilnærmingen og ønsker å holde prosjektet sunt og i utvikling, er en frivillig donasjon svært verdsatt."
   },
   "EXAMPLE_TASKS": {
@@ -104,7 +104,7 @@
     "IOS_SHARE": {
       "SAVE": "Lagre",
       "DESTINATION": "Innboks",
-      "NEXT_OPEN": "Legges til neste gang du åpner Super Productivity",
+      "NEXT_OPEN": "Legges til neste gang du åpner Luc",
       "SAVE_ERROR": "Kunne ikke lagre. Prøv igjen.",
       "IMPORT_ERROR": "Kunne ikke importere delt innhold. Det er beholdt på denne enheten; åpne appen på nytt for å prøve igjen.",
       "INVALID": "Del en lenke eller tekst (opptil 100 000 tegn)."
@@ -268,9 +268,9 @@
         "POLL_INTERVAL_MINUTES": "Pollingsintervall (minutter)",
         "TWO_WAY_SYNC_BOTH": "Begge (toveis)",
         "TWO_WAY_SYNC_CREATE_ON_SERVER": "Opprett en CalDAV-oppgave for hver nye oppgave i standardprosjektet",
-        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Krever et \"Standard Super Productivity-prosjekt\" (Avansert konfigurasjon). Bare hovedoppgaver du legger til der; underoppgaver, gjentakende oppgaver og oppgaver lagt til fra en sak forblir lokale. Hvis et kategorifilter er satt, får den nye CalDAV-oppgaven den kategorien.",
+        "TWO_WAY_SYNC_CREATE_ON_SERVER_DESCRIPTION": "Krever et \"Standard Luc-prosjekt\" (Avansert konfigurasjon). Bare hovedoppgaver du legger til der; underoppgaver, gjentakende oppgaver og oppgaver lagt til fra en sak forblir lokale. Hvis et kategorifilter er satt, får den nye CalDAV-oppgaven den kategorien.",
         "TWO_WAY_SYNC_DELETE_ON_SERVER": "Slett CalDAV-oppgaven når den koblede oppgaven slettes",
-        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Bare oppgaver slettet i Super Productivity. En enkelt oppgave slettes på serveren når angrefristen er over; flere valgte oppgaver rett etter at du bekrefter.",
+        "TWO_WAY_SYNC_DELETE_ON_SERVER_DESCRIPTION": "Bare oppgaver slettet i Luc. En enkelt oppgave slettes på serveren når angrefristen er over; flere valgte oppgaver rett etter at du bekrefter.",
         "TWO_WAY_SYNC_NOTES": "Synkretningsretning for notater / beskrivelse",
         "TWO_WAY_SYNC_OFF": "Av",
         "TWO_WAY_SYNC_PULL_ONLY": "Kun henting (les fra CalDAV)",
@@ -280,7 +280,7 @@
         "TWO_WAY_SYNC_TITLE": "Synkretningsretning for tittel"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Her kan du konfigurere SuperProductivity til å liste ufullførte CalDav-oppgaver for et spesifikt prosjekt i opprettingspanelet for oppgaver i den daglige planleggingsvisningen. De vil bli listet som forslag og vil gi en lenke til oppgaven samt mer informasjon om den.</p> <p>I tillegg kan du automatisk legge til og synkronisere alle ufullførte oppgaver til oppgavelisten din.</p><p>For at det skal fungere for Nextcloud i nettappen, må du kanskje hviteliste \"https://app.super-productivity.com\" via Nextcloud-appen <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>.</p>"
+        "HELP": "<p>Her kan du konfigurere Luc til å liste ufullførte CalDav-oppgaver for et spesifikt prosjekt i opprettingspanelet for oppgaver i den daglige planleggingsvisningen. De vil bli listet som forslag og vil gi en lenke til oppgaven samt mer informasjon om den.</p> <p>I tillegg kan du automatisk legge til og synkronisere alle ufullførte oppgaver til oppgavelisten din.</p><p>For at det skal fungere for Nextcloud i nettappen, må du kanskje hviteliste \"https://app.super-productivity.com\" via Nextcloud-appen <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>.</p>"
       },
       "ISSUE_CONTENT": {
         "DESCRIPTION": "Beskrivelse",
@@ -359,7 +359,7 @@
       "FEEDBACK_PUBLIC": "Skriv på GitHub Discussions",
       "FEEDBACK_PUBLIC_DESC": "Andre kan se og svare",
       "FEEDBACK_TITLE": "Hvordan vil du hjelpe?",
-      "TITLE": "Liker du Super Productivity?",
+      "TITLE": "Liker du Luc?",
       "TXT": "Det er et <strong>gratis prosjekt med åpen kildekode</strong> laget av entusiaster – ingen sporing, ingen reklame. En vurdering eller kort melding hjelper flere å finne det."
     },
     "DROPBOX": {
@@ -478,7 +478,7 @@
         "TOKEN": "Access Token"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Her kan du konfigurere SuperProductivity til å liste åpne Gitea-problemer for et spesifikt repository i opprettingspanelet for oppgaver i den daglige planleggingsvisningen. De vil bli listet som forslag og vil gi en lenke til problemet samt mer informasjon om det.</p> <p>I tillegg kan du automatisk legge til og importere alle åpne problemer.</p><p>For å komme forbi bruksgrensene og få tilgang kan du gi et tilgangstoken."
+        "HELP": "<p>Her kan du konfigurere Luc til å liste åpne Gitea-problemer for et spesifikt repository i opprettingspanelet for oppgaver i den daglige planleggingsvisningen. De vil bli listet som forslag og vil gi en lenke til problemet samt mer informasjon om det.</p> <p>I tillegg kan du automatisk legge til og importere alle åpne problemer.</p><p>For å komme forbi bruksgrensene og få tilgang kan du gi et tilgangstoken."
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Mottaker",
@@ -492,7 +492,7 @@
       }
     },
     "ISSUE": {
-      "CROSS_ORIGIN_BROWSER_WARNING": "Denne integrasjonen vil sannsynligvis ikke fungere i nettleseren din. Last ned Desktop- eller Android-versjonen av Super Productivity!",
+      "CROSS_ORIGIN_BROWSER_WARNING": "Denne integrasjonen vil sannsynligvis ikke fungere i nettleseren din. Last ned Desktop- eller Android-versjonen av Luc!",
       "DEFAULT": {
         "ISSUE_STR": "Problem",
         "ISSUES_STR": "problemer"
@@ -629,7 +629,7 @@
     },
     "JIRA": {
       "BANNER": {
-        "BLOCK_ACCESS_MSG": "Jira: For å forhindre at api er stengt, har tilgang blitt blokkert av Super Productivity. Du bør sannsynligvis sjekke Jira-innstillingene dine!",
+        "BLOCK_ACCESS_MSG": "Jira: For å forhindre at api er stengt, har tilgang blitt blokkert av Luc. Du bør sannsynligvis sjekke Jira-innstillingene dine!",
         "BLOCK_ACCESS_UNBLOCK": "Fjern blokkering"
       },
       "CFG_CMP": {
@@ -723,7 +723,7 @@
       },
       "S": {
         "ADDED_WORKLOG_FOR": "Jira: Lagt til arbeidslogg for {{issueKey}}",
-        "EXTENSION_NOT_LOADED": "Super Productivity Extension ikke lastet inn. Det kan hjelpe å laste siden inn på nytt",
+        "EXTENSION_NOT_LOADED": "Luc Extension ikke lastet inn. Det kan hjelpe å laste siden inn på nytt",
         "INSUFFICIENT_SETTINGS": "Utilstrekkelige innstillinger gitt for Jira",
         "INVALID_RESPONSE": "Jira: Svaret inneholdt ugyldige data",
         "NO_AUTO_IMPORT_JQL": "Jira: Ingen søkeord definert for automatisk import",
@@ -765,7 +765,7 @@
         "FOCUS_SESSION_TRENDS": "Fokusøkter over tid",
         "GLOBAL_METRICS": "Globale beregninger",
         "HEATMAP_SHARE_FAILED": "Kunne ikke dele varmekartet",
-        "HEATMAP_SHARE_TAGLINE": "{{title}} – Med Super Productivity-appen",
+        "HEATMAP_SHARE_TAGLINE": "{{title}} – Med Luc-appen",
         "HEATMAP_SHARED_TO_DEVICE": "Varmekartet ble lagret på enheten",
         "HEATMAP_SHARED_TO_PATH": "Varmekartet ble lagret i {{path}}",
         "NO_ADDITIONAL_DATA_YET": "Ingen ytterligere data samlet inn ennå. Bruk skjemaet i det daglige sammendraget \"Evaluering\" -panel for å gjøre det.",
@@ -915,7 +915,7 @@
         "TOKEN": "Tilgangstoken"
       },
       "FORM_SECTION": {
-        "HELP": "<p>Her kan du konfigurere SuperProductivity til å liste opp åpne OpenProject-arbeidspakker. Vær oppmerksom på at for at dette skal fungere i nettleseren, må du sannsynligvis konfigurere CORS for OpenProject-serveren din, for å tillate tilgang fra app.super-productivity.com</p>"
+        "HELP": "<p>Her kan du konfigurere Luc til å liste opp åpne OpenProject-arbeidspakker. Vær oppmerksom på at for at dette skal fungere i nettleseren, må du sannsynligvis konfigurere CORS for OpenProject-serveren din, for å tillate tilgang fra app.super-productivity.com</p>"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Tildelt",
@@ -1384,7 +1384,7 @@
         "WAITING_TITLE": "Fullfør innloggingen i nettleseren"
       },
       "D_SYNC_FINISHED": {
-        "ADD_DEVICE": "For å legge til en annen enhet, åpne Super Productivity der, velg Synkroniser, deretter Logg inn, og skriv inn krypteringspassordet ditt.",
+        "ADD_DEVICE": "For å legge til en annen enhet, åpne Luc der, velg Synkroniser, deretter Logg inn, og skriv inn krypteringspassordet ditt.",
         "BACK": "Tilbake til oppgavene mine",
         "TASK_COUNT": "Oppgaver på denne enheten: {{count}}",
         "TEXT": "Denne enheten er synkronisert. Nye endringer synkroniseres automatisk.",
@@ -1562,7 +1562,7 @@
           "CAPTURE_CONNECTIONS": "Tilkoblede assistenter",
           "CAPTURE_A_COPY_CODE": "Kopier tilkoblingskode",
           "CAPTURE_INFO": "Lar AI-assistenter legge til oppgaver i innboksen din. De kan ikke lese oppgavene dine eller synkroniseringsdata.",
-          "CAPTURE_SHARE_INFO": "På Android sendes det du deler til Super Productivity også på denne måten, kryptert på telefonen, slik at de andre enhetene dine får det uten at appen må åpnes på telefonen.",
+          "CAPTURE_SHARE_INFO": "På Android sendes det du deler til Luc også på denne måten, kryptert på telefonen, slik at de andre enhetene dine får det uten at appen må åpnes på telefonen.",
           "CAPTURE_L_CLIENT_NAME": "Assistentens navn",
           "CAPTURE_L_MCP_URL": "Server-URL for assistenter (MCP)",
           "CAPTURE_L_SETUP": "Claude Code: kjør dette i en terminal",
@@ -1661,9 +1661,9 @@
         },
         "TITLE": "Synkroniser",
         "WEB_DAV": {
-          "CORS_INFO": "<strong>Få det til å fungere i nettleseren:</strong> For å få dette til å fungere i nettleseren må du hviteliste Super Productivity for CORS-forespørselene til din Nextcloud-instans. Dette kan ha negative sikkerhetsimplikasjoner! Vennligst <a href='https://github.com/nextcloud/server/issues/3131'>se denne tråden for mer informasjon</a>. En tilnærming for å få dette til å fungere på mobil er å hviteliste \"https://app.super-productivity.com\" via Nextcloud-appen <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>. Bruk på egen risiko!</p>",
+          "CORS_INFO": "<strong>Få det til å fungere i nettleseren:</strong> For å få dette til å fungere i nettleseren må du hviteliste Luc for CORS-forespørselene til din Nextcloud-instans. Dette kan ha negative sikkerhetsimplikasjoner! Vennligst <a href='https://github.com/nextcloud/server/issues/3131'>se denne tråden for mer informasjon</a>. En tilnærming for å få dette til å fungere på mobil er å hviteliste \"https://app.super-productivity.com\" via Nextcloud-appen <a href='https://apps.nextcloud.com/apps/webapppassword'>webapppassword</a>. Bruk på egen risiko!</p>",
           "D_SYNC_FOLDER_PATH": "Sti relativ til WebDAV-serverens rot hvor synkroniseringsfiler vil bli lagret (f.eks. '/super-productivity' eller '/'). Dette er IKKE serverens interne katalogsti.",
-          "INFO": "WebDAV-implementeringer varierer dessverre mye. Super Productivity er kjent for å fungere godt med Nextcloud, <strong>men det kan hende det ikke fungerer med din leverandør</strong>.",
+          "INFO": "WebDAV-implementeringer varierer dessverre mye. Luc er kjent for å fungere godt med Nextcloud, <strong>men det kan hende det ikke fungerer med din leverandør</strong>.",
           "L_BASE_URL": "Base URL",
           "L_PASSWORD": "Passord",
           "L_SYNC_FOLDER_PATH": "Synkroniseringsmappebane",
@@ -1707,7 +1707,7 @@
         "ERROR_REMOTE_FILE_EMPTY": "Den eksterne synkroniseringsfilen er tom. Dette kan skje etter en avbrutt synkronisering. Vil du overskrive de eksterne dataene med de lokale dataene dine?",
         "ERROR_REMOTE_FILE_LOCKED": "Den eksterne synkroniseringsfilen er låst av serveren. Dette kan løse seg ved neste synkroniseringsforsøk.",
         "ERROR_REMOTE_RESPONSE_NOT_SYNC_DATA": "Synkroniseringsserveren svarte med en nettside i stedet for synkroniseringsdataene dine (f.eks. en innloggings-, proxy- eller feilside). Fjerndataene dine er sannsynligvis intakte — sjekk server-URL, påloggingsdetaljer og nettverk, og prøv igjen. Hvis problemet vedvarer, kan du overskrive fjerndataene via Synkroniseringsinnstillinger → Tving overskriving.",
-        "ERROR_SYNC_VERSION_MISMATCH": "Eksterne synkroniseringsdata bruker en inkompatibel formatversjon. Sørg for at alle enheter kjører samme versjon av Super Productivity.",
+        "ERROR_SYNC_VERSION_MISMATCH": "Eksterne synkroniseringsdata bruker en inkompatibel formatversjon. Sørg for at alle enheter kjører samme versjon av Luc.",
         "ERROR_UNTRUSTED_CERTIFICATE_ANDROID": "Synkroniseringen mislyktes: serverens sertifikat er ikke klarert på denne enheten, er utløpt eller samsvarer ikke med serveradressen.\n\nFor et selvsignert sertifikat eller en privat CA, søk etter «CA-sertifikat» i Android-innstillingene og installer det der (ikke som «VPN- og appbrukersertifikat»). Sertifikatet må oppgi serverens adresse som Subject Alternative Name. <a href=\"https://github.com/super-productivity/super-productivity/wiki/2.25-Sync-WebDAV-with-a-Private-Certificate-on-Android\" target=\"_blank\" rel=\"noopener\">Trinnvis veiledning</a>",
         "WARN_CLIENT_ID_REGENERATED": "Synkroniseringsenhetens ID var ugyldig og er opprettet på nytt. Det kan oppstå en synkroniseringskonflikt ved neste synkronisering.",
         "ERROR_UNABLE_TO_READ_REMOTE_DATA": "Feil under synkronisering. Kan ikke lese eksterne data. Kanskje du aktiverte kryptering og det lokale passordet ikke samsvarer med det som ble brukt til å kryptere de eksterne dataene?",
@@ -2591,11 +2591,11 @@
     "IMPORT_FROM_TICKTICK": "Importer fra TickTick",
     "IMPORT_FROM_TODOIST": "Importer fra Todoist",
     "IMPORT_FROM_URL": "Importer fra URL",
-    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Vennligst skriv inn den fullstendige URL-en til Super Productivity sikkerhetskopi JSON-filen du ønsker å importere.",
+    "IMPORT_FROM_URL_DIALOG_DESCRIPTION": "Vennligst skriv inn den fullstendige URL-en til Luc sikkerhetskopi JSON-filen du ønsker å importere.",
     "IMPORT_FROM_URL_DIALOG_TITLE": "Importer fra URL",
     "OPEN_IMPORT_FROM_URL_DIALOG": "Importer fra URL",
     "PRIVACY_EXPORT": "Eksporter data (anonymisert)",
-    "PRIVACY_EXPORT_DESCRIPTION": "Eksporter anonymiserte data (for å sende til contact@super-productivity.com for feilsøking)",
+    "PRIVACY_EXPORT_DESCRIPTION": "Eksporter anonymiserte data (for å sende til  for feilsøking)",
     "S_BACKUP_DOWNLOADED": "Sikkerhetskopi lastet ned til Android-dokumentmappe",
     "S_ERR_IMPORT_FAILED": "Import av data mislyktes",
     "S_ERR_IMPORT_UNREPAIRABLE": "Importen mislyktes: denne sikkerhetskopien inneholder data som ikke kan repareres. Prøv en eldre sikkerhetskopi, og eksporter loggene dine og rapporter problemet.",
@@ -2728,7 +2728,7 @@
     },
     "CALENDARS": {
       "AUTO_IMPORT_FOR_CURRENT_DAY": "Importer hendelser automatisk som oppgaver for gjeldende dag",
-      "BROWSER_WARNING": "På grunn av begrensninger på tvers av opprinnelse <b>vil dette sannsynligvis IKKE fungere med nettleserversjonen av Super Productivity.<br /> Vennligst <a href=\"https://super-productivity.com/download/\">last ned skrivebordsversjonen</a> for å bruke denne funksjonen!</b>",
+      "BROWSER_WARNING": "På grunn av begrensninger på tvers av opprinnelse <b>vil dette sannsynligvis IKKE fungere med nettleserversjonen av Luc.<br /> Vennligst last ned skrivebordsversjonen for å bruke denne funksjonen!</b>",
       "CAL_COLOR": "Kalenderfarge",
       "CAL_PATH": "URL til iCal-kilden",
       "CHECK_UPDATES": "Se etter eksterne oppdateringer hver X",
@@ -2738,7 +2738,7 @@
       "FILTER_INCLUDE_REGEX": "Ta med hendelser som samsvarer med regulært uttrykk (valgfritt)",
       "FILTER_INCLUDE_REGEX_DESCRIPTION": "Bare hendelser med en tittel som samsvarer med dette regulære uttrykket, vises. La feltet stå tomt for å ta med alle hendelser. Eksempel: meeting|standup",
       "INVALID_REGEX": "Ugyldig regulært uttrykk",
-      "HELP": "Du kan integrere kalendere for å bli påminnet og legge dem til som oppgaver i Super Productivity. Integreringen fungerer ved å bruke iCal-formatet. For at dette skal fungere, må kalenderne dine være tilgjengelige enten via Internett eller filsystemet.",
+      "HELP": "Du kan integrere kalendere for å bli påminnet og legge dem til som oppgaver i Luc. Integreringen fungerer ved å bruke iCal-formatet. For at dette skal fungere, må kalenderne dine være tilgjengelige enten via Internett eller filsystemet.",
       "REFERENCE_CALENDAR": "Referansekalender (bare visning, ingen oppgaver opprettes)",
       "SHOW_BANNER_THRESHOLD": "Vis et varsel X før hendelsen (blank for deaktivert)"
     },
@@ -2826,7 +2826,7 @@
       "EXPAND_SUB_TASKS": "Utvid underoppgaver",
       "GLOBAL_ADD_NOTE": "Legg til et nytt notat",
       "GLOBAL_ADD_TASK": "Legg til en ny oppgave",
-      "GLOBAL_SHOW_HIDE": "Vis / skjul Super Productivity",
+      "GLOBAL_SHOW_HIDE": "Vis / skjul Luc",
       "GLOBAL_TOGGLE_TASK_START": "Bytt tidssporing for siste aktive oppgave",
       "GLOBAL_TOGGLE_TASK_WIDGET": "Vis/skjul oppgavewidgeten",
       "GO_TO_DAILY_AGENDA": "Gå til Agenda",
@@ -2959,7 +2959,7 @@
       "IS_LOCAL_REST_API_ENABLED_HINT": "Lar lokale skript styre appen som kjører, via http://127.0.0.1:3876. Alle programmer som kjører på denne datamaskinen, vil kunne lese og endre oppgavene dine.",
       "LOCAL_REST_API_TOKEN": "Tilgangstoken",
       "LOCAL_REST_API_TOKEN_REGENERATE": "Generer tilgangstoken på nytt",
-      "LOCAL_REST_API_TOKEN_ERROR": "Tilgangstokenet kunne ikke lagres, så API-et kjører ikke. Sjekk at Super Productivity kan skrive til datamappen sin, og bruk deretter Generer på nytt for å prøve igjen.",
+      "LOCAL_REST_API_TOKEN_ERROR": "Tilgangstokenet kunne ikke lagres, så API-et kjører ikke. Sjekk at Luc kan skrive til datamappen sin, og bruk deretter Generer på nytt for å prøve igjen.",
       "LOCAL_REST_API_TOKEN_REGENERATE_ERROR": "Det nye tilgangstokenet kunne ikke lagres. Det forrige tokenet er fortsatt gyldig.",
       "LOCAL_REST_API_TOGGLE_ERROR": "Kunne ikke lagre innstillingen for det lokale REST-API-et.",
       "LOCAL_REST_API_STATUS_LISTENING": "Kjører på {{url}}",
@@ -3018,7 +3018,7 @@
       "DEFAULT_TASK_REMIND_OPTION": "Standard påminnelsesvalg valgt ved oppretting av oppgaver",
       "DISABLE_REMINDERS": "Deaktiver alle påminnelser",
       "DUE_DATE_NOTIFICATION_HOUR": "Time for visning av forfallsdatovarslinger (0-23)",
-      "HELP": "<p><strong>Viktig:</strong> Påminnelser bruker <strong>lokale varslinger</strong>, ikke push-varslinger. Dette betyr at appen må ha vært åpnet minst én gang på enheten din for at påminnelser skal bli planlagt. Påminnelser satt på en annen enhet vil bare vises etter at appen synkroniserer på målenheten.</p><p>På <strong>iOS</strong>, sørg for at varslinger er aktivert for Super Productivity i enhetsinnstillingene under «Innstillinger» > «Varslinger».</p>",
+      "HELP": "<p><strong>Viktig:</strong> Påminnelser bruker <strong>lokale varslinger</strong>, ikke push-varslinger. Dette betyr at appen må ha vært åpnet minst én gang på enheten din for at påminnelser skal bli planlagt. Påminnelser satt på en annen enhet vil bare vises etter at appen synkroniserer på målenheten.</p><p>På <strong>iOS</strong>, sørg for at varslinger er aktivert for Luc i enhetsinnstillingene under «Innstillinger» > «Varslinger».</p>",
       "IS_COUNTDOWN_BANNER_ENABLED": "Vis nedtellingsbanner før påminnelser forfaller",
       "IS_FOCUS_WINDOW": "Fokuser appvinduet når påminnelse utløses",
       "NOTIFY_ON_DUE_DATE": "Vis varslinger for oppgaver som forfaller i dag",
@@ -3250,8 +3250,8 @@
     "ARCHIVED_PROJECTS": "Arkiverte prosjekter"
   },
   "MIGRATE": {
-    "C_DOWNLOAD_BACKUP": "Vil du laste ned en sikkerhetskopi av dine eldre data (kan brukes med eldre versjoner av Super Productivity)?",
-    "C_IMPORT_PRE_V13_DATA": "Data fra Super Productivity 12 eller eldre ble funnet på denne enheten ({{tasks}} oppgaver, {{projects}} prosjekter), men denne versjonen overførte dem ikke. Vil du importere dem nå? En kopi tilbys først som nedlasting.\n\nHvis du avbryter, forblir de gamle dataene urørt på denne enheten, men du blir ikke spurt igjen.",
+    "C_DOWNLOAD_BACKUP": "Vil du laste ned en sikkerhetskopi av dine eldre data (kan brukes med eldre versjoner av Luc)?",
+    "C_IMPORT_PRE_V13_DATA": "Data fra Luc 12 eller eldre ble funnet på denne enheten ({{tasks}} oppgaver, {{projects}} prosjekter), men denne versjonen overførte dem ikke. Vil du importere dem nå? En kopi tilbys først som nedlasting.\n\nHvis du avbryter, forblir de gamle dataene urørt på denne enheten, men du blir ikke spurt igjen.",
     "DETECTED_LEGACY": "Oppdaget eldre data. Vi vil migrere den for deg!",
     "DIALOG_MESSAGE": "Vi oppdaterer hvordan dataene dine lagres for forbedret synkroniseringspålitelighet. En sikkerhetskopi vil bli lastet ned automatisk.",
     "DIALOG_TITLE": "Migrerer dataene dine",
@@ -3300,7 +3300,7 @@
     },
     "WANT_MORE": {
       "DONE": "Ferdig",
-      "INTRO": "Super Productivity starter rolig. Mer finnes når du trenger det:",
+      "INTRO": "Luc starter rolig. Mer finnes når du trenger det:",
       "OPEN_SETTINGS": "Åpne innstillinger ›",
       "SYNC": "Dataene dine blir på denne enheten. Synkronisering og sikkerhetskopier finner du i innstillinger.",
       "TITLE": "Vil du ha mer?"
@@ -3385,7 +3385,7 @@
       "OTHER_ACCOUNT": "Den kontoen er ikke medlem av dette prosjektets Space. Koble til med kontoen du delte det med.",
       "RATE_LIMITED": "For mange forsøk. Vent {{minutes}} minutter, og prøv deretter igjen.",
       "REPLACE": "Erstatt nøkkel",
-      "REPLACE_WARNING": "Hvis du erstatter den, kobles den gamle nøkkelen fra. Super Productivity på de andre enhetene dine får den nye nøkkelen når de synkroniserer (uten synkronisering ber de deg koble til på nytt); andre apper som bruker den gamle nøkkelen, trenger den nye.",
+      "REPLACE_WARNING": "Hvis du erstatter den, kobles den gamle nøkkelen fra. Luc på de andre enhetene dine får den nye nøkkelen når de synkroniserer (uten synkronisering ber de deg koble til på nytt); andre apper som bruker den gamle nøkkelen, trenger den nye.",
       "RESEND": "Send koden på nytt",
       "RESEND_IN": "Send på nytt om {{seconds}} s",
       "RETRY": "Prøv igjen",
@@ -3443,7 +3443,7 @@
     "SHARE_SUCCESS": "Prosjektet ble delt på Plainspace. Oppgaver som tildeles deg, importeres automatisk.",
     "SPACE_PICKER": {
       "CREATE_NEW": "Opprett nytt område",
-      "DATA_NOTICE": "Oppgavetitler, ferdigstatus og planlagte tidspunkter for delte oppgaver lagres på {{host}}. Notater, underoppgaver og registrert tid blir værende i Super Productivity.",
+      "DATA_NOTICE": "Oppgavetitler, ferdigstatus og planlagte tidspunkter for delte oppgaver lagres på {{host}}. Notater, underoppgaver og registrert tid blir værende i Luc.",
       "DISCONNECT": "Koble fra kontoen",
       "DISCONNECT_HINT": "Frakobling fjerner den lagrede kontoen fra denne enheten. Eksisterende prosjektintegrasjoner fortsetter å synkronisere. For å stoppe dem åpner du hver aktuelle Plainspace-integrasjon i panelet for oppgaveleverandører og velger tannhjulikonet → Slett.",
       "ERROR": "Kunne ikke nå Plainspace. Sjekk forbindelsen og at tokenet fortsatt er gyldig, og prøv deretter igjen.",
@@ -3593,11 +3593,11 @@
     "VALIDATION_FAILED": "Validering mislyktes: {{errors}}",
     "NODE_EXECUTION_BRIDGE_UNAVAILABLE": "Kunne ikke koble til broen for kjøring av Node.js. Prøv å deaktivere og aktivere pluginen på nytt.",
     "PLUGIN_LOAD_FAILED": "Pluginen «{{pluginName}}» kunne ikke lastes inn: {{error}}",
-    "INTRO": "Plugins kjører i appen uten sandkasse. Innebygde plugins vedlikeholdes av Super Productivity-teamet; plugins du laster opp, blir ikke gjennomgått og kan få tilgang til alle dataene dine, så installer bare dem du stoler på.",
+    "INTRO": "Plugins kjører i appen uten sandkasse. Innebygde plugins vedlikeholdes av Luc-teamet; plugins du laster opp, blir ikke gjennomgått og kan få tilgang til alle dataene dine, så installer bare dem du stoler på.",
     "THIRD_PARTY": "Tredjepart",
     "DETAILS": "Detaljer",
     "COMMUNITY_PLUGINS": "Fellesskapsplugins",
-    "COMMUNITY_WARNING": "Fellesskapsplugins blir ikke gjennomgått av Super Productivity-teamet. Installer dem på egen risiko.",
+    "COMMUNITY_WARNING": "Fellesskapsplugins blir ikke gjennomgått av Luc-teamet. Installer dem på egen risiko.",
     "COMMUNITY_GET_LISTED": "Få pluginen din vist her",
     "COMMUNITY_INSTALL": "Installer v{{version}}",
     "COMMUNITY_UPDATE": "Oppdater til v{{version}}",
@@ -3620,7 +3620,7 @@
       "TITLE_CHANGED": "Data denne pluginen sender fra enheten din (endret i denne versjonen)",
       "NONE": "Sender ingen data fra enheten din.",
       "NOT_DECLARED": "Denne pluginen oppgir ikke hvilke data den sender.",
-      "DECLARED_BY_AUTHOR": "Oppgitt av pluginens utvikler; Super Productivity kan ikke kontrollere det.",
+      "DECLARED_BY_AUTHOR": "Oppgitt av pluginens utvikler; Luc kan ikke kontrollere det.",
       "USER_SERVER": "{{recipient}} (serveren du oppgir, under operatørens vilkår)",
       "ONLY_IF_TURNED_ON": "Bare hvis du slår det på: {{data}}",
       "PRIVACY_POLICY": "Personvernerklæring",

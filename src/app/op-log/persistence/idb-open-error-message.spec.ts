@@ -171,7 +171,7 @@ describe('buildIdbOpenErrorMessage', () => {
       expect(msg).not.toContain('may need to be cleared');
       // Claims only what the app did: it never opened the database, so it
       // cannot vouch for the stored data itself.
-      expect(msg).toContain('Super Productivity did not change or delete anything');
+      expect(msg).toContain('Luc did not change or delete anything');
     });
   });
 
@@ -190,7 +190,7 @@ describe('buildIdbOpenErrorMessage', () => {
 
       expect(msg).toBe(
         'Database Error - Cannot Load Data\n\n' +
-          'Super Productivity cannot open its database. This may be caused by:\n\n' +
+          'Luc cannot open its database. This may be caused by:\n\n' +
           '- Low disk space\n' +
           '- Temporary file lock (try closing other tabs)\n' +
           '- Storage corruption\n\n' +
