@@ -1,5 +1,5 @@
-appId: superProductivity
-productName: Super Productivity
+appId: com.jonathan.luc
+productName: Luc
 artifactName: ${name}-${arch}.${ext}
 
 files:
