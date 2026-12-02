@@ -7,6 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { wipeBrowserDataAndReload } from './wipe-browser-data.util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   MatDialog,
@@ -593,8 +594,8 @@ export class DialogSyncCfgComponent implements AfterViewInit {
     this._matDialogRef.close();
   }
 
-  /** Luc: only the desktop app keeps a local copy that can be erased this way. */
-  readonly isSignOutWipeAvailable = IS_ELECTRON;
+  /** Luc: available in the desktop app and in the web version. */
+  readonly isSignOutWipeAvailable = true;
 
   /**
    * Luc: "sign out and erase this PC". Syncs first so nothing is lost, and
@@ -631,7 +632,11 @@ export class DialogSyncCfgComponent implements AfterViewInit {
       });
       return;
     }
-    window.ea.wipeLocalDataAndReload();
+    if (IS_ELECTRON) {
+      window.ea.wipeLocalDataAndReload();
+    } else {
+      await wipeBrowserDataAndReload();
+    }
   }
 
   private async _persistOneDriveFormCfgBeforeAuth(
