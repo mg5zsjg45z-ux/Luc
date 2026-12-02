@@ -50,6 +50,7 @@ jobs:
         run: >
           npx electron-builder --win nsis --x64 --publish never
           '-c.nsis.artifactName=Luc-Setup.${ext}'
+          "-c.extraMetadata.lucBuild=${GITHUB_RUN_NUMBER}"
 
       - name: Publish GitHub release
         shell: bash
