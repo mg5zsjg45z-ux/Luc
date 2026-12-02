@@ -24,7 +24,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { LocalBackupService } from '../../imex/local-backup/local-backup.service';
 import { IS_ANDROID_WEB_VIEW_TOKEN } from '../../util/is-android-web-view';
 import { T } from '../../t.const';
-import { DialogSyncCfgComponent } from '../../imex/sync/dialog-sync-cfg/dialog-sync-cfg.component';
+import { DialogSyncSetupComponent } from '../../imex/sync/dialog-sync-setup/dialog-sync-setup.component';
 import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ConfigSectionComponent } from '../../features/config/config-section/config-section.component';
@@ -258,9 +258,9 @@ describe('ConfigPageComponent', () => {
     expect(mockSyncWrapperService.sync).toHaveBeenCalled();
   });
 
-  it('openSyncCfgDialog() opens the sync settings while sync is off (Luc: no SuperSync sign-in)', async () => {
+  it('openSyncCfgDialog() opens the sync setup (Luc account sign-in) while sync is off', async () => {
     await component.openSyncCfgDialog();
-    expect(mockMatDialog.open).toHaveBeenCalledWith(DialogSyncCfgComponent);
+    expect(mockMatDialog.open).toHaveBeenCalledWith(DialogSyncSetupComponent);
   });
 
   it('should expose Android automatic backup restore action', async () => {

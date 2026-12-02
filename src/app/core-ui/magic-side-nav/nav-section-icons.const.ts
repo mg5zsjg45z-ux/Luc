@@ -6,6 +6,7 @@ export const NAV_SECTION_ICON = {
   BOARDS: 'grid_view',
   HABITS: 'heart_check',
   NUTRITION: 'restaurant',
+  NOTES_VAULT: 'sticky_note_2',
   STATS: 'insights',
   SEARCH: 'search',
   RECURRING_TASKS: 'repeat',
