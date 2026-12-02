@@ -15,6 +15,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../t.const';
 import { AppLockService } from './app-lock.service';
 import { LucClosePromptService } from './luc-close-prompt.service';
+import { WebAutoWipeService } from './web-auto-wipe.service';
 
 @Component({
   selector: 'app-lock-overlay',
@@ -89,6 +90,7 @@ import { LucClosePromptService } from './luc-close-prompt.service';
 export class AppLockOverlayComponent implements OnInit {
   readonly appLock = inject(AppLockService);
   private _lucClosePrompt = inject(LucClosePromptService);
+  private _webAutoWipe = inject(WebAutoWipeService);
   readonly T = T;
   readonly pinInput = viewChild<ElementRef<HTMLInputElement>>('pinInput');
   readonly isWrong = signal(false);
@@ -102,6 +104,7 @@ export class AppLockOverlayComponent implements OnInit {
 
   ngOnInit(): void {
     this.appLock.init();
+    this._webAutoWipe.init();
     // Luc: quit prompt lives here too, since this is always in the app root.
     this._lucClosePrompt.init();
   }
