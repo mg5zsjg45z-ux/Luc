@@ -101,6 +101,23 @@
     }
   },
   "F": {
+    "APP_LOCK": {
+      "L_CURRENT_PIN": "Current PIN",
+      "L_IDLE_MINUTES": "Lock after minutes idle (0 = only on start)",
+      "L_NEW_PIN": "New PIN",
+      "L_PIN": "PIN",
+      "LOCK_NOW": "Lock now",
+      "PIN_TOO_SHORT": "The PIN needs at least 4 characters.",
+      "REMOVE": "Remove lock",
+      "REMOVED": "Lock removed.",
+      "SAVE": "Save lock",
+      "SAVED": "Lock saved.",
+      "SETTINGS_HINT": "Ask for a PIN when Luc opens and after some idle time. The PIN stays only on this PC.",
+      "SETTINGS_TITLE": "Lock Luc with a PIN",
+      "TITLE": "Luc is locked",
+      "UNLOCK": "Unlock",
+      "WRONG_PIN": "Wrong PIN."
+    },
     "IOS_SHARE": {
       "SAVE": "Save",
       "DESTINATION": "Inbox",

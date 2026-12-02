@@ -60,6 +60,7 @@ import { PluginManagementComponent } from '../../plugins/ui/plugin-management/pl
 import { PluginBridgeService } from '../../plugins/plugin-bridge.service';
 import { createPluginShortcutFormItems } from '../../features/config/form-cfgs/plugin-keyboard-shortcuts';
 import { PluginShortcutCfg } from '../../plugins/plugin-api.model';
+import { AppLockSettingsComponent } from '../../features/app-lock/app-lock-settings.component';
 import { ThemeSelectorComponent } from '../../core/theme/theme-selector/theme-selector.component';
 import { Log } from '../../core/log';
 import { DialogLogsComponent } from '../../ui/dialog-logs/dialog-logs.component';
@@ -109,6 +110,7 @@ const LINKED_SECTION_HIGHLIGHT_MS = 4000;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ThemeSelectorComponent,
+    AppLockSettingsComponent,
     ConfigSectionComponent,
     ConfigFormComponent,
     ConfigSoundFormComponent,
