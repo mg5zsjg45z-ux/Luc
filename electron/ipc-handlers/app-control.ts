@@ -57,6 +57,11 @@ export const initAppControlIpc = (): void => {
     await win.webContents.session.clearStorageData();
     win.reload();
   });
+  // Luc: quit prompt "sync, erase this PC and quit" — already synced.
+  ipcMain.on(IPC.WIPE_LOCAL_DATA_AND_QUIT, async () => {
+    await getWin().webContents.session.clearStorageData();
+    app.exit(0);
+  });
   ipcMain.on(IPC.OPEN_DEV_TOOLS, () => getWin().webContents.openDevTools());
   ipcMain.on(IPC.RELOAD_MAIN_WIN, () => getWin().reload());
 

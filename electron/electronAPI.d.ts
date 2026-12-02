@@ -222,6 +222,8 @@ export interface ElectronAPI {
 
   wipeLocalDataAndReload(): void;
 
+  wipeLocalDataAndQuit(): void;
+
   exit(exitCode: number): void;
 
   shutdownNow(): void;
