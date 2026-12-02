@@ -263,7 +263,7 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalConfigState = {
 
     superSync: {
       baseUrl: environment.production
-        ? 'https://sync.super-productivity.com'
+        ? 'https://sync.lucsync.org'
         : 'http://localhost:1901',
       userName: null,
       password: null,
