@@ -3980,6 +3980,8 @@
     "MISSING_LINKS": "Links para notas que ainda não existem (clique para criar)",
     "BACKLINKS": "Notas que citam esta",
     "NO_BACKLINKS": "Nenhuma nota cita esta ainda.",
-    "PICK": "Escolha uma nota ao lado ou crie uma nova."
+    "PICK": "Escolha uma nota ao lado ou crie uma nova.",
+    "GRAPH": "Gráfico das notas",
+    "GRAPH_HINT": "Clique numa nota para abrir. Arraste para mover, use a roda do mouse para zoom e clique duas vezes no fundo para centralizar."
   }
 }

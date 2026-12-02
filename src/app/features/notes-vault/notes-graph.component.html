@@ -1,0 +1,38 @@
+<svg
+  #svg
+  class="graph"
+  [class.is-dimming]="isDimming()"
+  [attr.viewBox]="viewBox()"
+  preserveAspectRatio="xMidYMid meet"
+  (wheel)="onWheel($event)"
+  (pointerdown)="onPointerDown($event, null)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp($event)"
+  (pointercancel)="onPointerUp($event)"
+  (dblclick)="resetView()"
+>
+  @for (e of edges(); track e.key) {
+    <line
+      class="edge"
+      [class.is-lit]="e.isLit"
+      [attr.x1]="e.x1"
+      [attr.y1]="e.y1"
+      [attr.x2]="e.x2"
+      [attr.y2]="e.y2"
+    ></line>
+  }
+  @for (n of nodes(); track n.id) {
+    <g
+      class="node"
+      [class.is-lit]="n.isLit"
+      [class.is-selected]="n.isSelected"
+      [attr.transform]="'translate(' + n.x + ',' + n.y + ')'"
+      (pointerdown)="onPointerDown($event, n.id)"
+      (pointerenter)="hoverId.set(n.id)"
+      (pointerleave)="hoverId.set(null)"
+    >
+      <circle [attr.r]="n.r"></circle>
+      <text [attr.y]="n.r + 13">{{ n.title || '…' }}</text>
+    </g>
+  }
+</svg>

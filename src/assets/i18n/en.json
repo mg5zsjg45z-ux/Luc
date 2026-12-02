@@ -4015,6 +4015,8 @@
     "MISSING_LINKS": "Links to notes that do not exist yet (click to create)",
     "BACKLINKS": "Notes linking here",
     "NO_BACKLINKS": "No notes link here yet.",
-    "PICK": "Pick a note on the side or create a new one."
+    "PICK": "Pick a note on the side or create a new one.",
+    "GRAPH": "Notes graph",
+    "GRAPH_HINT": "Click a note to open it. Drag to move, scroll to zoom, double-click the background to recenter."
   }
 }

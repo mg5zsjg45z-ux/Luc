@@ -19,6 +19,7 @@ import { T } from '../../t.const';
 import { NoteService } from '../note/note.service';
 import { Note } from '../note/note.model';
 import { selectAllProjects } from '../project/store/project.selectors';
+import { NotesGraphComponent } from './notes-graph.component';
 import {
   getBacklinkIds,
   getNoteLinkTitles,
@@ -51,6 +52,7 @@ const SAVE_DELAY_MS = 600;
     MatTooltipModule,
     TranslateModule,
     MarkdownComponent,
+    NotesGraphComponent,
   ],
 })
 export class NotesVaultPageComponent {
@@ -69,6 +71,7 @@ export class NotesVaultPageComponent {
   activeTag = signal<string | null>(null);
   selectedId = signal<string | null>(null);
   isEditing = signal(false);
+  isGraph = signal(false);
   /** Local draft so typing is not overwritten by the store round-trip. */
   draft = signal('');
 
@@ -99,6 +102,8 @@ export class NotesVaultPageComponent {
       (i) => (!tag || i.tags.includes(tag)) && (!q || matchesQuery(i.note.content, q)),
     );
   });
+
+  graphNotes = computed(() => this.filtered().map((i) => i.note));
 
   selected = computed<VaultItem | null>(
     () => this.items().find((i) => i.note.id === this.selectedId()) || null,
@@ -131,8 +136,19 @@ export class NotesVaultPageComponent {
     inject(DestroyRef).onDestroy(() => this._flush());
   }
 
+  toggleGraph(): void {
+    this._flush();
+    this.isGraph.update((v) => !v);
+  }
+
+  openFromGraph(id: string): void {
+    this.isGraph.set(false);
+    this.select(id);
+  }
+
   select(id: string): void {
     this._flush();
+    this.isGraph.set(false);
     const item = this.items().find((i) => i.note.id === id);
     this.selectedId.set(id);
     this.draft.set(item?.note.content || '');
@@ -141,6 +157,7 @@ export class NotesVaultPageComponent {
 
   newNote(title = ''): void {
     this._flush();
+    this.isGraph.set(false);
     const id = nanoid();
     const content = title ? `# ${title}\n\n` : '';
     this._noteService.add({ id, content, projectId: null, isPinnedToToday: false }, true);
