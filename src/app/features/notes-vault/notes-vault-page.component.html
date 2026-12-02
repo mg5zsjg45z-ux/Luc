@@ -11,6 +11,15 @@
       <button
         mat-icon-button
         type="button"
+        [class.is-active]="isGraph()"
+        [matTooltip]="T.NOTES_VAULT.GRAPH | translate"
+        (click)="toggleGraph()"
+      >
+        <mat-icon>hub</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        type="button"
         [matTooltip]="T.NOTES_VAULT.NEW | translate"
         (click)="newNote()"
       >
@@ -55,7 +64,14 @@
   </aside>
 
   <main class="main">
-    @if (selected(); as sel) {
+    @if (isGraph()) {
+      <p class="muted">{{ T.NOTES_VAULT.GRAPH_HINT | translate }}</p>
+      <notes-graph
+        [notes]="graphNotes()"
+        [selectedId]="selectedId()"
+        (openNote)="openFromGraph($event)"
+      ></notes-graph>
+    } @else if (selected(); as sel) {
       <div class="toolbar">
         <button
           mat-stroked-button

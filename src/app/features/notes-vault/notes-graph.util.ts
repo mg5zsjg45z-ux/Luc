@@ -1,0 +1,165 @@
+import { getNoteLinks, getNoteTitle, normalizeTitle } from './notes-vault.util';
+
+export interface GraphNode {
+  id: string;
+  title: string;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  /** Number of links touching this node (drives the circle size). */
+  degree: number;
+  /** Pinned while the user drags it. */
+  isFixed?: boolean;
+}
+
+export interface GraphEdge {
+  source: string;
+  target: string;
+}
+
+export interface NotesGraph {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+}
+
+/**
+ * Notes become nodes, [[links]] between existing notes become edges
+ * (deduplicated, undirected, no self links). Existing positions are kept so
+ * the layout doesn't jump when a note changes.
+ */
+export const buildNotesGraph = (
+  notes: { id: string; content: string }[],
+  prev: Map<string, { x: number; y: number }> = new Map(),
+): NotesGraph => {
+  const byTitle = new Map<string, string>();
+  notes.forEach((n) => {
+    const key = normalizeTitle(getNoteTitle(n.content));
+    if (key && !byTitle.has(key)) byTitle.set(key, n.id);
+  });
+
+  const seen = new Set<string>();
+  const edges: GraphEdge[] = [];
+  notes.forEach((n) => {
+    getNoteLinks(n.content).forEach((key) => {
+      const target = byTitle.get(key);
+      if (!target || target === n.id) return;
+      const pair = n.id < target ? `${n.id}|${target}` : `${target}|${n.id}`;
+      if (seen.has(pair)) return;
+      seen.add(pair);
+      edges.push({ source: n.id, target });
+    });
+  });
+
+  const degree = new Map<string, number>();
+  edges.forEach((e) => {
+    degree.set(e.source, (degree.get(e.source) || 0) + 1);
+    degree.set(e.target, (degree.get(e.target) || 0) + 1);
+  });
+
+  const nodes: GraphNode[] = notes.map((n, i) => {
+    const p = prev.get(n.id);
+    // golden-angle spiral as a deterministic starting layout
+    const angle = i * 2.39996;
+    const r = 30 * Math.sqrt(i + 1);
+    return {
+      id: n.id,
+      title: getNoteTitle(n.content),
+      x: p ? p.x : Math.cos(angle) * r,
+      y: p ? p.y : Math.sin(angle) * r,
+      vx: 0,
+      vy: 0,
+      degree: degree.get(n.id) || 0,
+    };
+  });
+
+  return { nodes, edges };
+};
+
+const REPULSION = 5000;
+const SPRING_LEN = 80;
+const SPRING_K = 0.08;
+const CENTER_K = 0.012;
+const DAMPING = 0.7;
+const MAX_SPEED = 25;
+
+/**
+ * One step of a small force layout (repulsion between all nodes, springs on
+ * edges, weak pull to the center). Mutates the nodes; returns the total
+ * movement so callers can stop once the layout settles.
+ */
+export const stepNotesGraph = (graph: NotesGraph): number => {
+  const { nodes, edges } = graph;
+  const index = new Map(nodes.map((n) => [n.id, n]));
+
+  for (let i = 0; i < nodes.length; i++) {
+    const a = nodes[i];
+    for (let j = i + 1; j < nodes.length; j++) {
+      const b = nodes[j];
+      let dx = a.x - b.x;
+      let dy = a.y - b.y;
+      let d2 = Math.hypot(dx, dy) ** 2;
+      if (d2 < 0.01) {
+        dx = (i - j) * 0.1;
+        dy = 0.1;
+        d2 = Math.hypot(dx, dy) ** 2;
+      }
+      const f = REPULSION / d2;
+      const d = Math.sqrt(d2);
+      const fx = (dx / d) * f;
+      const fy = (dy / d) * f;
+      a.vx += fx;
+      a.vy += fy;
+      b.vx -= fx;
+      b.vy -= fy;
+    }
+  }
+
+  edges.forEach((e) => {
+    const a = index.get(e.source);
+    const b = index.get(e.target);
+    if (!a || !b) return;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const d = Math.hypot(dx, dy) || 0.01;
+    const f = (d - SPRING_LEN) * SPRING_K;
+    const fx = (dx / d) * f;
+    const fy = (dy / d) * f;
+    a.vx += fx;
+    a.vy += fy;
+    b.vx -= fx;
+    b.vy -= fy;
+  });
+
+  let moved = 0;
+  nodes.forEach((n) => {
+    const pullX = n.x * CENTER_K;
+    const pullY = n.y * CENTER_K;
+    n.vx = (n.vx - pullX) * DAMPING;
+    n.vy = (n.vy - pullY) * DAMPING;
+    if (n.isFixed) {
+      n.vx = 0;
+      n.vy = 0;
+      return;
+    }
+    const speed = Math.hypot(n.vx, n.vy);
+    if (speed > MAX_SPEED) {
+      n.vx = (n.vx / speed) * MAX_SPEED;
+      n.vy = (n.vy / speed) * MAX_SPEED;
+    }
+    n.x += n.vx;
+    n.y += n.vy;
+    moved += Math.abs(n.vx) + Math.abs(n.vy);
+  });
+  return moved;
+};
+
+/** Ids directly linked to `id` (for highlighting on hover). */
+export const getNeighborIds = (graph: NotesGraph, id: string): Set<string> => {
+  const out = new Set<string>([id]);
+  graph.edges.forEach((e) => {
+    if (e.source === id) out.add(e.target);
+    if (e.target === id) out.add(e.source);
+  });
+  return out;
+};
