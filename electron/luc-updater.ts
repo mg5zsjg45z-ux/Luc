@@ -1,0 +1,105 @@
+import { app, dialog, net } from 'electron';
+import { spawn } from 'child_process';
+import { createWriteStream } from 'fs';
+import { join } from 'path';
+import { tmpdir } from 'os';
+import { Readable } from 'stream';
+import { pipeline } from 'stream/promises';
+import { error, log } from 'electron-log/main';
+import {
+  isNewerBuild,
+  LUC_RELEASES_API,
+  LucReleaseInfo,
+  parseLatestRelease,
+} from './luc-update-check';
+
+const FIRST_CHECK_DELAY_MS = 30 * 1000;
+const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+
+let isBusy = false;
+let declinedBuild = 0;
+
+const getCurrentBuild = (): number | null => {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const pkg = require(join(app.getAppPath(), 'package.json')) as { lucBuild?: unknown };
+    return typeof pkg.lucBuild === 'number' ? pkg.lucBuild : null;
+  } catch {
+    return null;
+  }
+};
+
+const REQUEST_HEADERS = {
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  'User-Agent': 'Luc-updater',
+  Accept: 'application/vnd.github+json',
+};
+
+const fetchLatest = async (): Promise<LucReleaseInfo | null> => {
+  const res = await net.fetch(LUC_RELEASES_API, {
+    headers: REQUEST_HEADERS,
+  });
+  return res.ok ? parseLatestRelease(await res.json()) : null;
+};
+
+const downloadInstaller = async (url: string): Promise<string> => {
+  const target = join(tmpdir(), 'Luc-Setup-update.exe');
+  const res = await net.fetch(url, { headers: REQUEST_HEADERS });
+  if (!res.ok || !res.body) {
+    throw new Error(`download failed: ${res.status}`);
+  }
+  await pipeline(Readable.fromWeb(res.body as never), createWriteStream(target));
+  return target;
+};
+
+const checkOnce = async (): Promise<void> => {
+  const currentBuild = getCurrentBuild();
+  if (isBusy || currentBuild === null) {
+    return;
+  }
+  isBusy = true;
+  try {
+    const latest = await fetchLatest();
+    if (
+      !latest ||
+      !isNewerBuild(currentBuild, latest.build) ||
+      latest.build <= declinedBuild
+    ) {
+      return;
+    }
+    const { response } = await dialog.showMessageBox({
+      type: 'info',
+      title: 'Luc',
+      message: 'Há uma versão nova do Luc.',
+      detail:
+        'Atualizar agora? O Luc fecha, atualiza e abre de novo. Seus dados são mantidos.',
+      buttons: ['Atualizar agora', 'Depois'],
+      defaultId: 0,
+      cancelId: 1,
+    });
+    if (response !== 0) {
+      declinedBuild = latest.build;
+      return;
+    }
+    const installer = await downloadInstaller(latest.downloadUrl);
+    log('Luc update downloaded, starting silent install');
+    spawn(installer, ['--updated', '/S', '--force-run'], {
+      detached: true,
+      stdio: 'ignore',
+    }).unref();
+    app.quit();
+  } catch (e) {
+    error('Luc update check failed', e);
+  } finally {
+    isBusy = false;
+  }
+};
+
+/** Windows installed app only: ask GitHub for a newer build now and every 6 h. */
+export const initLucUpdater = (): void => {
+  if (!app.isPackaged || process.platform !== 'win32') {
+    return;
+  }
+  setTimeout(() => void checkOnce(), FIRST_CHECK_DELAY_MS);
+  setInterval(() => void checkOnce(), CHECK_INTERVAL_MS);
+};

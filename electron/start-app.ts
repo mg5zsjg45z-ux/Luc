@@ -19,6 +19,7 @@ import { initBackupAdapter } from './backup';
 import { initLocalFileSyncAdapter } from './local-file-sync';
 import { initFullScreenBlocker } from './full-screen-blocker';
 import { initLauncherShortcuts } from './launcher-shortcuts';
+import { initLucUpdater } from './luc-updater';
 import { CONFIG } from './CONFIG';
 import { lazySetInterval } from './shared-with-frontend/lazy-set-interval';
 import { initIndicator } from './indicator';
@@ -312,6 +313,7 @@ export const startApp = (): void => {
   });
   appIN.on('ready', () => createMainWin());
   appIN.on('ready', () => initBackupAdapter());
+  appIN.on('ready', () => initLucUpdater());
   appIN.on('ready', () => initLocalFileSyncAdapter());
   appIN.on('ready', () => initFullScreenBlocker(IS_DEV));
   appIN.on('ready', () => initLauncherShortcuts(appIN, () => mainWin));
