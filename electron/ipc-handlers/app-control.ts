@@ -50,6 +50,13 @@ export const initAppControlIpc = (): void => {
     const execPath = getRelaunchExecPath();
     app.relaunch(execPath ? { execPath } : undefined);
   });
+  // Luc: "sign out and erase this PC" — the renderer has already synced, so
+  // wipe every stored byte (IndexedDB, localStorage, caches) and reload.
+  ipcMain.on(IPC.WIPE_LOCAL_DATA_AND_RELOAD, async () => {
+    const win = getWin();
+    await win.webContents.session.clearStorageData();
+    win.reload();
+  });
   ipcMain.on(IPC.OPEN_DEV_TOOLS, () => getWin().webContents.openDevTools());
   ipcMain.on(IPC.RELOAD_MAIN_WIN, () => getWin().reload());
 

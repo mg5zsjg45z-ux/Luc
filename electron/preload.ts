@@ -175,6 +175,7 @@ const ea: ElectronAPI = {
   // SEND
   // ----
   relaunch: () => _send('RELAUNCH'),
+  wipeLocalDataAndReload: () => _send('WIPE_LOCAL_DATA_AND_RELOAD'),
   exit: () => _send('EXIT'),
   flashFrame: () => _send('FLASH_FRAME'),
   showOrFocus: (opts?: { isReminder?: boolean }) => _send('SHOW_OR_FOCUS', opts),

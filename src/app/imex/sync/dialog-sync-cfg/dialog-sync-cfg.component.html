@@ -16,6 +16,16 @@
 
 <mat-dialog-actions align="end">
   <div class="wrap-buttons">
+    @if (isWasEnabled() && isSignOutWipeAvailable) {
+      <button
+        (click)="signOutAndWipeLocalData()"
+        mat-button
+        type="button"
+      >
+        <mat-icon>logout</mat-icon>
+        {{ T.F.SYNC.D_SIGN_OUT_WIPE.BTN | translate }}
+      </button>
+    }
     <button
       (click)="close()"
       mat-button
