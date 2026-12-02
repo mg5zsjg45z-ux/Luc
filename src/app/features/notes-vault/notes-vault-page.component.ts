@@ -1,0 +1,212 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Store } from '@ngrx/store';
+import { MarkdownComponent } from 'ngx-markdown';
+import { nanoid } from 'nanoid';
+import { T } from '../../t.const';
+import { NoteService } from '../note/note.service';
+import { Note } from '../note/note.model';
+import { selectAllProjects } from '../project/store/project.selectors';
+import {
+  getBacklinkIds,
+  getNoteLinkTitles,
+  getNoteTags,
+  getNoteTitle,
+  matchesQuery,
+  normalizeTitle,
+  renderWikiLinks,
+  titleFromLinkHref,
+} from './notes-vault.util';
+
+interface VaultItem {
+  note: Note;
+  title: string;
+  tags: string[];
+  projectTitle: string | null;
+}
+
+const SAVE_DELAY_MS = 600;
+
+@Component({
+  selector: 'notes-vault-page',
+  templateUrl: './notes-vault-page.component.html',
+  styleUrl: './notes-vault-page.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    FormsModule,
+    MatIconModule,
+    MatButtonModule,
+    MatTooltipModule,
+    TranslateModule,
+    MarkdownComponent,
+  ],
+})
+export class NotesVaultPageComponent {
+  private _noteService = inject(NoteService);
+  private _store = inject(Store);
+  private _translate = inject(TranslateService);
+
+  readonly T = T;
+
+  private _notes = toSignal(this._noteService.notes$, { initialValue: [] as Note[] });
+  private _projects = toSignal(this._store.select(selectAllProjects), {
+    initialValue: [],
+  });
+
+  query = signal('');
+  activeTag = signal<string | null>(null);
+  selectedId = signal<string | null>(null);
+  isEditing = signal(false);
+  /** Local draft so typing is not overwritten by the store round-trip. */
+  draft = signal('');
+
+  private _saveTimer: ReturnType<typeof setTimeout> | null = null;
+
+  items = computed<VaultItem[]>(() => {
+    const projectTitles = new Map(this._projects().map((p) => [p.id, p.title]));
+    return [...this._notes()]
+      .sort((a, b) => (b.modified || 0) - (a.modified || 0))
+      .map((note) => ({
+        note,
+        title: getNoteTitle(note.content),
+        tags: getNoteTags(note.content),
+        projectTitle: note.projectId ? projectTitles.get(note.projectId) || null : null,
+      }));
+  });
+
+  allTags = computed(() => {
+    const s = new Set<string>();
+    this.items().forEach((i) => i.tags.forEach((t) => s.add(t)));
+    return [...s].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  });
+
+  filtered = computed(() => {
+    const q = this.query().trim();
+    const tag = this.activeTag();
+    return this.items().filter(
+      (i) => (!tag || i.tags.includes(tag)) && (!q || matchesQuery(i.note.content, q)),
+    );
+  });
+
+  selected = computed<VaultItem | null>(
+    () => this.items().find((i) => i.note.id === this.selectedId()) || null,
+  );
+
+  rendered = computed(() => renderWikiLinks(this.draft()));
+
+  backlinks = computed<VaultItem[]>(() => {
+    const sel = this.selected();
+    if (!sel || !sel.title) return [];
+    const ids = new Set(
+      getBacklinkIds(
+        this.items().map((i) => i.note),
+        sel.title,
+        sel.note.id,
+      ),
+    );
+    return this.items().filter((i) => ids.has(i.note.id));
+  });
+
+  /** Linked titles that don't exist yet (shown so they can be created). */
+  missingLinks = computed<string[]>(() => {
+    const existing = new Set(this.items().map((i) => normalizeTitle(i.title)));
+    return getNoteLinkTitles(this.draft()).filter(
+      (l) => !existing.has(normalizeTitle(l)),
+    );
+  });
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this._flush());
+  }
+
+  select(id: string): void {
+    this._flush();
+    const item = this.items().find((i) => i.note.id === id);
+    this.selectedId.set(id);
+    this.draft.set(item?.note.content || '');
+    this.isEditing.set(!item?.note.content);
+  }
+
+  newNote(title = ''): void {
+    this._flush();
+    const id = nanoid();
+    const content = title ? `# ${title}\n\n` : '';
+    this._noteService.add({ id, content, projectId: null, isPinnedToToday: false }, true);
+    this.selectedId.set(id);
+    this.draft.set(content);
+    this.isEditing.set(true);
+  }
+
+  onDraftChange(value: string): void {
+    this.draft.set(value);
+    if (this._saveTimer) clearTimeout(this._saveTimer);
+    this._saveTimer = setTimeout(() => this._flush(), SAVE_DELAY_MS);
+  }
+
+  toggleEdit(): void {
+    this._flush();
+    this.isEditing.update((v) => !v);
+  }
+
+  toggleTag(tag: string): void {
+    this.activeTag.update((t) => (t === tag ? null : tag));
+  }
+
+  remove(): void {
+    const sel = this.selected();
+    if (!sel) return;
+    const ok = window.confirm(this._translate.instant(T.NOTES_VAULT.CONFIRM_DELETE));
+    if (!ok) return;
+    if (this._saveTimer) clearTimeout(this._saveTimer);
+    this._saveTimer = null;
+    this._noteService.remove(sel.note);
+    this.selectedId.set(null);
+    this.draft.set('');
+  }
+
+  openByTitle(title: string): void {
+    const key = normalizeTitle(title);
+    const found = this.items().find((i) => normalizeTitle(i.title) === key);
+    if (found) {
+      this.select(found.note.id);
+    } else {
+      this.newNote(title.trim());
+    }
+  }
+
+  onPreviewClick(ev: MouseEvent): void {
+    const a = (ev.target as HTMLElement | null)?.closest('a');
+    const href = a?.getAttribute('href');
+    if (!href) return;
+    const title = titleFromLinkHref(href);
+    if (title === null) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    this.openByTitle(title);
+  }
+
+  private _flush(): void {
+    if (this._saveTimer) {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = null;
+    }
+    const sel = this.selected();
+    if (!sel) return;
+    const content = this.draft();
+    if (content !== sel.note.content) {
+      this._noteService.update(sel.note.id, { content, modified: Date.now() });
+    }
+  }
+}

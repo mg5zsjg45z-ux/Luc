@@ -1,0 +1,142 @@
+<div class="page">
+  <aside class="side">
+    <div class="side-head">
+      <input
+        type="search"
+        class="search"
+        [placeholder]="T.NOTES_VAULT.SEARCH | translate"
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+      />
+      <button
+        mat-icon-button
+        type="button"
+        [matTooltip]="T.NOTES_VAULT.NEW | translate"
+        (click)="newNote()"
+      >
+        <mat-icon>add</mat-icon>
+      </button>
+    </div>
+
+    @if (allTags().length) {
+      <div class="tags">
+        @for (tag of allTags(); track tag) {
+          <button
+            type="button"
+            class="tag"
+            [class.is-active]="activeTag() === tag"
+            (click)="toggleTag(tag)"
+          >
+            #{{ tag }}
+          </button>
+        }
+      </div>
+    }
+
+    <div class="list">
+      @for (item of filtered(); track item.note.id) {
+        <button
+          type="button"
+          class="item"
+          [class.is-active]="item.note.id === selectedId()"
+          (click)="select(item.note.id)"
+        >
+          <span class="item-title">{{
+            item.title || (T.NOTES_VAULT.UNTITLED | translate)
+          }}</span>
+          @if (item.projectTitle) {
+            <span class="item-meta">{{ item.projectTitle }}</span>
+          }
+        </button>
+      } @empty {
+        <p class="empty">{{ T.NOTES_VAULT.EMPTY | translate }}</p>
+      }
+    </div>
+  </aside>
+
+  <main class="main">
+    @if (selected(); as sel) {
+      <div class="toolbar">
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="toggleEdit()"
+        >
+          <mat-icon>{{ isEditing() ? 'visibility' : 'edit' }}</mat-icon>
+          {{ (isEditing() ? T.NOTES_VAULT.VIEW : T.NOTES_VAULT.EDIT) | translate }}
+        </button>
+        <span class="spacer"></span>
+        <button
+          mat-icon-button
+          type="button"
+          [matTooltip]="T.NOTES_VAULT.DELETE | translate"
+          (click)="remove()"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+
+      @if (isEditing()) {
+        <textarea
+          class="editor"
+          [placeholder]="T.NOTES_VAULT.EDITOR_HINT | translate"
+          [ngModel]="draft()"
+          (ngModelChange)="onDraftChange($event)"
+        ></textarea>
+      } @else {
+        <div
+          class="preview"
+          (click)="onPreviewClick($event)"
+          (dblclick)="toggleEdit()"
+        >
+          <markdown
+            class="markdown-parsed markdown"
+            [data]="rendered()"
+          ></markdown>
+        </div>
+      }
+
+      @if (missingLinks().length) {
+        <section class="links">
+          <h4>{{ T.NOTES_VAULT.MISSING_LINKS | translate }}</h4>
+          @for (l of missingLinks(); track l) {
+            <button
+              type="button"
+              class="link"
+              (click)="openByTitle(l)"
+            >
+              + {{ l }}
+            </button>
+          }
+        </section>
+      }
+
+      <section class="links">
+        <h4>{{ T.NOTES_VAULT.BACKLINKS | translate }}</h4>
+        @for (b of backlinks(); track b.note.id) {
+          <button
+            type="button"
+            class="link"
+            (click)="select(b.note.id)"
+          >
+            {{ b.title || (T.NOTES_VAULT.UNTITLED | translate) }}
+          </button>
+        } @empty {
+          <span class="muted">{{ T.NOTES_VAULT.NO_BACKLINKS | translate }}</span>
+        }
+      </section>
+    } @else {
+      <div class="placeholder">
+        <p>{{ T.NOTES_VAULT.PICK | translate }}</p>
+        <button
+          mat-flat-button
+          type="button"
+          (click)="newNote()"
+        >
+          <mat-icon>add</mat-icon>
+          {{ T.NOTES_VAULT.NEW | translate }}
+        </button>
+      </div>
+    }
+  </main>
+</div>

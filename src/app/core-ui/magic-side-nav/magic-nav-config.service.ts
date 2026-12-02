@@ -417,6 +417,14 @@ export class MagicNavConfigService {
 
     items.push({
       type: 'route',
+      id: 'notes-vault',
+      label: T.MH.NOTES_VAULT,
+      icon: NAV_SECTION_ICON.NOTES_VAULT,
+      route: '/notes',
+    });
+
+    items.push({
+      type: 'route',
       id: 'stats',
       label: T.MH.STATS,
       icon: NAV_SECTION_ICON.STATS,

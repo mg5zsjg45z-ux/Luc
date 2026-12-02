@@ -3296,7 +3296,8 @@
     "TOGGLE_TRACK_TIME": "Start/stop tracking time",
     "TRIGGER_SYNC": "Sync!",
     "UNPLAN_ALL_TASKS": "Unplan all tasks",
-    "ARCHIVED_PROJECTS": "Archived Projects"
+    "ARCHIVED_PROJECTS": "Archived Projects",
+    "NOTES_VAULT": "Notes"
   },
   "MIGRATE": {
     "C_DOWNLOAD_BACKUP": "Do you want to download a backup of your legacy data (can be used with older versions of Luc)?",
@@ -3990,5 +3991,21 @@
     "WITHOUT_BREAK": "Without break:",
     "WORKING_TODAY": "Working today:",
     "WORKING_TODAY_ARCHIVED": "Time worked today on archived tasks"
+  },
+  "NOTES_VAULT": {
+    "TITLE": "Notes",
+    "SEARCH": "Search notes…",
+    "NEW": "New note",
+    "UNTITLED": "Untitled",
+    "EMPTY": "No notes found.",
+    "VIEW": "View",
+    "EDIT": "Edit",
+    "DELETE": "Delete note",
+    "CONFIRM_DELETE": "Delete this note?",
+    "EDITOR_HINT": "# Note title\n\nWrite in Markdown. Use [[Other note]] to link notes and #tag to tag.",
+    "MISSING_LINKS": "Links to notes that do not exist yet (click to create)",
+    "BACKLINKS": "Notes linking here",
+    "NO_BACKLINKS": "No notes link here yet.",
+    "PICK": "Pick a note on the side or create a new one."
   }
 }
