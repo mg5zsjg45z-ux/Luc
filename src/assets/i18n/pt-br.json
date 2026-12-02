@@ -101,6 +101,15 @@
     }
   },
   "F": {
+    "LUC_CLOSE": {
+      "MSG": "Sincronizar agora antes de sair? Em um PC compartilhado, você também pode apagar os dados do Luc deste PC (eles continuam no servidor).",
+      "MSG_NO_SYNC": "Deseja fechar o Luc?",
+      "QUIT": "Só sair",
+      "SYNC_FAILED": "A sincronização falhou, então o Luc continua aberto e nada foi apagado. Verifique a conexão e tente de novo.",
+      "SYNC_QUIT": "Sincronizar e sair",
+      "TITLE": "Fechar o Luc",
+      "WIPE_QUIT": "Sincronizar, apagar deste PC e sair"
+    },
     "APP_LOCK": {
       "L_CURRENT_PIN": "Senha atual",
       "L_IDLE_MINUTES": "Travar após minutos sem uso (0 = só ao abrir)",

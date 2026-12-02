@@ -101,6 +101,15 @@
     }
   },
   "F": {
+    "LUC_CLOSE": {
+      "MSG": "Sync now before leaving? On a shared PC you can also erase Luc's data from this PC (it stays on your sync server).",
+      "MSG_NO_SYNC": "Do you want to close Luc?",
+      "QUIT": "Just quit",
+      "SYNC_FAILED": "Sync failed, so Luc stays open and nothing was erased. Check your connection and try again.",
+      "SYNC_QUIT": "Sync and quit",
+      "TITLE": "Close Luc",
+      "WIPE_QUIT": "Sync, erase this PC and quit"
+    },
     "APP_LOCK": {
       "L_CURRENT_PIN": "Current PIN",
       "L_IDLE_MINUTES": "Lock after minutes idle (0 = only on start)",
