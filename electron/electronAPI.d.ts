@@ -220,6 +220,8 @@ export interface ElectronAPI {
 
   relaunch(): void;
 
+  wipeLocalDataAndReload(): void;
+
   exit(exitCode: number): void;
 
   shutdownNow(): void;

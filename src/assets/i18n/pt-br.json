@@ -1383,6 +1383,13 @@
         "WAITING_TEXT": "Abrimos {{host}} no seu navegador. Faça login lá. Esta janela continua sozinha.",
         "WAITING_TITLE": "Conclua o login no seu navegador"
       },
+      "D_SIGN_OUT_WIPE": {
+        "BTN": "Sair e apagar os dados deste PC",
+        "MESSAGE": "O Luc vai sincronizar primeiro, depois apagar todos os dados do Luc guardados neste PC e reiniciar. Seus dados continuam seguros no servidor; entre de novo para recuperá-los.",
+        "OK": "Sair e apagar",
+        "SYNC_FAILED": "A sincronização falhou, então nada foi apagado. Verifique a conexão e tente de novo.",
+        "TITLE": "Sair e apagar os dados deste PC?"
+      },
       "D_SYNC_FINISHED": {
         "ADD_DEVICE": "Para adicionar outro dispositivo, abra o Luc nele, escolha Sincronização, depois Entrar, e digite sua senha de criptografia.",
         "BACK": "Voltar às minhas tarefas",

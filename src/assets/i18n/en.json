@@ -1390,6 +1390,13 @@
         "WAITING_TEXT": "We opened {{host}} in your browser. Sign in there. This window continues by itself.",
         "WAITING_TITLE": "Finish signing in in your browser"
       },
+      "D_SIGN_OUT_WIPE": {
+        "BTN": "Sign out and erase data on this PC",
+        "MESSAGE": "Luc will sync first, then erase all Luc data stored on this PC and restart. Your data stays safe on your sync server; sign in again to get it back.",
+        "OK": "Sign out and erase",
+        "SYNC_FAILED": "Sync failed, so nothing was erased. Check your connection and try again.",
+        "TITLE": "Sign out and erase data on this PC?"
+      },
       "D_SYNC_FINISHED": {
         "ADD_DEVICE": "To add another device, open Luc there, choose Sync, then Sign in, and enter your encryption password.",
         "BACK": "Back to my tasks",

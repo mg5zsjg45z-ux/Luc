@@ -19,6 +19,9 @@ import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../../t.const';
+import { IS_ELECTRON } from '../../../app.constants';
+import { SyncStatus } from '../../../op-log/sync-providers/provider.const';
+import { DialogConfirmComponent } from '../../../ui/dialog-confirm/dialog-confirm.component';
 import {
   SYNC_FORM,
   SyncCollapsibleProps,
@@ -588,6 +591,47 @@ export class DialogSyncCfgComponent implements AfterViewInit {
 
   close(): void {
     this._matDialogRef.close();
+  }
+
+  /** Luc: only the desktop app keeps a local copy that can be erased this way. */
+  readonly isSignOutWipeAvailable = IS_ELECTRON;
+
+  /**
+   * Luc: "sign out and erase this PC". Syncs first so nothing is lost, and
+   * erases the local copy only when that sync went through.
+   */
+  async signOutAndWipeLocalData(): Promise<void> {
+    const isConfirmed = await firstValueFrom(
+      this._matDialog
+        .open(DialogConfirmComponent, {
+          restoreFocus: true,
+          data: {
+            title: T.F.SYNC.D_SIGN_OUT_WIPE.TITLE,
+            message: T.F.SYNC.D_SIGN_OUT_WIPE.MESSAGE,
+            okTxt: T.F.SYNC.D_SIGN_OUT_WIPE.OK,
+          },
+        })
+        .afterClosed(),
+    );
+    if (!isConfirmed) {
+      return;
+    }
+
+    const result = await this.syncWrapperService.sync(true);
+    const isSynced =
+      result === SyncStatus.InSync ||
+      result === SyncStatus.UpdateRemote ||
+      result === SyncStatus.UpdateRemoteAll ||
+      result === SyncStatus.UpdateLocal ||
+      result === SyncStatus.UpdateLocalAll;
+    if (!isSynced) {
+      this._snackService.open({
+        type: 'ERROR',
+        msg: T.F.SYNC.D_SIGN_OUT_WIPE.SYNC_FAILED,
+      });
+      return;
+    }
+    window.ea.wipeLocalDataAndReload();
   }
 
   private async _persistOneDriveFormCfgBeforeAuth(
