@@ -93,6 +93,9 @@
             <section class="config-section appearance-section">
               <theme-selector></theme-selector>
             </section>
+            <section class="config-section app-lock-section">
+              <app-lock-settings></app-lock-settings>
+            </section>
             @for (section of generalFormCfg; track section.key) {
               <section class="config-section section-{{ section.key }}">
                 <config-section

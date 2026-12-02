@@ -101,6 +101,23 @@
     }
   },
   "F": {
+    "APP_LOCK": {
+      "L_CURRENT_PIN": "Senha atual",
+      "L_IDLE_MINUTES": "Travar após minutos sem uso (0 = só ao abrir)",
+      "L_NEW_PIN": "Nova senha",
+      "L_PIN": "Senha",
+      "LOCK_NOW": "Travar agora",
+      "PIN_TOO_SHORT": "A senha precisa ter pelo menos 4 caracteres.",
+      "REMOVE": "Remover trava",
+      "REMOVED": "Trava removida.",
+      "SAVE": "Salvar trava",
+      "SAVED": "Trava salva.",
+      "SETTINGS_HINT": "Pede uma senha ao abrir o Luc e após um tempo sem uso. A senha fica só neste PC.",
+      "SETTINGS_TITLE": "Travar o Luc com senha",
+      "TITLE": "O Luc está travado",
+      "UNLOCK": "Desbloquear",
+      "WRONG_PIN": "Senha errada."
+    },
     "IOS_SHARE": {
       "SAVE": "Salvar",
       "DESTINATION": "Entrada",

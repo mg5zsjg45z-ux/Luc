@@ -1,3 +1,4 @@
+import { AppLockOverlayComponent } from './features/app-lock/app-lock-overlay.component';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -144,6 +145,7 @@ interface BeforeInstallPromptEvent extends Event {
     MobileBottomNavComponent,
     OnboardingHintComponent,
     TaskMultiSelectBarComponent,
+    AppLockOverlayComponent,
   ],
 })
 export class AppComponent implements OnDestroy, AfterViewInit {
