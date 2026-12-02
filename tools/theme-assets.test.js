@@ -423,6 +423,10 @@ test('themes with glass effects provide solid accessibility and compatibility mo
     'glass.css': [/--glass-wallpaper-filter:\s*none/, /--glass-pane:\s*var\(/],
     'liquid-glass.css': [/--card-bg:\s*#/, /--lg-overlay-bg:\s*#/],
     'rainbow.css': [/--neon-blur:\s*none/, /--neon-pane:\s*#/],
+    'rainbow-oceano.css': [/--neon-blur:\s*none/, /--neon-pane:\s*#/],
+    'rainbow-por-do-sol.css': [/--neon-blur:\s*none/, /--neon-pane:\s*#/],
+    'rainbow-floresta.css': [/--neon-blur:\s*none/, /--neon-pane:\s*#/],
+    'rainbow-sakura.css': [/--neon-blur:\s*none/, /--neon-pane:\s*#/],
     'velvet.css': [/--velvet-frost:\s*none/, /--velvet-pane-1:\s*var\(/],
   };
 
@@ -529,7 +533,7 @@ test('right panel .side stays out of stacking contexts so its edge handles take 
 });
 
 test('deep task hover and running indicators do not override stronger states', () => {
-  for (const file of ['rainbow.css', 'velvet.css']) {
+  for (const file of ['rainbow.css', 'rainbow-oceano.css', 'rainbow-por-do-sol.css', 'rainbow-floresta.css', 'rainbow-sakura.css', 'velvet.css']) {
     const css = withoutComments(readTheme(file));
     assert.match(
       css,
