@@ -8,6 +8,7 @@ export { BoardsComponent } from '../features/boards/boards.component';
 export { HabitPageComponent } from '../pages/habit-page/habit-page.component';
 export { NutritionPageComponent } from '../features/nutrition/nutrition-page.component';
 export { NotesVaultPageComponent } from '../features/notes-vault/notes-vault-page.component';
+export { FinancePageComponent } from '../features/finance/finance-page.component';
 export { StatsPageComponent } from '../features/stats/stats-page.component';
 export { DonatePageComponent } from '../pages/donate-page/donate-page.component';
 export { ContrastTestComponent } from '../pages/contrast-test/contrast-test.component';

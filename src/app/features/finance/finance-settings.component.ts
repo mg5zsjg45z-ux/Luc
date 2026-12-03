@@ -1,0 +1,370 @@
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { FinanceService, newFinanceId } from './finance.service';
+import { FinanceLockService } from './finance-lock.service';
+import { FINANCE_COLORS, FinanceCfg } from './finance.model';
+import { parseMoneyToCents } from './finance-calc.util';
+
+type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
+
+@Component({
+  selector: 'finance-settings',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, MatButtonModule, MatIconModule],
+  styleUrl: './finance-page.component.scss',
+  template: `
+    @let c = fin.cfg();
+    <div class="card set">
+      <h3>Contas e cartões</h3>
+      @for (a of c.accounts; track a.id; let i = $index) {
+        <div class="edit">
+          <input
+            [value]="a.name"
+            (change)="patch('accounts', i, { name: val($event) })"
+          />
+          <select (change)="patch('accounts', i, { type: val($event) })">
+            <option
+              value="pix"
+              [selected]="a.type === 'pix'"
+            >
+              Pix / conta
+            </option>
+            <option
+              value="cash"
+              [selected]="a.type === 'cash'"
+            >
+              Dinheiro
+            </option>
+            <option
+              value="card"
+              [selected]="a.type === 'card'"
+            >
+              Cartão de crédito
+            </option>
+          </select>
+          @if (a.type === 'card') {
+            <label
+              >fecha dia
+              <input
+                class="num"
+                type="number"
+                min="1"
+                max="31"
+                [value]="a.closingDay ?? ''"
+                (change)="patch('accounts', i, { closingDay: num($event) })"
+            /></label>
+            <label
+              >vence dia
+              <input
+                class="num"
+                type="number"
+                min="1"
+                max="31"
+                [value]="a.dueDay ?? ''"
+                (change)="patch('accounts', i, { dueDay: num($event) })"
+            /></label>
+          }
+          <button
+            mat-icon-button
+            (click)="removeAt('accounts', i)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+      <button
+        mat-button
+        (click)="
+          add('accounts', { name: 'Cartão', type: 'card', closingDay: 1, dueDay: 10 })
+        "
+      >
+        + cartão / conta
+      </button>
+
+      <h3 class="mt">Categorias e orçamento do mês</h3>
+      @for (cat of c.categories; track cat.id; let i = $index) {
+        <div class="edit">
+          <input
+            class="emoji"
+            [value]="cat.emoji"
+            (change)="patch('categories', i, { emoji: val($event) })"
+          />
+          <input
+            [value]="cat.name"
+            (change)="patch('categories', i, { name: val($event) })"
+          />
+          @if (!cat.isIncome) {
+            <label
+              >orçamento R$
+              <input
+                class="num"
+                [value]="cat.budgetCents ? cat.budgetCents / 100 : ''"
+                (change)="patch('categories', i, { budgetCents: money($event) })"
+            /></label>
+          } @else {
+            <span class="muted">entrada</span>
+          }
+          <input
+            class="wide"
+            placeholder="palavras: mercado, feira…"
+            [value]="cat.keywords.join(', ')"
+            (change)="patch('categories', i, { keywords: words($event) })"
+          />
+          <button
+            mat-icon-button
+            (click)="removeAt('categories', i)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+      <button
+        mat-button
+        (click)="add('categories', { name: 'Nova', emoji: '🏷️', keywords: [] })"
+      >
+        + categoria de gasto
+      </button>
+      <button
+        mat-button
+        (click)="
+          add('categories', {
+            name: 'Nova entrada',
+            emoji: '💰',
+            keywords: [],
+            isIncome: true,
+          })
+        "
+      >
+        + categoria de entrada
+      </button>
+
+      <h3 class="mt">Pessoas e tags (cada uma com sua cor)</h3>
+      @for (key of labelKeys; track key) {
+        @for (p of c[key]; track p.id; let i = $index) {
+          <div class="edit">
+            <span class="muted">{{ key === 'people' ? 'pessoa' : 'tag' }}</span>
+            <input
+              type="color"
+              [value]="p.color"
+              (change)="patch(key, i, { color: val($event) })"
+            />
+            <input
+              [value]="p.name"
+              (change)="patch(key, i, { name: val($event) })"
+            />
+            <button
+              mat-icon-button
+              (click)="removeAt(key, i)"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        }
+      }
+      <button
+        mat-button
+        (click)="add('people', { name: 'Esposa', color: color(c.people.length) })"
+      >
+        + pessoa
+      </button>
+      <button
+        mat-button
+        (click)="add('tags', { name: 'tag', color: color(c.tags.length + 3) })"
+      >
+        + tag
+      </button>
+
+      <h3 class="mt">Contas fixas (lançam sozinhas todo mês)</h3>
+      @for (r of c.recurring; track r.id; let i = $index) {
+        <div class="edit">
+          <input
+            type="checkbox"
+            [checked]="r.isActive"
+            (change)="patch('recurring', i, { isActive: checked($event) })"
+          />
+          <input
+            [value]="r.desc"
+            (change)="patch('recurring', i, { desc: val($event) })"
+          />
+          <label
+            >R$
+            <input
+              class="num"
+              [value]="r.amountCents / 100"
+              (change)="patch('recurring', i, { amountCents: money($event) ?? 0 })"
+          /></label>
+          <select (change)="patch('recurring', i, { kind: val($event) })">
+            <option
+              value="out"
+              [selected]="r.kind === 'out'"
+            >
+              saída
+            </option>
+            <option
+              value="in"
+              [selected]="r.kind === 'in'"
+            >
+              entrada
+            </option>
+          </select>
+          <label
+            >dia
+            <input
+              class="num"
+              type="number"
+              min="1"
+              max="31"
+              [value]="r.day"
+              (change)="patch('recurring', i, { day: num($event) ?? 1 })"
+          /></label>
+          <select (change)="patch('recurring', i, { categoryId: val($event) })">
+            @for (cat of c.categories; track cat.id) {
+              <option
+                [value]="cat.id"
+                [selected]="cat.id === r.categoryId"
+              >
+                {{ cat.emoji }} {{ cat.name }}
+              </option>
+            }
+          </select>
+          <select (change)="patch('recurring', i, { accountId: val($event) })">
+            @for (a of c.accounts; track a.id) {
+              <option
+                [value]="a.id"
+                [selected]="a.id === r.accountId"
+              >
+                {{ a.name }}
+              </option>
+            }
+          </select>
+          <button
+            mat-icon-button
+            (click)="removeAt('recurring', i)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+      <button
+        mat-button
+        (click)="
+          add('recurring', {
+            desc: 'Aluguel',
+            amountCents: 0,
+            kind: 'out',
+            categoryId: 'casa',
+            accountId: c.accounts[0]?.id ?? 'pix',
+            day: 5,
+            isActive: true,
+          })
+        "
+      >
+        + conta fixa
+      </button>
+
+      <h3 class="mt">Renda esperada por mês</h3>
+      <div class="edit">
+        <label
+          >R$
+          <input
+            class="num"
+            placeholder="média automática"
+            [value]="c.expectedIncomeCents ? c.expectedIncomeCents / 100 : ''"
+            (change)="save({ expectedIncomeCents: money($event) })"
+        /></label>
+        <span class="muted small"
+          >Deixe vazio para usar a média dos últimos 3 meses. Sem orçamento por categoria,
+          o "pode gastar hoje" usa este valor.</span
+        >
+      </div>
+
+      <h3 class="mt">PIN da aba</h3>
+      <div class="edit">
+        <input
+          type="password"
+          inputmode="numeric"
+          placeholder="novo PIN (4+ dígitos)"
+          [(ngModel)]="newPin"
+        />
+        <button
+          mat-button
+          [disabled]="newPin.length < 4"
+          (click)="setPin()"
+        >
+          {{ lock.hasPin() ? 'Trocar PIN' : 'Ativar PIN' }}
+        </button>
+        @if (lock.hasPin()) {
+          <button
+            mat-button
+            (click)="lock.removePin()"
+          >
+            Tirar PIN
+          </button>
+        }
+        @if (pinMsg()) {
+          <span class="muted small">{{ pinMsg() }}</span>
+        }
+      </div>
+    </div>
+  `,
+})
+export class FinanceSettingsComponent {
+  readonly fin = inject(FinanceService);
+  readonly lock = inject(FinanceLockService);
+  readonly labelKeys = ['people', 'tags'] as const;
+  newPin = '';
+  readonly pinMsg = signal('');
+
+  val(ev: Event): string {
+    return (ev.target as HTMLInputElement).value;
+  }
+  num(ev: Event): number | undefined {
+    const n = Math.round(Number(this.val(ev)));
+    return n > 0 ? Math.min(31, n) : undefined;
+  }
+  money(ev: Event): number | undefined {
+    const v = parseMoneyToCents(this.val(ev));
+    return v && v > 0 ? v : undefined;
+  }
+  checked(ev: Event): boolean {
+    return (ev.target as HTMLInputElement).checked;
+  }
+  words(ev: Event): string[] {
+    return this.val(ev)
+      .split(',')
+      .map((w) => w.trim())
+      .filter(Boolean);
+  }
+  color(i: number): string {
+    return FINANCE_COLORS[i % FINANCE_COLORS.length];
+  }
+
+  save(patch: Partial<FinanceCfg>): void {
+    this.fin.saveCfg({ ...this.fin.cfg(), ...patch });
+  }
+
+  patch(key: ListKey, i: number, patch: object): void {
+    const list = [...(this.fin.cfg()[key] as object[])];
+    list[i] = { ...list[i], ...patch };
+    this.save({ [key]: list } as Partial<FinanceCfg>);
+  }
+
+  add(key: ListKey, item: object): void {
+    const list = [...(this.fin.cfg()[key] as object[]), { id: newFinanceId(), ...item }];
+    this.save({ [key]: list } as Partial<FinanceCfg>);
+  }
+
+  removeAt(key: ListKey, i: number): void {
+    const list = (this.fin.cfg()[key] as object[]).filter((_, j) => j !== i);
+    this.save({ [key]: list } as Partial<FinanceCfg>);
+  }
+
+  async setPin(): Promise<void> {
+    await this.lock.setPin(this.newPin);
+    this.newPin = '';
+    this.pinMsg.set('PIN salvo. A aba trava quando você sai dela.');
+  }
+}

@@ -425,6 +425,14 @@ export class MagicNavConfigService {
 
     items.push({
       type: 'route',
+      id: 'finance',
+      label: T.MH.FINANCE,
+      icon: NAV_SECTION_ICON.FINANCE,
+      route: '/financas',
+    });
+
+    items.push({
+      type: 'route',
       id: 'stats',
       label: T.MH.STATS,
       icon: NAV_SECTION_ICON.STATS,

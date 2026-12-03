@@ -7,6 +7,7 @@ export const NAV_SECTION_ICON = {
   HABITS: 'heart_check',
   NUTRITION: 'restaurant',
   NOTES_VAULT: 'sticky_note_2',
+  FINANCE: 'account_balance_wallet',
   STATS: 'insights',
   SEARCH: 'search',
   RECURRING_TASKS: 'repeat',

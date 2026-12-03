@@ -124,6 +124,13 @@ export const APP_ROUTES: Routes = [
     canActivate: [FocusOverlayOpenGuard],
   },
   {
+    path: 'financas',
+    loadComponent: () =>
+      import('./routes/pages.routes').then((m) => m.FinancePageComponent),
+    data: { page: 'financas' },
+    canActivate: [FocusOverlayOpenGuard],
+  },
+  {
     path: 'stats',
     loadComponent: () =>
       import('./routes/pages.routes').then((m) => m.StatsPageComponent),

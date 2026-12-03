@@ -1,0 +1,162 @@
+/**
+ * Aba Finanças do Luc. Todos os valores em centavos (inteiros) para não haver
+ * erro de arredondamento. Datas sempre AAAA-MM-DD, meses AAAA-MM.
+ */
+
+export type FinanceAccountType = 'pix' | 'cash' | 'card';
+
+export interface FinanceAccount {
+  id: string;
+  name: string;
+  type: FinanceAccountType;
+  /** Só cartão: dia em que a fatura fecha (1-31). */
+  closingDay?: number;
+  /** Só cartão: dia em que a fatura vence (1-31). */
+  dueDay?: number;
+  color?: string;
+}
+
+export interface FinanceCategory {
+  id: string;
+  name: string;
+  emoji: string;
+  /** Orçamento mensal opcional, em centavos. */
+  budgetCents?: number;
+  /** Palavras que fazem o lançamento rápido escolher esta categoria. */
+  keywords: string[];
+  isIncome?: boolean;
+}
+
+/** Pessoa (esposa, Lucas...) ou etiqueta livre, sempre com cor. */
+export interface FinanceLabel {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface FinanceRecurring {
+  id: string;
+  desc: string;
+  amountCents: number;
+  kind: FinanceKind;
+  categoryId: string;
+  accountId: string;
+  /** Dia do mês em que entra. */
+  day: number;
+  personId?: string;
+  isActive: boolean;
+}
+
+export type FinanceKind = 'out' | 'in';
+
+export interface FinanceTx {
+  id: string;
+  date: string;
+  desc: string;
+  amountCents: number;
+  kind: FinanceKind;
+  categoryId: string;
+  accountId: string;
+  personId?: string;
+  tagIds?: string[];
+  /** Parcelas: "2 de 10" e um id comum a todas. */
+  installment?: { n: number; total: number; groupId: string };
+  /** Lançado automaticamente por uma conta fixa. */
+  recurringId?: string;
+}
+
+export interface FinanceCfg {
+  accounts: FinanceAccount[];
+  categories: FinanceCategory[];
+  people: FinanceLabel[];
+  tags: FinanceLabel[];
+  recurring: FinanceRecurring[];
+  /** Renda esperada por mês; vazio = média dos últimos meses. */
+  expectedIncomeCents?: number;
+  /** Palavra → categoria, aprendido com o uso. */
+  learned: Record<string, string>;
+}
+
+export const FINANCE_COLORS = [
+  '#4dd0a7',
+  '#7c8cff',
+  '#ff8a80',
+  '#ffb74d',
+  '#f06292',
+  '#4fc3f7',
+  '#aed581',
+  '#ba68c8',
+  '#90a4ae',
+];
+
+export const DEFAULT_FINANCE_CFG: FinanceCfg = {
+  accounts: [
+    { id: 'pix', name: 'Pix / conta', type: 'pix' },
+    { id: 'cash', name: 'Dinheiro', type: 'cash' },
+  ],
+  categories: [
+    {
+      id: 'mercado',
+      name: 'Mercado',
+      emoji: '🛒',
+      keywords: ['mercado', 'supermercado', 'feira', 'padaria', 'atacadao', 'assai'],
+    },
+    {
+      id: 'comer-fora',
+      name: 'Comer fora',
+      emoji: '🍔',
+      keywords: ['ifood', 'lanche', 'restaurante', 'pizza', 'almoco', 'jantar', 'cafe'],
+    },
+    {
+      id: 'transporte',
+      name: 'Transporte',
+      emoji: '🚗',
+      keywords: ['uber', '99', 'gasolina', 'combustivel', 'onibus', 'estacionamento'],
+    },
+    {
+      id: 'casa',
+      name: 'Casa',
+      emoji: '🏠',
+      keywords: ['aluguel', 'luz', 'agua', 'internet', 'condominio', 'gas', 'energia'],
+    },
+    {
+      id: 'saude',
+      name: 'Saúde',
+      emoji: '💊',
+      keywords: ['farmacia', 'remedio', 'consulta', 'exame', 'plano'],
+    },
+    {
+      id: 'lucas',
+      name: 'Lucas',
+      emoji: '👶',
+      keywords: ['fralda', 'lucas', 'bebe', 'pediatra', 'leite'],
+    },
+    {
+      id: 'estudo',
+      name: 'Estudo',
+      emoji: '📚',
+      keywords: ['curso', 'livro', 'estrategia', 'faculdade', 'mensalidade'],
+    },
+    {
+      id: 'lazer',
+      name: 'Lazer',
+      emoji: '🎉',
+      keywords: ['cinema', 'netflix', 'spotify', 'viagem', 'show', 'jogo'],
+    },
+    { id: 'outros', name: 'Outros', emoji: '📦', keywords: [] },
+    {
+      id: 'renda',
+      name: 'Renda',
+      emoji: '💰',
+      keywords: ['salario', 'pagamento', 'renda', 'plantao', 'bolsa', 'pix recebido'],
+      isIncome: true,
+    },
+  ],
+  people: [],
+  tags: [],
+  recurring: [],
+  learned: {},
+};
+
+export const FALLBACK_OUT_CATEGORY = 'outros';
+export const FALLBACK_IN_CATEGORY = 'renda';
