@@ -62,6 +62,10 @@ const ea: ElectronAPI = {
   // ------
   getUserDataPath: () => _invoke('GET_PATH', 'userData') as Promise<string>,
   getBackupPath: () => _invoke('GET_BACKUP_PATH') as Promise<string>,
+  lucFetchNews: (kind) =>
+    _invoke('LUC_FETCH_NEWS', kind) as Promise<
+      { title: string; link: string; source: string; time: number }[]
+    >,
   checkBackupAvailable: () =>
     _invoke('BACKUP_IS_AVAILABLE') as Promise<false | LocalBackupMeta>,
   listBackups: () => _invoke('BACKUP_LIST') as Promise<LocalBackupMeta[]>,

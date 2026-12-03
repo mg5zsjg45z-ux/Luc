@@ -44,6 +44,10 @@ export interface ElectronAPI {
 
   getBackupPath(): Promise<string>;
 
+  lucFetchNews(
+    kind: 'politica' | 'medicina',
+  ): Promise<{ title: string; link: string; source: string; time: number }[]>;
+
   checkBackupAvailable(): Promise<false | LocalBackupMeta>;
 
   /** All automatic backup files, newest first. */

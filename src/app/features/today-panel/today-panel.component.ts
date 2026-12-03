@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import { RouterLink } from '@angular/router';
@@ -10,6 +17,8 @@ import { selectAllProjects } from '../project/store/project.selectors';
 import { selectAllSimpleCounters } from '../simple-counter/store/simple-counter.reducer';
 import { selectTodayStr } from '../../root-store/app-state/app-state.selectors';
 import { TaskService } from '../tasks/task.service';
+import { NoteService } from '../note/note.service';
+import { IS_ELECTRON } from '../../app.constants';
 import { NutritionService } from '../nutrition/nutrition.service';
 import { addDays } from '../nutrition/nutrition-calc.util';
 import { habitStats } from '../stats/stats-habits.util';
@@ -45,6 +54,15 @@ export class TodayPanelComponent {
   private _store = inject(Store);
   private _taskService = inject(TaskService);
   private _nutrition = inject(NutritionService);
+  private _notes = inject(NoteService);
+
+  /** Relógio do painel: sem isto "Agora", a linha do dia e a saudação ficavam parados. */
+  private _now = signal(Date.now());
+  constructor() {
+    const id = setInterval(() => this._now.set(Date.now()), 30_000);
+    inject(DestroyRef).onDestroy(() => clearInterval(id));
+    this._loadNews();
+  }
 
   readonly T = T;
   private _tasks = toSignal(this._store.select(selectAllTasks), { initialValue: [] });
@@ -57,7 +75,9 @@ export class TodayPanelComponent {
   readonly today = toSignal(this._store.select(selectTodayStr), { initialValue: '' });
   private _currentId = this._taskService.currentTaskId;
 
-  readonly greeting = computed(() => `GREET_${greetingKey(new Date().getHours())}`);
+  readonly greeting = computed(
+    () => `GREET_${greetingKey(new Date(this._now()).getHours())}`,
+  );
   readonly verse = computed(() => {
     const day = Number(this.today().replace(/-/g, '')) || 0;
     return VERSES[day % VERSES.length];
@@ -77,7 +97,7 @@ export class TodayPanelComponent {
     () => this.todayTasks().filter((t) => !t.isDone).length,
   );
   readonly nowTask = computed(() =>
-    pickNowTask(this.todayTasks(), this._currentId(), Date.now()),
+    pickNowTask(this.todayTasks(), this._currentId(), this._now()),
   );
   readonly isRunning = computed(
     () => !!this.nowTask() && this.nowTask()?.id === this._currentId(),
@@ -119,7 +139,7 @@ export class TodayPanelComponent {
       color: BLOCK_COLORS[idx % BLOCK_COLORS.length],
     })),
   );
-  readonly nowPct = computed(() => nowPercent(Date.now()));
+  readonly nowPct = computed(() => nowPercent(this._now()));
 
   private _dates = computed(() => {
     const t = this.today();
@@ -174,4 +194,74 @@ export class TodayPanelComponent {
     if (this.isRunning()) this._taskService.pauseCurrent();
     else this._taskService.setCurrentId(n.id);
   }
+
+  // --- Passar pendentes para amanhã (sem culpa: dá para desfazer) ---
+  private _pushed = signal<string[]>([]);
+  readonly pushedCount = computed(() => this._pushed().length);
+  /** Tarefas de hoje, sem horário e ainda abertas: as que dá para empurrar. */
+  readonly pushable = computed(() =>
+    this.todayTasks().filter((t) => !t.isDone && !t.dueWithTime && t.dueDay),
+  );
+
+  pushToTomorrow(): void {
+    const tomorrow = addDays(this.today(), 1);
+    const ids = this.pushable().map((t) => t.id);
+    ids.forEach((id) => this._taskService.update(id, { dueDay: tomorrow }));
+    this._pushed.set(ids);
+  }
+
+  undoPush(): void {
+    const today = this.today();
+    this._pushed().forEach((id) => this._taskService.update(id, { dueDay: today }));
+    this._pushed.set([]);
+  }
+
+  // --- Notas rápidas ---
+  readonly noteText = signal('');
+  readonly noteSaved = signal(false);
+
+  onNoteInput(ev: Event): void {
+    this.noteText.set((ev.target as HTMLTextAreaElement).value);
+    this.noteSaved.set(false);
+  }
+
+  saveNote(): void {
+    const content = this.noteText().trim();
+    if (!content) return;
+    this._notes.add({ content, projectId: null, isPinnedToToday: true }, true);
+    this.noteText.set('');
+    this.noteSaved.set(true);
+  }
+
+  // --- Notícias (só no app do Windows: o navegador não pode ler esses sites) ---
+  readonly isDesktop = IS_ELECTRON;
+  readonly newsTab = signal<'politica' | 'medicina'>('politica');
+  readonly news = signal<Record<string, NewsItem[] | 'loading' | 'error'>>({});
+  readonly newsList = computed(() => this.news()[this.newsTab()] ?? 'loading');
+
+  setNewsTab(tab: 'politica' | 'medicina'): void {
+    this.newsTab.set(tab);
+    this._loadNews();
+  }
+
+  private _loadNews(): void {
+    if (!IS_ELECTRON) return;
+    const kind = this.newsTab();
+    const cur = this.news()[kind];
+    if (Array.isArray(cur)) return;
+    this.news.update((n) => ({ ...n, [kind]: 'loading' }));
+    window.ea
+      .lucFetchNews(kind)
+      .then((items) =>
+        this.news.update((n) => ({ ...n, [kind]: items.length ? items : 'error' })),
+      )
+      .catch(() => this.news.update((n) => ({ ...n, [kind]: 'error' })));
+  }
+}
+
+interface NewsItem {
+  title: string;
+  link: string;
+  source: string;
+  time: number;
 }
