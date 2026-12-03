@@ -1,3 +1,4 @@
+import { CalendarFeedService } from './features/calendar-feed/calendar-feed.service';
 import { AppLockOverlayComponent } from './features/app-lock/app-lock-overlay.component';
 import {
   AfterViewInit,
@@ -191,6 +192,8 @@ export class AppComponent implements OnDestroy, AfterViewInit {
   private _appUriTaskActionsService = inject(AppUriTaskActionsService);
   private _iosShareService = inject(IosShareService);
   private _agentCaptureService = inject(AgentCaptureService);
+  // Injected for side-effect: publishes the iPhone calendar feed (Luc).
+  private _calendarFeedService = inject(CalendarFeedService);
   readonly onboardingHintService = inject(OnboardingHintService);
   readonly quickTourService = inject(QuickTourService);
 
