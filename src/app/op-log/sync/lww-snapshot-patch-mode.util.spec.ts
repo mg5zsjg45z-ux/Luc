@@ -49,6 +49,7 @@ describe('asPatchSnapshotIfTypeShadowed', () => {
         'streakMode',
         'streakWeekDays',
         'streakWeeklyFrequency',
+        'streakRestDaysPerWeek',
         'countdownDuration',
       ],
     });
@@ -65,6 +66,7 @@ describe('asPatchSnapshotIfTypeShadowed', () => {
           streakMode: 'weekly-frequency',
           streakWeekDays: {},
           streakWeeklyFrequency: 3,
+          streakRestDaysPerWeek: 1,
           countdownDuration: 60000,
         },
       }),
