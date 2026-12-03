@@ -2841,7 +2841,15 @@
       "TITLE": "Widget de Tarefa",
       "IS_ENABLED": "Ativar widget de tarefa",
       "IS_ALWAYS_SHOW": "Sempre mostrar widget (mesmo com a janela principal visível)",
-      "OPACITY": "Opacidade do widget"
+      "OPACITY": "Opacidade do widget",
+      "IS_ALWAYS_ON_TOP": "Manter o widget sempre por cima das outras janelas",
+      "IS_SHOW_ASSISTANT": "Mostrar a frase do assistente",
+      "IS_SHOW_NEXT": "Mostrar o próximo compromisso",
+      "IS_COLLAPSED": "Widget minimizado (só uma linha com o tempo)",
+      "SIZE": "Tamanho do widget",
+      "SIZE_SMALL": "Pequeno",
+      "SIZE_NORMAL": "Normal",
+      "SIZE_LARGE": "Grande"
     },
     "IDLE": {
       "HELP": "<div><p>Quando o tratamento de tempo de inatividade está ativado, um diálogo será aberto após um período especificado para verificar se — e em qual — tarefa você deseja registrar seu tempo quando esteve inativo.</p></div>",

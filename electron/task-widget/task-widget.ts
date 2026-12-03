@@ -41,6 +41,28 @@ let taskWidgetCreationGeneration = 0;
 let pendingShowAfterCreate = false;
 let pendingShowAfterCreateInactive = false;
 
+export const TASK_WIDGET_SIZES = {
+  small: { width: 280, height: 104 },
+  normal: { width: 340, height: 118 },
+  large: { width: 420, height: 146 },
+} as const;
+export const TASK_WIDGET_COLLAPSED_HEIGHT = 52;
+
+type TaskWidgetDisplay = Readonly<{
+  showAssistant: boolean;
+  showNext: boolean;
+  collapsed: boolean;
+}>;
+
+let currentDisplay: TaskWidgetDisplay = {
+  showAssistant: true,
+  showNext: true,
+  collapsed: false,
+};
+let currentSize: keyof typeof TASK_WIDGET_SIZES = 'normal';
+let currentAlwaysOnTop = true;
+let heightBeforeCollapse: number | null = null;
+
 const TASK_WIDGET_BOUNDS_KEY = 'taskWidgetBounds';
 const LEGACY_BOUNDS_KEY = 'overlayBounds';
 let boundsDebounceTimer: NodeJS.Timeout | null = null;
@@ -112,6 +134,9 @@ export const destroyTaskWidget = (): void => {
   // Remove IPC listeners
   ipcMain.removeAllListeners('task-widget-show-main-window');
   ipcMain.removeAllListeners('task-widget-toggle-play');
+  ipcMain.removeAllListeners('task-widget-toggle-collapse');
+  ipcMain.removeAllListeners('task-widget-hide');
+  ipcMain.removeAllListeners('task-widget-open-settings');
   listenersRegistered = false;
 
   if (taskWidgetWin && !taskWidgetWin.isDestroyed()) {
@@ -249,7 +274,7 @@ const createTaskWidgetWindowForGeneration = async (
     frame: false,
     transparent: !IS_MAC,
     backgroundColor: IS_MAC ? '#00000000' : undefined,
-    alwaysOnTop: true,
+    alwaysOnTop: currentAlwaysOnTop,
     skipTaskbar: true,
     resizable: true,
     minWidth: 60,
@@ -274,6 +299,7 @@ const createTaskWidgetWindowForGeneration = async (
     updateTaskWidgetOpacity(currentOpacity);
     updateTaskWidgetContent();
     sendUpcomingToTaskWidget();
+    sendDisplayToTaskWidget();
   });
 
   // Set visible on all workspaces immediately after creation
@@ -324,6 +350,17 @@ const createTaskWidgetWindowForGeneration = async (
 
   // Don't make window click-through initially to allow dragging
   // The renderer process will handle mouse events dynamically
+
+  if (currentDisplay.collapsed) {
+    heightBeforeCollapse =
+      bounds.height > TASK_WIDGET_COLLAPSED_HEIGHT + 10
+        ? bounds.height
+        : TASK_WIDGET_SIZES[currentSize].height;
+    taskWidgetWin.setBounds({
+      ...taskWidgetWin.getBounds(),
+      height: TASK_WIDGET_COLLAPSED_HEIGHT,
+    });
+  }
 
   // Update initial state
   updateTaskWidgetContent();
@@ -425,6 +462,32 @@ const initListeners = (): void => {
     return;
   }
   listenersRegistered = true;
+
+  // Minimize / expand: the setting lives in the main window's settings service
+  // (single source of truth), so ask it to flip the flag; it sends it back.
+  ipcMain.on('task-widget-toggle-collapse', () => {
+    sendToMainWindow(IPC.TASK_WIDGET_PATCH_SETTINGS, {
+      isCollapsed: !currentDisplay.collapsed,
+    });
+  });
+
+  // Hide the widget until the next minimize / shortcut / tray action.
+  ipcMain.on('task-widget-hide', () => {
+    isUserForcedVisible = false;
+    if (taskWidgetWin && !taskWidgetWin.isDestroyed()) {
+      taskWidgetWin.hide();
+    }
+  });
+
+  ipcMain.on('task-widget-open-settings', () => {
+    const mainWindow = BrowserWindow.getAllWindows().find((win) => win !== taskWidgetWin);
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+      mainWindow.webContents.send(IPC.TASK_WIDGET_OPEN_SETTINGS);
+    }
+  });
 
   // Play/pause from the widget: same path as the global "toggle tracking" shortcut.
   ipcMain.on('task-widget-toggle-play', () => {
@@ -529,6 +592,48 @@ const updateTaskWidgetContent = (): void => {
   });
 };
 
+const sendToMainWindow = (channel: string, payload?: unknown): void => {
+  const mainWindow = BrowserWindow.getAllWindows().find((win) => win !== taskWidgetWin);
+  if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.webContents.isDestroyed()) {
+    mainWindow.webContents.send(channel, payload);
+  }
+};
+
+const sendDisplayToTaskWidget = (): void => {
+  if (!taskWidgetWin || taskWidgetWin.isDestroyed() || !isTaskWidgetEnabled) {
+    return;
+  }
+  taskWidgetWin.webContents.send('update-display', currentDisplay);
+};
+
+const applyWindowSizing = (
+  prevCollapsed: boolean,
+  prevSize: keyof typeof TASK_WIDGET_SIZES,
+): void => {
+  if (!taskWidgetWin || taskWidgetWin.isDestroyed()) {
+    return;
+  }
+  const b = taskWidgetWin.getBounds();
+  if (currentDisplay.collapsed && !prevCollapsed) {
+    heightBeforeCollapse = b.height;
+    taskWidgetWin.setBounds({ ...b, height: TASK_WIDGET_COLLAPSED_HEIGHT });
+  } else if (!currentDisplay.collapsed && prevCollapsed) {
+    const target = heightBeforeCollapse ?? TASK_WIDGET_SIZES[currentSize].height;
+    heightBeforeCollapse = null;
+    taskWidgetWin.setBounds({ ...b, height: target });
+  } else if (currentSize !== prevSize) {
+    const s = TASK_WIDGET_SIZES[currentSize];
+    taskWidgetWin.setBounds({
+      ...b,
+      width: s.width,
+      height: currentDisplay.collapsed ? TASK_WIDGET_COLLAPSED_HEIGHT : s.height,
+    });
+    if (currentDisplay.collapsed) {
+      heightBeforeCollapse = s.height;
+    }
+  }
+};
+
 const truncateTitle = (title: string): string =>
   title.length > 40 ? title.substring(0, 37) + '...' : title;
 
@@ -582,6 +687,24 @@ export const updateTaskWidgetOpacity = (opacity: number): void => {
   }
 };
 
+const applyTaskWidgetLook = (cfg: TaskWidgetConfig | undefined): void => {
+  const prevCollapsed = currentDisplay.collapsed;
+  const prevSize = currentSize;
+  currentDisplay = {
+    showAssistant: cfg?.isShowAssistant !== false,
+    showNext: cfg?.isShowNext !== false,
+    collapsed: !!cfg?.isCollapsed,
+  };
+  currentSize =
+    cfg?.size && cfg.size in TASK_WIDGET_SIZES ? cfg.size : ('normal' as const);
+  currentAlwaysOnTop = cfg?.isAlwaysOnTop !== false;
+  if (taskWidgetWin && !taskWidgetWin.isDestroyed()) {
+    taskWidgetWin.setAlwaysOnTop(currentAlwaysOnTop);
+    applyWindowSizing(prevCollapsed, prevSize);
+    sendDisplayToTaskWidget();
+  }
+};
+
 // Apply the per-instance task widget settings sent by the renderer.
 const applyTaskWidgetSettings = (cfg: TaskWidgetConfig | undefined): void => {
   const isEnabled = !!cfg?.isEnabled;
@@ -589,6 +712,7 @@ const applyTaskWidgetSettings = (cfg: TaskWidgetConfig | undefined): void => {
   if (isEnabled) {
     updateTaskWidgetOpacity(cfg?.opacity ?? 95);
     updateTaskWidgetAlwaysShow(!!cfg?.isAlwaysShow);
+    applyTaskWidgetLook(cfg);
   } else {
     updateTaskWidgetAlwaysShow(false);
   }

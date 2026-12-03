@@ -12,8 +12,18 @@ declare global {
     dueWithTime: number;
   }
 
+  interface TaskWidgetDisplayData {
+    showAssistant: boolean;
+    showNext: boolean;
+    collapsed: boolean;
+  }
+
   interface TaskWidgetAPI {
     showMainWindow: () => void;
+    toggleCollapse: () => void;
+    hide: () => void;
+    openSettings: () => void;
+    onUpdateDisplay: (callback: (data: TaskWidgetDisplayData) => void) => () => void;
     togglePlay: () => void;
     onUpdateContent: (callback: (data: TaskWidgetContentData) => void) => () => void;
     onUpdateUpcoming: (callback: (items: TaskWidgetUpcomingItem[]) => void) => () => void;

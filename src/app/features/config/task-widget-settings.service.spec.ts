@@ -21,6 +21,11 @@ describe('TaskWidgetSettingsService', () => {
       isEnabled: true,
       isAlwaysShow: false,
       opacity: 95,
+      isAlwaysOnTop: true,
+      isShowAssistant: true,
+      isShowNext: true,
+      isCollapsed: false,
+      size: 'normal',
     });
   });
 
@@ -33,6 +38,11 @@ describe('TaskWidgetSettingsService', () => {
       isEnabled: true,
       isAlwaysShow: false,
       opacity: 70,
+      isAlwaysOnTop: true,
+      isShowAssistant: true,
+      isShowNext: true,
+      isCollapsed: false,
+      size: 'normal',
     });
   });
 
@@ -45,11 +55,21 @@ describe('TaskWidgetSettingsService', () => {
       isEnabled: true,
       isAlwaysShow: false,
       opacity: 50,
+      isAlwaysOnTop: true,
+      isShowAssistant: true,
+      isShowNext: true,
+      isCollapsed: false,
+      size: 'normal',
     });
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')).toEqual({
       isEnabled: true,
       isAlwaysShow: false,
       opacity: 50,
+      isAlwaysOnTop: true,
+      isShowAssistant: true,
+      isShowNext: true,
+      isCollapsed: false,
+      size: 'normal',
     });
   });
 
@@ -62,6 +82,11 @@ describe('TaskWidgetSettingsService', () => {
       isEnabled: true,
       isAlwaysShow: false,
       opacity: 95,
+      isAlwaysOnTop: true,
+      isShowAssistant: true,
+      isShowNext: true,
+      isCollapsed: false,
+      size: 'normal',
     });
   });
 

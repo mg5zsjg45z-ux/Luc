@@ -2,6 +2,17 @@ import { Injectable, signal } from '@angular/core';
 import { TaskWidgetConfig } from './global-config.model';
 import { IS_ELECTRON } from '../../app.constants';
 import { Log } from '../../core/log';
+import { IPC } from '../../../../electron/shared-with-frontend/ipc-events.const';
+
+/** Only the settings the widget's own buttons may change. */
+const sanitizeWidgetPatch = (patch: unknown): Partial<TaskWidgetConfig> | null => {
+  if (!patch || typeof patch !== 'object') return null;
+  const p = patch as Record<string, unknown>;
+  const result: { isCollapsed?: boolean; isEnabled?: boolean } = {};
+  if (typeof p['isCollapsed'] === 'boolean') result.isCollapsed = p['isCollapsed'];
+  if (typeof p['isEnabled'] === 'boolean') result.isEnabled = p['isEnabled'];
+  return Object.keys(result).length ? result : null;
+};
 
 const STORAGE_KEY = 'sp_task_widget_settings';
 
@@ -10,6 +21,11 @@ const DEFAULT_TASK_WIDGET_CONFIG: Required<TaskWidgetConfig> = {
   isEnabled: true,
   isAlwaysShow: false,
   opacity: 95,
+  isAlwaysOnTop: true,
+  isShowAssistant: true,
+  isShowNext: true,
+  isCollapsed: false,
+  size: 'normal',
 };
 
 /**
@@ -28,6 +44,13 @@ export class TaskWidgetSettingsService {
   constructor() {
     if (IS_ELECTRON) {
       this._notifyElectron(this._settings());
+      // Buttons on the widget itself (minimize, hide) ask us to change a setting.
+      window.ea?.on(IPC.TASK_WIDGET_PATCH_SETTINGS, (patch: unknown) => {
+        const safe = sanitizeWidgetPatch(patch);
+        if (safe) {
+          this.update(safe);
+        }
+      });
     }
   }
 
