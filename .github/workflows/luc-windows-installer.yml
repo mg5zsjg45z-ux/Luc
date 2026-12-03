@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           for i in 1 2 3; do
-            npm ci && npm install --no-save @nx/nx-win32-x64-msvc && exit 0
+            npm ci && npm install --no-save @nx/nx-win32-x64-msvc@24.1.0 && exit 0
             echo "npm install failed (attempt $i), retrying..."; sleep 15
           done
           exit 1

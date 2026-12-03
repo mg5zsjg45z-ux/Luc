@@ -2,7 +2,7 @@ import { app, dialog, net } from 'electron';
 import { spawn } from 'child_process';
 import { createHash } from 'crypto';
 import { createWriteStream } from 'fs';
-import { unlink } from 'fs/promises';
+import { mkdtemp, unlink } from 'fs/promises';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { Readable, Transform } from 'stream';
@@ -10,6 +10,7 @@ import { pipeline } from 'stream/promises';
 import { error, log } from 'electron-log/main';
 import {
   isNewerBuild,
+  isAllowedDownloadUrl,
   LUC_RELEASES_API,
   LucReleaseInfo,
   parseLatestRelease,
@@ -45,10 +46,17 @@ const fetchLatest = async (): Promise<LucReleaseInfo | null> => {
 };
 
 const downloadInstaller = async (url: string, sha256: string): Promise<string> => {
-  const target = join(tmpdir(), 'Luc-Setup-update.exe');
+  // Fresh private folder per download: no predictable path another process could pre-create.
+  const target = join(
+    await mkdtemp(join(tmpdir(), 'luc-update-')),
+    'Luc-Setup-update.exe',
+  );
   const res = await net.fetch(url, { headers: REQUEST_HEADERS });
   if (!res.ok || !res.body) {
     throw new Error(`download failed: ${res.status}`);
+  }
+  if (!isAllowedDownloadUrl(res.url)) {
+    throw new Error('download redirected to an unexpected host');
   }
   const hash = createHash('sha256');
   const hasher = new Transform({
@@ -96,10 +104,16 @@ const checkOnce = async (): Promise<void> => {
     }
     const installer = await downloadInstaller(latest.downloadUrl, latest.sha256);
     log('Luc update downloaded, starting silent install');
-    spawn(installer, ['--updated', '/S', '--force-run'], {
+    const child = spawn(installer, ['--updated', '/S', '--force-run'], {
       detached: true,
       stdio: 'ignore',
-    }).unref();
+    });
+    // Only close Luc once the installer really started; otherwise keep running.
+    await new Promise<void>((resolve, reject) => {
+      child.once('spawn', resolve);
+      child.once('error', reject);
+    });
+    child.unref();
     app.quit();
   } catch (e) {
     error('Luc update check failed', e);

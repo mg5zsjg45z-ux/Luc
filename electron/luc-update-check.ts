@@ -62,3 +62,23 @@ export const isNewerBuild = (currentBuild: unknown, latestBuild: number): boolea
   typeof currentBuild === 'number' &&
   Number.isFinite(currentBuild) &&
   latestBuild > currentBuild;
+
+/** Hosts GitHub serves release files from (after the redirect from github.com). */
+const ALLOWED_DOWNLOAD_HOSTS = new Set([
+  'github.com',
+  'objects.githubusercontent.com',
+  'release-assets.githubusercontent.com',
+]);
+
+/** True when the final (post-redirect) download URL is https on a GitHub host. */
+export const isAllowedDownloadUrl = (url: unknown): boolean => {
+  if (typeof url !== 'string') {
+    return false;
+  }
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && ALLOWED_DOWNLOAD_HOSTS.has(u.hostname);
+  } catch {
+    return false;
+  }
+};
