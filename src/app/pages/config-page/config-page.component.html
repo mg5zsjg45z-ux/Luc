@@ -96,6 +96,9 @@
             <section class="config-section app-lock-section">
               <app-lock-settings></app-lock-settings>
             </section>
+            <section class="config-section calendar-feed-section">
+              <calendar-feed-settings></calendar-feed-settings>
+            </section>
             @for (section of generalFormCfg; track section.key) {
               <section class="config-section section-{{ section.key }}">
                 <config-section
