@@ -1,0 +1,358 @@
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Store } from '@ngrx/store';
+import { PluginUserPersistenceService } from '../../plugins/plugin-user-persistence.service';
+import { selectPluginUserDataFeatureState } from '../../plugins/store/plugin-user-data.reducer';
+import { decodeFromPersist } from '../../plugins/util/plugin-data-codec';
+import { DateService } from '../../core/date/date.service';
+import { Log } from '../../core/log';
+import {
+  DEFAULT_FINANCE_CFG,
+  FINANCE_COLORS,
+  FinanceCfg,
+  FinanceKind,
+  FinanceLabel,
+  FinanceTx,
+} from './finance.model';
+import {
+  dateInMonth,
+  guessCategory,
+  monthOf,
+  normalizeWord,
+  pendingRecurring,
+  shiftDateMonths,
+  splitInstallments,
+} from './finance-calc.util';
+import { CsvImportRow } from './finance-csv.util';
+
+/**
+ * Os dados de Finanças ficam no armazenamento sincronizado do Luc (o mesmo
+ * dos plugins e da aba Alimentação), então vão junto com o backup e a
+ * sincronização sem um novo formato de dados:
+ *   luc-finance:cfg          contas, cartões, categorias, pessoas, tags, fixas
+ *   luc-finance:tx:AAAA-MM   lançamentos do mês (pela data da compra)
+ */
+const OWNER = 'luc-finance';
+const CFG_ID = `${OWNER}:cfg`;
+const TX_PREFIX = `${OWNER}:tx:`;
+const OWN_WRITE_ECHO_MS = 6000;
+
+export const newFinanceId = (): string =>
+  `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+
+export interface NewTxInput {
+  date: string;
+  desc: string;
+  amountCents: number;
+  kind: FinanceKind;
+  accountId: string;
+  categoryId?: string;
+  personId?: string;
+  tagIds?: string[];
+  installments?: number;
+}
+
+@Injectable({ providedIn: 'root' })
+export class FinanceService {
+  private _store = inject(Store);
+  private _persistence = inject(PluginUserPersistenceService);
+  private _dateService = inject(DateService);
+
+  private _raw = toSignal(this._store.select(selectPluginUserDataFeatureState), {
+    initialValue: [],
+  });
+
+  private _cfg = signal<FinanceCfg>(DEFAULT_FINANCE_CFG);
+  private _txByMonth = signal<Record<string, FinanceTx[]>>({});
+  private _isLoaded = signal(false);
+
+  readonly cfg = this._cfg.asReadonly();
+  readonly isLoaded = this._isLoaded.asReadonly();
+  readonly allTxs = computed(() => Object.values(this._txByMonth()).flat());
+
+  private _lastRaw = new Map<string, string>();
+  private _lastLocalWrite = new Map<string, number>();
+  private _decodeSeq = 0;
+
+  constructor() {
+    effect(() => {
+      const raw = this._raw();
+      void this._syncFromState(raw);
+    });
+  }
+
+  today(): string {
+    return this._dateService.todayStr();
+  }
+
+  txsOf(month: string): FinanceTx[] {
+    return this._txByMonth()[month] ?? [];
+  }
+
+  // ---- lançamentos ---------------------------------------------------
+
+  /** Cria o lançamento (ou as parcelas) e devolve o primeiro. */
+  addTx(input: NewTxInput): FinanceTx {
+    const cfg = this._cfg();
+    const categoryId =
+      input.categoryId ??
+      guessCategory(input.desc, input.kind, cfg.categories, cfg.learned);
+    const n = Math.max(1, Math.min(48, input.installments ?? 1));
+    const parts = n > 1 ? splitInstallments(input.amountCents, n) : [input.amountCents];
+    const groupId = newFinanceId();
+    const created: FinanceTx[] = parts.map((amountCents, i) => ({
+      id: newFinanceId(),
+      date: shiftDateMonths(input.date, i),
+      desc: input.desc,
+      amountCents,
+      kind: input.kind,
+      categoryId,
+      accountId: input.accountId,
+      ...(input.personId ? { personId: input.personId } : {}),
+      ...(input.tagIds?.length ? { tagIds: input.tagIds } : {}),
+      ...(n > 1 ? { installment: { n: i + 1, total: n, groupId } } : {}),
+    }));
+    this._upsertTxs(created);
+    return created[0];
+  }
+
+  updateTx(tx: FinanceTx, opts: { learn?: boolean } = {}): void {
+    const old = this.allTxs().find((t) => t.id === tx.id);
+    if (old && monthOf(old.date) !== monthOf(tx.date)) this._removeTxs([old.id]);
+    this._upsertTxs([tx]);
+    if (opts.learn && old && old.categoryId !== tx.categoryId && tx.desc) {
+      this.learn(tx.desc, tx.categoryId);
+    }
+  }
+
+  removeTx(id: string, withAllInstallments = false): void {
+    const tx = this.allTxs().find((t) => t.id === id);
+    if (!tx) return;
+    const ids =
+      withAllInstallments && tx.installment
+        ? this.allTxs()
+            .filter((t) => t.installment?.groupId === tx.installment?.groupId)
+            .map((t) => t.id)
+        : [id];
+    this._removeTxs(ids);
+  }
+
+  /** Guarda "descrição → categoria" para acertar da próxima vez. */
+  learn(desc: string, categoryId: string): void {
+    const key = normalizeWord(desc).split(' ').filter(Boolean)[0];
+    if (!key) return;
+    this.saveCfg({
+      ...this._cfg(),
+      learned: { ...this._cfg().learned, [key]: categoryId },
+    });
+  }
+
+  /** Lança as contas fixas do mês atual cujo dia já chegou. */
+  applyRecurring(today: string): void {
+    const month = monthOf(today);
+    const cfg = this._cfg();
+    const due = pendingRecurring(cfg.recurring, month, this.txsOf(month)).filter(
+      (r) => dateInMonth(month, r.day) <= today,
+    );
+    if (!due.length) return;
+    this._upsertTxs(
+      due.map((r) => ({
+        id: newFinanceId(),
+        date: dateInMonth(month, r.day),
+        desc: r.desc,
+        amountCents: r.amountCents,
+        kind: r.kind,
+        categoryId: r.categoryId,
+        accountId: r.accountId,
+        recurringId: r.id,
+        ...(r.personId ? { personId: r.personId } : {}),
+      })),
+    );
+  }
+
+  importRows(rows: CsvImportRow[]): { added: number; updated: number } {
+    let cfg = this._cfg();
+    const findOrCreate = (
+      list: FinanceLabel[],
+      name: string,
+    ): { list: FinanceLabel[]; id?: string } => {
+      if (!name) return { list };
+      const hit = list.find((x) => normalizeWord(x.name) === normalizeWord(name));
+      if (hit) return { list, id: hit.id };
+      const created = {
+        id: newFinanceId(),
+        name,
+        color: FINANCE_COLORS[list.length % FINANCE_COLORS.length],
+      };
+      return { list: [...list, created], id: created.id };
+    };
+    const existing = new Map(this.allTxs().map((t) => [t.id, t]));
+    const out: FinanceTx[] = [];
+    let added = 0;
+    let updated = 0;
+    for (const r of rows) {
+      let categoryId = cfg.categories.find(
+        (c) => normalizeWord(c.name) === normalizeWord(r.category),
+      )?.id;
+      if (!categoryId && r.category) {
+        categoryId = newFinanceId();
+        cfg = {
+          ...cfg,
+          categories: [
+            ...cfg.categories,
+            {
+              id: categoryId,
+              name: r.category,
+              emoji: '🏷️',
+              keywords: [],
+              isIncome: r.kind === 'in',
+            },
+          ],
+        };
+      }
+      let accountId = cfg.accounts.find(
+        (a) => normalizeWord(a.name) === normalizeWord(r.account),
+      )?.id;
+      if (!accountId && r.account) {
+        accountId = newFinanceId();
+        cfg = {
+          ...cfg,
+          accounts: [...cfg.accounts, { id: accountId, name: r.account, type: 'pix' }],
+        };
+      }
+      const p = findOrCreate(cfg.people, r.person);
+      cfg = { ...cfg, people: p.list };
+      const tagIds: string[] = [];
+      for (const tagName of r.tags) {
+        const t = findOrCreate(cfg.tags, tagName);
+        cfg = { ...cfg, tags: t.list };
+        if (t.id) tagIds.push(t.id);
+      }
+      const prev = r.id ? existing.get(r.id) : undefined;
+      const tx: FinanceTx = {
+        ...(prev ?? {}),
+        id: prev?.id ?? r.id ?? newFinanceId(),
+        date: r.date,
+        desc: r.desc,
+        amountCents: r.amountCents,
+        kind: r.kind,
+        categoryId:
+          categoryId ?? guessCategory(r.desc, r.kind, cfg.categories, cfg.learned),
+        accountId: accountId ?? cfg.accounts[0]?.id ?? 'pix',
+        personId: p.id,
+        tagIds: tagIds.length ? tagIds : undefined,
+      };
+      if (prev && monthOf(prev.date) !== monthOf(tx.date)) this._removeTxs([prev.id]);
+      if (prev) updated++;
+      else added++;
+      out.push(tx);
+    }
+    this.saveCfg(cfg);
+    this._upsertTxs(out);
+    return { added, updated };
+  }
+
+  // ---- configuração --------------------------------------------------
+
+  saveCfg(cfg: FinanceCfg): void {
+    this._cfg.set(cfg);
+    this._persist(CFG_ID, JSON.stringify(cfg));
+  }
+
+  // ---- interno -------------------------------------------------------
+
+  private _upsertTxs(txs: FinanceTx[]): void {
+    const byMonth = { ...this._txByMonth() };
+    const touched = new Set<string>();
+    for (const tx of txs) {
+      const m = monthOf(tx.date);
+      const clean = Object.fromEntries(
+        Object.entries(tx).filter(([, v]) => v !== undefined),
+      ) as unknown as FinanceTx;
+      byMonth[m] = [...(byMonth[m] ?? []).filter((t) => t.id !== tx.id), clean];
+      touched.add(m);
+    }
+    this._txByMonth.set(byMonth);
+    touched.forEach((m) => this._persistMonth(m));
+  }
+
+  private _removeTxs(ids: string[]): void {
+    const set = new Set(ids);
+    const byMonth = { ...this._txByMonth() };
+    const touched = new Set<string>();
+    for (const [m, list] of Object.entries(byMonth)) {
+      if (list.some((t) => set.has(t.id))) {
+        byMonth[m] = list.filter((t) => !set.has(t.id));
+        touched.add(m);
+      }
+    }
+    this._txByMonth.set(byMonth);
+    touched.forEach((m) => this._persistMonth(m));
+  }
+
+  private _persistMonth(month: string): void {
+    const txs = [...this.txsOf(month)].sort((a, b) => a.date.localeCompare(b.date));
+    this._persist(`${TX_PREFIX}${month}`, JSON.stringify({ txs }));
+  }
+
+  private _persist(id: string, json: string): void {
+    this._lastLocalWrite.set(id, Date.now());
+    this._persistence.persistPluginUserData(id, json).catch((err: unknown) => {
+      Log.err('FinanceService: could not persist', {
+        id,
+        errName: (err as Error)?.name,
+      });
+    });
+  }
+
+  private async _syncFromState(
+    raw: ReadonlyArray<{ id: string; data: string }>,
+  ): Promise<void> {
+    const seq = ++this._decodeSeq;
+    const mine = raw.filter((r) => r.id.startsWith(`${OWNER}:`));
+    const seenIds = new Set(mine.map((r) => r.id));
+
+    for (const item of mine) {
+      if (this._lastRaw.get(item.id) === item.data) continue;
+      this._lastRaw.set(item.id, item.data);
+      const wroteLocally =
+        Date.now() - (this._lastLocalWrite.get(item.id) ?? 0) < OWN_WRITE_ECHO_MS;
+      if (wroteLocally) continue;
+      try {
+        const json = JSON.parse(await decodeFromPersist(item.data));
+        if (seq !== this._decodeSeq) {
+          this._lastRaw.delete(item.id);
+          continue;
+        }
+        this._applyRemote(item.id, json);
+      } catch (err) {
+        Log.err('FinanceService: could not read stored data', {
+          id: item.id,
+          errName: (err as Error)?.name,
+        });
+      }
+    }
+
+    for (const id of [...this._lastRaw.keys()]) {
+      if (!seenIds.has(id) && !this._lastLocalWrite.has(id)) {
+        this._lastRaw.delete(id);
+        this._applyRemote(id, null);
+      }
+    }
+    if (seq === this._decodeSeq) this._isLoaded.set(true);
+  }
+
+  private _applyRemote(id: string, json: unknown): void {
+    if (id === CFG_ID) {
+      this._cfg.set(
+        json
+          ? { ...DEFAULT_FINANCE_CFG, ...(json as Partial<FinanceCfg>) }
+          : DEFAULT_FINANCE_CFG,
+      );
+    } else if (id.startsWith(TX_PREFIX)) {
+      const month = id.slice(TX_PREFIX.length);
+      const txs = (json as { txs?: FinanceTx[] } | null)?.txs ?? [];
+      this._txByMonth.set({ ...this._txByMonth(), [month]: txs });
+    }
+  }
+}

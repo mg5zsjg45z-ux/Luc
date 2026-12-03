@@ -1,0 +1,325 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnDestroy,
+  signal,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { FinanceService } from './finance.service';
+import { FinanceLockService } from './finance-lock.service';
+import { FinanceSettingsComponent } from './finance-settings.component';
+import { FinanceTx } from './finance.model';
+import {
+  addMonths,
+  byCategory,
+  byLabel,
+  canSpendToday,
+  cardBill,
+  formatBRL,
+  forecastMonth,
+  monthOf,
+  parseQuickInput,
+  pendingRecurring,
+  sumKind,
+} from './finance-calc.util';
+import { csvToRows, txsToCsv } from './finance-csv.util';
+
+const MONTHS = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+];
+
+export const monthLabel = (month: string): string => {
+  const [y, m] = month.split('-').map(Number);
+  return `${MONTHS[m - 1]} ${y}`;
+};
+
+const pct = (v: number, total: number): number =>
+  total > 0 ? Math.min(100, Math.round((v / total) * 100)) : 0;
+
+@Component({
+  selector: 'finance-page',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    FormsModule,
+    MatButtonModule,
+    MatIconModule,
+    MatTooltipModule,
+    FinanceSettingsComponent,
+  ],
+  templateUrl: './finance-page.component.html',
+  styleUrl: './finance-page.component.scss',
+})
+export class FinancePageComponent implements OnDestroy {
+  private _fin = inject(FinanceService);
+  readonly lock = inject(FinanceLockService);
+
+  readonly brl = formatBRL;
+  readonly pct = pct;
+  readonly monthLabel = monthLabel;
+
+  readonly today = this._fin.today();
+  readonly currentMonth = monthOf(this.today);
+  readonly month = signal(this.currentMonth);
+  readonly isCurrent = computed(() => this.month() === this.currentMonth);
+  readonly isFuture = computed(() => this.month() > this.currentMonth);
+  readonly cfg = this._fin.cfg;
+  readonly showSettings = signal(false);
+
+  // ---- PIN ----
+  pinInput = '';
+  readonly pinError = signal(false);
+
+  // ---- lançamento rápido ----
+  quickText = '';
+  readonly accountId = signal('pix');
+  readonly personId = signal<string | undefined>(undefined);
+  readonly tagIds = signal<string[]>([]);
+  readonly quickError = signal(false);
+  readonly lastAdded = signal<FinanceTx | null>(null);
+  readonly editingId = signal<string | null>(null);
+  readonly filter = signal<string | null>(null);
+  readonly importMsg = signal<string | null>(null);
+
+  readonly txs = computed(() => this._fin.txsOf(this.month()));
+  readonly spent = computed(() => sumKind(this.txs(), 'out'));
+  readonly income = computed(() => sumKind(this.txs(), 'in'));
+
+  readonly forecast = computed(() =>
+    forecastMonth(
+      this.month(),
+      this._fin.allTxs(),
+      this.cfg().recurring,
+      this.cfg().expectedIncomeCents,
+    ),
+  );
+  readonly nextForecast = computed(() =>
+    forecastMonth(
+      addMonths(this.month(), 1),
+      this._fin.allTxs(),
+      this.cfg().recurring,
+      this.cfg().expectedIncomeCents,
+    ),
+  );
+
+  readonly budgetTotal = computed(() =>
+    this.cfg().categories.reduce(
+      (s, c) => s + (c.isIncome ? 0 : (c.budgetCents ?? 0)),
+      0,
+    ),
+  );
+  /** O que dá para gastar no mês: soma dos orçamentos, ou a renda esperada. */
+  readonly planned = computed(
+    () =>
+      this.budgetTotal() ||
+      this.cfg().expectedIncomeCents ||
+      Math.max(this.income(), this.forecast().incomeCents),
+  );
+
+  readonly pendingFixed = computed(() =>
+    pendingRecurring(this.cfg().recurring, this.month(), this.txs())
+      .filter((r) => r.kind === 'out')
+      .reduce((s, r) => s + r.amountCents, 0),
+  );
+
+  readonly spendToday = computed(() =>
+    canSpendToday(this.planned(), this.spent(), this.pendingFixed(), this.today),
+  );
+
+  readonly bills = computed(() =>
+    this.cfg()
+      .accounts.filter((a) => a.type === 'card')
+      .map((c) => cardBill(c, this.month(), this._fin.allTxs(), this.today)),
+  );
+
+  readonly categoryRows = computed(() => {
+    const spent = byCategory(this.txs());
+    const fc = this.forecast().byCategory;
+    return this.cfg()
+      .categories.filter((c) => !c.isIncome)
+      .map((c) => ({
+        cat: c,
+        spent: spent[c.id] ?? 0,
+        budget: c.budgetCents ?? 0,
+        forecast: fc[c.id] ?? 0,
+      }))
+      .filter((r) => r.spent || r.budget || (this.isFuture() && r.forecast))
+      .sort((a, b) => b.spent - a.spent || b.forecast - a.forecast);
+  });
+  readonly maxCategory = computed(() =>
+    Math.max(
+      1,
+      ...this.categoryRows().map((r) => Math.max(r.spent, r.budget, r.forecast)),
+    ),
+  );
+
+  readonly labelRows = computed(() => {
+    const cfg = this.cfg();
+    const people = byLabel(this.txs(), (t) => (t.personId ? [t.personId] : []));
+    const tags = byLabel(this.txs(), (t) => t.tagIds ?? []);
+    return [
+      ...cfg.people.map((p) => ({ label: p, kind: 'pessoa', value: people[p.id] ?? 0 })),
+      ...cfg.tags.map((t) => ({ label: t, kind: 'tag', value: tags[t.id] ?? 0 })),
+    ].filter((r) => r.value > 0);
+  });
+
+  readonly history = computed(() => {
+    const all = this._fin.allTxs();
+    const months = [5, 4, 3, 2, 1, 0].map((k) => addMonths(this.month(), -k));
+    const rows = months.map((m) => {
+      const list = all.filter((t) => monthOf(t.date) === m);
+      return { month: m, out: sumKind(list, 'out'), in: sumKind(list, 'in') };
+    });
+    const max = Math.max(1, ...rows.map((r) => Math.max(r.out, r.in)));
+    return rows.map((r) => ({ ...r, outPct: pct(r.out, max), inPct: pct(r.in, max) }));
+  });
+
+  readonly list = computed(() => {
+    const f = this.filter();
+    return [...this.txs()]
+      .filter(
+        (t) =>
+          !f ||
+          t.categoryId === f ||
+          t.personId === f ||
+          (t.tagIds ?? []).includes(f) ||
+          t.accountId === f,
+      )
+      .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  });
+
+  constructor() {
+    this._fin.applyRecurring(this.today);
+  }
+
+  ngOnDestroy(): void {
+    this.lock.lock();
+  }
+
+  async unlock(): Promise<void> {
+    const ok = await this.lock.unlock(this.pinInput);
+    this.pinError.set(!ok);
+    this.pinInput = '';
+  }
+
+  // ---- navegação ----
+  shiftMonth(delta: number): void {
+    this.month.set(addMonths(this.month(), delta));
+    this.filter.set(null);
+  }
+
+  // ---- lançar ----
+  quickAdd(): void {
+    const parsed = parseQuickInput(this.quickText);
+    if (!parsed) {
+      this.quickError.set(true);
+      return;
+    }
+    const date = this.isCurrent() ? this.today : `${this.month()}-01`;
+    const tx = this._fin.addTx({
+      date,
+      desc: parsed.desc || (parsed.kind === 'in' ? 'Entrada' : 'Gasto'),
+      amountCents: parsed.amountCents,
+      kind: parsed.kind,
+      accountId: this.accountId(),
+      personId: this.personId(),
+      tagIds: this.tagIds(),
+      installments: parsed.installments,
+    });
+    this.lastAdded.set(tx);
+    this.quickText = '';
+    this.quickError.set(false);
+  }
+
+  toggleTag(id: string): void {
+    const cur = this.tagIds();
+    this.tagIds.set(cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]);
+  }
+
+  togglePerson(id: string): void {
+    this.personId.set(this.personId() === id ? undefined : id);
+  }
+
+  // ---- editar ----
+  save(tx: FinanceTx, patch: Partial<FinanceTx>, learn = false): void {
+    this._fin.updateTx({ ...tx, ...patch }, { learn });
+  }
+
+  saveAmount(tx: FinanceTx, raw: string): void {
+    const v = Math.round(Number(String(raw).replace(',', '.')) * 100);
+    if (v > 0) this.save(tx, { amountCents: v });
+  }
+
+  toggleTxTag(tx: FinanceTx, id: string): void {
+    const cur = tx.tagIds ?? [];
+    this.save(tx, {
+      tagIds: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id],
+    });
+  }
+
+  remove(tx: FinanceTx, all = false): void {
+    this._fin.removeTx(tx.id, all);
+    this.editingId.set(null);
+    if (this.lastAdded()?.id === tx.id) this.lastAdded.set(null);
+  }
+
+  // ---- auxiliares de exibição ----
+  catOf(id: string): { emoji: string; name: string } {
+    return this.cfg().categories.find((c) => c.id === id) ?? { emoji: '📦', name: '?' };
+  }
+  accountName(id: string): string {
+    return this.cfg().accounts.find((a) => a.id === id)?.name ?? '';
+  }
+  personOf(id?: string): { name: string; color: string } | undefined {
+    return id ? this.cfg().people.find((p) => p.id === id) : undefined;
+  }
+  tagOf(id: string): { name: string; color: string } | undefined {
+    return this.cfg().tags.find((t) => t.id === id);
+  }
+  shortDate(date: string): string {
+    return `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+  }
+
+  // ---- planilha (Numbers / Excel) ----
+  exportCsv(all: boolean): void {
+    const txs = all ? this._fin.allTxs() : this.txs();
+    const blob = new Blob([txsToCsv(txs, this.cfg())], {
+      type: 'text/csv;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = all ? 'luc-financas-tudo.csv' : `luc-financas-${this.month()}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async importCsv(ev: Event): Promise<void> {
+    const input = ev.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const { rows, skipped } = csvToRows(await file.text());
+    const r = this._fin.importRows(rows);
+    this.importMsg.set(
+      `${r.added} novos, ${r.updated} atualizados` +
+        (skipped ? `, ${skipped} linhas ignoradas (sem data ou valor)` : ''),
+    );
+  }
+}
