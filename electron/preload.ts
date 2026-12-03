@@ -43,8 +43,14 @@ const consumeCertTrustApi = createOneShotApiConsumer<CertTrustElectronApi>(() =>
     _invoke('SET_CERT_TRUSTED_HOSTS', hosts).then(() => undefined),
 }));
 
+const KNOWN_IPC_CHANNELS: ReadonlySet<string> = new Set(Object.values(IPC) as string[]);
+
 const ea: ElectronAPI = {
   on: (channel: string, listener: (...args: unknown[]) => void) => {
+    // Only the app's own channels may be listened to.
+    if (!KNOWN_IPC_CHANNELS.has(channel)) {
+      return;
+    }
     // NOTE: there is no proper way to unsubscribe apart from unsubscribing all
     ipcRenderer.on(channel, toPayloadOnlyIpcListener(listener));
   },

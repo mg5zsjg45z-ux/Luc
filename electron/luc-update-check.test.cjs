@@ -7,6 +7,7 @@ const {
   isNewerBuild,
   parseBuildFromTag,
   parseLatestRelease,
+  isAllowedDownloadUrl,
 } = require('./luc-update-check.ts');
 
 const release = (over = {}) => ({
@@ -109,4 +110,17 @@ test('only well-formed luc tags with a sane build number are accepted', () => {
   assert.equal(parseBuildFromTag('luc-v20.2.0-build99999999999999999999'), null);
   assert.equal(parseBuildFromTag('luc-v20.2.0-build0012'), 12);
   assert.equal(parseBuildFromTag('xluc-v20.2.0-build5'), null);
+});
+
+test('final download URL must be https on a GitHub host', () => {
+  assert.equal(isAllowedDownloadUrl('https://github.com/a/b'), true);
+  assert.equal(
+    isAllowedDownloadUrl('https://release-assets.githubusercontent.com/x'),
+    true,
+  );
+  assert.equal(isAllowedDownloadUrl('http://github.com/a'), false);
+  assert.equal(isAllowedDownloadUrl('https://github.com.evil.example/a'), false);
+  assert.equal(isAllowedDownloadUrl('https://evil.example/github.com'), false);
+  assert.equal(isAllowedDownloadUrl('nope'), false);
+  assert.equal(isAllowedDownloadUrl(undefined), false);
 });

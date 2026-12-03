@@ -1,4 +1,5 @@
 import { app, ipcMain } from 'electron';
+import { assertMainFrameSender } from './ipc-sender-guard';
 import { debug, log, warn } from 'electron-log/main';
 import { createServer, IncomingMessage, Server, ServerResponse } from 'http';
 import { once } from 'events';
@@ -591,7 +592,8 @@ export const initLocalRestApi = (): void => {
   // The renderer reads and regenerates the token over IPC; it is never stored
   // in the synced config. Both handlers throw when the token cannot be stored,
   // and only reconcile once it could — see startServerIfDesired().
-  ipcMain.handle(IPC.LOCAL_REST_API_GET_TOKEN, () => {
+  ipcMain.handle(IPC.LOCAL_REST_API_GET_TOKEN, (ev) => {
+    assertMainFrameSender(ev);
     if (isForceEnabledForDev()) {
       return getForcedDevToken();
     }
@@ -602,7 +604,8 @@ export const initLocalRestApi = (): void => {
   // In forced-dev mode the getter serves the forced token, so regenerating a
   // real one would activate a credential the getter never returns — and would
   // overwrite the user's actual persisted token file. Keep it a no-op.
-  ipcMain.handle(IPC.LOCAL_REST_API_REGENERATE_TOKEN, () => {
+  ipcMain.handle(IPC.LOCAL_REST_API_REGENERATE_TOKEN, (ev) => {
+    assertMainFrameSender(ev);
     if (isForceEnabledForDev()) {
       return getForcedDevToken();
     }
@@ -615,7 +618,8 @@ export const initLocalRestApi = (): void => {
     await startupRead;
     return getLocalRestApiState();
   });
-  ipcMain.handle(IPC.LOCAL_REST_API_SET_ENABLED, async (_ev, enabled: unknown) => {
+  ipcMain.handle(IPC.LOCAL_REST_API_SET_ENABLED, async (ev, enabled: unknown) => {
+    assertMainFrameSender(ev);
     if (typeof enabled !== 'boolean') {
       throw new Error('Invalid enabled value');
     }
