@@ -187,3 +187,67 @@ h3 {
     background: var(--luc-mint);
   }
 }
+
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--luc-mint);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+}
+.qn {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  border-radius: 10px;
+  border: 1px solid var(--divider-color);
+  background: transparent;
+  color: inherit;
+  padding: 8px 10px;
+  font: inherit;
+}
+.qn-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+  button {
+    background: none;
+    border: 1px solid var(--divider-color);
+    color: inherit;
+    border-radius: 999px;
+    padding: 4px 12px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    &.on {
+      background: var(--luc-indigo);
+      border-color: var(--luc-indigo);
+      color: #fff;
+    }
+  }
+}
+.news .item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--divider-color);
+  color: inherit;
+  text-decoration: none;
+  font-size: 14px;
+  &:hover span {
+    text-decoration: underline;
+  }
+  &:last-child {
+    border: 0;
+  }
+}

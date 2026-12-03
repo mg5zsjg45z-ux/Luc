@@ -3,6 +3,26 @@
     <div>
       <h2>{{ 'LUC_TODAY.' + greeting() | translate }}</h2>
       <p class="mu">{{ T.LUC_TODAY.SUMMARY | translate: { n: undoneCount() } }}</p>
+      @if (pushedCount() > 0) {
+        <p class="mu">
+          {{ T.LUC_TODAY.PUSHED | translate: { n: pushedCount() } }}
+          <button
+            type="button"
+            class="link"
+            (click)="undoPush()"
+          >
+            {{ T.LUC_TODAY.UNDO | translate }}
+          </button>
+        </p>
+      } @else if (pushable().length) {
+        <button
+          type="button"
+          class="link"
+          (click)="pushToTomorrow()"
+        >
+          {{ T.LUC_TODAY.PUSH_TOMORROW | translate: { n: pushable().length } }}
+        </button>
+      }
     </div>
     <p class="verse">{{ verse() }}</p>
   </header>
@@ -145,5 +165,69 @@
         </div>
       </div>
     }
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h3>{{ T.LUC_TODAY.NOTES_TITLE | translate }}</h3>
+      <textarea
+        class="qn"
+        rows="3"
+        [value]="noteText()"
+        (input)="onNoteInput($event)"
+        [placeholder]="T.LUC_TODAY.NOTES_PLACEHOLDER | translate"
+      ></textarea>
+      <div class="qn-row">
+        <button
+          type="button"
+          class="go"
+          [disabled]="!noteText().trim()"
+          (click)="saveNote()"
+        >
+          {{ T.LUC_TODAY.NOTES_SAVE | translate }}
+        </button>
+        @if (noteSaved()) {
+          <span class="mu">{{ T.LUC_TODAY.NOTES_SAVED | translate }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="card news">
+      <div class="tabs">
+        <button
+          type="button"
+          [class.on]="newsTab() === 'politica'"
+          (click)="setNewsTab('politica')"
+        >
+          {{ T.LUC_TODAY.NEWS_POLITICS | translate }}
+        </button>
+        <button
+          type="button"
+          [class.on]="newsTab() === 'medicina'"
+          (click)="setNewsTab('medicina')"
+        >
+          {{ T.LUC_TODAY.NEWS_MEDICINE | translate }}
+        </button>
+      </div>
+      @if (!isDesktop) {
+        <span class="mu">{{ T.LUC_TODAY.NEWS_ONLY_APP | translate }}</span>
+      } @else if (newsList() === 'loading') {
+        <span class="mu">{{ T.LUC_TODAY.NEWS_LOADING | translate }}</span>
+      } @else if (newsList() === 'error') {
+        <span class="mu">{{ T.LUC_TODAY.NEWS_OFFLINE | translate }}</span>
+      } @else {
+        @for (n of $any(newsList()); track n.link) {
+          <a
+            class="item"
+            [href]="n.link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>{{ n.title }}</span>
+            <small class="mu">{{ n.source }}</small>
+          </a>
+        }
+      }
+    </div>
   </div>
 </section>

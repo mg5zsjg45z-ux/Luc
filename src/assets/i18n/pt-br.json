@@ -228,7 +228,8 @@
         "SECTION_ACTIONS": "Mais ações para {{title}}",
         "SECTION_NR": "Seção {{nr}}",
         "SECTION_TITLE": "Título da seção",
-        "SECTIONS": "Seções"
+        "SECTIONS": "Seções",
+        "NO_RULES_HINT": "Sem regras, esta lista mostra todas as tarefas de todos os projetos."
       },
       "FORM": {
         "BACKLOG_TASK_FILTER_ONLY_BACKLOG": "Apenas backlog",
@@ -280,7 +281,8 @@
         "SHOW_AS_BOARD": "Mostrar como quadro",
         "SHOW_AS_LIST": "Mostrar como lista",
         "S_CANT_MOVE_HERE": "Nenhuma alteração faz esta tarefa se encaixar nas regras da coluna, então ela não pode ser movida para cá",
-        "VIEW_CREATED": "Visualização \"{{title}}\" criada"
+        "VIEW_CREATED": "Visualização \"{{title}}\" criada",
+        "ALL_TASKS_TITLE": "Todas as tarefas"
       }
     },
     "CALDAV": {
@@ -726,7 +728,8 @@
         "ALT_PUBLIC_LINK_HOST": "Host alternativo para links do Jira (ex: URL pública quando o host da API for diferente; prefixo de caminho permitido)"
       },
       "FORM_SECTION": {
-        "ADV_CFG": "Configuração Avançada"
+        "ADV_CFG": "Configuração Avançada",
+        "HELP": "<p>Entre com seu nome de usuário do Jira e um <a target=\"_blank\" href=\"https://confluence.atlassian.com/cloud/api-tokens-938839638.html\">token de API</a>; versões novas do Jira podem aceitar só o token. A consulta JQL define quais tarefas são sugeridas.</p><p>Os registros de horas enviam todo o tempo da tarefa, então concluir uma tarefa duas vezes pode registrar o tempo duas vezes. Por isso, não é recomendado enviá-los automaticamente.</p>"
       },
       "ISSUE_CONTENT": {
         "ASSIGNEE": "Responsável",
@@ -1167,14 +1170,16 @@
       "TRAY_OVER": "{{time}} a mais",
       "TRAY_PLANNED": "{{time}} planejado",
       "TRAY_SET_TIME": "Definir um horário",
-      "TRAY_SHOW_LESS": "Mostrar menos"
+      "TRAY_SHOW_LESS": "Mostrar menos",
+      "SHOW_ALL_TASKS": "Mostrar todas as tarefas"
     },
     "SEARCH_BAR": {
       "DELETED": "Excluída",
       "INCLUDE_COMPLETED": "Incluir tarefas concluídas e arquivadas",
       "INFO": "Comece a digitar para pesquisar tarefas",
       "NO_RESULTS": "Nenhuma tarefa encontrada para sua pesquisa",
-      "PLACEHOLDER": "Pesquisar por tarefa ou notas"
+      "PLACEHOLDER": "Pesquisar por tarefa ou notas",
+      "NO_RESULTS_COMPLETED_HIDDEN": "Só tarefas concluídas ou arquivadas correspondem à busca. Marque a opção acima para incluí-las."
     },
     "SIMPLE_COUNTER": {
       "D_CONFIRM_REMOVE": {
@@ -1226,7 +1231,8 @@
     },
     "SYNC": {
       "A": {
-        "REMOTE_MODEL_VERSION_NEWER": "A versão do modelo remoto é mais recente que a local. Por favor, atualize seu aplicativo para a versão mais recente!"
+        "REMOTE_MODEL_VERSION_NEWER": "A versão do modelo remoto é mais recente que a local. Por favor, atualize seu aplicativo para a versão mais recente!",
+        "SERVER_STORAGE_FULL": "O armazenamento da sincronização está cheio! Suas alterações estão salvas neste aparelho, mas NÃO estão sincronizando. Sua conta atingiu o limite de armazenamento do servidor. Se você mesmo mantém o servidor, aumente a cota desta conta no banco de dados. Caso contrário, libere espaço arquivando ou apagando dados antigos."
       },
       "B": {
         "CONTENT_CONFLICT_RESOLVED": "As edições conflitantes em {{taskList}} foram resolvidas automaticamente mantendo a versão mais recente. Edições mais antigas podem ter sido descartadas — confira.",
@@ -1410,7 +1416,8 @@
         "TITLE": "Sincronize suas tarefas",
         "TRY_AGAIN": "Tentar novamente",
         "WAITING_TEXT": "Abrimos {{host}} no seu navegador. Faça login lá. Esta janela continua sozinha.",
-        "WAITING_TITLE": "Conclua o login no seu navegador"
+        "WAITING_TITLE": "Conclua o login no seu navegador",
+        "START_FAILED_HTTP": "{{host}} respondeu, mas não conseguiu iniciar o login (HTTP {{status}}). Confira o endereço do servidor ou tente de novo mais tarde."
       },
       "D_SIGN_OUT_WIPE": {
         "BTN": "Sair e apagar os dados deste PC",
@@ -1799,7 +1806,10 @@
         "VECTOR_CLOCK_LIMIT_REACHED": "Sincronização rastreou {{originalSize}} dispositivos/navegadores, excedendo o limite de {{maxSize}}. Entradas inativas foram podadas. Considere um reset de sincronização se tiver problemas.",
         "VERSION_TOO_OLD": "A versão do seu app é antiga demais para os dados sincronizados. Por favor, atualize!",
         "VERSION_UNSUPPORTED": "Não é possível sincronizar: os dados requerem uma versão mais recente do app. Por favor, atualize.",
-        "WEB_CRYPTO_NOT_AVAILABLE": "Criptografia indisponível neste dispositivo. No Android, a criptografia requer HTTPS. Desative a criptografia ou sincronize de um navegador desktop."
+        "WEB_CRYPTO_NOT_AVAILABLE": "Criptografia indisponível neste dispositivo. No Android, a criptografia requer HTTPS. Desative a criptografia ou sincronize de um navegador desktop.",
+        "DEVICE_STORAGE_FULL": "Este aparelho ficou sem espaço para o aplicativo, então sua última alteração não foi salva. Libere espaço em disco ou do navegador e recarregue.",
+        "PERSIST_STORAGE_OFF": "As alterações não podem ser salvas enquanto o armazenamento do aparelho estiver desligado. O que você digitar agora será perdido ao fechar o aplicativo.",
+        "SYNC_BEFORE_CLOSE_FAILED": "A sincronização antes de fechar falhou. Suas alterações estão salvas neste aparelho, e a sincronização tentará de novo na próxima vez que você abrir o aplicativo."
       },
       "SAFETY_BACKUP": {
         "BTN_CLEAR_ALL": "Limpar Tudo",
@@ -2010,7 +2020,8 @@
       "D_CONFIRM_DELETE": {
         "MSG": "Tem certeza de que deseja excluir a tarefa \"{{title}}\"?",
         "MSG_PLAINSPACE": "Excluir a tarefa \"{{title}}\"? Ela também é excluída no Plainspace para todos no Space.",
-        "OK": "Excluir"
+        "OK": "Excluir",
+        "MSG_REPEAT_INSTANCE": "Apagar só esta cópia da tarefa recorrente \"{{title}}\"? A tarefa recorrente em si continua. Para pausar ou parar, abra o agendamento da tarefa e selecione Repetir."
       },
       "D_CONFIRM_SHORT_SYNTAX_NEW_TAG": {
         "MSG": "Deseja criar a nova etiqueta {{tagsTxt}}?",
@@ -2104,7 +2115,8 @@
         "RO_NEVER": "Nunca",
         "RO_START": "quando começar",
         "SCHEDULE": "Agendar",
-        "UNSCHEDULE": "Desagendar"
+        "UNSCHEDULE": "Desagendar",
+        "REMINDER_FOR_THIS_OCCURRENCE": "Lembrete para esta ocorrência"
       },
       "D_SELECT_DATE_AND_TIME": {
         "DATE": "Data",
@@ -2412,7 +2424,8 @@
         "WEEKDAY": "Dia da semana",
         "WEEKDAY_REQUIRED": "Selecione pelo menos um dia da semana"
       },
-      "SNACK_REPEAT_DIALOG_FAIL": "Não foi possível abrir o diálogo de repetição. Você pode configurá-lo através do menu da tarefa."
+      "SNACK_REPEAT_DIALOG_FAIL": "Não foi possível abrir o diálogo de repetição. Você pode configurá-lo através do menu da tarefa.",
+      "PREVIEW_HINT": "Prévia de uma tarefa recorrente: não pode ser movida. Para mover só este dia, clique nela e selecione \"Tarefa separada\"."
     },
     "TASK_VIEW": {
       "CUSTOMIZER": {
@@ -2645,7 +2658,9 @@
     "S_ERR_MS_TODO_IMPORT_OPEN": "Não foi possível abrir o importador do Microsoft To Do",
     "S_ERR_TODOIST_IMPORT_OPEN": "Não foi possível abrir o importador do Todoist",
     "S_IMPORT_FROM_URL_ERR_DECODE": "Erro: Não foi possível decodificar o parâmetro da URL para importação. Verifique se ele está formatado corretamente.",
-    "URL_PLACEHOLDER": "Insira a URL para importar"
+    "URL_PLACEHOLDER": "Insira a URL para importar",
+    "GROUP_BACKUP_RESTORE": "Backup e restauração",
+    "GROUP_FROM_OTHER_APP": "Vindo de outro aplicativo"
   },
   "G": {
     "ADD": "Adicionar",
@@ -2700,7 +2715,9 @@
     "TOMORROW": "Amanhã",
     "UNDO": "Desfazer",
     "WITHOUT_PROJECT": "Sem Projeto",
-    "YESTERDAY": "Ontem"
+    "YESTERDAY": "Ontem",
+    "HELP": "Ajuda",
+    "HELP_READ_GUIDE": "Ler o guia completo"
   },
   "GCF": {
     "APP_FEATURES": {
@@ -3444,7 +3461,8 @@
       "SHOW_ME_MORE": "Mostrar mais ›",
       "TASK_SWIPE_LEFT_TOUCH": "Deslize a tarefa para a esquerda para mais ações",
       "OR_PRESS": "ou pressione",
-      "SKIP_ARIA": "Dispensar dica"
+      "SKIP_ARIA": "Dispensar dica",
+      "OR_IMPORT": "ou importe de outro aplicativo"
     },
     "TOUR": {
       "ADD_SUBTASK": "Divida em partes: clique com o botão direito na tarefa e escolha {{subtaskIcon}} <b>Adicionar subtarefa</b>",
@@ -3624,7 +3642,24 @@
       "ERR_TITLE_TOO_LONG": "O Plainspace aceita títulos de até 500 caracteres.",
       "NOT_IN_LIST": "Não está mais na sua lista do Plainspace: foi reatribuída ou excluída, ou você perdeu o acesso ao Space. Ela continua aqui, mas não é mais sincronizada.",
       "SERVER_TOO_OLD": "Este servidor Plainspace é antigo demais para sincronizar títulos e horários. O status de conclusão continua sincronizando; títulos e horários serão sincronizados quando o servidor for atualizado."
-    }
+    },
+    "ADD_UNASSIGNED_TASK": "Adicionar tarefa sem responsável",
+    "CLAIM_ALREADY_TAKEN": "Outra pessoa já assumiu esta tarefa.",
+    "CLAIM_IMPORT_FAILED": "Tarefa assumida no Plainspace. O Luc não conseguiu adicioná-la à sua lista.",
+    "CLAIM_REQUEST_FAILED": "Não foi possível assumir esta tarefa. Confira a conexão e tente de novo.",
+    "CLAIM_UNAVAILABLE": "Esta tarefa não está mais disponível para assumir.",
+    "EVERYONE": "Todos",
+    "LOCAL_COPY": "Cópia local",
+    "YOU": "Você",
+    "NO_OPEN_TASKS": "Nenhuma tarefa aberta neste projeto.",
+    "NO_OPEN_TASKS_MINE": "Você não tem tarefas abertas neste projeto.",
+    "ONLY_MINE": "Só as minhas",
+    "TEAM_LOADING": "Carregando tarefas da equipe…",
+    "TEAM_OVERVIEW": "Visão da equipe",
+    "TEAM_SAVE_FAILED": "Não foi possível salvar esta tarefa no Plainspace. Confira a lista compartilhada antes de tentar de novo.",
+    "TEAM_TASKS": "Tarefas do Plainspace",
+    "TEAM_UNAVAILABLE": "As atribuições da equipe estão indisponíveis no momento.",
+    "UNASSIGNED": "Sem responsável"
   },
   "PLUGINS": {
     "ACTION_TYPE_NOT_ALLOWED": "O tipo de ação \"{{type}}\" não é permitido",
@@ -3796,7 +3831,8 @@
       "PROJECT_AND_TAG_NAMES": "nomes de projetos e etiquetas",
       "IDS": "ids de tarefas, projetos ou etiquetas",
       "OTHER": "outros dados (atualize o app para ver detalhes)"
-    }
+    },
+    "PROJECT_NAVIGATION_BLOCKED": "Não foi possível abrir o projeto agora"
   },
   "PM": {
     "ALL_TASKS_TITLE": "Métricas (todas as tarefas)",
@@ -4017,6 +4053,18 @@
     "CALORIES": "Calorias",
     "PROTEIN": "Proteína",
     "WATER": "Água",
-    "CONSISTENCY": "Constância das últimas 8 semanas"
+    "CONSISTENCY": "Constância das últimas 8 semanas",
+    "PUSH_TOMORROW": "Passar as {{n}} pendentes para amanhã",
+    "PUSHED": "{{n}} tarefas passadas para amanhã. Sem culpa.",
+    "UNDO": "Desfazer",
+    "NOTES_TITLE": "Nota rápida",
+    "NOTES_PLACEHOLDER": "Escreva e solte da cabeça...",
+    "NOTES_SAVE": "Guardar",
+    "NOTES_SAVED": "Guardada em Notas",
+    "NEWS_POLITICS": "Política",
+    "NEWS_MEDICINE": "Medicina",
+    "NEWS_LOADING": "Buscando notícias...",
+    "NEWS_OFFLINE": "Sem notícias agora (sem internet?)",
+    "NEWS_ONLY_APP": "As notícias aparecem só no aplicativo do Windows."
   }
 }

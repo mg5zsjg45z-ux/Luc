@@ -4052,6 +4052,18 @@
     "CALORIES": "Calories",
     "PROTEIN": "Protein",
     "WATER": "Water",
-    "CONSISTENCY": "Consistency, last 8 weeks"
+    "CONSISTENCY": "Consistency, last 8 weeks",
+    "PUSH_TOMORROW": "Move the {{n}} open tasks to tomorrow",
+    "PUSHED": "{{n}} tasks moved to tomorrow. No guilt.",
+    "UNDO": "Undo",
+    "NOTES_TITLE": "Quick note",
+    "NOTES_PLACEHOLDER": "Write it down and let it go...",
+    "NOTES_SAVE": "Save",
+    "NOTES_SAVED": "Saved to Notes",
+    "NEWS_POLITICS": "Politics",
+    "NEWS_MEDICINE": "Medicine",
+    "NEWS_LOADING": "Loading news...",
+    "NEWS_OFFLINE": "No news right now (offline?)",
+    "NEWS_ONLY_APP": "News only show in the Windows app."
   }
 }
