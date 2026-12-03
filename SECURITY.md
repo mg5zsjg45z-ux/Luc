@@ -1,7 +1,11 @@
 # Security Policy
 
-I am a web developer with a frontend focus and no security expert. I tried to follow the best practices as much as possible and I update electron often, but I can offer no guarantees. Any help with this subject by more dedicated experts would be very much appreciated!
+Luc is a personal app based on [Super Productivity](https://github.com/super-productivity/super-productivity) (MIT).
 
 ## Reporting a Vulnerability
 
-Please report any vulnerabilities using the [form here on github](https://github.com/super-productivity/super-productivity/security/advisories/new).
+Please report problems with Luc privately, using the
+[private vulnerability report form](https://github.com/mg5zsjg45z-ux/Luc/security/advisories/new)
+of this repository. Please do not open a public issue for security problems.
+
+Problems that also exist in the original Super Productivity should be reported to that project too.
