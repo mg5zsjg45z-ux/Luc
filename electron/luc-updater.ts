@@ -1,9 +1,11 @@
 import { app, dialog, net } from 'electron';
 import { spawn } from 'child_process';
+import { createHash } from 'crypto';
 import { createWriteStream } from 'fs';
+import { unlink } from 'fs/promises';
 import { join } from 'path';
 import { tmpdir } from 'os';
-import { Readable } from 'stream';
+import { Readable, Transform } from 'stream';
 import { pipeline } from 'stream/promises';
 import { error, log } from 'electron-log/main';
 import {
@@ -42,13 +44,24 @@ const fetchLatest = async (): Promise<LucReleaseInfo | null> => {
   return res.ok ? parseLatestRelease(await res.json()) : null;
 };
 
-const downloadInstaller = async (url: string): Promise<string> => {
+const downloadInstaller = async (url: string, sha256: string): Promise<string> => {
   const target = join(tmpdir(), 'Luc-Setup-update.exe');
   const res = await net.fetch(url, { headers: REQUEST_HEADERS });
   if (!res.ok || !res.body) {
     throw new Error(`download failed: ${res.status}`);
   }
-  await pipeline(Readable.fromWeb(res.body as never), createWriteStream(target));
+  const hash = createHash('sha256');
+  const hasher = new Transform({
+    transform(chunk, _enc, cb): void {
+      hash.update(chunk);
+      cb(null, chunk);
+    },
+  });
+  await pipeline(Readable.fromWeb(res.body as never), hasher, createWriteStream(target));
+  if (hash.digest('hex') !== sha256) {
+    await unlink(target).catch(() => undefined);
+    throw new Error('download checksum mismatch');
+  }
   return target;
 };
 
@@ -81,7 +94,7 @@ const checkOnce = async (): Promise<void> => {
       declinedBuild = latest.build;
       return;
     }
-    const installer = await downloadInstaller(latest.downloadUrl);
+    const installer = await downloadInstaller(latest.downloadUrl, latest.sha256);
     log('Luc update downloaded, starting silent install');
     spawn(installer, ['--updated', '/S', '--force-run'], {
       detached: true,

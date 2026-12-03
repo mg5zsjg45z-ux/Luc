@@ -14,10 +14,27 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  quick-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node Dependencies
+        uses: ./.github/actions/setup-deps
+
+      # Electron main-process tests (includes the self-updater checks).
+      - name: Run quick tests
+        run: npm run test:electron
+
   windows-installer:
+    needs: quick-tests
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -29,12 +46,13 @@ jobs:
       - name: Setup Electron build environment
         uses: ./.github/actions/setup-electron-build
 
-      # Same workaround as upstream: npm skips the Windows Nx binary.
+      # Install exactly what package-lock.json pins. npm skips the Windows Nx
+      # binary (lockfile is made on Linux), so add it without touching the lockfile.
       - name: Install npm packages
         shell: bash
         run: |
           for i in 1 2 3; do
-            npm install @nx/nx-win32-x64-msvc && npm i && exit 0
+            npm ci && npm install --no-save @nx/nx-win32-x64-msvc && exit 0
             echo "npm install failed (attempt $i), retrying..."; sleep 15
           done
           exit 1
@@ -52,15 +70,42 @@ jobs:
           '-c.nsis.artifactName=Luc-Setup.${ext}'
           "-c.extraMetadata.lucBuild=${GITHUB_RUN_NUMBER}"
 
+      - name: Keep installer for the publish job
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: luc-installer
+          path: .tmp/app-builds/Luc-Setup.exe
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: windows-installer
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Get installer
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: luc-installer
+
+      - name: Check out package.json
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: package.json
+          path: src-version
+
       - name: Publish GitHub release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION=$(node -p "require('./package.json').version")
+          VERSION=$(node -p "require('./src-version/package.json').version")
           TAG="luc-v${VERSION}-build${GITHUB_RUN_NUMBER}"
-          ls -la .tmp/app-builds/*.exe
-          gh release create "$TAG" .tmp/app-builds/Luc-Setup.exe \
+          ls -la Luc-Setup.exe
+          gh release create "$TAG" Luc-Setup.exe \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Luc ${VERSION} (build ${GITHUB_RUN_NUMBER})" \

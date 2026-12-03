@@ -16,7 +16,9 @@ const release = (over = {}) => ({
   assets: [
     {
       name: 'Luc-Setup.exe',
-      browser_download_url: 'https://github.com/x/y/releases/download/t/Luc-Setup.exe',
+      browser_download_url:
+        'https://github.com/mg5zsjg45z-ux/Luc/releases/download/t/Luc-Setup.exe',
+      digest: 'sha256:' + 'ab'.repeat(32),
     },
   ],
   ...over,
@@ -32,6 +34,7 @@ test('parseLatestRelease accepts a normal release', () => {
   const info = parseLatestRelease(release());
   assert.equal(info.build, 12);
   assert.match(info.downloadUrl, /^https:/);
+  assert.equal(info.sha256, 'ab'.repeat(32));
 });
 
 test('parseLatestRelease rejects drafts, prereleases, missing asset, non-https', () => {
@@ -42,13 +45,50 @@ test('parseLatestRelease rejects drafts, prereleases, missing asset, non-https',
     parseLatestRelease(
       release({
         assets: [
-          { name: 'Luc-Setup.exe', browser_download_url: 'http://x/Luc-Setup.exe' },
+          {
+            name: 'Luc-Setup.exe',
+            browser_download_url: 'http://x/Luc-Setup.exe',
+            digest: 'sha256:' + 'ab'.repeat(32),
+          },
         ],
       }),
     ),
     null,
   );
   assert.equal(parseLatestRelease(null), null);
+});
+
+test('parseLatestRelease rejects foreign hosts and missing or bad digests', () => {
+  const asset = (over) => ({
+    assets: [
+      {
+        name: 'Luc-Setup.exe',
+        browser_download_url:
+          'https://github.com/mg5zsjg45z-ux/Luc/releases/download/t/Luc-Setup.exe',
+        digest: 'sha256:' + 'ab'.repeat(32),
+        ...over,
+      },
+    ],
+  });
+  assert.equal(
+    parseLatestRelease(
+      release(asset({ browser_download_url: 'https://evil.example/Luc-Setup.exe' })),
+    ),
+    null,
+  );
+  assert.equal(
+    parseLatestRelease(
+      release(
+        asset({
+          browser_download_url:
+            'https://github.com/other/Luc/releases/download/t/Luc-Setup.exe',
+        }),
+      ),
+    ),
+    null,
+  );
+  assert.equal(parseLatestRelease(release(asset({ digest: undefined }))), null);
+  assert.equal(parseLatestRelease(release(asset({ digest: 'sha256:zz' }))), null);
 });
 
 test('isNewerBuild only when both numbers are known and latest is higher', () => {
