@@ -1201,6 +1201,7 @@
         "L_ICON_ON": "Icon when toggled on",
         "L_IS_ENABLED": "Enabled",
         "L_IS_HIDE_BUTTON": "Hide toolbar button",
+        "L_REST_DAYS": "Rest days per week (do not break the streak)",
         "L_STREAK_MODE": "Streak tracking mode",
         "L_STREAK_MODE_SPECIFIC_DAYS": "Specific weekdays",
         "L_STREAK_MODE_WEEKLY_FREQUENCY": "Weekly frequency (e.g. 3 times per week)",
@@ -1223,7 +1224,9 @@
       },
       "S": {
         "GOAL_REACHED_1": "You reached your goal for today!",
-        "GOAL_REACHED_2": "Current streak duration: "
+        "GOAL_REACHED_2": "Current streak duration: ",
+        "MILESTONE": "Milestone: {{n}} days in a row! Keep going.",
+        "STREAK_RISK": "Streak at risk: still missing today: {{titles}}."
       }
     },
     "SYNC": {

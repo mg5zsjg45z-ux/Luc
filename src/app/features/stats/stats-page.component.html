@@ -86,6 +86,9 @@
                   h.doneToday ? 'check_circle' : 'radio_button_unchecked'
                 }}</mat-icon>
                 <span class="grow">{{ h.title }}</span>
+                @if (h.current > 0) {
+                  <span class="muted">🔥{{ h.current }}</span>
+                }
                 <span class="muted">{{ h.countToday }} / {{ h.goal }}</span>
               </div>
             } @empty {

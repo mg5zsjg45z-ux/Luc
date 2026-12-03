@@ -1196,6 +1196,7 @@
         "L_ICON_ON": "Ícone quando ativado",
         "L_IS_ENABLED": "Ativado",
         "L_IS_HIDE_BUTTON": "Ocultar botão da barra de ferramentas",
+        "L_REST_DAYS": "Dias de folga por semana (não quebram a sequência)",
         "L_STREAK_MODE": "Modo de monitoramento de sequência",
         "L_STREAK_MODE_SPECIFIC_DAYS": "Dias específicos da semana",
         "L_STREAK_MODE_WEEKLY_FREQUENCY": "Frequência semanal (ex: 3 vezes por semana)",
@@ -1218,7 +1219,9 @@
       },
       "S": {
         "GOAL_REACHED_1": "Você atingiu sua meta de hoje!",
-        "GOAL_REACHED_2": "Duração da sequência atual: "
+        "GOAL_REACHED_2": "Duração da sequência atual: ",
+        "MILESTONE": "Marco de {{n}} dias seguidos! Continue assim.",
+        "STREAK_RISK": "Sequência em risco: falta hoje {{titles}}."
       }
     },
     "SYNC": {

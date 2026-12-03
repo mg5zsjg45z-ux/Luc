@@ -21,6 +21,8 @@ export interface SimpleCounterCfgFields {
   streakMode?: 'specific-days' | 'weekly-frequency';
   streakWeekDays?: { [key: number]: boolean };
   streakWeeklyFrequency?: number;
+  /** Dias de folga por semana que não quebram a sequência (padrão 0). */
+  streakRestDaysPerWeek?: number;
 
   // adv cfg
   // repeated countdown reminder
