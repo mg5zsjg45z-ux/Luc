@@ -643,7 +643,12 @@ Module._load = function patchedLoad(request, parent, isMain) {
       },
       ipcMain: {
         on: (name, handler) => onHandlers.set(name, handler),
-        handle: (name, handler) => handleHandlers.set(name, handler),
+        // Fake a call from the app's own main frame (the real guard refuses sub-frames).
+        handle: (name, handler) => {
+          const frame = {};
+          const ev = { sender: { mainFrame: frame }, senderFrame: frame };
+          handleHandlers.set(name, (_ev, ...rest) => handler(ev, ...rest));
+        },
       },
     };
   }

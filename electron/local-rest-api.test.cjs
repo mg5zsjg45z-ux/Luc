@@ -165,7 +165,12 @@ const installMocks = (ctx) => {
             ctx.onHandlers.set(eventName, handler);
           },
           handle: (eventName, handler) => {
-            ctx.handleHandlers.set(eventName, handler);
+            // Fake a call from the app's own main frame (the real guard refuses sub-frames).
+            const frame = {};
+            const mainFrameEvent = { sender: { mainFrame: frame }, senderFrame: frame };
+            ctx.handleHandlers.set(eventName, (_ev, ...rest) =>
+              handler(mainFrameEvent, ...rest),
+            );
           },
         },
       };
