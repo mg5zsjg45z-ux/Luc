@@ -8,7 +8,17 @@ echo "==> Atualizando o servidor e instalando o Docker..."
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
 apt-get install -y ca-certificates curl git jq openssl ufw
-if ! command -v docker >/dev/null; then curl -fsSL https://get.docker.com | sh; fi
+if ! command -v docker >/dev/null; then
+  # Instala o Docker pelo repositorio oficial (apt) com chave verificada,
+  # em vez de baixar e executar um script direto da internet.
+  . /etc/os-release
+  install -m 0755 -d /etc/apt/keyrings
+  curl -fsSL "https://download.docker.com/linux/${ID}/gpg" -o /etc/apt/keyrings/docker.asc
+  chmod a+r /etc/apt/keyrings/docker.asc
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/${ID} ${VERSION_CODENAME} stable" > /etc/apt/sources.list.d/docker.list
+  apt-get update -y
+  apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+fi
 
 echo "==> Liberando portas 22, 80 e 443..."
 ufw allow 22/tcp; ufw allow 80/tcp; ufw allow 443/tcp
