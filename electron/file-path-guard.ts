@@ -57,7 +57,9 @@ export const isPathInsideDir = (dir: string, targetPath: string): boolean => {
     return false;
   }
   const rel = path.relative(canonicalize(dir), canonicalize(targetPath));
-  return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
+  // `..` as a whole path segment means "outside"; a child merely named `..x` is inside.
+  const escapes = rel === '..' || rel.startsWith('..' + path.sep);
+  return rel !== '' && !escapes && !path.isAbsolute(rel);
 };
 
 // Generic, path-free error so the offending path never leaks back to the

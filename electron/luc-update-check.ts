@@ -21,7 +21,7 @@ export const parseBuildFromTag = (tag: unknown): number | null => {
   if (typeof tag !== 'string') {
     return null;
   }
-  const match = /-build(\d+)$/.exec(tag);
+  const match = /^luc-v\d+\.\d+\.\d+-build(\d{1,9})$/.exec(tag);
   return match ? Number(match[1]) : null;
 };
 
@@ -37,7 +37,9 @@ export const parseLatestRelease = (data: unknown): LucReleaseInfo | null => {
     return null;
   }
   const build = parseBuildFromTag(rel.tag_name);
-  const asset = rel.assets?.find((a) => a.name === LUC_INSTALLER_ASSET);
+  const asset = Array.isArray(rel.assets)
+    ? rel.assets.find((a) => !!a && a.name === LUC_INSTALLER_ASSET)
+    : undefined;
   const url = asset?.browser_download_url;
   const digest = asset?.digest;
   const sha256 =
