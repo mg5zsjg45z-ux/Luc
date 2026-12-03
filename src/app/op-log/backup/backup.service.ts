@@ -320,6 +320,12 @@ export class BackupService {
     }
   }
 
+  /** Luc: drops every recovery point and the Undo slot. */
+  async deleteAllImportBackups(): Promise<void> {
+    await this._opLogStore.clearImportBackup();
+    await this._opLogStore.pruneImportBackups(0);
+  }
+
   /** Recovery ring metadata, newest first (see local-recovery-points.md). */
   listImportBackups(): Promise<ImportBackupMeta[]> {
     return this._opLogStore.listImportBackups();

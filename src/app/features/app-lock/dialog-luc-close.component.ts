@@ -11,7 +11,12 @@ import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../t.const';
 
-export type LucCloseChoice = 'cancel' | 'quit' | 'sync-quit' | 'wipe-quit';
+export type LucCloseChoice =
+  | 'cancel'
+  | 'quit'
+  | 'sync-quit'
+  | 'wipe-quit'
+  | 'wipe-nosync-quit';
 
 export interface LucCloseDialogData {
   isSyncEnabled: boolean;
@@ -49,6 +54,13 @@ export interface LucCloseDialogData {
         (click)="close('quit')"
       >
         {{ T.F.LUC_CLOSE.QUIT | translate }}
+      </button>
+      <button
+        mat-button
+        (click)="close('wipe-nosync-quit')"
+      >
+        <mat-icon>delete_forever</mat-icon>
+        {{ T.F.LUC_CLOSE.WIPE_NO_SYNC_QUIT | translate }}
       </button>
       @if (data.isSyncEnabled) {
         <button

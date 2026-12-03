@@ -108,7 +108,9 @@
       "SYNC_FAILED": "Sync failed, so Luc stays open and nothing was erased. Check your connection and try again.",
       "SYNC_QUIT": "Sync and quit",
       "TITLE": "Close Luc",
-      "WIPE_QUIT": "Sync, erase this PC and quit"
+      "WIPE_QUIT": "Sync, erase this PC and quit",
+      "WIPE_NO_SYNC_QUIT": "Erase from this PC without syncing and quit",
+      "WIPE_NO_SYNC_CONFIRM": "This erases Luc data from this PC without syncing first. Anything not synced is lost forever. Continue?"
     },
     "APP_LOCK": {
       "L_CURRENT_PIN": "Current PIN",
@@ -2753,6 +2755,9 @@
       "BROWSE": "Browse backups",
       "D_LIST": {
         "BTN_RESTORE": "Restore",
+        "DELETE_ALL": "Delete all backups",
+        "DELETE_ALL_CONFIRM": "Delete all backups on this PC (automatic files and recovery points)? This cannot be undone. Your current data and the server copy are not affected.",
+        "DELETE_ALL_DONE": "All backups on this PC were deleted.",
         "CONFIRM_MSG": "Restore the backup from <strong>{{timestamp}}</strong> ({{tasks}} tasks)?<br><br>This <strong>replaces all your current data</strong> on this device and, if sync is enabled, on your other devices. The current data is kept as a recovery point first.",
         "CONFIRM_TITLE": "Confirm Restore",
         "DATE_UNKNOWN": "Date unknown",

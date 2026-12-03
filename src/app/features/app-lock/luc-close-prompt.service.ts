@@ -11,6 +11,7 @@ import { SyncStatus } from '../../op-log/sync-providers/provider.const';
 import { T } from '../../t.const';
 import { GlobalConfigService } from '../config/global-config.service';
 import { UiHelperService } from '../ui-helper/ui-helper.service';
+import { DialogConfirmComponent } from '../../ui/dialog-confirm/dialog-confirm.component';
 import {
   DialogLucCloseComponent,
   LucCloseChoice,
@@ -89,10 +90,30 @@ export class LucClosePromptService {
           window.ea.wipeLocalDataAndQuit();
         }
         return;
+      case 'wipe-nosync-quit':
+        if (await this._confirmWipeWithoutSync()) {
+          window.ea.wipeLocalDataAndQuit();
+        }
+        return;
       default:
         // cancel: the quit stays on hold, the app keeps running
         return;
     }
+  }
+
+  private _confirmWipeWithoutSync(): Promise<boolean> {
+    return firstValueFrom(
+      this._matDialog
+        .open(DialogConfirmComponent, {
+          restoreFocus: true,
+          data: {
+            message: T.F.LUC_CLOSE.WIPE_NO_SYNC_CONFIRM,
+            okTxt: T.F.LUC_CLOSE.WIPE_NO_SYNC_QUIT,
+            titleIcon: 'warning',
+          },
+        })
+        .afterClosed(),
+    ).then((r) => !!r);
   }
 
   private async _syncOrWarn(): Promise<boolean> {

@@ -82,6 +82,15 @@ export class BackupSourcesService {
     return { entries: lists.flat().sort(byNewestFirst), failedSources };
   }
 
+  /** Luc: deletes every backup this device keeps (files + recovery points). */
+  async deleteAll(): Promise<void> {
+    await this._backupService.deleteAllImportBackups();
+    if (IS_ELECTRON) {
+      await window.ea.deleteAllBackups();
+    }
+    this._mobileBlobs.clear();
+  }
+
   /** Resolves the task count lazily; the blob is parsed only for the selected row. */
   async loadTaskCount(entry: BackupListEntry): Promise<number | null> {
     if (entry.taskCount !== null) {

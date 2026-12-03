@@ -645,3 +645,10 @@ function getProgressMessage(
 
   return elapsedStr;
 }
+
+/** Luc: remove the tray icon before a hard exit (app.exit skips before-quit). */
+export const destroyIndicator = (): void => {
+  if (tray) {
+    destroyTray();
+  }
+};

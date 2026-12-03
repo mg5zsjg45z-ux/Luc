@@ -79,6 +79,13 @@
 >
   <button
     mat-button
+    [disabled]="isRestoring() || !entries().length"
+    (click)="deleteAll()"
+  >
+    {{ T.GCF.AUTO_BACKUPS.D_LIST.DELETE_ALL | translate }}
+  </button>
+  <button
+    mat-button
     [disabled]="isRestoring()"
     (click)="cancel()"
   >

@@ -151,6 +151,31 @@ export class DialogBackupsListComponent implements OnInit {
     }
   }
 
+  async deleteAll(): Promise<void> {
+    const confirmed = await firstValueFrom(
+      this._matDialog
+        .open(DialogConfirmComponent, {
+          restoreFocus: true,
+          data: {
+            title: T.GCF.AUTO_BACKUPS.D_LIST.DELETE_ALL,
+            message: T.GCF.AUTO_BACKUPS.D_LIST.DELETE_ALL_CONFIRM,
+            titleIcon: 'warning',
+          },
+        })
+        .afterClosed(),
+    );
+    if (!confirmed) {
+      return;
+    }
+    await this._sources.deleteAll();
+    this.entries.set([]);
+    this.selected.set(null);
+    this._snackService.open({
+      type: 'SUCCESS',
+      msg: T.GCF.AUTO_BACKUPS.D_LIST.DELETE_ALL_DONE,
+    });
+  }
+
   cancel(): void {
     this._dialogRef.close(false);
   }

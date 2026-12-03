@@ -22,7 +22,7 @@ import { initLauncherShortcuts } from './launcher-shortcuts';
 import { initLucUpdater } from './luc-updater';
 import { CONFIG } from './CONFIG';
 import { lazySetInterval } from './shared-with-frontend/lazy-set-interval';
-import { initIndicator } from './indicator';
+import { destroyIndicator, initIndicator } from './indicator';
 import { quitApp, showOrFocus } from './various-shared';
 import { closeWinAndQuit, createWindow, getIsAppReady } from './main-window';
 import { IdleTimeHandler } from './idle-time-handler';
@@ -448,6 +448,7 @@ export const startApp = (): void => {
     // If app doesn't quit within 2 seconds, force exit
     setTimeout(() => {
       log('Force exiting app as it did not quit properly');
+      destroyIndicator();
       app.exit(0);
     }, 2000);
   });

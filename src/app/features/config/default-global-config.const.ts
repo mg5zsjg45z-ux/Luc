@@ -204,7 +204,8 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalConfigState = {
     taskToggleSelect: 'X',
   },
   localBackup: {
-    isEnabled: true,
+    // Luc: off by default; turn on in Configurações if wanted.
+    isEnabled: false,
     maxBackupFiles: DEFAULT_MAX_BACKUP_FILES,
   },
   sound: {
