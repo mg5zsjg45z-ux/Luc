@@ -4,6 +4,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
 import { LocalRestApiTaskRoutesService } from './local-rest-api-task-routes.service';
 import { TaskService } from './task.service';
+import { TaskAttachmentService } from './task-attachment/task-attachment.service';
 import { TaskArchiveOrchestratorService } from './task-archive-orchestrator.service';
 import { TaskArchiveService } from '../archive/task-archive.service';
 import { ProjectService } from '../project/project.service';
@@ -31,6 +32,7 @@ describe('LocalRestApiTaskRoutesService', () => {
   let projectServiceMock: jasmine.SpyObj<ProjectService>;
   let dateServiceMock: jasmine.SpyObj<DateService>;
   let featureBridgeMock: jasmine.SpyObj<LocalRestApiFeatureBridgeService>;
+  let taskAttachmentServiceMock: jasmine.SpyObj<TaskAttachmentService>;
   let store: MockStore;
   let dispatchSpy: jasmine.Spy;
   const remoteSessionView = signal<RemoteSessionView | null>(null);
@@ -168,11 +170,15 @@ describe('LocalRestApiTaskRoutesService', () => {
       ],
     );
     featureBridgeMock.issueLink.and.returnValue(Promise.resolve(''));
+    taskAttachmentServiceMock = jasmine.createSpyObj('TaskAttachmentService', [
+      'addAttachment',
+    ]);
 
     TestBed.configureTestingModule({
       providers: [
         LocalRestApiTaskRoutesService,
         { provide: TaskService, useValue: taskServiceMock },
+        { provide: TaskAttachmentService, useValue: taskAttachmentServiceMock },
         {
           provide: TaskArchiveOrchestratorService,
           useValue: taskArchiveOrchestratorMock,
@@ -2360,6 +2366,60 @@ describe('LocalRestApiTaskRoutesService', () => {
         );
 
         expect(response.body.ok).toBe(false);
+        expect(response.status).toBe(404);
+      });
+    });
+
+    describe('POST /tasks/:id/attachments', () => {
+      const mockOnce = (task: unknown): void => {
+        Object.defineProperty(taskServiceMock, 'getByIdOnce$', {
+          get: () => (_id: string) => of(task),
+        });
+      };
+
+      it('should add a FILE attachment', async () => {
+        mockOnce(createMockTask('task-1'));
+        const response = await sendRequestAndWait(
+          createRequest('POST', '/tasks/task-1/attachments', {
+            body: {
+              type: 'FILE',
+              path: 'C:\\docs\\a.pdf',
+              title: 'PDF',
+            },
+          }),
+        );
+        expect(response.body.ok).toBe(true);
+        expect(taskAttachmentServiceMock.addAttachment).toHaveBeenCalledWith(
+          'task-1',
+          jasmine.objectContaining({
+            type: 'FILE',
+            path: 'C:\\docs\\a.pdf',
+            title: 'PDF',
+          }),
+        );
+      });
+
+      it('should reject COMMAND attachments', async () => {
+        mockOnce(createMockTask('task-1'));
+        const response = await sendRequestAndWait(
+          createRequest('POST', '/tasks/task-1/attachments', {
+            body: {
+              type: 'COMMAND',
+              path: 'calc.exe',
+            },
+          }),
+        );
+        expect(response.status).toBe(400);
+        expect(taskAttachmentServiceMock.addAttachment).not.toHaveBeenCalled();
+      });
+
+      it('should return 404 for non-existent task', async () => {
+        mockOnce(undefined);
+        const response = await sendRequestAndWait(
+          createRequest('POST', '/tasks/nope/attachments', {
+            body: { type: 'LINK', path: 'https://x.y' },
+          }),
+        );
         expect(response.status).toBe(404);
       });
     });
