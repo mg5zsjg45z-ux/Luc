@@ -25,6 +25,46 @@ export const TASK_WIDGET_FORM_CFG: ConfigFormSection<TaskWidgetConfig> = {
       },
     },
     {
+      key: 'isAlwaysOnTop',
+      type: 'checkbox',
+      templateOptions: {
+        label: T.GCF.TASK_WIDGET.IS_ALWAYS_ON_TOP,
+      },
+    },
+    {
+      key: 'isShowAssistant',
+      type: 'checkbox',
+      templateOptions: {
+        label: T.GCF.TASK_WIDGET.IS_SHOW_ASSISTANT,
+      },
+    },
+    {
+      key: 'isShowNext',
+      type: 'checkbox',
+      templateOptions: {
+        label: T.GCF.TASK_WIDGET.IS_SHOW_NEXT,
+      },
+    },
+    {
+      key: 'isCollapsed',
+      type: 'checkbox',
+      templateOptions: {
+        label: T.GCF.TASK_WIDGET.IS_COLLAPSED,
+      },
+    },
+    {
+      key: 'size',
+      type: 'select',
+      templateOptions: {
+        label: T.GCF.TASK_WIDGET.SIZE,
+        options: [
+          { label: T.GCF.TASK_WIDGET.SIZE_SMALL, value: 'small' },
+          { label: T.GCF.TASK_WIDGET.SIZE_NORMAL, value: 'normal' },
+          { label: T.GCF.TASK_WIDGET.SIZE_LARGE, value: 'large' },
+        ],
+      },
+    },
+    {
       key: 'opacity',
       type: 'slider',
       templateOptions: {

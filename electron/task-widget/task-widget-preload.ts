@@ -12,6 +12,17 @@ contextBridge.exposeInMainWorld('taskWidgetAPI', {
   showMainWindow: () => {
     ipcRenderer.send('task-widget-show-main-window');
   },
+  toggleCollapse: () => {
+    ipcRenderer.send('task-widget-toggle-collapse');
+  },
+  hide: () => {
+    ipcRenderer.send('task-widget-hide');
+  },
+  openSettings: () => {
+    ipcRenderer.send('task-widget-open-settings');
+  },
+  onUpdateDisplay: (callback: (data: unknown) => void) =>
+    subscribe('update-display', callback),
   togglePlay: () => {
     ipcRenderer.send('task-widget-toggle-play');
   },

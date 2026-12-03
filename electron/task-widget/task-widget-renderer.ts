@@ -21,6 +21,24 @@ document.addEventListener('contextmenu', blockRightClick, true);
 document.addEventListener('mousedown', blockRightClick, true);
 document.addEventListener('mouseup', blockRightClick, true);
 
+const collapseBtn = document.getElementById('collapse') as HTMLButtonElement;
+const hideBtn = document.getElementById('hide-widget') as HTMLButtonElement;
+const settingsBtn = document.getElementById('open-settings') as HTMLButtonElement;
+
+collapseBtn.addEventListener('click', () => window.taskWidgetAPI.toggleCollapse());
+const expandBtn = document.getElementById('expand') as HTMLButtonElement;
+expandBtn.addEventListener('click', () => window.taskWidgetAPI.toggleCollapse());
+hideBtn.addEventListener('click', () => window.taskWidgetAPI.hide());
+settingsBtn.addEventListener('click', () => window.taskWidgetAPI.openSettings());
+
+window.taskWidgetAPI.onUpdateDisplay((d) => {
+  document.body.classList.toggle('is-collapsed', d.collapsed);
+  document.body.classList.toggle('hide-assistant', !d.showAssistant);
+  document.body.classList.toggle('hide-next', !d.showNext);
+  collapseBtn.textContent = d.collapsed ? '+' : '–';
+  collapseBtn.title = d.collapsed ? 'Expandir' : 'Minimizar';
+});
+
 // ── Buttons ──
 showMainBtn.addEventListener('click', () => {
   window.taskWidgetAPI.showMainWindow();

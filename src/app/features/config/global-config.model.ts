@@ -375,10 +375,21 @@ export type FocusModeConfig = Readonly<{
   isManualBreakStart?: boolean;
 }>;
 
+export type TaskWidgetSize = 'small' | 'normal' | 'large';
+
 export type TaskWidgetConfig = Readonly<{
   isEnabled?: boolean;
   isAlwaysShow?: boolean;
   opacity?: number;
+  /** Keep the widget above other windows (default true) */
+  isAlwaysOnTop?: boolean;
+  /** Show the assistant message line (default true) */
+  isShowAssistant?: boolean;
+  /** Show the "next commitment" line (default true) */
+  isShowNext?: boolean;
+  /** Collapsed = a single slim line with just the timer (default false) */
+  isCollapsed?: boolean;
+  size?: TaskWidgetSize;
 }>;
 
 export type FocusModeLocalConfig = Readonly<{

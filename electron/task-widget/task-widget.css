@@ -203,3 +203,53 @@ button:active {
 .size-tiny #content {
   justify-content: center;
 }
+
+/* ── Header buttons (settings, minimize, open Luc, hide) ── */
+#assistant-row button {
+  width: calc(22px * var(--scale));
+  height: calc(22px * var(--scale));
+  border-radius: calc(5px * var(--scale));
+  background: rgba(251, 247, 235, 0.12);
+  color: var(--luc-cream);
+  font-size: calc(11px * var(--scale));
+  line-height: 1;
+}
+
+#assistant-row button:hover {
+  background: rgba(251, 247, 235, 0.24);
+}
+
+#assistant-msg {
+  margin-right: auto;
+}
+
+/* ── User options ── */
+.hide-assistant #assistant-msg,
+.hide-assistant #assistant-mark {
+  visibility: hidden;
+}
+
+.hide-next #next-row {
+  display: none;
+}
+
+/* Minimized: the window is short, so the compact layout (one line) kicks in.
+   This small button brings the full widget back. */
+#expand {
+  display: none;
+  width: calc(22px * var(--scale));
+  height: calc(22px * var(--scale));
+  border-radius: calc(5px * var(--scale));
+  background: rgba(251, 247, 235, 0.12);
+  color: var(--luc-cream);
+  font-size: calc(13px * var(--scale));
+  line-height: 1;
+}
+
+.is-collapsed #expand {
+  display: inline-block;
+}
+
+.size-tiny #expand {
+  display: none;
+}

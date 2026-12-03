@@ -9,6 +9,7 @@ const originalModuleLoad = Module._load;
 const taskWidgetModulePath = path.resolve(__dirname, 'task-widget/task-widget.ts');
 
 let createdWindows = [];
+const ipcHandlers = new Map();
 let loadSimpleStoreAllImpl;
 
 const createDeferred = () => {
@@ -76,7 +77,13 @@ class FakeBrowserWindow {
     if (handler) handler();
   }
   getBounds() {
-    return { width: 300, height: 80, x: 0, y: 0 };
+    return this._bounds || { width: 340, height: 118, x: 0, y: 0 };
+  }
+  setBounds(b) {
+    this._bounds = b;
+  }
+  setAlwaysOnTop(v) {
+    this.alwaysOnTop = v;
   }
   isDestroyed() {
     return false;
@@ -103,7 +110,10 @@ const installMocks = () => {
     if (request === 'electron') {
       return {
         BrowserWindow: FakeBrowserWindow,
-        ipcMain: { on: () => {}, removeAllListeners: () => {} },
+        ipcMain: {
+          on: (channel, handler) => ipcHandlers.set(channel, handler),
+          removeAllListeners: () => {},
+        },
         screen: {
           getPrimaryDisplay: () => ({ workAreaSize: { width: 1920, height: 1080 } }),
           getDisplayMatching: () => ({
@@ -383,4 +393,53 @@ test('upcoming items are validated before they reach the widget and re-sent on l
       },
     ],
   );
+});
+
+test('minimizing shrinks the widget to one slim line and expanding restores the height', async () => {
+  const mod = loadModule();
+  mod.initTaskWidgetSettingsListener();
+  const apply = ipcHandlers.get('UPDATE_TASK_WIDGET_SETTINGS');
+
+  apply({}, { isEnabled: true });
+  await flush();
+  const win = createdWindows[0];
+  win.setBounds({ x: 10, y: 10, width: 340, height: 140 });
+
+  apply({}, { isEnabled: true, isCollapsed: true });
+  assert.equal(win.getBounds().height, mod.TASK_WIDGET_COLLAPSED_HEIGHT);
+
+  apply({}, { isEnabled: true, isCollapsed: false });
+  assert.equal(win.getBounds().height, 140, 'the height the user had comes back');
+});
+
+test('always-on-top and the display options reach the window and the renderer', async () => {
+  const mod = loadModule();
+  mod.initTaskWidgetSettingsListener();
+  const apply = ipcHandlers.get('UPDATE_TASK_WIDGET_SETTINGS');
+
+  apply({}, { isEnabled: true });
+  await flush();
+  const win = createdWindows[0];
+
+  apply({}, { isEnabled: true, isAlwaysOnTop: false, isShowNext: false });
+  assert.equal(win.alwaysOnTop, false);
+  const last = win.webContents.sent.filter((m) => m.channel === 'update-display').at(-1);
+  assert.deepEqual(last.payload, {
+    showAssistant: true,
+    showNext: false,
+    collapsed: false,
+  });
+});
+
+test('a size preset resizes the window', async () => {
+  const mod = loadModule();
+  mod.initTaskWidgetSettingsListener();
+  const apply = ipcHandlers.get('UPDATE_TASK_WIDGET_SETTINGS');
+  apply({}, { isEnabled: true });
+  await flush();
+  const win = createdWindows[0];
+
+  apply({}, { isEnabled: true, size: 'large' });
+  assert.equal(win.getBounds().width, mod.TASK_WIDGET_SIZES.large.width);
+  assert.equal(win.getBounds().height, mod.TASK_WIDGET_SIZES.large.height);
 });

@@ -2855,7 +2855,15 @@
       "TITLE": "Task Widget",
       "IS_ENABLED": "Enable task widget",
       "IS_ALWAYS_SHOW": "Always show task widget (even when main window is visible)",
-      "OPACITY": "Task widget opacity"
+      "OPACITY": "Task widget opacity",
+      "IS_ALWAYS_ON_TOP": "Keep the widget above other windows",
+      "IS_SHOW_ASSISTANT": "Show the assistant message",
+      "IS_SHOW_NEXT": "Show the next commitment",
+      "IS_COLLAPSED": "Minimized widget (a single line with the timer)",
+      "SIZE": "Widget size",
+      "SIZE_SMALL": "Small",
+      "SIZE_NORMAL": "Normal",
+      "SIZE_LARGE": "Large"
     },
     "IDLE": {
       "HELP": "When you come back after being away for the set time, a dialog asks what to do with that time: track it on a task, count it as a break or discard it.",
