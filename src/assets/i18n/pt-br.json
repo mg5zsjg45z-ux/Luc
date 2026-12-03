@@ -3986,5 +3986,29 @@
     "PICK": "Escolha uma nota ao lado ou crie uma nova.",
     "GRAPH": "Gráfico das notas",
     "GRAPH_HINT": "Clique numa nota para abrir. Arraste para mover, use a roda do mouse para zoom e clique duas vezes no fundo para centralizar."
+  },
+  "LUC_TODAY": {
+    "GREET_MORNING": "Bom dia",
+    "GREET_AFTERNOON": "Boa tarde",
+    "GREET_EVENING": "Boa noite",
+    "SUMMARY": "{{n}} tarefas hoje",
+    "NOW": "Agora",
+    "NEXT": "Depois",
+    "START": "Começar",
+    "PAUSE": "Pausar",
+    "NOTHING_NOW": "Nada marcado por enquanto",
+    "WORKED": "Trabalhado hoje",
+    "REMAINING": "restam ~{{time}}",
+    "STUDY": "Estudo da noite",
+    "STREAK": "{{n}} dias",
+    "STREAK_BEST": "seguidos · recorde {{n}}",
+    "YOUR_DAY": "Seu dia",
+    "TASKS": "Tarefas",
+    "HABITS": "Hábitos e sequências",
+    "FOOD": "Alimentação",
+    "CALORIES": "Calorias",
+    "PROTEIN": "Proteína",
+    "WATER": "Água",
+    "CONSISTENCY": "Constância das últimas 8 semanas"
   }
 }
