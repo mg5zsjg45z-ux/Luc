@@ -96,3 +96,17 @@ test('isNewerBuild only when both numbers are known and latest is higher', () =>
   assert.equal(isNewerBuild(6, 6), false);
   assert.equal(isNewerBuild(null, 6), false);
 });
+
+test('malformed metadata does not throw and is rejected', () => {
+  assert.equal(parseLatestRelease(release({ assets: 'x' })), null);
+  assert.equal(parseLatestRelease(release({ assets: {} })), null);
+  assert.equal(parseLatestRelease(release({ assets: [null, 5, 'a'] })), null);
+  assert.equal(parseLatestRelease('text'), null);
+});
+
+test('only well-formed luc tags with a sane build number are accepted', () => {
+  assert.equal(parseBuildFromTag('evil-build5'), null);
+  assert.equal(parseBuildFromTag('luc-v20.2.0-build99999999999999999999'), null);
+  assert.equal(parseBuildFromTag('luc-v20.2.0-build0012'), 12);
+  assert.equal(parseBuildFromTag('xluc-v20.2.0-build5'), null);
+});

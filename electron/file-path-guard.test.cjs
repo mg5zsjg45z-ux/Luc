@@ -96,3 +96,8 @@ test('canonicalizes: a symlink resolving INTO the protected dir is rejected', ()
     fs.rmSync(outsideDir, { recursive: true, force: true });
   }
 });
+
+test('a child whose name starts with two dots is still inside (not a bypass)', () => {
+  assert.equal(isPathInsideDir(DIR, path.join(DIR, '..hidden')), true);
+  assert.throws(() => assertPathOutside(DIR, path.join(DIR, '..hidden')));
+});
