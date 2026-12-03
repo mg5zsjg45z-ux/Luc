@@ -27,6 +27,8 @@ import {
 import { mapLegacyPlannedAt } from './local-rest-api-legacy-fields';
 
 import { TaskSharedActions } from '../../root-store/meta/task-shared.actions';
+import { TaskAttachmentService } from './task-attachment/task-attachment.service';
+import { DropPasteIcons } from '../../core/drop-paste-input/drop-paste.model';
 import { getDeadlineAutoPlanFields } from './util/get-deadline-auto-plan-fields';
 import {
   LocalRestApiRequestPayload,
@@ -373,6 +375,7 @@ export class LocalRestApiTaskRoutesService implements LocalRestApiFeatureRoutes 
   private readonly _dateService = inject(DateService);
   private readonly _featureBridge = inject(LocalRestApiFeatureBridgeService);
   private readonly _store = inject(Store);
+  private readonly _taskAttachmentService = inject(TaskAttachmentService);
   private readonly _trackingPresence = inject(TrackingPresenceService);
 
   private _dispatchDeadlineChange(taskId: string, change: DeadlineChange): void {
@@ -920,6 +923,44 @@ export class LocalRestApiTaskRoutesService implements LocalRestApiFeatureRoutes 
         this._taskService.remove(task);
         return createSuccessResponse(requestId, 200, { deleted: true, id: taskId });
       }
+    }
+
+    if (segments.length === 3 && segments[2] === 'attachments' && method === 'POST') {
+      // Only FILE and LINK: COMMAND attachments run shell commands when opened,
+      // so they must not be creatable through the API.
+      const type = isRecord(body) ? body.type : undefined;
+      const path = isRecord(body) ? body.path : undefined;
+      const title = isRecord(body) ? body.title : undefined;
+      if (
+        (type !== 'FILE' && type !== 'LINK') ||
+        typeof path !== 'string' ||
+        !path.trim() ||
+        (title !== undefined && typeof title !== 'string')
+      ) {
+        return createErrorResponse(
+          requestId,
+          400,
+          'INVALID_INPUT',
+          "Body must be { type: 'FILE' | 'LINK', path: string, title?: string }",
+        );
+      }
+      const task = await this._getTaskById(taskId);
+      if (!task) {
+        return createErrorResponse(requestId, 404, 'TASK_NOT_FOUND', 'Task not found');
+      }
+      const alreadyAttached = (task.attachments || []).some(
+        (a) => a.type === type && a.path === path,
+      );
+      if (!alreadyAttached) {
+        this._taskAttachmentService.addAttachment(taskId, {
+          id: null,
+          type,
+          path,
+          title: title || path,
+          icon: DropPasteIcons[type],
+        });
+      }
+      return createSuccessResponse(requestId, 200, await this._getTaskById(taskId));
     }
 
     if (segments.length === 3 && segments[2] === 'start' && method === 'POST') {

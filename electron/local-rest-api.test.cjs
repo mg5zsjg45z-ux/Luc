@@ -1507,6 +1507,7 @@ test('the request log leaves out ids, the query string, the body and the token',
     // The other routes that carry an id.
     for (const route of [
       '/tasks/:id/start',
+      '/tasks/:id/attachments',
       '/tasks/:id/archive',
       '/tasks/:id/restore',
       '/task-repeat-cfgs/:id',
