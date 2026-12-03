@@ -88,6 +88,29 @@ export function initBackupAdapter(): void {
   // BACKUP_LIST — every file, newest first (Settings → backups list)
   ipcMain.handle(IPC.BACKUP_LIST, (): LocalBackupMeta[] => listBackupFiles());
 
+  // Luc: BACKUP_DELETE_ALL — removes every automatic backup file on this PC
+  ipcMain.handle(IPC.BACKUP_DELETE_ALL, (): number => {
+    let count = 0;
+    for (const dir of [getBackupDir(), getBackupDirWinStore()]) {
+      if (!existsSync(dir)) {
+        continue;
+      }
+      for (const name of readdirSync(dir)) {
+        if (!name.endsWith('.json')) {
+          continue;
+        }
+        try {
+          unlinkSync(path.join(dir, name));
+          count++;
+        } catch (e) {
+          log(`Could not delete backup file ${name}`);
+        }
+      }
+    }
+    log('Deleted backup files:', count);
+    return count;
+  });
+
   // RESTORE_BACKUP
   ipcMain.handle(IPC.BACKUP_LOAD_DATA, (ev, backupPath: string): string => {
     // `backupPath` comes from the renderer, which runs untrusted plugin code,

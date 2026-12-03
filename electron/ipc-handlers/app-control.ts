@@ -10,7 +10,8 @@ import {
   setIsTrayShowCurrentTask,
   setIsTrayShowCurrentCountdown,
 } from '../shared-state';
-import { refreshIndicator } from '../indicator';
+import { destroyIndicator, refreshIndicator } from '../indicator';
+import { destroyTaskWidget } from '../task-widget/task-widget';
 import { lockscreen } from '../lockscreen';
 import { errorHandlerWithFrontendInform } from '../error-handler-with-frontend-inform';
 import { GlobalConfigState } from '../../src/app/features/config/global-config.model';
@@ -60,6 +61,9 @@ export const initAppControlIpc = (): void => {
   // Luc: quit prompt "sync, erase this PC and quit" — already synced.
   ipcMain.on(IPC.WIPE_LOCAL_DATA_AND_QUIT, async () => {
     await getWin().webContents.session.clearStorageData();
+    // app.exit skips before-quit: clean up tray and widget so nothing lingers.
+    destroyTaskWidget();
+    destroyIndicator();
     app.exit(0);
   });
   ipcMain.on(IPC.OPEN_DEV_TOOLS, () => getWin().webContents.openDevTools());

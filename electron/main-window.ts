@@ -106,34 +106,8 @@ export const getWin = (): BrowserWindow => {
   return mainWinModule.win;
 };
 
-// How long the "quit requested" intent survives before auto-clearing.
-// Long enough to cover normal before-close IPC (sync, finish-day prompt);
-// short enough that if the user cancels finish-day and then clicks the
-// window close button, they get their normal minimize-to-tray behavior
-// rather than being re-prompted indefinitely.
-const QUIT_REQUEST_TIMEOUT_MS = 5_000;
-
-let isQuitRequested = false;
-let quitRequestResetTimer: NodeJS.Timeout | undefined;
-
-const getIsQuitRequested = (): boolean => isQuitRequested;
-
-const setIsQuitRequested = (flag: boolean): void => {
-  if (quitRequestResetTimer) clearTimeout(quitRequestResetTimer);
-  isQuitRequested = flag;
-  quitRequestResetTimer = flag
-    ? setTimeout(() => {
-        isQuitRequested = false;
-        quitRequestResetTimer = undefined;
-      }, QUIT_REQUEST_TIMEOUT_MS)
-    : undefined;
-};
-
 export const closeWinAndQuit = (quitApp: () => void): void => {
   if (mainWin && !mainWin.isDestroyed()) {
-    // Ensure the close handler takes the real close path (not the minimize-to-tray
-    // hide branch) so the before-close IPC flow (sync, finish-day) completes.
-    setIsQuitRequested(true);
     mainWin.close();
   } else {
     // No window to drive the IPC flow through — quit directly. No flag
@@ -872,8 +846,6 @@ const appCloseHandler = (app: App): void => {
     if (ids.length === 0) {
       // Destroy task widget before closing main window
       destroyTaskWidget();
-      // The quit request can time out while the user answers the finish-day prompt
-      setIsQuitRequested(true);
       mainWin.close();
     } else if (mainWin && !mainWin.isDestroyed()) {
       // Holds that wait for the others (sync before close) act once they are
@@ -886,15 +858,9 @@ const appCloseHandler = (app: App): void => {
     // NOTE: this might not work if we run a second instance of the app
     log('close event: isQuiting=', getIsQuiting(), 'pendingBeforeCloseIds=', ids);
     if (!getIsQuiting()) {
-      if (getIsMinimizeToTray() && !getIsQuitRequested()) {
-        const indicator = ensureIndicator();
-        if (indicator) {
-          event.preventDefault();
-          mainWin.hide();
-          showTaskWidget();
-          return;
-        }
-      }
+      // Luc: the X button always quits (after the close prompt); it never
+      // hides the app in the tray. "Minimize to tray" still applies to the
+      // minimize button.
 
       event.preventDefault();
 
@@ -910,10 +876,6 @@ const appCloseHandler = (app: App): void => {
   });
 
   mainWin.on('closed', () => {
-    // Clear any pending reset timer so it doesn't keep the event loop alive
-    // after the window is gone.
-    setIsQuitRequested(false);
-
     // Dereference the window object
     mainWin = null;
     mainWinModule.win = null;

@@ -108,7 +108,9 @@
       "SYNC_FAILED": "A sincronização falhou, então o Luc continua aberto e nada foi apagado. Verifique a conexão e tente de novo.",
       "SYNC_QUIT": "Sincronizar e sair",
       "TITLE": "Fechar o Luc",
-      "WIPE_QUIT": "Sincronizar, apagar deste PC e sair"
+      "WIPE_QUIT": "Sincronizar, apagar deste PC e sair",
+      "WIPE_NO_SYNC_QUIT": "Apagar deste PC sem sincronizar e sair",
+      "WIPE_NO_SYNC_CONFIRM": "Isto apaga os dados do Luc deste PC sem sincronizar antes. O que não foi sincronizado será perdido para sempre. Continuar?"
     },
     "APP_LOCK": {
       "L_CURRENT_PIN": "Senha atual",
@@ -2753,6 +2755,9 @@
       "BROWSE": "Ver backups",
       "D_LIST": {
         "BTN_RESTORE": "Restaurar",
+        "DELETE_ALL": "Apagar todos os backups",
+        "DELETE_ALL_CONFIRM": "Apagar todos os backups deste PC (arquivos automáticos e pontos de recuperação)? Isso não pode ser desfeito. Seus dados atuais e os do servidor não são afetados.",
+        "DELETE_ALL_DONE": "Todos os backups deste PC foram apagados.",
         "CONFIRM_MSG": "Restaurar o backup de <strong>{{timestamp}}</strong> ({{tasks}} tarefas)?<br><br>Isso <strong>substitui todos os seus dados atuais</strong> neste dispositivo e, se a sincronização estiver ativa, também nos seus outros dispositivos. Os dados atuais são guardados antes como ponto de recuperação.",
         "CONFIRM_TITLE": "Confirmar restauração",
         "DATE_UNKNOWN": "Data desconhecida",

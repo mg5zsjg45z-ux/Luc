@@ -53,6 +53,9 @@ export interface ElectronAPI {
   /** All automatic backup files, newest first. */
   listBackups(): Promise<LocalBackupMeta[]>;
 
+  /** Luc: deletes every automatic backup file; resolves to how many. */
+  deleteAllBackups(): Promise<number>;
+
   loadBackupData(backupPath: string): Promise<string>;
 
   fileSyncSave(args: {
