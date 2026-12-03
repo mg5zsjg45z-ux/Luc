@@ -207,6 +207,21 @@ export const SIMPLE_COUNTER_FORM: ConfigFormSection<SimpleCounterConfig> = {
             },
           },
           {
+            key: 'streakRestDaysPerWeek',
+            type: 'input',
+            resetOnHide: false,
+            expressions: {
+              hide: (fCfg: FormlyFieldConfig) => !fCfg.model.isTrackStreaks,
+            },
+            templateOptions: {
+              label: T.F.SIMPLE_COUNTER.FORM.L_REST_DAYS,
+              type: 'number',
+              min: 0,
+              max: 3,
+              getInitialValue: () => 0,
+            },
+          },
+          {
             type: 'checkbox',
             key: 'isHideButton',
             templateOptions: {

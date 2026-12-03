@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 
-import { Observable } from 'rxjs';
-import { switchMap, tap } from 'rxjs/operators';
+import { Observable, timer } from 'rxjs';
+import { switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 import { createEffect, ofType } from '@ngrx/effects';
 import { LOCAL_ACTIONS } from '../../../util/local-actions.token';
@@ -17,7 +17,15 @@ import {
   tickSimpleCounterLocal,
   updateAllSimpleCounters,
 } from './simple-counter.actions';
-import { selectSimpleCounterById } from './simple-counter.reducer';
+import {
+  selectEnabledSimpleCounters,
+  selectSimpleCounterById,
+} from './simple-counter.reducer';
+import {
+  habitStreak,
+  isHabitMilestone,
+  isPlannedDay,
+} from '../../stats/stats-habits.util';
 
 @Injectable()
 export class SimpleCounterEffects {
@@ -58,14 +66,17 @@ export class SimpleCounterEffects {
           if (sc && !this.successFullCountersMap[sc.id] && sc.isTrackStreaks) {
             const todayCount = sc.countOnDay?.[this._dateService.todayStr()] ?? 0;
             if (todayCount >= (sc.streakMinValue || 0)) {
-              const streakDuration = getSimpleCounterStreakDuration(
-                sc,
-                this._dateService.getStartOfNextDayDiffMs(),
-              );
-              // eslint-disable-next-line max-len
-              const msg = `<strong>${sc.title}</strong> <br />${this._translateService.instant(T.F.SIMPLE_COUNTER.S.GOAL_REACHED_1)}<br /> ${this._translateService.instant(T.F.SIMPLE_COUNTER.S.GOAL_REACHED_2)} <strong>${streakDuration}🔥</strong>`;
+              const streakDuration =
+                sc.streakMode === 'weekly-frequency'
+                  ? getSimpleCounterStreakDuration(
+                      sc,
+                      this._dateService.getStartOfNextDayDiffMs(),
+                    )
+                  : habitStreak(sc, this._dateService.todayStr()).current;
+              const isMilestone = isHabitMilestone(streakDuration);
+              const msg = `<strong>${sc.title}</strong> <br />${this._translateService.instant(T.F.SIMPLE_COUNTER.S.GOAL_REACHED_1)}<br /> ${this._translateService.instant(T.F.SIMPLE_COUNTER.S.GOAL_REACHED_2)} <strong>${streakDuration}🔥</strong>${isMilestone ? `<br />🎉 ${this._translateService.instant(T.F.SIMPLE_COUNTER.S.MILESTONE, { n: streakDuration })}` : ''}`;
 
-              const DURATION = 4000;
+              const DURATION = isMilestone ? 9000 : 4000;
               this._snackService.open({
                 type: 'SUCCESS',
                 ico: sc.icon || undefined,
@@ -80,7 +91,7 @@ export class SimpleCounterEffects {
               });
               this.successFullCountersMap[sc.id] = true;
 
-              this._celebrate();
+              this._celebrate(isMilestone);
             }
             // else if (
             //   sc.type !== SimpleCounterType.StopWatch &&
@@ -102,10 +113,43 @@ export class SimpleCounterEffects {
     { dispatch: false },
   );
 
-  private _celebrate(): void {
+  /** Aviso à noite (a partir das 21h, 1x por dia): hábitos com sequência de 3+ dias ainda pendentes. */
+  eveningStreakRiskSnack$: Observable<unknown> = createEffect(
+    () =>
+      timer(60_000, 15 * 60_000).pipe(
+        withLatestFrom(this._store$.pipe(select(selectEnabledSimpleCounters))),
+        tap(([, counters]) => {
+          const now = new Date(Date.now() - this._dateService.getStartOfNextDayDiffMs());
+          const todayStr = this._dateService.todayStr();
+          if (now.getHours() < 21 || this._riskAlertDay === todayStr) return;
+          const atRisk = counters.filter(
+            (c) =>
+              c.isTrackStreaks &&
+              c.streakMode !== 'weekly-frequency' &&
+              isPlannedDay(c, todayStr) &&
+              (c.countOnDay?.[todayStr] ?? 0) < (c.streakMinValue || 1) &&
+              habitStreak(c, todayStr).current >= 3,
+          );
+          this._riskAlertDay = todayStr;
+          if (!atRisk.length) return;
+          this._snackService.open({
+            type: 'CUSTOM',
+            ico: 'local_fire_department',
+            config: { duration: 15000 },
+            msg: T.F.SIMPLE_COUNTER.S.STREAK_RISK,
+            translateParams: { titles: atRisk.map((c) => c.title).join(', ') },
+          });
+        }),
+      ),
+    { dispatch: false },
+  );
+
+  private _riskAlertDay = '';
+
+  private _celebrate(isBig: boolean = false): void {
     this._confettiService.createConfetti({
-      particleCount: 100,
-      spread: 70,
+      particleCount: isBig ? 350 : 100,
+      spread: isBig ? 120 : 70,
       origin: { y: 0.6 },
     });
   }
