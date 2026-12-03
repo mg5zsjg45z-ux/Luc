@@ -1,0 +1,149 @@
+<section class="luc-today">
+  <header class="top">
+    <div>
+      <h2>{{ 'LUC_TODAY.' + greeting() | translate }}</h2>
+      <p class="mu">{{ T.LUC_TODAY.SUMMARY | translate: { n: undoneCount() } }}</p>
+    </div>
+    <p class="verse">{{ verse() }}</p>
+  </header>
+
+  <div class="now-row">
+    <div class="card hero">
+      <span class="mu">{{ T.LUC_TODAY.NOW | translate }}</span>
+      @if (nowTask(); as n) {
+        <strong class="hero-title">{{ n.title }}</strong>
+        @if (nextTask(); as nx) {
+          <span class="mu">{{ T.LUC_TODAY.NEXT | translate }}: {{ nx.title }}</span>
+        }
+        <button
+          type="button"
+          class="go"
+          (click)="toggleNow()"
+        >
+          <mat-icon>{{ isRunning() ? 'pause' : 'play_arrow' }}</mat-icon>
+          {{ (isRunning() ? T.LUC_TODAY.PAUSE : T.LUC_TODAY.START) | translate }}
+        </button>
+      } @else {
+        <span class="mu">{{ T.LUC_TODAY.NOTHING_NOW | translate }}</span>
+      }
+    </div>
+
+    <div class="card">
+      <span class="mu">{{ T.LUC_TODAY.WORKED | translate }}</span>
+      <strong class="big mint">{{
+        (workedMs() | msToString: false : true) || '0m'
+      }}</strong>
+      <span class="mu">{{
+        T.LUC_TODAY.REMAINING
+          | translate: { time: (remainingMs() | msToString: false : true) || '0m' }
+      }}</span>
+    </div>
+
+    @if (study(); as s) {
+      <div class="card">
+        <span class="mu">{{ T.LUC_TODAY.STUDY | translate }}</span>
+        <strong class="big"
+          >{{ (s.worked | msToString: false : true) || '0m' }}
+          <small class="mu">/ {{ s.goal | msToString: false : true }}</small></strong
+        >
+        <div class="bar"><i [style.width.%]="s.pct"></i></div>
+      </div>
+    }
+
+    @if (topStreak(); as st) {
+      <div class="card">
+        <span class="mu">{{ st.title }}</span>
+        <strong class="big gold">{{
+          T.LUC_TODAY.STREAK | translate: { n: st.current }
+        }}</strong>
+        <span class="mu">{{ T.LUC_TODAY.STREAK_BEST | translate: { n: st.best } }}</span>
+      </div>
+    }
+  </div>
+
+  @if (timeline().length) {
+    <div class="card">
+      <h3>{{ T.LUC_TODAY.YOUR_DAY | translate }}</h3>
+      <div class="tl">
+        <div class="axis"></div>
+        @for (i of timeline(); track i.id) {
+          <span
+            class="blk"
+            [style.left.%]="i.left"
+            [style.width.%]="i.width"
+            [style.background]="i.color"
+            [title]="i.title"
+            >{{ i.title }}</span
+          >
+        }
+        @if (nowPct(); as p) {
+          <div
+            class="cursor"
+            [style.left.%]="p"
+          ></div>
+        }
+      </div>
+      <div class="hours mu">
+        <span>06h</span><span>09h</span><span>12h</span><span>15h</span><span>18h</span
+        ><span>21h</span><span>00h</span>
+      </div>
+    </div>
+  }
+
+  <div class="cols">
+    @if (habits().length) {
+      <div class="card">
+        <h3>{{ T.LUC_TODAY.HABITS | translate }}</h3>
+        @for (h of habits(); track h.id) {
+          <div class="row">
+            <span>{{ h.title }}</span>
+            <span class="mu">{{ h.countToday }}/{{ h.goal }}</span>
+            <span class="gold">🔥 {{ h.current }}</span>
+          </div>
+        }
+      </div>
+    }
+    @if (food(); as f) {
+      <a
+        class="card food"
+        routerLink="/nutrition"
+      >
+        <h3>{{ T.LUC_TODAY.FOOD | translate }}</h3>
+        <span class="mu"
+          >{{ T.LUC_TODAY.CALORIES | translate }} {{ f.kcal.v }} / {{ f.kcal.goal }}</span
+        >
+        <div class="bar"><i [style.width.%]="f.kcalPct"></i></div>
+        <span class="mu"
+          >{{ T.LUC_TODAY.PROTEIN | translate }} {{ f.protein.v }} /
+          {{ f.protein.goal }} g</span
+        >
+        <div class="bar">
+          <i
+            class="gold-bg"
+            [style.width.%]="f.proteinPct"
+          ></i>
+        </div>
+        <span class="mu"
+          >{{ T.LUC_TODAY.WATER | translate }} {{ f.water.v.toFixed(1) }} /
+          {{ f.water.goal.toFixed(1) }} L</span
+        >
+        <div class="bar">
+          <i
+            class="ind-bg"
+            [style.width.%]="f.waterPct"
+          ></i>
+        </div>
+      </a>
+    }
+    @if (heat().length) {
+      <div class="card">
+        <h3>{{ T.LUC_TODAY.CONSISTENCY | translate }}</h3>
+        <div class="heat">
+          @for (v of heat(); track $index) {
+            <i [class]="'h' + v"></i>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>

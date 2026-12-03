@@ -54,6 +54,7 @@ import { delay, filter, map, observeOn, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { fadeAnimation } from '../../ui/animations/fade.ani';
 import { T } from '../../t.const';
+import { TodayPanelComponent } from '../today-panel/today-panel.component';
 import { workViewProjectChangeAnimation } from '../../ui/animations/work-view-project-change.ani';
 import { WorkContextService } from '../work-context/work-context.service';
 import { ProjectService } from '../project/project.service';
@@ -186,6 +187,7 @@ const INITIAL_CUSTOMIZED_UNDONE_TASKS: CustomizedUndoneTasks = { list: [] };
     PlannerCalendarEventComponent,
     AddTaskBarComponent,
     AddSubtaskInputComponent,
+    TodayPanelComponent,
   ],
 })
 export class WorkViewComponent implements OnInit, OnChanges, OnDestroy {
