@@ -15,6 +15,8 @@ files:
   - '!electron/**/*.test.cjs'
   - '!electron/**/*.js.map'
   - .tmp/angular-dist/**/*
+  # Angular source maps (~35 MB) are only for debugging in dev tools
+  - '!.tmp/angular-dist/**/*.map'
   - 'embedded.provisionprofile'
   # Exclude Nx binaries - they're build tools, not runtime dependencies
   - '!**/@nx/nx-darwin-*/**'
@@ -41,6 +43,12 @@ files:
   # uuidv7 is imported by src/ (Angular bundle inlines it); not used by electron/
   - '!**/uuidv7/**'
 #afterSign: ./tools/notarizeMacApp.js
+
+# Keep only the Chromium language packs Luc needs (saves ~45 MB on disk)
+electronLanguages:
+  - pt-BR
+  - pt-PT
+  - en-US
 
 directories:
   output: './.tmp/app-builds'
