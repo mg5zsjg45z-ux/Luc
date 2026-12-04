@@ -163,6 +163,7 @@ export async function pageRoutes(fastify: FastifyInstance) {
       return reply.type('text/html').send(`
         <html>
           <head>
+            <meta charset="utf-8" />
             <title>Complete Login</title>
             <style>
               body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #0f172a; color: white; margin: 0; }
@@ -181,8 +182,13 @@ export async function pageRoutes(fastify: FastifyInstance) {
           <body data-token="${escapeHtml(token)}" data-login-page="${loginPageHref(req.query.r)}">
             <div class="container">
               <h1>Complete Your Login</h1>
-              <p>Click the button below to finish logging in to SuperSync.</p>
+              <p id="login-intro">Click the button below to finish logging in to SuperSync.</p>
               <button id="login-btn">Log In</button>
+              <form id="twofactor-form" style="display: none">
+                <p>Verificação em duas etapas: digite o código de 6 dígitos do aplicativo autenticador (ou um código de recuperação).</p>
+                <input id="twofactor-code" type="text" autocomplete="one-time-code" maxlength="20" required placeholder="123456" style="width: 100%; box-sizing: border-box; padding: 0.75rem; margin-bottom: 1rem; border-radius: 0.5rem; border: 1px solid #475569; background: #0f172a; color: white; font-size: 1.1rem; text-align: center" />
+                <button type="submit">Entrar</button>
+              </form>
               <p class="error" id="error"></p>
               <p class="success" id="success">Login successful! Redirecting...</p>
               <p style="margin-top: 1.5rem;"><a href="${loginPageHref(req.query.r)}">Request a new login link</a></p>

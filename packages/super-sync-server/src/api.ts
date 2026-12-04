@@ -20,6 +20,7 @@ import {
   getRecoveryRegistrationOptions,
   completePasskeyRecovery,
 } from './passkey';
+import { gateLoginWithTwoFactor } from './two-factor';
 import { authenticate, getAuthUser } from './middleware';
 import { Logger } from './logger';
 import { prisma } from './db';
@@ -440,10 +441,12 @@ export const apiRoutes = async (
           { expiresIn: JWT_EXPIRY },
         );
 
-        return reply.send({
-          token,
-          user: { id: userInfo.userId, email: userInfo.email },
-        });
+        return reply.send(
+          await gateLoginWithTwoFactor({
+            token,
+            user: { id: userInfo.userId, email: userInfo.email },
+          }),
+        );
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : 'Unknown error';
         Logger.error(`Passkey login verify error: ${errMsg}`);
@@ -664,7 +667,8 @@ export const apiRoutes = async (
         const { token } = parseResult.data;
 
         const result = await verifyLoginMagicLink(token);
-        return reply.send(result);
+        // With 2FA on, this returns a ticket and the page asks for the code.
+        return reply.send(await gateLoginWithTwoFactor(result));
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : 'Unknown error';
         Logger.error(`Magic link verify error: ${errMsg}`);

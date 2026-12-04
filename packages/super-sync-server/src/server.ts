@@ -19,6 +19,7 @@ import { prisma, disconnectDb } from './db';
 import websocket from '@fastify/websocket';
 import { apiRoutes } from './api';
 import { pageRoutes } from './pages';
+import { twoFactorRoutes } from './two-factor.routes';
 import {
   syncRoutes,
   startCleanupJobs,
@@ -509,6 +510,9 @@ export const createServer = (
         prefix: '/api',
         requireTermsConsent: isConsentRequired(fullConfig),
       });
+
+      // Two-factor login (authenticator app)
+      await fastifyServer.register(twoFactorRoutes, { prefix: '/api' });
 
       // Sync Routes (operation-based sync)
       await fastifyServer.register(syncRoutes, { prefix: '/api/sync' });

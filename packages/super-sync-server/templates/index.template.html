@@ -263,6 +263,49 @@
           </div>
         </div>
 
+        <!-- Second login step: code from the authenticator app, see two-factor.js -->
+        <div
+          id="twofactor-login"
+          class="card hidden"
+        >
+          <h2>Verificação em duas etapas</h2>
+          <p>
+            Abra o aplicativo autenticador (Microsoft Authenticator) e digite o código de
+            6 dígitos do Luc.
+          </p>
+          <form id="twofactor-login-form">
+            <div class="form-group">
+              <label for="twofactor-login-code">Código</label>
+              <input
+                type="text"
+                id="twofactor-login-code"
+                inputmode="text"
+                autocomplete="one-time-code"
+                maxlength="20"
+                required
+                placeholder="123456"
+              />
+              <small
+                >Perdeu o celular? Digite um código de recuperação (ex.:
+                K7QM-2XFD).</small
+              >
+            </div>
+            <button
+              type="submit"
+              class="btn primary"
+            >
+              Entrar
+            </button>
+            <button
+              type="button"
+              class="btn text-only"
+              id="twofactor-login-cancel"
+            >
+              Cancelar
+            </button>
+          </form>
+        </div>
+
         <!-- Connect a new device (/?r=…), see connect.js -->
         <div
           id="connect-panel"
@@ -313,6 +356,145 @@
           class="card hidden"
         >
           <h2>Account Settings</h2>
+
+          <section
+            class="settings-section"
+            id="twofactor-section"
+          >
+            <h3>Verificação em duas etapas</h3>
+            <p id="twofactor-status">Carregando...</p>
+
+            <div
+              id="twofactor-off"
+              class="hidden"
+            >
+              <p>
+                Além do link do e-mail, o login passa a pedir um código de 6 dígitos do
+                aplicativo autenticador (Microsoft Authenticator, Google
+                Authenticator...). Os aparelhos que já estão sincronizando continuam
+                funcionando.
+              </p>
+              <button
+                id="twofactor-start-btn"
+                class="btn secondary"
+              >
+                Ativar verificação em duas etapas
+              </button>
+            </div>
+
+            <div
+              id="twofactor-setup"
+              class="hidden"
+            >
+              <ol>
+                <li>
+                  No Microsoft Authenticator toque em <strong>+</strong> &rarr;
+                  <strong>Outra conta</strong> e aponte a câmera para o QR code.
+                </li>
+                <li>Digite aqui o código de 6 dígitos que aparecer no aplicativo.</li>
+              </ol>
+              <div id="twofactor-qr"></div>
+              <p>
+                Sem câmera? Digite esta chave no aplicativo:
+                <code id="twofactor-secret"></code>
+              </p>
+              <form id="twofactor-enable-form">
+                <div class="form-group">
+                  <label for="twofactor-enable-code">Código do aplicativo</label>
+                  <input
+                    type="text"
+                    id="twofactor-enable-code"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="7"
+                    required
+                    placeholder="123456"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  class="btn primary"
+                >
+                  Confirmar e ativar
+                </button>
+              </form>
+            </div>
+
+            <div
+              id="twofactor-codes"
+              class="hidden"
+            >
+              <div class="warning-box">
+                <strong>Guarde estes códigos de recuperação agora.</strong> Cada um vale
+                uma vez e é a única saída se você perder o celular. Eles não aparecem de
+                novo.
+              </div>
+              <pre id="twofactor-codes-list"></pre>
+              <div class="action-buttons">
+                <button
+                  id="twofactor-codes-copy"
+                  class="btn secondary"
+                >
+                  Copiar códigos
+                </button>
+                <button
+                  id="twofactor-codes-done"
+                  class="btn primary"
+                >
+                  Já guardei
+                </button>
+              </div>
+            </div>
+
+            <div
+              id="twofactor-on"
+              class="hidden"
+            >
+              <p id="twofactor-codes-left"></p>
+              <div class="action-buttons">
+                <button
+                  id="twofactor-regen-btn"
+                  class="btn secondary"
+                >
+                  Gerar novos códigos de recuperação
+                </button>
+                <button
+                  id="twofactor-disable-btn"
+                  class="btn secondary"
+                >
+                  Desativar
+                </button>
+              </div>
+              <form
+                id="twofactor-action-form"
+                class="hidden"
+              >
+                <div class="form-group">
+                  <label
+                    for="twofactor-action-code"
+                    id="twofactor-action-label"
+                    >Digite o código atual para confirmar</label
+                  >
+                  <input
+                    type="text"
+                    id="twofactor-action-code"
+                    autocomplete="one-time-code"
+                    maxlength="20"
+                    required
+                    placeholder="123456"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  class="btn primary"
+                >
+                  Confirmar
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <hr />
 
           <section class="settings-section">
             <h3>Reset Account</h3>
@@ -368,6 +550,7 @@
     </div>
 
     <script src="connect.js"></script>
+    <script src="two-factor.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

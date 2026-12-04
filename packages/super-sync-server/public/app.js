@@ -190,6 +190,7 @@ function showAccountSettings() {
   tokenDisplay.classList.add('hidden');
   accountSettings.classList.remove('hidden');
   hideMessage();
+  initTwoFactorSettings(state.token, showMessage);
 }
 
 function showTokenDisplay() {
@@ -455,6 +456,13 @@ async function loginWithPasskey() {
 
     if (!verifyRes.ok) {
       throw new Error(verifyData.error || 'Authentication failed');
+    }
+
+    // Account with two-factor login: ask for the authenticator code first
+    if (verifyData.requires2fa) {
+      hideMessage();
+      askTwoFactorCode(verifyData.ticket, { showToken, showMessage, logout });
+      return;
     }
 
     // Success - show token
