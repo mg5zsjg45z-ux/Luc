@@ -313,3 +313,29 @@ export const forecastMonth = (
     byCategory: cat,
   };
 };
+
+// ---- transferência rápida --------------------------------------------------
+
+/**
+ * "transferir 500 Nubank para Itaú" → origem, destino e valor. Só aceita
+ * quando as duas contas existem e são diferentes; senão devolve `error`
+ * (nunca adivinha valor ou conta). Devolve null se não for uma transferência.
+ */
+export const parseTransferInput = (
+  raw: string,
+  accounts: FinanceAccount[],
+):
+  | { amountCents: number; fromId: string; toId: string }
+  | { error: 'valor' | 'conta' }
+  | null => {
+  const m = /^\s*transferir\s+(\S+)\s+(.+?)\s+para\s+(.+?)\s*$/i.exec(raw);
+  if (!m) return null;
+  const amountCents = parseMoneyToCents(m[1]);
+  if (!amountCents || amountCents <= 0) return { error: 'valor' };
+  const find = (name: string): FinanceAccount | undefined =>
+    accounts.find((a) => !a.archived && normalizeWord(a.name) === normalizeWord(name));
+  const from = find(m[2]);
+  const to = find(m[3]);
+  if (!from || !to || from.id === to.id) return { error: 'conta' };
+  return { amountCents, fromId: from.id, toId: to.id };
+};
