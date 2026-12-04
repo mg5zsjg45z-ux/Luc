@@ -365,3 +365,8 @@ input[type='color'] {
     width: 7em;
   }
 }
+
+.preview {
+  max-height: 24em;
+  overflow-y: auto;
+}

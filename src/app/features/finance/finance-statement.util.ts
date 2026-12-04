@@ -1,0 +1,171 @@
+import { FinanceTx } from './finance.model';
+import { txFingerprint } from './finance-ledger.util';
+
+/** Uma linha de extrato bancário (OFX ou QIF), já normalizada. */
+export interface StatementRow {
+  /** FITID do OFX, quando existe. */
+  fitId?: string;
+  date: string;
+  desc: string;
+  amountCents: number;
+  kind: 'in' | 'out';
+}
+
+export interface StatementParse {
+  format: 'ofx' | 'qif' | 'unknown';
+  rows: StatementRow[];
+  /** Blocos que não deu para ler (sem data ou valor). */
+  skipped: number;
+}
+
+const MAX_ROWS = 5000;
+
+/** "1.234,56", "-1234.56", "1,234.56" → centavos (sinal preservado). */
+export const parseStatementAmount = (raw: string): number | null => {
+  let v = raw.trim().replace(/\s/g, '');
+  if (!v) return null;
+  const lastComma = v.lastIndexOf(',');
+  const lastDot = v.lastIndexOf('.');
+  if (lastComma > lastDot) {
+    v = v.replace(/\./g, '').replace(',', '.');
+  } else {
+    v = v.replace(/,/g, '');
+  }
+  if (!/^[+-]?\d+(\.\d+)?$/.test(v)) return null;
+  const n = Math.round(Number(v) * 100);
+  return Number.isFinite(n) ? n : null;
+};
+
+const validDate = (y: number, m: number, d: number): string | null => {
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+    return null;
+  }
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+};
+
+const ofxDate = (raw: string): string | null => {
+  const m = /^(\d{4})(\d{2})(\d{2})/.exec(raw.trim());
+  return m ? validDate(+m[1], +m[2], +m[3]) : null;
+};
+
+/** QIF de bancos brasileiros usa DD/MM/AAAA; aceita também DD/MM'AA e AAAA-MM-DD. */
+const qifDate = (raw: string): string | null => {
+  const v = raw.trim();
+  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  if (m) return validDate(+m[1], +m[2], +m[3]);
+  m = /^(\d{1,2})[/.-](\d{1,2})[/.'-]\s?(\d{2,4})$/.exec(v);
+  if (!m) return null;
+  const y = m[3].length === 2 ? 2000 + +m[3] : +m[3];
+  return validDate(y, +m[2], +m[1]);
+};
+
+const clean = (s: string): string =>
+  s
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 200);
+
+const toRow = (
+  date: string | null,
+  cents: number | null,
+  desc: string,
+  fitId?: string,
+): StatementRow | null => {
+  if (!date || cents === null || cents === 0) return null;
+  return {
+    ...(fitId ? { fitId: fitId.slice(0, 100) } : {}),
+    date,
+    desc: clean(desc) || 'Sem descrição',
+    amountCents: Math.abs(cents),
+    kind: cents > 0 ? 'in' : 'out',
+  };
+};
+
+/** Lê o valor de uma tag OFX, no formato SGML (sem fechamento) ou XML. */
+const ofxTag = (block: string, tag: string): string => {
+  const m = new RegExp(`<${tag}>([^<\\r\\n]*)`, 'i').exec(block);
+  return m ? m[1] : '';
+};
+
+export const parseOfx = (text: string): StatementParse => {
+  const rows: StatementRow[] = [];
+  let skipped = 0;
+  const blocks = text.split(/<STMTTRN>/i).slice(1);
+  for (const b of blocks.slice(0, MAX_ROWS)) {
+    const body = b.split(/<\/STMTTRN>/i)[0];
+    const name = ofxTag(body, 'NAME');
+    const memo = ofxTag(body, 'MEMO');
+    const desc = memo && !name.includes(memo) ? `${name} ${memo}` : name || memo;
+    const row = toRow(
+      ofxDate(ofxTag(body, 'DTPOSTED')),
+      parseStatementAmount(ofxTag(body, 'TRNAMT')),
+      desc,
+      ofxTag(body, 'FITID').trim(),
+    );
+    if (row) rows.push(row);
+    else skipped++;
+  }
+  return { format: 'ofx', rows, skipped };
+};
+
+export const parseQif = (text: string): StatementParse => {
+  const rows: StatementRow[] = [];
+  let skipped = 0;
+  let cur: { d?: string; t?: string; p?: string; m?: string } = {};
+  const flush = (): void => {
+    if (!cur.d && !cur.t) return;
+    const row = toRow(
+      qifDate(cur.d ?? ''),
+      parseStatementAmount(cur.t ?? ''),
+      [cur.p, cur.m].filter(Boolean).join(' '),
+    );
+    if (row) rows.push(row);
+    else skipped++;
+    cur = {};
+  };
+  for (const line of text.split(/\r?\n/)) {
+    if (rows.length >= MAX_ROWS) break;
+    const code = line.charAt(0);
+    const val = line.slice(1);
+    if (code === '^') flush();
+    else if (code === 'D') cur.d = val;
+    else if (code === 'T' || code === 'U') cur.t = cur.t ?? val;
+    else if (code === 'P') cur.p = val;
+    else if (code === 'M') cur.m = val;
+  }
+  flush();
+  return { format: 'qif', rows, skipped };
+};
+
+export const parseStatement = (text: string): StatementParse => {
+  if (/<OFX>|OFXHEADER|<STMTTRN>/i.test(text)) return parseOfx(text);
+  if (/^!Type:/im.test(text) || /^\^\s*$/m.test(text)) return parseQif(text);
+  return { format: 'unknown', rows: [], skipped: 0 };
+};
+
+export interface PreviewRow extends StatementRow {
+  duplicate: boolean;
+}
+
+/**
+ * Marca como repetida a linha cujo FITID já foi importado ou que tem a mesma
+ * data, tipo, valor e descrição de um lançamento existente (ou de outra linha).
+ */
+export const previewStatement = (
+  rows: StatementRow[],
+  existing: FinanceTx[],
+): PreviewRow[] => {
+  const ids = new Set(existing.map((t) => t.importId).filter(Boolean));
+  const fps = new Set(existing.map(txFingerprint));
+  return rows.map((r) => {
+    const fp = txFingerprint(r);
+    const duplicate = (!!r.fitId && ids.has(r.fitId)) || fps.has(fp);
+    if (r.fitId) ids.add(r.fitId);
+    fps.add(fp);
+    return { ...r, duplicate };
+  });
+};

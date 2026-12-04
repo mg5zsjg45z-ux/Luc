@@ -23,6 +23,7 @@ import {
   splitInstallments,
 } from './finance-calc.util';
 import { CsvImportRow } from './finance-csv.util';
+import { StatementRow } from './finance-statement.util';
 import { applyBulk, BulkPatch } from './finance-filter.util';
 import {
   canDeleteCategory,
@@ -150,6 +151,58 @@ export class FinanceService {
             .map((t) => t.id)
         : [id];
     this.bulkRemove(ids);
+  }
+
+  /**
+   * Importa linhas de extrato (já revisadas na prévia) numa conta. Cada linha
+   * recebe a categoria adivinhada pela descrição; tudo fica num lote que dá
+   * para desfazer de uma vez.
+   */
+  importStatement(
+    rows: StatementRow[],
+    accountId: string,
+  ): { added: number; batch: string } {
+    const cfg = this._cfg();
+    const batch = newFinanceId();
+    const known = new Set(
+      this.allTxs()
+        .map((t) => t.importId)
+        .filter(Boolean),
+    );
+    const created: FinanceTx[] = [];
+    for (const r of rows) {
+      if (r.fitId && known.has(r.fitId)) continue;
+      if (r.fitId) known.add(r.fitId);
+      created.push({
+        id: newFinanceId(),
+        date: r.date,
+        desc: r.desc,
+        amountCents: r.amountCents,
+        kind: r.kind,
+        categoryId: guessCategory(r.desc, r.kind, cfg.categories, cfg.learned),
+        accountId,
+        ...(r.fitId ? { importId: r.fitId } : {}),
+        importBatch: batch,
+      });
+    }
+    if (created.length) {
+      this._upsertTxs(created);
+      this._pushUndo(
+        `${created.length} lançamento(s) importado(s)`,
+        [],
+        created.map((t) => t.id),
+      );
+    }
+    return { added: created.length, batch };
+  }
+
+  /** Apaga todos os lançamentos de um lote importado. */
+  removeImportBatch(batch: string): number {
+    return this.bulkRemove(
+      this.allTxs()
+        .filter((t) => t.importBatch === batch)
+        .map((t) => t.id),
+    );
   }
 
   /** Aplica a mesma mudança a vários lançamentos; devolve quantos mudaram. */

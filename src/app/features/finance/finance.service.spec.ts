@@ -86,4 +86,37 @@ describe('FinanceService (lote e desfazer)', () => {
     expect(svc.bulkUpdate(new Set([a]), { categoryId: 'mercado' })).toBe(0);
     expect(svc.undoLabel()).toBe('Lançamento criado');
   });
+
+  it('importa extrato sem repetir FITID e desfaz o lote inteiro', () => {
+    const rows = [
+      {
+        fitId: 'F1',
+        date: '2026-12-02',
+        desc: 'PADARIA',
+        amountCents: 500,
+        kind: 'out' as const,
+      },
+      {
+        fitId: 'F2',
+        date: '2026-11-30',
+        desc: 'SALARIO',
+        amountCents: 9000,
+        kind: 'in' as const,
+      },
+      {
+        fitId: 'F1',
+        date: '2026-12-02',
+        desc: 'PADARIA',
+        amountCents: 500,
+        kind: 'out' as const,
+      },
+    ];
+    const r = svc.importStatement(rows, 'pix');
+    expect(r.added).toBe(2);
+    expect(svc.importStatement(rows, 'pix').added).toBe(0);
+    expect(svc.allTxs().every((t) => t.importBatch === r.batch)).toBeTrue();
+    add('manual');
+    expect(svc.removeImportBatch(r.batch)).toBe(2);
+    expect(svc.allTxs().map((t) => t.desc)).toEqual(['manual']);
+  });
 });

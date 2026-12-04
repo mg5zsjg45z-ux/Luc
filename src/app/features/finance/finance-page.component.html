@@ -73,7 +73,7 @@
         <button
           mat-icon-button
           (click)="fileInput.click()"
-          matTooltip="Importar planilha do Numbers/Excel (CSV)"
+          matTooltip="Importar planilha (CSV) ou extrato do banco (OFX, QIF)"
         >
           <mat-icon>upload</mat-icon>
         </button>
@@ -81,7 +81,7 @@
           #fileInput
           hidden
           type="file"
-          accept=".csv,text/csv,text/plain"
+          accept=".csv,.ofx,.qif,text/csv,text/plain"
           (change)="importCsv($event)"
         />
         <button
@@ -101,9 +101,90 @@
       </div>
     </div>
 
+    @if (statement(); as st) {
+      <div class="card">
+        <h3>Extrato {{ st.fileName }} · prévia</h3>
+        <p class="muted small">
+          {{ st.rows.length }} lançamentos encontrados
+          @if (st.skipped) {
+            · {{ st.skipped }} ignorados (sem data ou valor)
+          }
+          · os já existentes vêm desmarcados.
+        </p>
+        @if (hasCard()) {
+          <div class="bulk">
+            <span class="small">Lançar na conta</span>
+            <select (change)="setStatementAccount($any($event.target).value)">
+              @for (a of cfg().accounts; track a.id) {
+                <option
+                  [value]="a.id"
+                  [selected]="a.id === st.accountId"
+                >
+                  {{ a.name }}
+                </option>
+              }
+            </select>
+          </div>
+        }
+        <div class="preview">
+          @for (r of st.rows; track $index; let i = $index) {
+            <label
+              class="tx"
+              [class.muted]="r.duplicate"
+            >
+              <input
+                type="checkbox"
+                [checked]="st.include.has(i)"
+                (change)="toggleStatementRow(i)"
+              />
+              <span class="muted">{{ shortDate(r.date) }}</span>
+              <span class="desc">
+                {{ r.desc }}
+                @if (r.duplicate) {
+                  <span class="muted small">(já existe)</span>
+                }
+              </span>
+              <span></span>
+              <span
+                class="amount"
+                [class.accent]="r.kind === 'in'"
+              >
+                {{ r.kind === 'in' ? '+' : '−' }} {{ brl(r.amountCents) }}
+              </span>
+            </label>
+          }
+        </div>
+        <div class="bulk">
+          <button
+            mat-flat-button
+            color="primary"
+            [disabled]="!statementCount()"
+            (click)="confirmStatement()"
+          >
+            Importar {{ statementCount() }}
+          </button>
+          <button
+            mat-button
+            (click)="statement.set(null)"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+    }
+
     @if (importMsg()) {
       <div class="card note">
         Importação: {{ importMsg() }}
+        @if (lastBatch()) {
+          <button
+            mat-button
+            (click)="undoImport()"
+          >
+            <mat-icon>undo</mat-icon>
+            Desfazer importação
+          </button>
+        }
         <button
           mat-button
           (click)="importMsg.set(null)"
