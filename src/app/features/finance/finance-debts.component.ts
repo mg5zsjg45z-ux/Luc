@@ -323,7 +323,9 @@ export class FinanceDebtsComponent {
   create(name: string, bal: string, rate: string, pay: string): boolean {
     const balanceCents = parseMoneyToCents(bal);
     const paymentCents = parseMoneyToCents(pay);
-    const ratePct = Number(String(rate).trim().replace('%', '').replace(',', '.') || '0');
+    const ratePct = Number(
+      String(rate).trim().replace(/%/g, '').replace(/,/g, '.') || '0',
+    );
     if (
       !name.trim() ||
       !balanceCents ||
