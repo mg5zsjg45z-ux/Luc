@@ -119,4 +119,36 @@ describe('FinanceService (lote e desfazer)', () => {
     expect(svc.removeImportBatch(r.batch)).toBe(2);
     expect(svc.allTxs().map((t) => t.desc)).toEqual(['manual']);
   });
+
+  it('regras valem ao lançar, ao importar e no que já existe (com desfazer)', () => {
+    const before = add('UBER viagem');
+    svc.saveCfg({
+      ...svc.cfg(),
+      rules: [{ id: 'r', contains: 'uber', setCategoryId: 'transporte', addTagId: 't' }],
+    });
+    const centro = add('uber centro');
+    const created = svc.allTxs().find((t) => t.id === centro)!;
+    // categoria escolhida à mão vale; tag da regra entra
+    expect(created.categoryId).toBe('mercado');
+    expect(created.tagIds).toEqual(['t']);
+    const auto = svc.addTx({
+      desc: 'uber casa',
+      date: '2026-12-02',
+      amountCents: 900,
+      kind: 'out',
+      accountId: 'pix',
+    });
+    expect(auto.categoryId).toBe('transporte');
+    svc.importStatement(
+      [{ date: '2026-12-03', desc: 'UBER *TRIP', amountCents: 100, kind: 'out' }],
+      'pix',
+    );
+    expect(svc.allTxs().find((t) => t.desc === 'UBER *TRIP')?.categoryId).toBe(
+      'transporte',
+    );
+    expect(svc.applyRulesToExisting()).toBe(2);
+    expect(svc.allTxs().find((t) => t.id === before)?.categoryId).toBe('transporte');
+    svc.undo();
+    expect(svc.allTxs().find((t) => t.id === before)?.categoryId).toBe('mercado');
+  });
 });

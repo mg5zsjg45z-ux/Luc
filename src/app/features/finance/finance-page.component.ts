@@ -141,6 +141,7 @@ export class FinancePageComponent implements OnDestroy {
       accounts: this.cfg().accounts,
       categories: this.cfg().categories,
       learned: this.cfg().learned,
+      rules: this.cfg().rules,
     }),
   );
   readonly lastAdded = signal<FinanceTx | null>(null);

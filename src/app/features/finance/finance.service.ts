@@ -24,6 +24,7 @@ import {
 } from './finance-calc.util';
 import { CsvImportRow } from './finance-csv.util';
 import { StatementRow } from './finance-statement.util';
+import { applyRules, rulesPreview } from './finance-rules.util';
 import { applyBulk, BulkPatch } from './finance-filter.util';
 import {
   canDeleteCategory,
@@ -122,6 +123,13 @@ export class FinanceService {
       ...(input.tagIds?.length ? { tagIds: input.tagIds } : {}),
       ...(n > 1 ? { installment: { n: i + 1, total: n, groupId } } : {}),
     }));
+    // Regras completam o que não foi escolhido à mão (categoria e pessoa escolhidas valem).
+    for (let i = 0; i < created.length; i++) {
+      const ruled = applyRules(created[i], cfg.rules);
+      if (input.categoryId) ruled.categoryId = created[i].categoryId;
+      if (input.personId) ruled.personId = input.personId;
+      created[i] = ruled;
+    }
     this._upsertTxs(created);
     this._pushUndo(
       'Lançamento criado',
@@ -173,17 +181,22 @@ export class FinanceService {
     for (const r of rows) {
       if (r.fitId && known.has(r.fitId)) continue;
       if (r.fitId) known.add(r.fitId);
-      created.push({
-        id: newFinanceId(),
-        date: r.date,
-        desc: r.desc,
-        amountCents: r.amountCents,
-        kind: r.kind,
-        categoryId: guessCategory(r.desc, r.kind, cfg.categories, cfg.learned),
-        accountId,
-        ...(r.fitId ? { importId: r.fitId } : {}),
-        importBatch: batch,
-      });
+      created.push(
+        applyRules(
+          {
+            id: newFinanceId(),
+            date: r.date,
+            desc: r.desc,
+            amountCents: r.amountCents,
+            kind: r.kind,
+            categoryId: guessCategory(r.desc, r.kind, cfg.categories, cfg.learned),
+            accountId,
+            ...(r.fitId ? { importId: r.fitId } : {}),
+            importBatch: batch,
+          },
+          cfg.rules,
+        ),
+      );
     }
     if (created.length) {
       this._upsertTxs(created);
@@ -194,6 +207,21 @@ export class FinanceService {
       );
     }
     return { added: created.length, batch };
+  }
+
+  /** Aplica as regras ligadas aos lançamentos que já existem; dá para desfazer. */
+  applyRulesToExisting(): number {
+    const all = this.allTxs();
+    const changed = rulesPreview(all, this._cfg().rules);
+    if (!changed.length) return 0;
+    const byId = new Map(all.map((t) => [t.id, t]));
+    this._pushUndo(
+      `regras aplicadas em ${changed.length} lançamento(s)`,
+      changed.map((t) => byId.get(t.id) as FinanceTx),
+      [],
+    );
+    this._upsertTxs(changed);
+    return changed.length;
   }
 
   /** Apaga todos os lançamentos de um lote importado. */

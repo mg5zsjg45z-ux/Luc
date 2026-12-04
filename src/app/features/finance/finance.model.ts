@@ -146,6 +146,21 @@ export interface FinanceTx {
   importBatch?: string;
 }
 
+/** Regra automática: SE a descrição contém o texto (e o resto bate), ENTÃO aplica. */
+export interface FinanceRule {
+  id: string;
+  /** Palavras que precisam aparecer na descrição (sem diferenciar acentos). */
+  contains: string;
+  kind?: 'in' | 'out';
+  minCents?: number;
+  maxCents?: number;
+  setCategoryId?: string;
+  addTagId?: string;
+  setPersonId?: string;
+  /** false = desligada; ausente = ligada. */
+  enabled?: boolean;
+}
+
 export interface FinanceDashboardItem {
   id: string;
   hidden?: boolean;
@@ -158,6 +173,8 @@ export interface FinanceCfg {
   budgetByMonth?: Record<string, Record<string, number>>;
   /** Ordem e visibilidade dos blocos do painel; ausente = padrão. */
   dashboard?: FinanceDashboardItem[];
+  /** Regras SE/ENTÃO, em ordem de prioridade. */
+  rules?: FinanceRule[];
   accounts: FinanceAccount[];
   categories: FinanceCategory[];
   people: FinanceLabel[];
