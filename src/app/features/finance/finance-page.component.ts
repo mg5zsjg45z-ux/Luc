@@ -24,6 +24,7 @@ import {
   forecastMonth,
   monthOf,
   parseQuickInput,
+  parseTransferInput,
   pendingRecurring,
   sumKind,
 } from './finance-calc.util';
@@ -226,6 +227,20 @@ export class FinancePageComponent implements OnDestroy {
 
   // ---- lançar ----
   quickAdd(): void {
+    const date0 = this.isCurrent() ? this.today : `${this.month()}-01`;
+    const tr = parseTransferInput(this.quickText, this.cfg().accounts);
+    if (tr) {
+      if ('error' in tr) {
+        this.quickError.set(true);
+        return;
+      }
+      this.lastAdded.set(
+        this._fin.addTransfer({ date: date0, ...tr }) ?? this.lastAdded(),
+      );
+      this.quickText = '';
+      this.quickError.set(false);
+      return;
+    }
     const parsed = parseQuickInput(this.quickText);
     if (!parsed) {
       this.quickError.set(true);
@@ -319,6 +334,7 @@ export class FinancePageComponent implements OnDestroy {
     const r = this._fin.importRows(rows);
     this.importMsg.set(
       `${r.added} novos, ${r.updated} atualizados` +
+        (r.duplicates ? `, ${r.duplicates} repetidos ignorados` : '') +
         (skipped ? `, ${skipped} linhas ignoradas (sem data ou valor)` : ''),
     );
   }

@@ -19,8 +19,19 @@ export const CSV_HEADER = [
   'Código',
 ];
 
-const esc = (v: string): string =>
-  /[;"\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+/**
+ * Texto que começa com = + - @ (ou tab/CR) viraria fórmula no Numbers/Excel.
+ * Prefixamos com apóstrofo; na importação o apóstrofo é removido de volta.
+ */
+export const neutralizeFormula = (v: string): string =>
+  /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+export const restoreFormula = (v: string): string =>
+  /^'[=+\-@\t\r]/.test(v) ? v.slice(1) : v;
+
+const esc = (v: string): string => {
+  const safe = neutralizeFormula(v);
+  return /[;"\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+};
 
 const centsToCsv = (cents: number): string => (cents / 100).toFixed(2).replace('.', ',');
 
@@ -28,6 +39,7 @@ export const txsToCsv = (txs: FinanceTx[], cfg: FinanceCfg): string => {
   const name = (list: { id: string; name: string }[], id?: string): string =>
     list.find((x) => x.id === id)?.name ?? '';
   const rows = [...txs]
+    .filter((t) => t.kind !== 'transfer')
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((t) =>
       [
@@ -128,7 +140,8 @@ export const csvToRows = (text: string): { rows: CsvImportRow[]; skipped: number
   const rows: CsvImportRow[] = [];
   let skipped = 0;
   for (const r of table.slice(1)) {
-    const get = (i: number): string => (i >= 0 ? (r[i] ?? '').trim() : '');
+    const get = (i: number): string =>
+      i >= 0 ? restoreFormula((r[i] ?? '').trim()) : '';
     const date = parseDate(get(ix.date));
     const cents = parseMoneyToCents(get(ix.value));
     if (!date || cents === null || cents === 0) {

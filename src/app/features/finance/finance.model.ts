@@ -5,6 +5,21 @@
 
 export type FinanceAccountType = 'pix' | 'cash' | 'card';
 
+/** Versão atual do formato de `luc-finance:cfg`. Migração em finance-migrate.util.ts. */
+export const FINANCE_SCHEMA_VERSION = 2;
+
+/** Natureza da conta (onde o dinheiro está), separada do meio de pagamento (Pix etc.). */
+export type FinanceAccountKind =
+  | 'checking'
+  | 'savings'
+  | 'digital'
+  | 'cash'
+  | 'wallet'
+  | 'investment'
+  | 'international'
+  | 'benefit'
+  | 'custom';
+
 export interface FinanceAccount {
   id: string;
   name: string;
@@ -14,6 +29,20 @@ export interface FinanceAccount {
   /** Só cartão: dia em que a fatura vence (1-31). */
   dueDay?: number;
   color?: string;
+  kind?: FinanceAccountKind;
+  institution?: string;
+  icon?: string;
+  /** Moeda ISO 4217; vazio = BRL. */
+  currency?: string;
+  /** Saldo inicial em centavos (pode ser negativo) e a data a partir da qual vale. */
+  initialBalanceCents?: number;
+  initialBalanceDate?: string;
+  /** Só cartão: limite total em centavos. */
+  limitCents?: number;
+  /** Só cartão: limite compartilhado com outro cartão (id do cartão principal). */
+  sharedLimitWith?: string;
+  /** Arquivada: some das listas, mas o histórico continua. */
+  archived?: boolean;
 }
 
 export interface FinanceCategory {
@@ -49,12 +78,17 @@ export interface FinanceRecurring {
 
 export type FinanceKind = 'out' | 'in';
 
+/** `transfer` move dinheiro entre contas próprias (inclui pagar fatura) e nunca é receita nem despesa. */
+export type FinanceTxKind = FinanceKind | 'transfer';
+
 export interface FinanceTx {
   id: string;
   date: string;
   desc: string;
   amountCents: number;
-  kind: FinanceKind;
+  kind: FinanceTxKind;
+  /** Só transferência: conta de destino (accountId é a de origem). */
+  toAccountId?: string;
   categoryId: string;
   accountId: string;
   personId?: string;
@@ -66,6 +100,7 @@ export interface FinanceTx {
 }
 
 export interface FinanceCfg {
+  schemaVersion?: number;
   accounts: FinanceAccount[];
   categories: FinanceCategory[];
   people: FinanceLabel[];
@@ -156,6 +191,7 @@ export const DEFAULT_FINANCE_CFG: FinanceCfg = {
   tags: [],
   recurring: [],
   learned: {},
+  schemaVersion: FINANCE_SCHEMA_VERSION,
 };
 
 export const FALLBACK_OUT_CATEGORY = 'outros';

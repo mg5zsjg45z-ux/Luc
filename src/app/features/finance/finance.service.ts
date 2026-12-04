@@ -24,6 +24,8 @@ import {
   splitInstallments,
 } from './finance-calc.util';
 import { CsvImportRow } from './finance-csv.util';
+import { canDeleteCategory, txFingerprint } from './finance-ledger.util';
+import { migrateCfg, sanitizeMonthTxs } from './finance-migrate.util';
 
 /**
  * Os dados de Finanças ficam no armazenamento sincronizado do Luc (o mesmo
@@ -37,8 +39,8 @@ const CFG_ID = `${OWNER}:cfg`;
 const TX_PREFIX = `${OWNER}:tx:`;
 const OWN_WRITE_ECHO_MS = 6000;
 
-export const newFinanceId = (): string =>
-  `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+/** Id resistente a colisão (vários aparelhos sincronizando criam lançamentos ao mesmo tempo). */
+export const newFinanceId = (): string => crypto.randomUUID();
 
 export interface NewTxInput {
   date: string;
@@ -137,6 +139,55 @@ export class FinanceService {
     this._removeTxs(ids);
   }
 
+  /** Transferência entre contas próprias (ou pagamento de fatura): não é receita nem despesa. */
+  addTransfer(input: {
+    date: string;
+    amountCents: number;
+    fromId: string;
+    toId: string;
+    desc?: string;
+  }): FinanceTx | null {
+    if (input.fromId === input.toId || input.amountCents <= 0) return null;
+    const tx: FinanceTx = {
+      id: newFinanceId(),
+      date: input.date,
+      desc: input.desc || 'Transferência',
+      amountCents: input.amountCents,
+      kind: 'transfer',
+      categoryId: '',
+      accountId: input.fromId,
+      toAccountId: input.toId,
+    };
+    this._upsertTxs([tx]);
+    return tx;
+  }
+
+  /**
+   * Exclui categoria só se ninguém usa; com `moveTo`, reclassifica antes.
+   * Devolve false (sem mudar nada) se ainda houver uso.
+   */
+  removeCategory(id: string, moveTo?: string): boolean {
+    const cfg = this._cfg();
+    if (moveTo && moveTo !== id && cfg.categories.some((c) => c.id === moveTo)) {
+      const moved = this.allTxs()
+        .filter((t) => t.categoryId === id)
+        .map((t) => ({ ...t, categoryId: moveTo }));
+      if (moved.length) this._upsertTxs(moved);
+      this.saveCfg({
+        ...cfg,
+        recurring: cfg.recurring.map((r) =>
+          r.categoryId === id ? { ...r, categoryId: moveTo } : r,
+        ),
+      });
+    }
+    const now = this._cfg();
+    if (!canDeleteCategory(id, now.categories, this.allTxs(), now.recurring)) {
+      return false;
+    }
+    this.saveCfg({ ...now, categories: now.categories.filter((c) => c.id !== id) });
+    return true;
+  }
+
   /** Guarda "descrição → categoria" para acertar da próxima vez. */
   learn(desc: string, categoryId: string): void {
     const key = normalizeWord(desc).split(' ').filter(Boolean)[0];
@@ -170,7 +221,11 @@ export class FinanceService {
     );
   }
 
-  importRows(rows: CsvImportRow[]): { added: number; updated: number } {
+  importRows(rows: CsvImportRow[]): {
+    added: number;
+    updated: number;
+    duplicates: number;
+  } {
     let cfg = this._cfg();
     const findOrCreate = (
       list: FinanceLabel[],
@@ -190,7 +245,18 @@ export class FinanceService {
     const out: FinanceTx[] = [];
     let added = 0;
     let updated = 0;
+    let duplicates = 0;
+    const seen = new Set(this.allTxs().map(txFingerprint));
     for (const r of rows) {
+      // Linha sem código que já existe (mesma data, valor e descrição): não duplica.
+      if (!(r.id && existing.has(r.id))) {
+        const fp = txFingerprint(r);
+        if (seen.has(fp)) {
+          duplicates++;
+          continue;
+        }
+        seen.add(fp);
+      }
       let categoryId = cfg.categories.find(
         (c) => normalizeWord(c.name) === normalizeWord(r.category),
       )?.id;
@@ -249,7 +315,7 @@ export class FinanceService {
     }
     this.saveCfg(cfg);
     this._upsertTxs(out);
-    return { added, updated };
+    return { added, updated, duplicates };
   }
 
   // ---- configuração --------------------------------------------------
@@ -344,14 +410,10 @@ export class FinanceService {
 
   private _applyRemote(id: string, json: unknown): void {
     if (id === CFG_ID) {
-      this._cfg.set(
-        json
-          ? { ...DEFAULT_FINANCE_CFG, ...(json as Partial<FinanceCfg>) }
-          : DEFAULT_FINANCE_CFG,
-      );
+      this._cfg.set(json ? migrateCfg(json) : DEFAULT_FINANCE_CFG);
     } else if (id.startsWith(TX_PREFIX)) {
       const month = id.slice(TX_PREFIX.length);
-      const txs = (json as { txs?: FinanceTx[] } | null)?.txs ?? [];
+      const txs = sanitizeMonthTxs(json);
       this._txByMonth.set({ ...this._txByMonth(), [month]: txs });
     }
   }

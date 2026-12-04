@@ -363,7 +363,7 @@
         >
           <span class="muted">{{ shortDate(t.date) }}</span>
           <span class="desc">
-            {{ catOf(t.categoryId).emoji }} {{ t.desc }}
+            {{ t.kind === 'transfer' ? '⇄' : catOf(t.categoryId).emoji }} {{ t.desc }}
             @if (t.installment) {
               <span class="muted">({{ t.installment.n }}/{{ t.installment.total }})</span>
             }
@@ -384,12 +384,16 @@
               }
             }
           </span>
-          <span class="muted small">{{ accountName(t.accountId) }}</span>
+          <span class="muted small">{{
+            accountName(t.accountId) +
+              (t.kind === 'transfer' ? ' → ' + accountName(t.toAccountId ?? '') : '')
+          }}</span>
           <span
             class="amount"
             [class.accent]="t.kind === 'in'"
           >
-            {{ t.kind === 'in' ? '+' : '−' }} {{ brl(t.amountCents) }}
+            {{ t.kind === 'in' ? '+' : t.kind === 'transfer' ? '⇄' : '−' }}
+            {{ brl(t.amountCents) }}
           </span>
         </div>
         @if (editingId() === t.id) {
