@@ -14,6 +14,7 @@ import { FinanceService } from './finance.service';
 import { FinanceLockService } from './finance-lock.service';
 import { FinanceAgendaComponent } from './finance-agenda.component';
 import { FinanceGoalsComponent } from './finance-goals.component';
+import { FinanceDebtsComponent } from './finance-debts.component';
 import { FinanceSettingsComponent } from './finance-settings.component';
 import { FinanceTx } from './finance.model';
 import {
@@ -82,6 +83,7 @@ const pct = (v: number, total: number): number =>
   imports: [
     FinanceAgendaComponent,
     FinanceGoalsComponent,
+    FinanceDebtsComponent,
     FormsModule,
     MatButtonModule,
     MatIconModule,

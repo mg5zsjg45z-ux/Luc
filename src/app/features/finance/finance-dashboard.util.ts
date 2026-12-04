@@ -15,6 +15,7 @@ export const DASHBOARD_BLOCKS: readonly DashboardBlock[] = [
   { id: 'agenda', label: 'Assinaturas e calendário', icon: 'event' },
   { id: 'budget', label: 'Orçamento', icon: 'account_balance_wallet' },
   { id: 'goals', label: 'Metas de economia', icon: 'flag' },
+  { id: 'debts', label: 'Dívidas e financiamentos', icon: 'credit_score' },
   { id: 'reports', label: 'Categorias, pessoas e tags', icon: 'pie_chart' },
   { id: 'list', label: 'Lançamentos', icon: 'receipt_long' },
 ];

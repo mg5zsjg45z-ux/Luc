@@ -522,6 +522,15 @@
       </div>
     }
 
+    @if (view().show.debts) {
+      <div
+        class="blk"
+        [style.order]="view().order.debts"
+      >
+        <finance-debts></finance-debts>
+      </div>
+    }
+
     @if (view().show.budget) {
       <div
         class="blk"
