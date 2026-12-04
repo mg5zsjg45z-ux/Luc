@@ -24,11 +24,11 @@ import {
   forecastMonth,
   monthOf,
   parseMoneyToCents,
-  parseQuickInput,
   parseTransferInput,
   pendingRecurring,
   sumKind,
 } from './finance-calc.util';
+import { parseSmartInput } from './finance-quick.util';
 import { accountBalance, cardAvailableLimit, netWorthCents } from './finance-ledger.util';
 import { csvToRows, txsToCsv } from './finance-csv.util';
 
@@ -95,6 +95,16 @@ export class FinancePageComponent implements OnDestroy {
   readonly personId = signal<string | undefined>(undefined);
   readonly tagIds = signal<string[]>([]);
   readonly quickError = signal(false);
+  readonly quickSig = signal('');
+  /** Prévia ao vivo: o que o Luc entendeu, antes de salvar. */
+  readonly quickPreview = computed(() =>
+    parseSmartInput(this.quickSig(), {
+      today: this.today,
+      accounts: this.cfg().accounts,
+      categories: this.cfg().categories,
+      learned: this.cfg().learned,
+    }),
+  );
   readonly lastAdded = signal<FinanceTx | null>(null);
   readonly editingId = signal<string | null>(null);
   readonly filter = signal<string | null>(null);
@@ -289,24 +299,48 @@ export class FinancePageComponent implements OnDestroy {
       this.quickError.set(false);
       return;
     }
-    const parsed = parseQuickInput(this.quickText);
-    if (!parsed) {
+    const parsed = this.quickPreview();
+    if (!parsed || parsed.problems.length) {
       this.quickError.set(true);
       return;
     }
-    const date = this.isCurrent() ? this.today : `${this.month()}-01`;
-    const tx = this._fin.addTx({
-      date,
-      desc: parsed.desc || (parsed.kind === 'in' ? 'Entrada' : 'Gasto'),
-      amountCents: parsed.amountCents,
-      kind: parsed.kind,
-      accountId: this.accountId(),
-      personId: this.personId(),
-      tagIds: this.tagIds(),
-      installments: parsed.installments,
-    });
-    this.lastAdded.set(tx);
+    const tagIds = [...this.tagIds()];
+    for (const name of parsed.tagNames) {
+      const id = this._fin.ensureTag(name);
+      if (!tagIds.includes(id)) tagIds.push(id);
+    }
+    const accountId = parsed.accountId ?? this.accountId();
+    if (parsed.recurringDay) {
+      this._fin.addRecurring({
+        desc: parsed.desc || (parsed.kind === 'in' ? 'Entrada' : 'Conta fixa'),
+        amountCents: parsed.amountCents,
+        kind: parsed.kind,
+        categoryId: parsed.categoryId,
+        accountId,
+        day: parsed.recurringDay,
+        personId: this.personId(),
+      });
+      this._fin.applyRecurring(this.today);
+      this.lastAdded.set(null);
+    } else {
+      const tx = this._fin.addTx({
+        date:
+          parsed.date === this.today && !this.isCurrent()
+            ? `${this.month()}-01`
+            : parsed.date,
+        desc: parsed.desc || (parsed.kind === 'in' ? 'Entrada' : 'Gasto'),
+        amountCents: parsed.amountCents,
+        kind: parsed.kind,
+        categoryId: parsed.categoryId,
+        accountId,
+        personId: this.personId(),
+        tagIds,
+        installments: parsed.installments,
+      });
+      this.lastAdded.set(tx);
+    }
     this.quickText = '';
+    this.quickSig.set('');
     this.quickError.set(false);
   }
 

@@ -12,6 +12,7 @@ import {
   FinanceCfg,
   FinanceKind,
   FinanceLabel,
+  FinanceRecurring,
   FinanceTx,
 } from './finance.model';
 import {
@@ -141,6 +142,37 @@ export class FinanceService {
             .map((t) => t.id)
         : [id];
     this._removeTxs(ids);
+  }
+
+  /** Cria a etiqueta se não existir (nome sem diferenciar maiúsculas/acentos) e devolve o id. */
+  ensureTag(name: string): string {
+    const cfg = this._cfg();
+    const hit = cfg.tags.find((t) => normalizeWord(t.name) === normalizeWord(name));
+    if (hit) return hit.id;
+    const tag = {
+      id: newFinanceId(),
+      name,
+      color: FINANCE_COLORS[cfg.tags.length % FINANCE_COLORS.length],
+    };
+    this.saveCfg({ ...cfg, tags: [...cfg.tags, tag] });
+    return tag.id;
+  }
+
+  /** Cria uma conta fixa; não duplica a mesma (descrição + valor + dia). */
+  addRecurring(input: Omit<FinanceRecurring, 'id' | 'isActive'>): void {
+    const cfg = this._cfg();
+    const dup = cfg.recurring.some(
+      (r) =>
+        r.isActive &&
+        r.day === input.day &&
+        r.amountCents === input.amountCents &&
+        normalizeWord(r.desc) === normalizeWord(input.desc),
+    );
+    if (dup) return;
+    this.saveCfg({
+      ...cfg,
+      recurring: [...cfg.recurring, { ...input, id: newFinanceId(), isActive: true }],
+    });
   }
 
   /** Transferência entre contas próprias (ou pagamento de fatura): não é receita nem despesa. */

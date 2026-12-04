@@ -234,10 +234,33 @@
         name="quick"
         autocomplete="off"
         [class.error]="quickError()"
-        placeholder="32 mercado · +4200 salário · 900 geladeira 10x"
+        placeholder="32 mercado ontem · 3500 salário dia 5 · 240 farmácia 3x · 90 internet todo dia 10"
         [(ngModel)]="quickText"
-        (ngModelChange)="quickError.set(false)"
+        (ngModelChange)="quickError.set(false); quickSig.set($event)"
       />
+      @if (quickPreview(); as q) {
+        <p class="muted small">
+          {{ q.kind === 'in' ? 'Entrada' : 'Gasto' }} {{ brl(q.amountCents) }} ·
+          {{ catOf(q.categoryId).emoji }} {{ catOf(q.categoryId).name }}
+          @if (q.accountId) {
+            · {{ accountName(q.accountId) }}
+          }
+          @if (q.recurringDay) {
+            · todo dia {{ q.recurringDay }}
+          } @else {
+            · {{ shortDate(q.date) }}
+          }
+          @if (q.installments > 1) {
+            · {{ q.installments }}x
+          }
+          @for (t of q.tagNames; track t) {
+            · #{{ t }}
+          }
+        </p>
+        @for (pr of q.problems; track pr) {
+          <p class="small error">{{ pr }}</p>
+        }
+      }
       <div class="chips">
         @for (a of cfg().accounts; track a.id) {
           <button
