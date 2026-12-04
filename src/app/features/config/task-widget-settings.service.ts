@@ -1,4 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { effect, inject, Injectable, signal } from '@angular/core';
+import { CustomThemeService } from '../../core/theme/custom-theme.service';
 import { TaskWidgetConfig } from './global-config.model';
 import { IS_ELECTRON } from '../../app.constants';
 import { Log } from '../../core/log';
@@ -40,10 +42,17 @@ export class TaskWidgetSettingsService {
     this._loadFromStorage(),
   );
   readonly settings = this._settings.asReadonly();
+  private _document = inject(DOCUMENT);
+  private _customThemeService = inject(CustomThemeService);
 
   constructor() {
     if (IS_ELECTRON) {
       this._notifyElectron(this._settings());
+      // The widget follows the chosen theme: re-read colors whenever a theme is applied.
+      effect(() => {
+        this._customThemeService.appliedThemeVersion();
+        this._sendThemeColors();
+      });
       // Buttons on the widget itself (minimize, hide) ask us to change a setting.
       window.ea?.on(IPC.TASK_WIDGET_PATCH_SETTINGS, (patch: unknown) => {
         const safe = sanitizeWidgetPatch(patch);
@@ -76,6 +85,18 @@ export class TaskWidgetSettingsService {
       Log.err('Failed to read task widget settings from localStorage', e);
       return { ...DEFAULT_TASK_WIDGET_CONFIG };
     }
+  }
+
+  private _sendThemeColors(): void {
+    const cs = getComputedStyle(this._document.body);
+    const read = (name: string, fallback: string): string =>
+      cs.getPropertyValue(name).trim() || fallback;
+    window.ea?.updateTaskWidgetTheme({
+      primary: read('--palette-primary-500', ''),
+      contrast: read('--palette-primary-contrast-500', ''),
+      accent: read('--palette-accent-500', ''),
+      accentContrast: read('--palette-accent-contrast-500', ''),
+    });
   }
 
   private _persistToStorage(value: Required<TaskWidgetConfig>): void {

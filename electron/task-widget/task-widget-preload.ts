@@ -30,6 +30,8 @@ contextBridge.exposeInMainWorld('taskWidgetAPI', {
     subscribe('update-content', callback),
   onUpdateUpcoming: (callback: (data: unknown) => void) =>
     subscribe('update-upcoming', callback),
+  onUpdateTheme: (callback: (data: unknown) => void) =>
+    subscribe('update-theme', callback),
   onUpdateOpacity: (callback: (opacity: number) => void) =>
     subscribe('update-opacity', callback),
 });

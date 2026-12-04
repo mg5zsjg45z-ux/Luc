@@ -18,7 +18,15 @@ declare global {
     collapsed: boolean;
   }
 
+  interface TaskWidgetThemeColors {
+    primary: string;
+    contrast: string;
+    accent: string;
+    accentContrast: string;
+  }
+
   interface TaskWidgetAPI {
+    onUpdateTheme: (callback: (colors: TaskWidgetThemeColors) => void) => () => void;
     showMainWindow: () => void;
     toggleCollapse: () => void;
     hide: () => void;

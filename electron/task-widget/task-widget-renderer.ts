@@ -39,6 +39,15 @@ window.taskWidgetAPI.onUpdateDisplay((d) => {
   collapseBtn.title = d.collapsed ? 'Expandir' : 'Minimizar';
 });
 
+window.taskWidgetAPI.onUpdateTheme((c) => {
+  const s = document.body.style;
+  s.setProperty('--theme-primary', c.primary);
+  s.setProperty('--luc-cream', c.contrast);
+  s.setProperty('--luc-mint', c.accent);
+  s.setProperty('--luc-on-accent', c.accentContrast);
+  s.setProperty('--luc-muted', `color-mix(in srgb, ${c.contrast} 68%, transparent)`);
+});
+
 // ── Buttons ──
 showMainBtn.addEventListener('click', () => {
   window.taskWidgetAPI.showMainWindow();

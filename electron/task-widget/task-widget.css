@@ -18,7 +18,8 @@ body {
   --scale: 1;
   --opacity: 0.95;
   /* Luc colors */
-  --luc-indigo: 16, 3, 79;
+  --theme-primary: rgb(16, 3, 79);
+  --luc-on-accent: rgb(16, 3, 79);
   --luc-cream: #fbf7eb;
   --luc-mint: #81f7b7;
   --luc-muted: rgba(251, 247, 235, 0.68);
@@ -38,7 +39,11 @@ body * {
   width: 100%;
   height: 100vh;
   padding: calc(8px * var(--scale)) calc(10px * var(--scale));
-  background-color: rgba(var(--luc-indigo), var(--opacity));
+  background-color: color-mix(
+    in srgb,
+    var(--theme-primary) calc(var(--opacity) * 100%),
+    transparent
+  );
   color: var(--luc-cream);
   border-radius: calc(12px * var(--scale));
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
@@ -66,7 +71,7 @@ body * {
   height: calc(18px * var(--scale));
   border-radius: calc(5px * var(--scale));
   background: var(--luc-mint);
-  color: rgb(var(--luc-indigo));
+  color: var(--luc-on-accent);
   font-weight: 800;
   font-size: calc(12px * var(--scale));
   flex-shrink: 0;
@@ -165,7 +170,7 @@ button:active {
   height: calc(32px * var(--scale));
   border-radius: 50%;
   background: var(--luc-mint);
-  color: rgb(var(--luc-indigo));
+  color: var(--luc-on-accent);
   font-size: calc(13px * var(--scale));
   font-weight: 700;
 }
