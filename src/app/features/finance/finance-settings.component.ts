@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { FinanceService, newFinanceId } from './finance.service';
 import { FinanceLockService } from './finance-lock.service';
 import { BudgetGroup, BudgetMethod, FINANCE_COLORS, FinanceCfg } from './finance.model';
+import { categoryIcon } from './finance-icons.util';
 import { DEFAULT_503020 } from './finance-budget.util';
 import { parseMoneyToCents } from './finance-calc.util';
 
@@ -147,10 +148,12 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
       <h3 class="mt">Categorias e orçamento do mês</h3>
       @for (cat of c.categories; track cat.id; let i = $index) {
         <div class="edit">
+          <mat-icon>{{ catIcon(cat) }}</mat-icon>
           <input
-            class="emoji"
-            [value]="cat.emoji"
-            (change)="patch('categories', i, { emoji: val($event) })"
+            class="icon-name"
+            placeholder="ícone (ex.: school)"
+            [value]="cat.icon ?? ''"
+            (change)="patch('categories', i, { icon: val($event).trim() || undefined })"
           />
           <input
             [value]="cat.name"
@@ -215,7 +218,9 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
       }
       <button
         mat-button
-        (click)="add('categories', { name: 'Nova', emoji: '🏷️', keywords: [] })"
+        (click)="
+          add('categories', { name: 'Nova', emoji: '🏷️', icon: 'label', keywords: [] })
+        "
       >
         + categoria de gasto
       </button>
@@ -318,7 +323,7 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
                 [value]="cat.id"
                 [selected]="cat.id === r.categoryId"
               >
-                {{ cat.emoji }} {{ cat.name }}
+                {{ cat.name }}
               </option>
             }
           </select>
@@ -427,6 +432,7 @@ export class FinanceSettingsComponent {
     return v === null ? undefined : v;
   }
   readonly guardMsg = signal('');
+  readonly catIcon = categoryIcon;
   readonly methods: { id: BudgetMethod; label: string }[] = [
     { id: 'traditional', label: 'Tradicional (limite por categoria)' },
     { id: 'envelope', label: 'Envelopes (sobra passa para o mês seguinte)' },

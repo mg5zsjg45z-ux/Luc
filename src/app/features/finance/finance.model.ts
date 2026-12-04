@@ -54,6 +54,8 @@ export interface FinanceCategory {
   /** Palavras que fazem o lançamento rápido escolher esta categoria. */
   keywords: string[];
   isIncome?: boolean;
+  /** Nome de ícone Material (ex.: shopping_cart); vazio = padrão pelo id. */
+  icon?: string;
   /** Período em que `budgetCents` vale; vazio = mensal. */
   budgetPeriod?: BudgetPeriod;
   /** Grupo no método 50/30/20: necessidades, desejos ou poupança. */

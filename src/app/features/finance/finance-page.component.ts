@@ -28,6 +28,7 @@ import {
   pendingRecurring,
   sumKind,
 } from './finance-calc.util';
+import { accountIcon, categoryIcon } from './finance-icons.util';
 import { parseSmartInput } from './finance-quick.util';
 import { accountBalance, cardAvailableLimit, netWorthCents } from './finance-ledger.util';
 import {
@@ -424,9 +425,16 @@ export class FinancePageComponent implements OnDestroy {
   }
 
   // ---- auxiliares de exibição ----
-  catOf(id: string): { emoji: string; name: string } {
-    return this.cfg().categories.find((c) => c.id === id) ?? { emoji: '📦', name: '?' };
+  catOf(id: string): { icon: string; name: string } {
+    const c = this.cfg().categories.find((x) => x.id === id);
+    return c ? { icon: categoryIcon(c), name: c.name } : { icon: 'category', name: '?' };
   }
+  /** Só mostra a escolha de conta quando há cartão: Pix/dinheiro não precisam aparecer. */
+  readonly hasCard = computed(() =>
+    this.cfg().accounts.some((a) => a.type === 'card' && !a.archived),
+  );
+  readonly accIcon = accountIcon;
+  readonly catIcon = categoryIcon;
   accountName(id: string): string {
     return this.cfg().accounts.find((a) => a.id === id)?.name ?? '';
   }

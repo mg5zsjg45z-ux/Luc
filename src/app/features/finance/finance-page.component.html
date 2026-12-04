@@ -195,7 +195,7 @@
         @for (r of accountRows(); track r.acc.id) {
           <div class="row">
             <span
-              >{{ r.acc.type === 'card' ? '💳' : r.acc.type === 'cash' ? '💵' : '⚡' }}
+              ><mat-icon inline>{{ accIcon(r.acc.type) }}</mat-icon>
               {{ r.acc.name }}</span
             >
             <strong>{{ brl(r.balance) }}</strong>
@@ -241,7 +241,8 @@
       @if (quickPreview(); as q) {
         <p class="muted small">
           {{ q.kind === 'in' ? 'Entrada' : 'Gasto' }} {{ brl(q.amountCents) }} ·
-          {{ catOf(q.categoryId).emoji }} {{ catOf(q.categoryId).name }}
+          <mat-icon inline>{{ catOf(q.categoryId).icon }}</mat-icon>
+          {{ catOf(q.categoryId).name }}
           @if (q.accountId) {
             · {{ accountName(q.accountId) }}
           }
@@ -261,18 +262,20 @@
           <p class="small error">{{ pr }}</p>
         }
       }
-      <div class="chips">
-        @for (a of cfg().accounts; track a.id) {
-          <button
-            type="button"
-            class="chip"
-            [class.on]="accountId() === a.id"
-            (click)="accountId.set(a.id)"
-          >
-            {{ a.type === 'card' ? '💳' : a.type === 'cash' ? '💵' : '⚡' }} {{ a.name }}
-          </button>
-        }
-      </div>
+      @if (hasCard()) {
+        <div class="chips">
+          @for (a of cfg().accounts; track a.id) {
+            <button
+              type="button"
+              class="chip"
+              [class.on]="accountId() === a.id"
+              (click)="accountId.set(a.id)"
+            >
+              <mat-icon inline>{{ accIcon(a.type) }}</mat-icon> {{ a.name }}
+            </button>
+          }
+        </div>
+      }
       @if (cfg().people.length || cfg().tags.length) {
         <div class="chips">
           @for (p of cfg().people; track p.id) {
@@ -311,7 +314,8 @@
       @if (lastAdded(); as l) {
         <p class="muted small">
           Lançado: {{ l.desc }} {{ brl(l.amountCents) }} em
-          {{ catOf(l.categoryId).emoji }} {{ catOf(l.categoryId).name }}
+          <mat-icon inline>{{ catOf(l.categoryId).icon }}</mat-icon>
+          {{ catOf(l.categoryId).name }}
           @if (l.installment) {
             (parcela 1 de {{ l.installment.total }})
           }
@@ -397,7 +401,9 @@
         }
         @for (l of budgetLinesView(); track l.cat.id) {
           <div class="row">
-            <span>{{ l.cat.emoji }} {{ l.cat.name }}</span>
+            <span
+              ><mat-icon inline>{{ catIcon(l.cat) }}</mat-icon> {{ l.cat.name }}</span
+            >
             <span>
               {{ brl(l.spent) }}
               <span class="muted">
@@ -407,7 +413,9 @@
                 }
               </span>
               @if (l.alert !== null) {
-                <strong class="small">⚠ passou de {{ l.alert }}%</strong>
+                <strong class="small"
+                  ><mat-icon inline>warning</mat-icon> passou de {{ l.alert }}%</strong
+                >
               }
             </span>
           </div>
@@ -428,13 +436,13 @@
         <div class="edit">
           <select #mvFrom>
             @for (l of budgetLinesView(); track l.cat.id) {
-              <option [value]="l.cat.id">{{ l.cat.emoji }} {{ l.cat.name }}</option>
+              <option [value]="l.cat.id">{{ l.cat.name }}</option>
             }
           </select>
           →
           <select #mvTo>
             @for (l of budgetLinesView(); track l.cat.id) {
-              <option [value]="l.cat.id">{{ l.cat.emoji }} {{ l.cat.name }}</option>
+              <option [value]="l.cat.id">{{ l.cat.name }}</option>
             }
           </select>
           <input
@@ -461,7 +469,9 @@
             [class.sel]="filter() === r.cat.id"
             (click)="filter.set(filter() === r.cat.id ? null : r.cat.id)"
           >
-            <span>{{ r.cat.emoji }} {{ r.cat.name }}</span>
+            <span
+              ><mat-icon inline>{{ catIcon(r.cat) }}</mat-icon> {{ r.cat.name }}</span
+            >
             <span>
               {{ brl(isFuture() ? r.forecast : r.spent) }}
               @if (r.budget) {
@@ -551,7 +561,10 @@
         >
           <span class="muted">{{ shortDate(t.date) }}</span>
           <span class="desc">
-            {{ t.kind === 'transfer' ? '⇄' : catOf(t.categoryId).emoji }} {{ t.desc }}
+            <mat-icon inline>{{
+              t.kind === 'transfer' ? 'swap_horiz' : catOf(t.categoryId).icon
+            }}</mat-icon>
+            {{ t.desc }}
             @if (t.installment) {
               <span class="muted">({{ t.installment.n }}/{{ t.installment.total }})</span>
             }
@@ -572,15 +585,19 @@
               }
             }
           </span>
-          <span class="muted small">{{
-            accountName(t.accountId) +
-              (t.kind === 'transfer' ? ' → ' + accountName(t.toAccountId ?? '') : '')
-          }}</span>
+          <span
+            class="muted small"
+            [hidden]="!hasCard() && t.kind !== 'transfer'"
+            >{{
+              accountName(t.accountId) +
+                (t.kind === 'transfer' ? ' → ' + accountName(t.toAccountId ?? '') : '')
+            }}</span
+          >
           <span
             class="amount"
             [class.accent]="t.kind === 'in'"
           >
-            {{ t.kind === 'in' ? '+' : t.kind === 'transfer' ? '⇄' : '−' }}
+            {{ t.kind === 'in' ? '+' : t.kind === 'transfer' ? '' : '−' }}
             {{ brl(t.amountCents) }}
           </span>
         </div>
@@ -607,7 +624,7 @@
                   [value]="c.id"
                   [selected]="c.id === t.categoryId"
                 >
-                  {{ c.emoji }} {{ c.name }}
+                  {{ c.name }}
                 </option>
               }
             </select>
