@@ -31,6 +31,13 @@ import {
 import { accountIcon, categoryIcon } from './finance-icons.util';
 import { monthOccurrences } from './finance-recurring.util';
 import { parseSmartInput } from './finance-quick.util';
+import {
+  DASHBOARD_BLOCKS,
+  dashboardLayout,
+  dashboardView,
+  moveBlock,
+  toggleBlock,
+} from './finance-dashboard.util';
 import { accountBalance, cardAvailableLimit, netWorthCents } from './finance-ledger.util';
 import {
   budgetLines,
@@ -95,6 +102,24 @@ export class FinancePageComponent implements OnDestroy {
   readonly isFuture = computed(() => this.month() > this.currentMonth);
   readonly cfg = this._fin.cfg;
   readonly showSettings = signal(false);
+
+  // ---- Painel configurável ----
+  readonly customizing = signal(false);
+  readonly layout = computed(() => dashboardLayout(this.cfg().dashboard));
+  readonly view = computed(() => dashboardView(this.layout()));
+  readonly blockInfo = Object.fromEntries(DASHBOARD_BLOCKS.map((b) => [b.id, b]));
+
+  moveBlock(id: string, dir: -1 | 1): void {
+    this._fin.saveCfg({ ...this.cfg(), dashboard: moveBlock(this.layout(), id, dir) });
+  }
+
+  toggleBlock(id: string): void {
+    this._fin.saveCfg({ ...this.cfg(), dashboard: toggleBlock(this.layout(), id) });
+  }
+
+  resetDashboard(): void {
+    this._fin.saveCfg({ ...this.cfg(), dashboard: undefined });
+  }
 
   // ---- PIN ----
   pinInput = '';

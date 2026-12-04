@@ -142,11 +142,18 @@ export interface FinanceTx {
   recurringId?: string;
 }
 
+export interface FinanceDashboardItem {
+  id: string;
+  hidden?: boolean;
+}
+
 export interface FinanceCfg {
   schemaVersion?: number;
   budget?: FinanceBudgetCfg;
   /** Ajustes do orçamento de um mês específico (mover/copiar valores): mês → categoria → centavos. */
   budgetByMonth?: Record<string, Record<string, number>>;
+  /** Ordem e visibilidade dos blocos do painel; ausente = padrão. */
+  dashboard?: FinanceDashboardItem[];
   accounts: FinanceAccount[];
   categories: FinanceCategory[];
   people: FinanceLabel[];

@@ -33,3 +33,9 @@
 **Decisão:** vencimento que chegou NÃO vira pago sozinho em séries novas (`autoPost: false`). Séries antigas (sem o campo) continuam lançando sozinhas para não mudar o que já funcionava; dá para ligar/desligar em "lança sozinha" nas configurações.
 **Testes:** 11 novos (frequências, bissexto, pausa/cancelamento, idempotência, reajuste, duplicadas).
 **Pendências:** reagendar um vencimento isolado; integração com tarefas e notificações; valores ocultos quando a agenda do Luc exibir vencimentos fora da aba; editar só ocorrências futuras.
+
+## PR 6 — painel configurável (2026-12-04)
+
+**Concluído:** botão "Personalizar painel" no topo da aba Finanças: subir, descer, esconder e mostrar os 8 blocos (resumo, contas, lançamento rápido, previsão, assinaturas e calendário, orçamento, relatórios, lançamentos) e "Voltar ao padrão". Salvo em `cfg.dashboard` (campo opcional; ausente = ordem padrão). `finance-dashboard.util.ts` ignora ids desconhecidos ou repetidos e acrescenta no fim blocos novos de versões futuras.
+**Testes:** 6 novos.
+**Pendências:** widgets novos (metas, dívidas, patrimônio) entram aqui quando existirem; arrastar com o mouse.
