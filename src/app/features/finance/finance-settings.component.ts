@@ -15,7 +15,7 @@ import { categoryIcon } from './finance-icons.util';
 import { DEFAULT_503020 } from './finance-budget.util';
 import { parseMoneyToCents } from './finance-calc.util';
 
-type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
+type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring' | 'rules';
 
 @Component({
   selector: 'finance-settings',
@@ -279,6 +279,130 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
       >
         + tag
       </button>
+
+      <h3 class="mt">Regras automáticas</h3>
+      <p class="muted small">
+        SE a descrição contém o texto, ENTÃO o Luc põe a categoria, a tag ou a pessoa.
+        Vale para novos lançamentos e extratos importados. A regra de cima tem prioridade.
+      </p>
+      @for (
+        r of c.rules ?? [];
+        track r.id;
+        let i = $index, first = $first, last = $last
+      ) {
+        <div class="edit">
+          <input
+            type="checkbox"
+            [checked]="r.enabled !== false"
+            (change)="patch('rules', i, { enabled: checked($event) })"
+          />
+          <span class="muted">SE contém</span>
+          <input
+            [value]="r.contains"
+            placeholder="ex.: uber"
+            (change)="patch('rules', i, { contains: val($event) })"
+          />
+          <select (change)="patch('rules', i, { kind: val($event) || undefined })">
+            <option
+              value=""
+              [selected]="!r.kind"
+            >
+              gasto ou entrada
+            </option>
+            <option
+              value="out"
+              [selected]="r.kind === 'out'"
+            >
+              só gasto
+            </option>
+            <option
+              value="in"
+              [selected]="r.kind === 'in'"
+            >
+              só entrada
+            </option>
+          </select>
+          <span class="muted">ENTÃO</span>
+          <select
+            (change)="patch('rules', i, { setCategoryId: val($event) || undefined })"
+          >
+            <option value="">categoria: manter</option>
+            @for (cat of c.categories; track cat.id) {
+              <option
+                [value]="cat.id"
+                [selected]="cat.id === r.setCategoryId"
+              >
+                {{ cat.name }}
+              </option>
+            }
+          </select>
+          @if (c.tags.length) {
+            <select (change)="patch('rules', i, { addTagId: val($event) || undefined })">
+              <option value="">sem tag</option>
+              @for (tg of c.tags; track tg.id) {
+                <option
+                  [value]="tg.id"
+                  [selected]="tg.id === r.addTagId"
+                >
+                  #{{ tg.name }}
+                </option>
+              }
+            </select>
+          }
+          @if (c.people.length) {
+            <select
+              (change)="patch('rules', i, { setPersonId: val($event) || undefined })"
+            >
+              <option value="">sem pessoa</option>
+              @for (p of c.people; track p.id) {
+                <option
+                  [value]="p.id"
+                  [selected]="p.id === r.setPersonId"
+                >
+                  {{ p.name }}
+                </option>
+              }
+            </select>
+          }
+          <button
+            mat-icon-button
+            [disabled]="first"
+            (click)="moveRule(i, -1)"
+          >
+            <mat-icon>arrow_upward</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            [disabled]="last"
+            (click)="moveRule(i, 1)"
+          >
+            <mat-icon>arrow_downward</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            (click)="removeAt('rules', i)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+      <button
+        mat-button
+        (click)="add('rules', { contains: '' })"
+      >
+        + regra
+      </button>
+      @if ((c.rules ?? []).length) {
+        <button
+          mat-button
+          (click)="applyRulesNow()"
+        >
+          Aplicar nos lançamentos que já existem
+        </button>
+      }
+      @if (rulesMsg()) {
+        <p class="muted small">{{ rulesMsg() }}</p>
+      }
 
       <h3 class="mt">Contas fixas e assinaturas</h3>
       @for (r of c.recurring; track r.id; let i = $index) {
@@ -561,19 +685,39 @@ export class FinanceSettingsComponent {
   }
 
   patch(key: ListKey, i: number, patch: object): void {
-    const list = [...(this.fin.cfg()[key] as object[])];
+    const list = [...((this.fin.cfg()[key] ?? []) as object[])];
     list[i] = { ...list[i], ...patch };
     this.save({ [key]: list } as Partial<FinanceCfg>);
   }
 
   add(key: ListKey, item: object): void {
-    const list = [...(this.fin.cfg()[key] as object[]), { id: newFinanceId(), ...item }];
+    const list = [
+      ...((this.fin.cfg()[key] ?? []) as object[]),
+      { id: newFinanceId(), ...item },
+    ];
     this.save({ [key]: list } as Partial<FinanceCfg>);
   }
 
   removeAt(key: ListKey, i: number): void {
-    const list = (this.fin.cfg()[key] as object[]).filter((_, j) => j !== i);
+    const list = ((this.fin.cfg()[key] ?? []) as object[]).filter((_, j) => j !== i);
     this.save({ [key]: list } as Partial<FinanceCfg>);
+  }
+
+  readonly rulesMsg = signal<string | null>(null);
+
+  moveRule(i: number, dir: -1 | 1): void {
+    const list = [...(this.fin.cfg().rules ?? [])];
+    const j = i + dir;
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    this.save({ rules: list });
+  }
+
+  applyRulesNow(): void {
+    const n = this.fin.applyRulesToExisting();
+    this.rulesMsg.set(
+      n ? `${n} lançamento(s) ajustados. Dá para desfazer na lista.` : 'Nada para mudar.',
+    );
   }
 
   async setPin(): Promise<void> {

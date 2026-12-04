@@ -1,4 +1,10 @@
-import { FinanceAccount, FinanceCategory, FinanceKind } from './finance.model';
+import { ruleCategory } from './finance-rules.util';
+import {
+  FinanceAccount,
+  FinanceCategory,
+  FinanceKind,
+  FinanceRule,
+} from './finance.model';
 import {
   dateInMonth,
   guessCategory,
@@ -35,6 +41,7 @@ export interface SmartCtx {
   accounts: FinanceAccount[];
   categories: FinanceCategory[];
   learned: Record<string, string>;
+  rules?: FinanceRule[];
 }
 
 const isDay = (n: number): boolean => Number.isInteger(n) && n >= 1 && n <= 31;
@@ -132,7 +139,9 @@ export const parseSmartInput = (raw: string, ctx: SmartCtx): SmartParse | null =
       .some((w) => incomeCat?.keywords.map(normalizeWord).includes(w));
     if (explicit) kind = 'in';
   }
-  const categoryId = guessCategory(desc, kind, ctx.categories, ctx.learned);
+  const categoryId =
+    ruleCategory(ctx.rules, { desc, kind, amountCents }) ??
+    guessCategory(desc, kind, ctx.categories, ctx.learned);
   if (installments > 1 && kind === 'in') problems.push('Entrada não pode ser parcelada.');
   return {
     amountCents,

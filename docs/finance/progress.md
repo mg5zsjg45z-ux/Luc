@@ -52,3 +52,9 @@
 **Segurança:** até 5000 linhas por arquivo, descrições limitadas a 200 caracteres, nada é executado; o arquivo fica só no computador.
 **Testes:** 6 do leitor/prévia e 1 do serviço (FITID repetido, desfazer lote).
 **Pendências:** XLSX; regras automáticas de categoria por descrição (SE/ENTÃO) virão com o PR de regras; conciliação automática do saldo do extrato (LEDGERBAL).
+
+## PR 9 — regras automáticas SE/ENTÃO (2026-12-04)
+
+**Concluído:** seção "Regras automáticas" nas configurações: SE a descrição contém o texto (e, opcionalmente, só gasto ou só entrada), ENTÃO categoria, tag e/ou pessoa. Ligar/desligar, ordem de prioridade (setas), apagar e "Aplicar nos lançamentos que já existem" (com desfazer). `finance-rules.util.ts`: categoria e pessoa vêm da primeira regra que define cada uma; tags somam. Vale no lançamento rápido (a prévia já mostra), no `addTx` (categoria e pessoa escolhidas à mão vencem) e no extrato OFX/QIF. Não vale no CSV (é backup/restauração com categoria explícita) nem em transferências. Campo opcional `cfg.rules`; regras inválidas são ignoradas.
+**Testes:** 6 do motor e 1 de integração no serviço.
+**Pendências:** condição por valor na tela (o motor já aceita `minCents/maxCents`); renomear a descrição por regra.
