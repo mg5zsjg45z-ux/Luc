@@ -58,3 +58,10 @@
 **Concluído:** seção "Regras automáticas" nas configurações: SE a descrição contém o texto (e, opcionalmente, só gasto ou só entrada), ENTÃO categoria, tag e/ou pessoa. Ligar/desligar, ordem de prioridade (setas), apagar e "Aplicar nos lançamentos que já existem" (com desfazer). `finance-rules.util.ts`: categoria e pessoa vêm da primeira regra que define cada uma; tags somam. Vale no lançamento rápido (a prévia já mostra), no `addTx` (categoria e pessoa escolhidas à mão vencem) e no extrato OFX/QIF. Não vale no CSV (é backup/restauração com categoria explícita) nem em transferências. Campo opcional `cfg.rules`; regras inválidas são ignoradas.
 **Testes:** 6 do motor e 1 de integração no serviço.
 **Pendências:** condição por valor na tela (o motor já aceita `minCents/maxCents`); renomear a descrição por regra.
+
+## PR 10 — metas de economia (2026-12-04)
+
+**Concluído:** bloco "Metas" no painel (novo item do painel configurável; quem já personalizou vê no fim da lista). Criar meta com nome, valor-alvo e prazo opcional; guardar e retirar (retirada limitada ao guardado); barra de progresso; "guarde R$ X/mês até o prazo" contando o mês atual; previsão pelo ritmo dos últimos 3 meses; status atingida/concluída/atrasada; apagar com confirmação. `finance-goals.util.ts` e `finance-goals.component.ts`; campo opcional `cfg.goals`.
+**Decisão:** o dinheiro guardado numa meta é um registro à parte e NÃO vira gasto nem transferência (não mexe em saldo nem relatórios). Ligar meta a uma conta real (poupança) fica para o PR de patrimônio.
+**Testes:** 5 novos.
+**Pendências:** vincular meta a conta; meta de quitar dívida (PR de dívidas).
