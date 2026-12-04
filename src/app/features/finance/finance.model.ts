@@ -161,6 +161,20 @@ export interface FinanceRule {
   enabled?: boolean;
 }
 
+/** Meta de economia: o dinheiro guardado é registrado à parte, não vira gasto. */
+export interface FinanceGoal {
+  id: string;
+  name: string;
+  targetCents: number;
+  /** Prazo opcional, AAAA-MM. */
+  deadline?: string;
+  icon?: string;
+  /** Depósitos (positivos) e retiradas (negativos). */
+  moves: { date: string; amountCents: number }[];
+  /** Data em que foi marcada como concluída. */
+  doneOn?: string;
+}
+
 export interface FinanceDashboardItem {
   id: string;
   hidden?: boolean;
@@ -175,6 +189,8 @@ export interface FinanceCfg {
   dashboard?: FinanceDashboardItem[];
   /** Regras SE/ENTÃO, em ordem de prioridade. */
   rules?: FinanceRule[];
+  /** Metas de economia. */
+  goals?: FinanceGoal[];
   accounts: FinanceAccount[];
   categories: FinanceCategory[];
   people: FinanceLabel[];

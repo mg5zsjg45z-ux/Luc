@@ -13,6 +13,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { FinanceService } from './finance.service';
 import { FinanceLockService } from './finance-lock.service';
 import { FinanceAgendaComponent } from './finance-agenda.component';
+import { FinanceGoalsComponent } from './finance-goals.component';
 import { FinanceSettingsComponent } from './finance-settings.component';
 import { FinanceTx } from './finance.model';
 import {
@@ -80,6 +81,7 @@ const pct = (v: number, total: number): number =>
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FinanceAgendaComponent,
+    FinanceGoalsComponent,
     FormsModule,
     MatButtonModule,
     MatIconModule,

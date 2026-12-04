@@ -513,6 +513,15 @@
       </div>
     }
 
+    @if (view().show.goals) {
+      <div
+        class="blk"
+        [style.order]="view().order.goals"
+      >
+        <finance-goals></finance-goals>
+      </div>
+    }
+
     @if (view().show.budget) {
       <div
         class="blk"

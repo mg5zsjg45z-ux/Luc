@@ -13,7 +13,8 @@ export const DASHBOARD_BLOCKS: readonly DashboardBlock[] = [
   { id: 'quick', label: 'Lançamento rápido', icon: 'bolt' },
   { id: 'forecast', label: 'Previsão do próximo mês', icon: 'trending_up' },
   { id: 'agenda', label: 'Assinaturas e calendário', icon: 'event' },
-  { id: 'budget', label: 'Orçamento', icon: 'savings' },
+  { id: 'budget', label: 'Orçamento', icon: 'account_balance_wallet' },
+  { id: 'goals', label: 'Metas de economia', icon: 'flag' },
   { id: 'reports', label: 'Categorias, pessoas e tags', icon: 'pie_chart' },
   { id: 'list', label: 'Lançamentos', icon: 'receipt_long' },
 ];
