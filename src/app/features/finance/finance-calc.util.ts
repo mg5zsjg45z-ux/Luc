@@ -7,6 +7,7 @@ import {
   FinanceRecurring,
   FinanceTx,
 } from './finance.model';
+import { monthOccurrences } from './finance-recurring.util';
 
 // ---- datas ---------------------------------------------------------------
 
@@ -271,9 +272,9 @@ export const forecastMonth = (
   const inMonth = allTxs.filter((t) => monthOf(t.date) === month);
   const installments = inMonth.filter((t) => t.installment && t.kind === 'out');
   const installmentsCents = installments.reduce((s, t) => s + t.amountCents, 0);
-  const active = recurring.filter((r) => r.isActive);
-  const fixedOut = active.filter((r) => r.kind === 'out');
-  const fixedOutCents = fixedOut.reduce((s, r) => s + r.amountCents, 0);
+  const occ = monthOccurrences(recurring, month, []);
+  const fixedOut = occ.filter((o) => o.r.kind === 'out');
+  const fixedOutCents = fixedOut.reduce((s, o) => s + o.amountCents, 0);
 
   const prevMonths = [1, 2, 3]
     .map((k) => addMonths(month, -k))
@@ -294,7 +295,9 @@ export const forecastMonth = (
   }
   for (const t of installments)
     cat[t.categoryId] = (cat[t.categoryId] ?? 0) + t.amountCents;
-  for (const r of fixedOut) cat[r.categoryId] = (cat[r.categoryId] ?? 0) + r.amountCents;
+  for (const o of fixedOut) {
+    cat[o.r.categoryId] = (cat[o.r.categoryId] ?? 0) + o.amountCents;
+  }
 
   const avgIncome = prevMonths.length
     ? Math.round(
@@ -308,7 +311,7 @@ export const forecastMonth = (
           0,
         ) / prevMonths.length,
       )
-    : active.filter((r) => r.kind === 'in').reduce((s, r) => s + r.amountCents, 0);
+    : occ.filter((o) => o.r.kind === 'in').reduce((s, o) => s + o.amountCents, 0);
 
   return {
     month,
