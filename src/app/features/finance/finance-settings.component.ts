@@ -4,7 +4,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { FinanceService, newFinanceId } from './finance.service';
 import { FinanceLockService } from './finance-lock.service';
-import { BudgetGroup, BudgetMethod, FINANCE_COLORS, FinanceCfg } from './finance.model';
+import {
+  BudgetGroup,
+  BudgetMethod,
+  FINANCE_COLORS,
+  FinanceCfg,
+  RecurrenceEvery,
+} from './finance.model';
 import { categoryIcon } from './finance-icons.util';
 import { DEFAULT_503020 } from './finance-budget.util';
 import { parseMoneyToCents } from './finance-calc.util';
@@ -274,7 +280,7 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
         + tag
       </button>
 
-      <h3 class="mt">Contas fixas (lançam sozinhas todo mês)</h3>
+      <h3 class="mt">Contas fixas e assinaturas</h3>
       @for (r of c.recurring; track r.id; let i = $index) {
         <div class="edit">
           <input
@@ -307,6 +313,16 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
               entrada
             </option>
           </select>
+          <select (change)="patch('recurring', i, { every: val($event) })">
+            @for (e of everyOptions; track e.id) {
+              <option
+                [value]="e.id"
+                [selected]="(r.every ?? 'month') === e.id"
+              >
+                {{ e.label }}
+              </option>
+            }
+          </select>
           <label
             >dia
             <input
@@ -317,6 +333,21 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
               [value]="r.day"
               (change)="patch('recurring', i, { day: num($event) ?? 1 })"
           /></label>
+          <label
+            >início
+            <input
+              type="date"
+              [value]="r.startDate ?? ''"
+              (change)="patch('recurring', i, { startDate: val($event) || undefined })"
+          /></label>
+          <label
+            ><input
+              type="checkbox"
+              [checked]="r.autoPost !== false"
+              (change)="patch('recurring', i, { autoPost: checked($event) })"
+            />
+            lança sozinha</label
+          >
           <select (change)="patch('recurring', i, { categoryId: val($event) })">
             @for (cat of c.categories; track cat.id) {
               <option
@@ -352,6 +383,7 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
             desc: 'Aluguel',
             amountCents: 0,
             kind: 'out',
+            autoPost: false,
             categoryId: 'casa',
             accountId: c.accounts[0]?.id ?? 'pix',
             day: 5,
@@ -432,6 +464,14 @@ export class FinanceSettingsComponent {
     return v === null ? undefined : v;
   }
   readonly guardMsg = signal('');
+  readonly everyOptions: { id: RecurrenceEvery; label: string }[] = [
+    { id: 'week', label: 'semanal' },
+    { id: 'biweek', label: 'quinzenal' },
+    { id: 'month', label: 'mensal' },
+    { id: 'quarter', label: 'trimestral' },
+    { id: 'semester', label: 'semestral' },
+    { id: 'year', label: 'anual' },
+  ];
   readonly catIcon = categoryIcon;
   readonly methods: { id: BudgetMethod; label: string }[] = [
     { id: 'traditional', label: 'Tradicional (limite por categoria)' },

@@ -12,6 +12,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FinanceService } from './finance.service';
 import { FinanceLockService } from './finance-lock.service';
+import { FinanceAgendaComponent } from './finance-agenda.component';
 import { FinanceSettingsComponent } from './finance-settings.component';
 import { FinanceTx } from './finance.model';
 import {
@@ -25,10 +26,10 @@ import {
   monthOf,
   parseMoneyToCents,
   parseTransferInput,
-  pendingRecurring,
   sumKind,
 } from './finance-calc.util';
 import { accountIcon, categoryIcon } from './finance-icons.util';
+import { monthOccurrences } from './finance-recurring.util';
 import { parseSmartInput } from './finance-quick.util';
 import { accountBalance, cardAvailableLimit, netWorthCents } from './finance-ledger.util';
 import {
@@ -69,6 +70,7 @@ const pct = (v: number, total: number): number =>
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FinanceAgendaComponent,
     FormsModule,
     MatButtonModule,
     MatIconModule,
@@ -155,9 +157,9 @@ export class FinancePageComponent implements OnDestroy {
   );
 
   readonly pendingFixed = computed(() =>
-    pendingRecurring(this.cfg().recurring, this.month(), this.txs())
-      .filter((r) => r.kind === 'out')
-      .reduce((s, r) => s + r.amountCents, 0),
+    monthOccurrences(this.cfg().recurring, this.month(), this._fin.allTxs())
+      .filter((o) => !o.paid && o.r.kind === 'out')
+      .reduce((sum, o) => sum + o.amountCents, 0),
   );
 
   readonly spendToday = computed(() =>
@@ -187,21 +189,15 @@ export class FinancePageComponent implements OnDestroy {
   readonly accountsOpen = signal(false);
   readonly accountMsg = signal('');
 
-  /** Paga a fatura a partir da primeira conta que não é cartão (transferência: não vira despesa). */
+  /** Paga a fatura por transferência (não vira despesa de novo). */
   payBill(cardId: string, amountCents: number): void {
-    const from = this.cfg().accounts.find((a) => a.type !== 'card' && !a.archived);
-    if (!from || amountCents <= 0) {
-      this.accountMsg.set('Cadastre uma conta (Pix, dinheiro) para pagar a fatura.');
-      return;
-    }
-    this._fin.addTransfer({
-      date: this.today,
-      amountCents,
-      fromId: from.id,
-      toId: cardId,
-      desc: 'Pagamento de fatura',
-    });
-    this.accountMsg.set(`Fatura paga com "${from.name}". Não conta como novo gasto.`);
+    const from =
+      amountCents > 0 ? this._fin.payCardBill(cardId, amountCents, this.today) : null;
+    this.accountMsg.set(
+      from
+        ? `Fatura paga com "${from}". Não conta como novo gasto.`
+        : 'Cadastre uma conta (Pix, dinheiro) para pagar a fatura.',
+    );
   }
 
   reconcile(accountId: string, raw: string): void {
@@ -366,6 +362,7 @@ export class FinancePageComponent implements OnDestroy {
         categoryId: parsed.categoryId,
         accountId,
         day: parsed.recurringDay,
+        autoPost: false,
         personId: this.personId(),
       });
       this._fin.applyRecurring(this.today);

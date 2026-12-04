@@ -93,7 +93,29 @@ export interface FinanceRecurring {
   day: number;
   personId?: string;
   isActive: boolean;
+  /** Frequência; vazio = mensal (dados antigos). */
+  every?: RecurrenceEvery;
+  /** Início da série (AAAA-MM-DD); âncora das frequências que não são mensais. */
+  startDate?: string;
+  /** Pausada: não gera vencimentos nem entra na previsão. */
+  paused?: boolean;
+  /** Cancelada em (AAAA-MM-DD): vencimentos depois disso deixam de existir. */
+  canceledOn?: string;
+  /** Assinatura (aparece na central de assinaturas). */
+  isSubscription?: boolean;
+  /** true = lança sozinha quando o dia chega (padrão das antigas); false = só vira lançamento ao marcar como paga. */
+  autoPost?: boolean;
+  /** Reajustes: a partir de `date` o valor passou a ser `amountCents`. */
+  priceHistory?: { date: string; amountCents: number }[];
 }
+
+export type RecurrenceEvery =
+  | 'week'
+  | 'biweek'
+  | 'month'
+  | 'quarter'
+  | 'semester'
+  | 'year';
 
 export type FinanceKind = 'out' | 'in';
 

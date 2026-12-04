@@ -26,3 +26,10 @@
 **Concluído:** `finance-budget.util.ts` — limite por categoria semanal/mensal/anual (normalizado para o mês), método à escolha (tradicional, envelopes com sobra positiva passando adiante por até 12 meses a partir do primeiro lançamento, base zero com "sem destino", 50/30/20 com percentuais editáveis e grupo por categoria), avisos opcionais 50/75/90/100%, mover valor entre categorias só no mês, copiar orçamento do mês anterior. Transferências e ajustes não entram nos gastos do orçamento. Painel "Orçamento" na aba e controles em configurações.
 **Testes:** 8 novos (um deles revelou que a sobra de envelope acumulava meses anteriores ao primeiro lançamento; corrigido).
 **Pendências:** orçamento por pessoa/projeto; frequências de recorrência além de mensal (semanal, trimestral, anual…) e histórico de reajustes; alertas fora da tela (notificação); modelos de orçamento nomeados.
+
+## PR 5 — recorrências, assinaturas e calendário (2026-12-04)
+
+**Concluído:** `finance-recurring.util.ts` (frequências semanal, quinzenal, mensal, trimestral, semestral e anual; pausar; cancelar mantendo histórico; reajustes com histórico; custo mensal/anual; próxima cobrança; cobrança repetida; vencimentos idempotentes por série + data). `finance-agenda.component.ts`: central "Assinaturas e fixas" e "Calendário financeiro" (grade do mês, lista, marcar pago/recebido, fatura de cartão no vencimento). Previsão e "pode gastar hoje" passam a usar os vencimentos reais do mês.
+**Decisão:** vencimento que chegou NÃO vira pago sozinho em séries novas (`autoPost: false`). Séries antigas (sem o campo) continuam lançando sozinhas para não mudar o que já funcionava; dá para ligar/desligar em "lança sozinha" nas configurações.
+**Testes:** 11 novos (frequências, bissexto, pausa/cancelamento, idempotência, reajuste, duplicadas).
+**Pendências:** reagendar um vencimento isolado; integração com tarefas e notificações; valores ocultos quando a agenda do Luc exibir vencimentos fora da aba; editar só ocorrências futuras.

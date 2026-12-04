@@ -16,11 +16,9 @@ import {
   FinanceTx,
 } from './finance.model';
 import {
-  dateInMonth,
   guessCategory,
   monthOf,
   normalizeWord,
-  pendingRecurring,
   shiftDateMonths,
   splitInstallments,
 } from './finance-calc.util';
@@ -31,6 +29,7 @@ import {
   txFingerprint,
 } from './finance-ledger.util';
 import { migrateCfg, sanitizeMonthTxs } from './finance-migrate.util';
+import { amountOn, dueToAutoPost } from './finance-recurring.util';
 
 /**
  * Os dados de Finanças ficam no armazenamento sincronizado do Luc (o mesmo
@@ -255,27 +254,65 @@ export class FinanceService {
     });
   }
 
-  /** Lança as contas fixas do mês atual cujo dia já chegou. */
+  /** Lança sozinhas só as séries com lançamento automático cujo dia já chegou (idempotente). */
   applyRecurring(today: string): void {
     const month = monthOf(today);
-    const cfg = this._cfg();
-    const due = pendingRecurring(cfg.recurring, month, this.txsOf(month)).filter(
-      (r) => dateInMonth(month, r.day) <= today,
-    );
+    const due = dueToAutoPost(this._cfg().recurring, month, this.allTxs(), today);
     if (!due.length) return;
-    this._upsertTxs(
-      due.map((r) => ({
-        id: newFinanceId(),
-        date: dateInMonth(month, r.day),
-        desc: r.desc,
-        amountCents: r.amountCents,
-        kind: r.kind,
-        categoryId: r.categoryId,
-        accountId: r.accountId,
-        recurringId: r.id,
-        ...(r.personId ? { personId: r.personId } : {}),
-      })),
-    );
+    this._upsertTxs(due.map((o) => this._occurrenceTx(o.r, o.date, o.amountCents)));
+  }
+
+  /** Marca um vencimento como pago: cria o lançamento uma única vez (série + data). */
+  postOccurrence(recurringId: string, date: string): FinanceTx | null {
+    const r = this._cfg().recurring.find((x) => x.id === recurringId);
+    if (!r) return null;
+    if (this.allTxs().some((t) => t.recurringId === recurringId && t.date === date)) {
+      return null;
+    }
+    const tx = this._occurrenceTx(r, date, amountOn(r, date));
+    this._upsertTxs([tx]);
+    return tx;
+  }
+
+  /** Altera uma série (pausar, cancelar, reajustar...). */
+  updateRecurring(id: string, fn: (r: FinanceRecurring) => FinanceRecurring): void {
+    const cfg = this._cfg();
+    this.saveCfg({
+      ...cfg,
+      recurring: cfg.recurring.map((r) => (r.id === id ? fn(r) : r)),
+    });
+  }
+
+  /** Paga a fatura do cartão por transferência (não vira despesa de novo). */
+  payCardBill(cardId: string, amountCents: number, date: string): string | null {
+    const from = this._cfg().accounts.find((a) => a.type !== 'card' && !a.archived);
+    if (!from) return null;
+    this.addTransfer({
+      date,
+      amountCents,
+      fromId: from.id,
+      toId: cardId,
+      desc: 'Pagamento de fatura',
+    });
+    return from.name;
+  }
+
+  private _occurrenceTx(
+    r: FinanceRecurring,
+    date: string,
+    amountCents: number,
+  ): FinanceTx {
+    return {
+      id: newFinanceId(),
+      date,
+      desc: r.desc,
+      amountCents,
+      kind: r.kind,
+      categoryId: r.categoryId,
+      accountId: r.accountId,
+      recurringId: r.id,
+      ...(r.personId ? { personId: r.personId } : {}),
+    };
   }
 
   importRows(rows: CsvImportRow[]): {
