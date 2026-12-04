@@ -1,0 +1,324 @@
+/* Tema da comunidade: Warm Paper
+ * Autor/repositório: https://github.com/sleuthy-sloth/sp-extensions
+ * Licença: MIT (aviso completo em docs/third-party-themes.md)
+ */
+
+/**
+ * Warm Paper — a calm, low-contrast paper theme for Super Productivity.
+ * Install: Settings → General → Theme → Install theme.
+ *
+ * Design intent: cream paper instead of white, warm brown-grey ink instead of
+ * black, soft rounded cards with tiny gaps instead of hairline rows, burnt
+ * orange primary + golden amber accent, gentle motion. Light-first; a warm
+ * charcoal dark variant is included so the theme does not break if dark mode
+ * is forced.
+ *
+ * v2 (2026-11-23): re-audited against SP's current theming contract
+ * (src/styles/_css-variables.scss, master). Contrast: light ink-muted
+ * 0.72 -> 0.75 (4.37:1 -> 4.72:1 on cream, now actually AA — the Oct 25
+ * fix fell just short), accent #9A7200 -> #8A6500 (3.77:1 -> 4.58:1),
+ * warn #B0523F -> #A04A38 (4.37:1 -> 5.11:1). Same hues, a shade darker.
+ * Coverage: SP's newer tokens that fell back to neutral grey / pure white
+ * now resolve warm — drag columns, sidenav hover, selected-task bg,
+ * progress track, improvement banner text, attachment controls.
+ */
+
+/* Mode-independent: shape, depth, type, motion, density */
+:root {
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --card-border-radius: 16px;
+  --task-border-radius: 16px;
+  --input-border-radius: 12px;
+
+  --font-primary-stack:
+    ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'Noto Sans', sans-serif;
+
+  --line-height-tight: 1.3;
+  --line-height-snug: 1.45;
+  --line-height-normal: 1.6;
+
+  /* Warm-tinted, low-opacity shadows — no neutral grey cast on cream */
+  --whiteframe-shadow-1dp: 0 1px 2px rgba(88, 68, 48, 0.06);
+  --whiteframe-shadow-2dp: 0 2px 6px rgba(88, 68, 48, 0.08);
+  --whiteframe-shadow-3dp: 0 4px 12px rgba(88, 68, 48, 0.1);
+  --whiteframe-shadow-4dp: 0 6px 18px rgba(88, 68, 48, 0.12);
+  --whiteframe-shadow-6dp: 0 10px 26px rgba(88, 68, 48, 0.14);
+  --whiteframe-shadow-8dp: 0 14px 34px rgba(88, 68, 48, 0.16);
+  --whiteframe-shadow-12dp: 0 18px 44px rgba(88, 68, 48, 0.18);
+  --whiteframe-shadow-24dp: 0 26px 60px rgba(88, 68, 48, 0.22);
+
+  /* Calm motion: a touch slower, soft easing */
+  --transition-fast: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-standard: 280ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Airier rows than the flat default */
+  --task-list-row-gap: 8px;
+  --task-inner-padding-top-bottom: 8px;
+  --task-first-line-min-height: 44px;
+
+  /* v2: done tasks dim to 0.4 not 0.3 — still clearly done, but readable
+     without leaning in. */
+  --task-is-done-dim-opacity: 0.4;
+}
+
+/* ── Light: warm paper ───────────────────────────────────────────────────── */
+body {
+  /* Public theme contract */
+  --surface-0: #f3ebdd;
+  --surface-1: #f6edda;
+  --surface-2: #fffcf5;
+  --surface-3: #fffdf8;
+  --surface-4: #ffffff;
+  --ink: #443b32;
+  --ink-on-channel: 68, 59, 50;
+
+  --ink-strong: #2e2721;
+  /* 0.75 not 0.72: on cream the 0.72 value lands at 4.37:1, still below AA;
+     0.75 reaches 4.72:1 on cream and 5.11:1 on cards. */
+  /* 2026-10-25: bg deepened #faf5ec -> #f6edda so cards separate (1.06 -> 1.14:1);
+   periwinkle ramp deepened one step (primary-500 3.07 -> 4.10:1 on the new bg);
+   current-task tint 12% -> 20% so 'what am I doing now' reads at a glance. */
+  /* 2026-10-25: periwinkle primary replaced with burnt orange at Steven's pick
+   (500 #B45A1B, 4.08:1 on cream; 400 #C2691E, 600 #9C4A1A); accent moved from
+   copper #b06f49 to golden amber #9A7200 so 'selected task' (orange tint)
+   and 'current task' (gold tint) stay distinct now both are warm. Card
+   shadows deepened to the soft float of the mockup (layered contact +
+   ambient, warm-tinted) instead of the previous 1px whisper. */
+  --ink-muted: rgba(68, 59, 50, 0.75);
+
+  --separator: #e7dcc9;
+  --divider: rgba(68, 59, 50, 0.1);
+  --scrim: rgba(62, 52, 42, 0.45);
+  --bg-overlay: rgba(246, 237, 218, 0.85);
+
+  /* Accents: burnt orange primary, golden amber accent, clay warn.
+     v2: accent #9A7200 -> #8A6500 (3.77:1 -> 4.58:1 on cream) and warn
+     #B0523F -> #A04A38 (4.37:1 -> 5.11:1) — same hues, a shade darker,
+     so accent/warn text actually meets AA. */
+  --palette-primary-400: #c2691e;
+  --palette-primary-500: #b45a1b;
+  --palette-primary-600: #9c4a1a;
+  --palette-accent-500: #8a6500;
+  --palette-warn-500: #a04a38;
+  --c-primary: var(--palette-primary-500);
+  --c-accent: var(--palette-accent-500);
+  --c-warn: var(--palette-warn-500);
+
+  /* v2: status colors — warm-tinted to fit the palette instead of SP's
+     stock Material brights. Success is a muted sage (#4F7440, 4.62:1 on
+     cream — AA, vs stock #4CAF50 at 2.39:1); warning a golden ochre
+     (#B57A1A, 3.13:1 — passes the 3:1 UI bar, vs stock #FF9800 at 1.85:1);
+     danger unifies with the clay warn (#A04A38, 5.11:1). */
+  --color-success: #4f7440;
+  --success-green: #4f7440;
+  --color-warning: #b57a1a;
+  --color-danger: #a04a38;
+
+  /* Surfaces */
+  --bg: var(--surface-1);
+  --bg-slightly-lighter: #fffcf5;
+  --bg-lighter: #fffdf8;
+  --bg-lightest: #ffffff;
+  --bg-super-light: #ffffff;
+  --card-bg: var(--surface-2);
+  --sidenav-bg: #f6f0e4;
+  --sidenav-bg-mobile: #f6f0e4;
+  --right-panel-bg-mobile: #fffcf5;
+  --right-panel-bg: transparent;
+  --bottom-nav-bg: #fbf7ef;
+  --bottom-panel-bg: #fffcf5;
+
+  /* Tasks as soft cards */
+  --task-c-bg: var(--surface-2);
+  --task-c-bg-done: rgba(68, 59, 50, 0.03);
+  --task-c-selected-bg: color-mix(in srgb, var(--c-primary) 14%, #fffcf5);
+  --task-c-multi-selected-bg: color-mix(in srgb, var(--c-primary) 18%, #fffcf5);
+  --task-c-current-bg: color-mix(in srgb, var(--c-accent) 20%, #fffcf5);
+  --task-c-drag-drop-bg: color-mix(in srgb, var(--c-primary) 10%, #fffcf5);
+  --sub-task-c-bg: #fffdf8;
+  --sub-task-c-bg-done: #faf6ee;
+  --sub-task-c-bg-in-selected: #fffdf8;
+  --task-separator: transparent;
+  --task-border: 1px solid #e9ddc9;
+  --task-border-color: #e9ddc9;
+  --sub-task-border-color: #e9ddc9;
+  --task-shadow: 0 2px 4px rgba(88, 68, 48, 0.1), 0 8px 24px rgba(88, 68, 48, 0.14);
+  --task-selected-shadow: 0 0 0 2px color-mix(in srgb, var(--c-primary) 35%, transparent);
+
+  /* Notes, panels, inputs */
+  --standard-note-bg: #fffdf8;
+  --standard-note-fg: var(--ink);
+  --standard-note-bg-hovered: #fffcf5;
+  --task-detail-bg: var(--surface-2);
+  --task-detail-bg-hover: #f7f1e6;
+  --input-bg: rgba(68, 59, 50, 0.05);
+  --input-bg-hover: rgba(68, 59, 50, 0.08);
+  --input-border-color: rgba(68, 59, 50, 0.1);
+  --extra-border-color: #ece2d2;
+  --separator-color: var(--separator);
+  --divider-color: var(--divider);
+  --chip-outline-color: #ddd0ba;
+  --grid-color: #ece2d2;
+
+  /* v2 coverage — SP's newer tokens that fell back to neutral grey / pure
+     white on warm paper. All warm now: drag columns, sidenav hover,
+     selected-task bg, progress track, improvement banner text, attachments. */
+  --bg-drag-col: #f0e8d8;
+  --sidenav-hover-bg: rgba(88, 68, 48, 0.08);
+  --selected-task-bg-color: #fffdf8;
+  --progress-bg: rgba(120, 100, 78, 0.18);
+  --improvement-text: var(--ink);
+  --improvement-button-text: var(--ink-strong);
+  --attachment-control-bg: rgba(68, 59, 50, 0.06);
+  --attachment-control-border: rgba(68, 59, 50, 0.15);
+  --attachment-control-hover-bg: rgba(68, 59, 50, 0.12);
+
+  /* Text + states */
+  --text-color-less-intense: rgba(68, 59, 50, 0.9);
+  --text-color-more-intense: var(--ink-strong);
+  --text-color-most-intense: #221c16;
+  --text-color-muted: var(--ink-muted);
+  --sidenav-text: rgba(68, 59, 50, 0.9);
+  --sidenav-text-secondary: rgba(68, 59, 50, 0.8);
+  --state-hover-alpha: 0.05;
+  --state-focus-alpha: 0.08;
+  --state-selected-alpha: 0.1;
+
+  /* Opaque for the native Android status bar behind translucent system bars */
+  --system-surface: #f6edda;
+
+  --scrollbar-thumb: rgba(120, 100, 78, 0.35);
+  --scrollbar-thumb-hover: rgba(120, 100, 78, 0.6);
+  --scrollbar-track: transparent;
+
+  font-family: var(--font-primary-stack);
+  --palette-primary-contrast-600: #ffffff;
+  --palette-primary-contrast-400: #000000;
+  --palette-primary-contrast-500: #ffffff;
+  --palette-accent-contrast-500: #ffffff;
+}
+
+/* ── Dark: warm charcoal, same calm ──────────────────────────────────────── */
+body.isDarkTheme {
+  --surface-0: #1a1713;
+  --surface-1: #221e1a;
+  --surface-2: #2b2620;
+  --surface-3: #322c25;
+  --surface-4: #3a332b;
+  /* Dark overrides for the light-only bg tokens: without these, any element
+   drawing on them keeps a near-white fill in dark mode. */
+  --bg-slightly-lighter: #2b2620;
+  --bg-lighter: #322c25;
+  --bg-lightest: #3a332b;
+  --bg-super-light: #3a332b;
+  --ink: #ede4d6;
+  --ink-on-channel: 237, 228, 214;
+
+  --ink-strong: #fbf5ea;
+  --ink-muted: rgba(237, 228, 214, 0.62);
+
+  --separator: #3b342c;
+  --divider: rgba(237, 228, 214, 0.1);
+  --scrim: rgba(10, 8, 6, 0.6);
+  --bg-overlay: rgba(34, 30, 26, 0.85);
+
+  --palette-primary-400: #de9464;
+  --palette-primary-500: #d07b45;
+  --palette-primary-600: #bc6530;
+  --palette-accent-500: #d9a441;
+  --palette-warn-500: #d98173;
+  --brand: var(--palette-primary-400);
+  --c-primary: var(--palette-primary-500);
+  --c-accent: var(--palette-accent-500);
+  --c-warn: var(--palette-warn-500);
+
+  /* v2: status colors, dark-mode mirrors of the light set. Warning is a
+     deeper ochre (#C98F2E) so it stays distinct from the brighter golden
+     accent (#D9A441); danger unifies with the dark clay warn. */
+  --color-success: #8fb573;
+  --success-green: #8fb573;
+  --color-warning: #c98f2e;
+  --color-danger: #d98173;
+
+  --bg: var(--surface-1);
+  --card-bg: var(--surface-2);
+  --sidenav-bg: #1e1a16;
+  --sidenav-bg-mobile: #1e1a16;
+  --right-panel-bg-mobile: #2b2620;
+  --right-panel-bg: transparent;
+  --bottom-nav-bg: #241f1a;
+  --bottom-panel-bg: #2b2620;
+
+  --task-c-bg: var(--surface-2);
+  --task-c-bg-done: rgba(237, 228, 214, 0.03);
+  --task-c-selected-bg: color-mix(in srgb, var(--c-primary) 20%, #2b2620);
+  --task-c-multi-selected-bg: color-mix(in srgb, var(--c-primary) 24%, #2b2620);
+  --task-c-current-bg: color-mix(in srgb, var(--c-accent) 16%, #2b2620);
+  --task-c-drag-drop-bg: color-mix(in srgb, var(--c-primary) 14%, #2b2620);
+  --sub-task-c-bg: #322c25;
+  --sub-task-c-bg-done: #2b2620;
+  --sub-task-c-bg-in-selected: #322c25;
+  --task-separator: transparent;
+  --task-border: 1px solid #4a423a;
+  --task-border-color: #4a423a;
+  --sub-task-border-color: #4a423a;
+  --task-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.45);
+  --task-selected-shadow: 0 0 0 2px color-mix(in srgb, var(--c-primary) 40%, transparent);
+
+  --standard-note-bg: #322c25;
+  --standard-note-fg: var(--ink);
+  --standard-note-bg-hovered: #3a332b;
+  --task-detail-bg: var(--surface-2);
+  --task-detail-bg-hover: #3a332b;
+  --input-bg: rgba(237, 228, 214, 0.06);
+  --input-bg-hover: rgba(237, 228, 214, 0.1);
+  --input-border-color: rgba(237, 228, 214, 0.12);
+  --extra-border-color: #3b342c;
+  --separator-color: var(--separator);
+  --divider-color: var(--divider);
+  --chip-outline-color: #4a423a;
+  --grid-color: #3b342c;
+
+  /* v2 coverage — dark-mode mirrors of the light additions. Note
+     --bg-drag-col: without this, dark mode inherits the light default
+     rgb(242,242,242), a light-grey box inside the dark theme. */
+  --bg-drag-col: #2b2620;
+  --sidenav-hover-bg: rgba(237, 228, 214, 0.06);
+  --selected-task-bg-color: #322c25;
+  --progress-bg: rgba(237, 228, 214, 0.18);
+
+  --text-color-less-intense: rgba(237, 228, 214, 0.9);
+  --text-color-more-intense: var(--ink-strong);
+  --text-color-most-intense: #ffffff;
+  --text-color-muted: var(--ink-muted);
+  --sidenav-text: rgba(237, 228, 214, 0.9);
+  --sidenav-text-secondary: rgba(237, 228, 214, 0.6);
+
+  --system-surface: #221e1a;
+
+  --scrollbar-thumb: rgba(237, 228, 214, 0.25);
+  --scrollbar-thumb-hover: rgba(237, 228, 214, 0.45);
+  --scrollbar-track: transparent;
+
+  font-family: var(--font-primary-stack);
+  --palette-primary-contrast-600: #000000;
+  --palette-primary-contrast-400: #000000;
+  --palette-primary-contrast-500: #000000;
+  --palette-accent-contrast-500: #000000;
+}
+
+/* ── Dark: scheduled-time badge legibility ────────────────────────────────── */
+/* Upstream (.time-badge/.repeat-date-badge in SP's _task-controls.scss) sets
+   no text color and uses var(--bg-lighter) as its dark-mode background. The
+   dark block above now maps --bg-lighter to a dark surface; this pins the
+   glyphs to full ink so the pair cannot drift back to muted-on-light. */
+body.isDarkTheme .time-badge,
+body.isDarkTheme .repeat-date-badge {
+  background: var(--bg-lighter);
+  color: var(--ink);
+}
