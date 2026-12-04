@@ -42,8 +42,9 @@
   font-size: var(--font-size-sm);
 }
 
+/* Destaques seguem a cor de destaque do tema/papel de parede do Luc. */
 .accent {
-  color: var(--color-success);
+  color: var(--c-accent);
 }
 
 .mt {
@@ -232,7 +233,7 @@ select {
   border-radius: 3px 3px 0 0;
 
   &.in {
-    background: var(--color-success);
+    background: var(--c-accent);
   }
 
   &.out {
@@ -296,9 +297,8 @@ select {
     width: 7em;
   }
 
-  .emoji {
-    width: 3em;
-    text-align: center;
+  .icon-name {
+    width: 9em;
   }
 
   .wide {
@@ -317,7 +317,7 @@ input[type='color'] {
   padding: 2px;
 }
 
-.set .emoji {
-  width: 3.5em;
+.set .icon-name {
+  width: 9em;
   padding: var(--s-half);
 }

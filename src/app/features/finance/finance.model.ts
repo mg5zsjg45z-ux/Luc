@@ -54,6 +54,25 @@ export interface FinanceCategory {
   /** Palavras que fazem o lançamento rápido escolher esta categoria. */
   keywords: string[];
   isIncome?: boolean;
+  /** Nome de ícone Material (ex.: shopping_cart); vazio = padrão pelo id. */
+  icon?: string;
+  /** Período em que `budgetCents` vale; vazio = mensal. */
+  budgetPeriod?: BudgetPeriod;
+  /** Grupo no método 50/30/20: necessidades, desejos ou poupança. */
+  group?: BudgetGroup;
+}
+
+export type BudgetPeriod = 'week' | 'month' | 'year';
+export type BudgetGroup = 'needs' | 'wants' | 'saving';
+/** O usuário escolhe o método; nenhum é imposto. */
+export type BudgetMethod = 'traditional' | 'envelope' | 'zero' | 'rule503020';
+
+export interface FinanceBudgetCfg {
+  method: BudgetMethod;
+  /** 50/30/20 editável, em % (somam 100). */
+  percents?: { needs: number; wants: number; saving: number };
+  /** Avisos opcionais, em % do limite (ex.: 50, 75, 90, 100). Vazio = sem aviso. */
+  alertAt?: number[];
 }
 
 /** Pessoa (esposa, Lucas...) ou etiqueta livre, sempre com cor. */
@@ -103,6 +122,9 @@ export interface FinanceTx {
 
 export interface FinanceCfg {
   schemaVersion?: number;
+  budget?: FinanceBudgetCfg;
+  /** Ajustes do orçamento de um mês específico (mover/copiar valores): mês → categoria → centavos. */
+  budgetByMonth?: Record<string, Record<string, number>>;
   accounts: FinanceAccount[];
   categories: FinanceCategory[];
   people: FinanceLabel[];

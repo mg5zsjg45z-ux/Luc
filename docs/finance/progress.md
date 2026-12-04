@@ -20,3 +20,9 @@
 **Concluído:** `finance-quick.util.ts` (interpretação local e determinística: ontem/anteontem/hoje, `dia N`, `cartão X`/nome da conta, `Nx`, `todo dia N`, `mensal`, `#etiqueta`, entrada por palavra de renda ou `+`); prévia ao vivo do que foi entendido; valor ambíguo, dia impossível ou cartão desconhecido bloqueiam o salvamento e explicam; etiqueta e conta fixa criadas sem duplicar.
 **Decisão:** a prévia ao vivo é a confirmação (Enter salva só se não houver problema). Evita um clique extra para quem tem TDAH.
 **Testes:** typecheck, checkFile e 9 testes novos passaram. Falta: histórico/autocompletar e modelos/atalhos salvos.
+
+## PR 4 — orçamentos por método (2026-12-04)
+
+**Concluído:** `finance-budget.util.ts` — limite por categoria semanal/mensal/anual (normalizado para o mês), método à escolha (tradicional, envelopes com sobra positiva passando adiante por até 12 meses a partir do primeiro lançamento, base zero com "sem destino", 50/30/20 com percentuais editáveis e grupo por categoria), avisos opcionais 50/75/90/100%, mover valor entre categorias só no mês, copiar orçamento do mês anterior. Transferências e ajustes não entram nos gastos do orçamento. Painel "Orçamento" na aba e controles em configurações.
+**Testes:** 8 novos (um deles revelou que a sobra de envelope acumulava meses anteriores ao primeiro lançamento; corrigido).
+**Pendências:** orçamento por pessoa/projeto; frequências de recorrência além de mensal (semanal, trimestral, anual…) e histórico de reajustes; alertas fora da tela (notificação); modelos de orçamento nomeados.
