@@ -86,6 +86,13 @@
         />
         <button
           mat-icon-button
+          (click)="customizing.set(!customizing())"
+          matTooltip="Personalizar painel: escolher, ordenar e esconder blocos"
+        >
+          <mat-icon>{{ customizing() ? 'close' : 'dashboard_customize' }}</mat-icon>
+        </button>
+        <button
+          mat-icon-button
           (click)="showSettings.set(!showSettings())"
           matTooltip="Configurar contas, cartões, categorias, pessoas, fixas e PIN"
         >
@@ -110,583 +117,704 @@
       <finance-settings></finance-settings>
     }
 
-    <!-- Resumo -->
-    <div class="tiles">
-      @if (isCurrent()) {
-        <div class="card tile">
-          <span class="muted">Pode gastar hoje</span>
-          <strong class="big accent">{{ brl(spendToday().perDayCents) }}</strong>
-          <span class="muted">
-            @if (spendToday().leftCents >= 0) {
-              sobram {{ brl(spendToday().leftCents) }} em {{ spendToday().daysLeft }} dias
-            } @else {
-              o planejado do mês já foi usado; tudo bem, o mês que vem é novo
-            }
-          </span>
-        </div>
-      }
-      @if (isFuture()) {
-        <div class="card tile">
-          <span class="muted">Previsão de gastos</span>
-          <strong class="big">{{ brl(forecast().totalOutCents) }}</strong>
-          <span class="muted">
-            fixas {{ brl(forecast().fixedOutCents) }} · parcelas
-            {{ brl(forecast().installmentsCents) }} · resto
-            {{ brl(forecast().variableCents) }}
-          </span>
-        </div>
-        <div class="card tile">
-          <span class="muted">Renda esperada</span>
-          <strong class="big accent">{{ brl(forecast().incomeCents) }}</strong>
-          <span class="muted">
-            sobra prevista {{ brl(forecast().incomeCents - forecast().totalOutCents) }}
-          </span>
-        </div>
-      } @else {
-        <div class="card tile">
-          <span class="muted">Gasto no mês</span>
-          <strong class="big">{{ brl(spent()) }}</strong>
-          @if (planned()) {
-            <span class="muted">de {{ brl(planned()) }} planejado</span>
-            <div class="bar">
-              <div
-                class="fill"
-                [style.width.%]="pct(spent(), planned())"
-              ></div>
-            </div>
-          }
-        </div>
-        <div class="card tile">
-          <span class="muted">Entradas</span>
-          <strong class="big accent">{{ brl(income()) }}</strong>
-          <span class="muted">saldo {{ brl(income() - spent()) }}</span>
-        </div>
-      }
-      @for (b of bills(); track b.card.id) {
-        @if (b.totalCents) {
-          <div
-            class="card tile clickable"
-            (click)="filter.set(filter() === b.card.id ? null : b.card.id)"
-          >
-            <span class="muted">Fatura {{ b.card.name }}</span>
-            <strong class="big">{{ brl(b.totalCents) }}</strong>
-            <span class="muted">
-              {{ b.isClosed ? 'fechada' : 'fecha ' + shortDate(b.closingDate) }} · vence
-              {{ shortDate(b.dueDate) }}
-            </span>
-          </div>
-        }
-      }
-    </div>
-
-    <!-- Contas -->
-    <div class="card">
-      <button
-        mat-button
-        (click)="accountsOpen.set(!accountsOpen())"
-      >
-        Contas · patrimônio {{ brl(netWorth()) }}
-        <mat-icon>{{ accountsOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
-      </button>
-      @if (accountsOpen()) {
-        @if (accountMsg()) {
-          <p class="muted">{{ accountMsg() }}</p>
-        }
-        @for (r of accountRows(); track r.acc.id) {
-          <div class="row">
-            <span
-              ><mat-icon inline>{{ accIcon(r.acc.type) }}</mat-icon>
-              {{ r.acc.name }}</span
-            >
-            <strong>{{ brl(r.balance) }}</strong>
-            @if (r.available !== null) {
-              <span class="muted small">limite livre {{ brl(r.available) }}</span>
-            }
-            @if (r.acc.type === 'card' && r.bill > 0) {
-              <button
-                mat-button
-                (click)="payBill(r.acc.id, r.bill)"
-              >
-                Pagar fatura {{ brl(r.bill) }}
-              </button>
-            }
-            <input
-              #real
-              class="num"
-              placeholder="saldo no banco"
-              (keydown.enter)="reconcile(r.acc.id, real.value); real.value = ''"
-            />
-          </div>
-        }
-        <p class="muted small">
-          Digite o saldo real do banco e Enter: o Luc registra um ajuste que não conta
-          como gasto.
-        </p>
-      }
-    </div>
-
-    <!-- Lançamento rápido -->
-    <form
-      class="card quick"
-      (ngSubmit)="quickAdd()"
-    >
-      <input
-        name="quick"
-        autocomplete="off"
-        [class.error]="quickError()"
-        placeholder="32 mercado ontem · 3500 salário dia 5 · 240 farmácia 3x · 90 internet todo dia 10"
-        [(ngModel)]="quickText"
-        (ngModelChange)="quickError.set(false); quickSig.set($event)"
-      />
-      @if (quickPreview(); as q) {
-        <p class="muted small">
-          {{ q.kind === 'in' ? 'Entrada' : 'Gasto' }} {{ brl(q.amountCents) }} ·
-          <mat-icon inline>{{ catOf(q.categoryId).icon }}</mat-icon>
-          {{ catOf(q.categoryId).name }}
-          @if (q.accountId) {
-            · {{ accountName(q.accountId) }}
-          }
-          @if (q.recurringDay) {
-            · todo dia {{ q.recurringDay }}
-          } @else {
-            · {{ shortDate(q.date) }}
-          }
-          @if (q.installments > 1) {
-            · {{ q.installments }}x
-          }
-          @for (t of q.tagNames; track t) {
-            · #{{ t }}
-          }
-        </p>
-        @for (pr of q.problems; track pr) {
-          <p class="small error">{{ pr }}</p>
-        }
-      }
-      @if (hasCard()) {
-        <div class="chips">
-          @for (a of cfg().accounts; track a.id) {
-            <button
-              type="button"
-              class="chip"
-              [class.on]="accountId() === a.id"
-              (click)="accountId.set(a.id)"
-            >
-              <mat-icon inline>{{ accIcon(a.type) }}</mat-icon> {{ a.name }}
-            </button>
-          }
-        </div>
-      }
-      @if (cfg().people.length || cfg().tags.length) {
-        <div class="chips">
-          @for (p of cfg().people; track p.id) {
-            <button
-              type="button"
-              class="chip"
-              [class.on]="personId() === p.id"
-              [style.border-color]="p.color"
-              [style.background]="personId() === p.id ? p.color : null"
-              (click)="togglePerson(p.id)"
-            >
-              {{ p.name }}
-            </button>
-          }
-          @for (t of cfg().tags; track t.id) {
-            <button
-              type="button"
-              class="chip"
-              [class.on]="tagIds().includes(t.id)"
-              [style.border-color]="t.color"
-              [style.background]="tagIds().includes(t.id) ? t.color : null"
-              (click)="toggleTag(t.id)"
-            >
-              #{{ t.name }}
-            </button>
-          }
-        </div>
-      }
-      <button
-        mat-flat-button
-        color="primary"
-        type="submit"
-      >
-        Lançar
-      </button>
-      @if (lastAdded(); as l) {
-        <p class="muted small">
-          Lançado: {{ l.desc }} {{ brl(l.amountCents) }} em
-          <mat-icon inline>{{ catOf(l.categoryId).icon }}</mat-icon>
-          {{ catOf(l.categoryId).name }}
-          @if (l.installment) {
-            (parcela 1 de {{ l.installment.total }})
-          }
-          — categoria errada? clique no lançamento abaixo e troque, o Luc aprende.
-        </p>
-      }
-    </form>
-
-    @if (isCurrent()) {
+    @if (customizing()) {
       <div class="card">
-        <h3>Próximo mês ({{ monthLabel(nextForecast().month) }}) · previsão</h3>
-        <p>
-          Gastos previstos <strong>{{ brl(nextForecast().totalOutCents) }}</strong> (fixas
-          {{ brl(nextForecast().fixedOutCents) }}, parcelas
-          {{ brl(nextForecast().installmentsCents) }}, média do resto
-          {{ brl(nextForecast().variableCents) }}) · renda esperada
-          <strong>{{ brl(nextForecast().incomeCents) }}</strong>
+        <h3>Personalizar painel</h3>
+        <p class="muted small">
+          Use as setas para mudar a ordem e o olho para esconder ou mostrar.
         </p>
+        @for (it of layout(); track it.id; let first = $first; let last = $last) {
+          <div
+            class="row dash-row"
+            [class.muted]="it.hidden"
+          >
+            <mat-icon>{{ blockInfo[it.id].icon }}</mat-icon>
+            <span class="grow">{{ blockInfo[it.id].label }}</span>
+            <button
+              mat-icon-button
+              [disabled]="first"
+              (click)="moveBlock(it.id, -1)"
+              matTooltip="Subir"
+            >
+              <mat-icon>arrow_upward</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              [disabled]="last"
+              (click)="moveBlock(it.id, 1)"
+              matTooltip="Descer"
+            >
+              <mat-icon>arrow_downward</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              (click)="toggleBlock(it.id)"
+              [matTooltip]="it.hidden ? 'Mostrar' : 'Esconder'"
+            >
+              <mat-icon>{{ it.hidden ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </div>
+        }
+        <button
+          mat-button
+          (click)="resetDashboard()"
+        >
+          Voltar ao padrão
+        </button>
       </div>
     }
 
-    <finance-agenda [month]="month()"></finance-agenda>
-
-    <!-- Orçamento -->
-    <div class="card">
-      <button
-        mat-button
-        (click)="budgetOpen.set(!budgetOpen())"
+    @if (view().show.tiles) {
+      <div
+        class="blk"
+        [style.order]="view().order.tiles"
       >
-        Orçamento ·
-        {{
-          budgetMethod() === 'envelope'
-            ? 'envelopes'
-            : budgetMethod() === 'zero'
-              ? 'base zero'
-              : budgetMethod() === 'rule503020'
-                ? '50/30/20'
-                : 'tradicional'
-        }}
-        <mat-icon>{{ budgetOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
-      </button>
-      @if (budgetOpen()) {
-        @if (budgetMsg()) {
-          <p class="muted">{{ budgetMsg() }}</p>
-        }
-        @if (budgetMethod() === 'zero') {
-          <p>
-            Sem destino:
-            <strong [class.accent]="unassigned() >= 0">{{ brl(unassigned()) }}</strong>
-            <span class="muted small">
-              {{
-                unassigned() < 0
-                  ? '(destinou mais do que a renda esperada)'
-                  : 'da renda esperada'
-              }}
-            </span>
-          </p>
-        }
-        @if (
-          incomeBase() === 0 &&
-          (budgetMethod() === 'rule503020' || budgetMethod() === 'zero')
-        ) {
-          <p class="muted small">
-            Informe a renda esperada do mês nas configurações (ou lance uma entrada) para
-            calcular as metas.
-          </p>
-        }
-        @if (budgetMethod() === 'rule503020') {
-          @for (g of groupLines(); track g.group) {
-            <div class="row">
-              <span>{{ groupLabel[g.group] }}</span>
-              <span>
-                {{ brl(g.spentCents) }}
-                <span class="muted">/ {{ brl(g.targetCents) }}</span>
-              </span>
-            </div>
-            <div class="bar thin">
-              <div
-                class="fill"
-                [class.soft]="g.spentCents > g.targetCents"
-                [style.width.%]="pct(g.spentCents, g.targetCents || 1)"
-              ></div>
-            </div>
-          }
-        }
-        @for (l of budgetLinesView(); track l.cat.id) {
-          <div class="row">
-            <span
-              ><mat-icon inline>{{ catIcon(l.cat) }}</mat-icon> {{ l.cat.name }}</span
-            >
-            <span>
-              {{ brl(l.spent) }}
+        <!-- Resumo -->
+        <div class="tiles">
+          @if (isCurrent()) {
+            <div class="card tile">
+              <span class="muted">Pode gastar hoje</span>
+              <strong class="big accent">{{ brl(spendToday().perDayCents) }}</strong>
               <span class="muted">
-                / {{ brl(l.budget + l.carry) }}
-                @if (l.carry) {
-                  (inclui {{ brl(l.carry) }} do mês anterior)
+                @if (spendToday().leftCents >= 0) {
+                  sobram {{ brl(spendToday().leftCents) }} em
+                  {{ spendToday().daysLeft }} dias
+                } @else {
+                  o planejado do mês já foi usado; tudo bem, o mês que vem é novo
                 }
               </span>
-              @if (l.alert !== null) {
-                <strong class="small"
-                  ><mat-icon inline>warning</mat-icon> passou de {{ l.alert }}%</strong
-                >
-              }
-            </span>
-          </div>
-        } @empty {
-          <p class="muted">
-            Defina limites por categoria em <mat-icon inline>tune</mat-icon> para
-            acompanhar aqui.
-          </p>
-        }
-        <div class="edit">
-          <button
-            mat-button
-            (click)="copyBudgetFromPrev()"
-          >
-            Copiar orçamento do mês anterior
-          </button>
-        </div>
-        <div class="edit">
-          <select #mvFrom>
-            @for (l of budgetLinesView(); track l.cat.id) {
-              <option [value]="l.cat.id">{{ l.cat.name }}</option>
-            }
-          </select>
-          →
-          <select #mvTo>
-            @for (l of budgetLinesView(); track l.cat.id) {
-              <option [value]="l.cat.id">{{ l.cat.name }}</option>
-            }
-          </select>
-          <input
-            #mvAmt
-            class="num"
-            placeholder="R$"
-          />
-          <button
-            mat-button
-            (click)="moveBudget(mvFrom.value, mvTo.value, mvAmt.value); mvAmt.value = ''"
-          >
-            Mover valor
-          </button>
-        </div>
-      }
-    </div>
-
-    <div class="two">
-      <div class="card">
-        <h3>{{ isFuture() ? 'Previsão por categoria' : 'Para onde foi' }}</h3>
-        @for (r of categoryRows(); track r.cat.id) {
-          <div
-            class="row clickable"
-            [class.sel]="filter() === r.cat.id"
-            (click)="filter.set(filter() === r.cat.id ? null : r.cat.id)"
-          >
-            <span
-              ><mat-icon inline>{{ catIcon(r.cat) }}</mat-icon> {{ r.cat.name }}</span
-            >
-            <span>
-              {{ brl(isFuture() ? r.forecast : r.spent) }}
-              @if (r.budget) {
-                <span class="muted">/ {{ brl(r.budget) }}</span>
-              }
-            </span>
-          </div>
-          <div class="bar thin">
-            <div
-              class="fill"
-              [class.soft]="r.budget && r.spent > r.budget"
-              [style.width.%]="pct(isFuture() ? r.forecast : r.spent, maxCategory())"
-            ></div>
-          </div>
-        } @empty {
-          <p class="muted">Nada lançado ainda neste mês.</p>
-        }
-      </div>
-
-      <div class="card">
-        <h3>Pessoas e tags</h3>
-        @for (r of labelRows(); track r.label.id) {
-          <div
-            class="row clickable"
-            [class.sel]="filter() === r.label.id"
-            (click)="filter.set(filter() === r.label.id ? null : r.label.id)"
-          >
-            <span>
-              <span
-                class="dot"
-                [style.background]="r.label.color"
-              ></span>
-              {{ r.kind === 'tag' ? '#' : '' }}{{ r.label.name }}
-            </span>
-            <span>{{ brl(r.value) }}</span>
-          </div>
-        } @empty {
-          <p class="muted">
-            Crie pessoas (ex.: esposa, Lucas) e tags com cor em
-            <mat-icon inline>tune</mat-icon> e marque nos lançamentos.
-          </p>
-        }
-        <h3 class="mt">Últimos 6 meses</h3>
-        <div class="hist">
-          @for (h of history(); track h.month) {
-            <div
-              class="hist-col clickable"
-              (click)="month.set(h.month)"
-              [matTooltip]="
-                monthLabel(h.month) + ': saiu ' + brl(h.out) + ', entrou ' + brl(h.in)
-              "
-            >
-              <div class="hist-bars">
-                <div
-                  class="hb in"
-                  [style.height.%]="h.inPct"
-                ></div>
-                <div
-                  class="hb out"
-                  [style.height.%]="h.outPct"
-                ></div>
-              </div>
-              <span class="muted small">{{ monthLabel(h.month).slice(0, 3) }}</span>
             </div>
+          }
+          @if (isFuture()) {
+            <div class="card tile">
+              <span class="muted">Previsão de gastos</span>
+              <strong class="big">{{ brl(forecast().totalOutCents) }}</strong>
+              <span class="muted">
+                fixas {{ brl(forecast().fixedOutCents) }} · parcelas
+                {{ brl(forecast().installmentsCents) }} · resto
+                {{ brl(forecast().variableCents) }}
+              </span>
+            </div>
+            <div class="card tile">
+              <span class="muted">Renda esperada</span>
+              <strong class="big accent">{{ brl(forecast().incomeCents) }}</strong>
+              <span class="muted">
+                sobra prevista
+                {{ brl(forecast().incomeCents - forecast().totalOutCents) }}
+              </span>
+            </div>
+          } @else {
+            <div class="card tile">
+              <span class="muted">Gasto no mês</span>
+              <strong class="big">{{ brl(spent()) }}</strong>
+              @if (planned()) {
+                <span class="muted">de {{ brl(planned()) }} planejado</span>
+                <div class="bar">
+                  <div
+                    class="fill"
+                    [style.width.%]="pct(spent(), planned())"
+                  ></div>
+                </div>
+              }
+            </div>
+            <div class="card tile">
+              <span class="muted">Entradas</span>
+              <strong class="big accent">{{ brl(income()) }}</strong>
+              <span class="muted">saldo {{ brl(income() - spent()) }}</span>
+            </div>
+          }
+          @for (b of bills(); track b.card.id) {
+            @if (b.totalCents) {
+              <div
+                class="card tile clickable"
+                (click)="filter.set(filter() === b.card.id ? null : b.card.id)"
+              >
+                <span class="muted">Fatura {{ b.card.name }}</span>
+                <strong class="big">{{ brl(b.totalCents) }}</strong>
+                <span class="muted">
+                  {{ b.isClosed ? 'fechada' : 'fecha ' + shortDate(b.closingDate) }} ·
+                  vence
+                  {{ shortDate(b.dueDate) }}
+                </span>
+              </div>
+            }
           }
         </div>
       </div>
-    </div>
+    }
 
-    <!-- Lista -->
-    <div class="card">
-      <h3>
-        Lançamentos
-        @if (filter()) {
+    @if (view().show.accounts) {
+      <div
+        class="blk"
+        [style.order]="view().order.accounts"
+      >
+        <!-- Contas -->
+        <div class="card">
           <button
             mat-button
-            (click)="filter.set(null)"
+            (click)="accountsOpen.set(!accountsOpen())"
           >
-            limpar filtro
+            Contas · patrimônio {{ brl(netWorth()) }}
+            <mat-icon>{{ accountsOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
           </button>
-        }
-      </h3>
-      @for (t of list(); track t.id) {
-        <div
-          class="tx clickable"
-          (click)="editingId.set(editingId() === t.id ? null : t.id)"
-        >
-          <span class="muted">{{ shortDate(t.date) }}</span>
-          <span class="desc">
-            <mat-icon inline>{{
-              t.kind === 'transfer' ? 'swap_horiz' : catOf(t.categoryId).icon
-            }}</mat-icon>
-            {{ t.desc }}
-            @if (t.installment) {
-              <span class="muted">({{ t.installment.n }}/{{ t.installment.total }})</span>
+          @if (accountsOpen()) {
+            @if (accountMsg()) {
+              <p class="muted">{{ accountMsg() }}</p>
             }
-            @if (personOf(t.personId); as p) {
-              <span
-                class="tag"
-                [style.background]="p.color"
-                >{{ p.name }}</span
-              >
-            }
-            @for (id of t.tagIds ?? []; track id) {
-              @if (tagOf(id); as tg) {
+            @for (r of accountRows(); track r.acc.id) {
+              <div class="row">
                 <span
-                  class="tag"
-                  [style.background]="tg.color"
-                  >#{{ tg.name }}</span
+                  ><mat-icon inline>{{ accIcon(r.acc.type) }}</mat-icon>
+                  {{ r.acc.name }}</span
                 >
-              }
+                <strong>{{ brl(r.balance) }}</strong>
+                @if (r.available !== null) {
+                  <span class="muted small">limite livre {{ brl(r.available) }}</span>
+                }
+                @if (r.acc.type === 'card' && r.bill > 0) {
+                  <button
+                    mat-button
+                    (click)="payBill(r.acc.id, r.bill)"
+                  >
+                    Pagar fatura {{ brl(r.bill) }}
+                  </button>
+                }
+                <input
+                  #real
+                  class="num"
+                  placeholder="saldo no banco"
+                  (keydown.enter)="reconcile(r.acc.id, real.value); real.value = ''"
+                />
+              </div>
             }
-          </span>
-          <span
-            class="muted small"
-            [hidden]="!hasCard() && t.kind !== 'transfer'"
-            >{{
-              accountName(t.accountId) +
-                (t.kind === 'transfer' ? ' → ' + accountName(t.toAccountId ?? '') : '')
-            }}</span
-          >
-          <span
-            class="amount"
-            [class.accent]="t.kind === 'in'"
-          >
-            {{ t.kind === 'in' ? '+' : t.kind === 'transfer' ? '' : '−' }}
-            {{ brl(t.amountCents) }}
-          </span>
+            <p class="muted small">
+              Digite o saldo real do banco e Enter: o Luc registra um ajuste que não conta
+              como gasto.
+            </p>
+          }
         </div>
-        @if (editingId() === t.id) {
-          <div class="edit">
-            <input
-              [value]="t.desc"
-              (change)="save(t, { desc: $any($event.target).value })"
-            />
-            <input
-              type="number"
-              step="0.01"
-              [value]="t.amountCents / 100"
-              (change)="saveAmount(t, $any($event.target).value)"
-            />
-            <input
-              type="date"
-              [value]="t.date"
-              (change)="save(t, { date: $any($event.target).value })"
-            />
-            <select (change)="save(t, { categoryId: $any($event.target).value }, true)">
-              @for (c of cfg().categories; track c.id) {
-                <option
-                  [value]="c.id"
-                  [selected]="c.id === t.categoryId"
-                >
-                  {{ c.name }}
-                </option>
+      </div>
+    }
+
+    @if (view().show.quick) {
+      <div
+        class="blk"
+        [style.order]="view().order.quick"
+      >
+        <!-- Lançamento rápido -->
+        <form
+          class="card quick"
+          (ngSubmit)="quickAdd()"
+        >
+          <input
+            name="quick"
+            autocomplete="off"
+            [class.error]="quickError()"
+            placeholder="32 mercado ontem · 3500 salário dia 5 · 240 farmácia 3x · 90 internet todo dia 10"
+            [(ngModel)]="quickText"
+            (ngModelChange)="quickError.set(false); quickSig.set($event)"
+          />
+          @if (quickPreview(); as q) {
+            <p class="muted small">
+              {{ q.kind === 'in' ? 'Entrada' : 'Gasto' }} {{ brl(q.amountCents) }} ·
+              <mat-icon inline>{{ catOf(q.categoryId).icon }}</mat-icon>
+              {{ catOf(q.categoryId).name }}
+              @if (q.accountId) {
+                · {{ accountName(q.accountId) }}
               }
-            </select>
-            <select (change)="save(t, { accountId: $any($event.target).value })">
-              @for (a of cfg().accounts; track a.id) {
-                <option
-                  [value]="a.id"
-                  [selected]="a.id === t.accountId"
-                >
-                  {{ a.name }}
-                </option>
+              @if (q.recurringDay) {
+                · todo dia {{ q.recurringDay }}
+              } @else {
+                · {{ shortDate(q.date) }}
               }
-            </select>
-            <select
-              (change)="save(t, { personId: $any($event.target).value || undefined })"
-            >
-              <option value="">sem pessoa</option>
-              @for (p of cfg().people; track p.id) {
-                <option
-                  [value]="p.id"
-                  [selected]="p.id === t.personId"
-                >
-                  {{ p.name }}
-                </option>
+              @if (q.installments > 1) {
+                · {{ q.installments }}x
               }
-            </select>
+              @for (t of q.tagNames; track t) {
+                · #{{ t }}
+              }
+            </p>
+            @for (pr of q.problems; track pr) {
+              <p class="small error">{{ pr }}</p>
+            }
+          }
+          @if (hasCard()) {
             <div class="chips">
-              @for (tg of cfg().tags; track tg.id) {
+              @for (a of cfg().accounts; track a.id) {
                 <button
                   type="button"
                   class="chip"
-                  [style.border-color]="tg.color"
-                  [style.background]="(t.tagIds ?? []).includes(tg.id) ? tg.color : null"
-                  (click)="toggleTxTag(t, tg.id)"
+                  [class.on]="accountId() === a.id"
+                  (click)="accountId.set(a.id)"
                 >
-                  #{{ tg.name }}
+                  <mat-icon inline>{{ accIcon(a.type) }}</mat-icon> {{ a.name }}
                 </button>
               }
             </div>
-            <button
-              mat-button
-              (click)="remove(t)"
-            >
-              Apagar
-            </button>
-            @if (t.installment) {
-              <button
-                mat-button
-                (click)="remove(t, true)"
-              >
-                Apagar todas as parcelas
-              </button>
-            }
+          }
+          @if (cfg().people.length || cfg().tags.length) {
+            <div class="chips">
+              @for (p of cfg().people; track p.id) {
+                <button
+                  type="button"
+                  class="chip"
+                  [class.on]="personId() === p.id"
+                  [style.border-color]="p.color"
+                  [style.background]="personId() === p.id ? p.color : null"
+                  (click)="togglePerson(p.id)"
+                >
+                  {{ p.name }}
+                </button>
+              }
+              @for (t of cfg().tags; track t.id) {
+                <button
+                  type="button"
+                  class="chip"
+                  [class.on]="tagIds().includes(t.id)"
+                  [style.border-color]="t.color"
+                  [style.background]="tagIds().includes(t.id) ? t.color : null"
+                  (click)="toggleTag(t.id)"
+                >
+                  #{{ t.name }}
+                </button>
+              }
+            </div>
+          }
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+          >
+            Lançar
+          </button>
+          @if (lastAdded(); as l) {
+            <p class="muted small">
+              Lançado: {{ l.desc }} {{ brl(l.amountCents) }} em
+              <mat-icon inline>{{ catOf(l.categoryId).icon }}</mat-icon>
+              {{ catOf(l.categoryId).name }}
+              @if (l.installment) {
+                (parcela 1 de {{ l.installment.total }})
+              }
+              — categoria errada? clique no lançamento abaixo e troque, o Luc aprende.
+            </p>
+          }
+        </form>
+      </div>
+    }
+
+    @if (view().show.forecast) {
+      <div
+        class="blk"
+        [style.order]="view().order.forecast"
+      >
+        @if (isCurrent()) {
+          <div class="card">
+            <h3>Próximo mês ({{ monthLabel(nextForecast().month) }}) · previsão</h3>
+            <p>
+              Gastos previstos
+              <strong>{{ brl(nextForecast().totalOutCents) }}</strong> (fixas
+              {{ brl(nextForecast().fixedOutCents) }}, parcelas
+              {{ brl(nextForecast().installmentsCents) }}, média do resto
+              {{ brl(nextForecast().variableCents) }}) · renda esperada
+              <strong>{{ brl(nextForecast().incomeCents) }}</strong>
+            </p>
           </div>
         }
-      } @empty {
-        <p class="muted">
-          Nenhum lançamento. Digite algo como <em>32 mercado</em> acima e aperte Enter.
-        </p>
-      }
-    </div>
+      </div>
+    }
+
+    @if (view().show.agenda) {
+      <div
+        class="blk"
+        [style.order]="view().order.agenda"
+      >
+        <finance-agenda [month]="month()"></finance-agenda>
+      </div>
+    }
+
+    @if (view().show.budget) {
+      <div
+        class="blk"
+        [style.order]="view().order.budget"
+      >
+        <!-- Orçamento -->
+        <div class="card">
+          <button
+            mat-button
+            (click)="budgetOpen.set(!budgetOpen())"
+          >
+            Orçamento ·
+            {{
+              budgetMethod() === 'envelope'
+                ? 'envelopes'
+                : budgetMethod() === 'zero'
+                  ? 'base zero'
+                  : budgetMethod() === 'rule503020'
+                    ? '50/30/20'
+                    : 'tradicional'
+            }}
+            <mat-icon>{{ budgetOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+          </button>
+          @if (budgetOpen()) {
+            @if (budgetMsg()) {
+              <p class="muted">{{ budgetMsg() }}</p>
+            }
+            @if (budgetMethod() === 'zero') {
+              <p>
+                Sem destino:
+                <strong [class.accent]="unassigned() >= 0">{{
+                  brl(unassigned())
+                }}</strong>
+                <span class="muted small">
+                  {{
+                    unassigned() < 0
+                      ? '(destinou mais do que a renda esperada)'
+                      : 'da renda esperada'
+                  }}
+                </span>
+              </p>
+            }
+            @if (
+              incomeBase() === 0 &&
+              (budgetMethod() === 'rule503020' || budgetMethod() === 'zero')
+            ) {
+              <p class="muted small">
+                Informe a renda esperada do mês nas configurações (ou lance uma entrada)
+                para calcular as metas.
+              </p>
+            }
+            @if (budgetMethod() === 'rule503020') {
+              @for (g of groupLines(); track g.group) {
+                <div class="row">
+                  <span>{{ groupLabel[g.group] }}</span>
+                  <span>
+                    {{ brl(g.spentCents) }}
+                    <span class="muted">/ {{ brl(g.targetCents) }}</span>
+                  </span>
+                </div>
+                <div class="bar thin">
+                  <div
+                    class="fill"
+                    [class.soft]="g.spentCents > g.targetCents"
+                    [style.width.%]="pct(g.spentCents, g.targetCents || 1)"
+                  ></div>
+                </div>
+              }
+            }
+            @for (l of budgetLinesView(); track l.cat.id) {
+              <div class="row">
+                <span
+                  ><mat-icon inline>{{ catIcon(l.cat) }}</mat-icon> {{ l.cat.name }}</span
+                >
+                <span>
+                  {{ brl(l.spent) }}
+                  <span class="muted">
+                    / {{ brl(l.budget + l.carry) }}
+                    @if (l.carry) {
+                      (inclui {{ brl(l.carry) }} do mês anterior)
+                    }
+                  </span>
+                  @if (l.alert !== null) {
+                    <strong class="small"
+                      ><mat-icon inline>warning</mat-icon> passou de
+                      {{ l.alert }}%</strong
+                    >
+                  }
+                </span>
+              </div>
+            } @empty {
+              <p class="muted">
+                Defina limites por categoria em <mat-icon inline>tune</mat-icon> para
+                acompanhar aqui.
+              </p>
+            }
+            <div class="edit">
+              <button
+                mat-button
+                (click)="copyBudgetFromPrev()"
+              >
+                Copiar orçamento do mês anterior
+              </button>
+            </div>
+            <div class="edit">
+              <select #mvFrom>
+                @for (l of budgetLinesView(); track l.cat.id) {
+                  <option [value]="l.cat.id">{{ l.cat.name }}</option>
+                }
+              </select>
+              →
+              <select #mvTo>
+                @for (l of budgetLinesView(); track l.cat.id) {
+                  <option [value]="l.cat.id">{{ l.cat.name }}</option>
+                }
+              </select>
+              <input
+                #mvAmt
+                class="num"
+                placeholder="R$"
+              />
+              <button
+                mat-button
+                (click)="
+                  moveBudget(mvFrom.value, mvTo.value, mvAmt.value); mvAmt.value = ''
+                "
+              >
+                Mover valor
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    @if (view().show.reports) {
+      <div
+        class="blk"
+        [style.order]="view().order.reports"
+      >
+        <div class="two">
+          <div class="card">
+            <h3>{{ isFuture() ? 'Previsão por categoria' : 'Para onde foi' }}</h3>
+            @for (r of categoryRows(); track r.cat.id) {
+              <div
+                class="row clickable"
+                [class.sel]="filter() === r.cat.id"
+                (click)="filter.set(filter() === r.cat.id ? null : r.cat.id)"
+              >
+                <span
+                  ><mat-icon inline>{{ catIcon(r.cat) }}</mat-icon> {{ r.cat.name }}</span
+                >
+                <span>
+                  {{ brl(isFuture() ? r.forecast : r.spent) }}
+                  @if (r.budget) {
+                    <span class="muted">/ {{ brl(r.budget) }}</span>
+                  }
+                </span>
+              </div>
+              <div class="bar thin">
+                <div
+                  class="fill"
+                  [class.soft]="r.budget && r.spent > r.budget"
+                  [style.width.%]="pct(isFuture() ? r.forecast : r.spent, maxCategory())"
+                ></div>
+              </div>
+            } @empty {
+              <p class="muted">Nada lançado ainda neste mês.</p>
+            }
+          </div>
+
+          <div class="card">
+            <h3>Pessoas e tags</h3>
+            @for (r of labelRows(); track r.label.id) {
+              <div
+                class="row clickable"
+                [class.sel]="filter() === r.label.id"
+                (click)="filter.set(filter() === r.label.id ? null : r.label.id)"
+              >
+                <span>
+                  <span
+                    class="dot"
+                    [style.background]="r.label.color"
+                  ></span>
+                  {{ r.kind === 'tag' ? '#' : '' }}{{ r.label.name }}
+                </span>
+                <span>{{ brl(r.value) }}</span>
+              </div>
+            } @empty {
+              <p class="muted">
+                Crie pessoas (ex.: esposa, Lucas) e tags com cor em
+                <mat-icon inline>tune</mat-icon> e marque nos lançamentos.
+              </p>
+            }
+            <h3 class="mt">Últimos 6 meses</h3>
+            <div class="hist">
+              @for (h of history(); track h.month) {
+                <div
+                  class="hist-col clickable"
+                  (click)="month.set(h.month)"
+                  [matTooltip]="
+                    monthLabel(h.month) + ': saiu ' + brl(h.out) + ', entrou ' + brl(h.in)
+                  "
+                >
+                  <div class="hist-bars">
+                    <div
+                      class="hb in"
+                      [style.height.%]="h.inPct"
+                    ></div>
+                    <div
+                      class="hb out"
+                      [style.height.%]="h.outPct"
+                    ></div>
+                  </div>
+                  <span class="muted small">{{ monthLabel(h.month).slice(0, 3) }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (view().show.list) {
+      <div
+        class="blk"
+        [style.order]="view().order.list"
+      >
+        <!-- Lista -->
+        <div class="card">
+          <h3>
+            Lançamentos
+            @if (filter()) {
+              <button
+                mat-button
+                (click)="filter.set(null)"
+              >
+                limpar filtro
+              </button>
+            }
+          </h3>
+          @for (t of list(); track t.id) {
+            <div
+              class="tx clickable"
+              (click)="editingId.set(editingId() === t.id ? null : t.id)"
+            >
+              <span class="muted">{{ shortDate(t.date) }}</span>
+              <span class="desc">
+                <mat-icon inline>{{
+                  t.kind === 'transfer' ? 'swap_horiz' : catOf(t.categoryId).icon
+                }}</mat-icon>
+                {{ t.desc }}
+                @if (t.installment) {
+                  <span class="muted"
+                    >({{ t.installment.n }}/{{ t.installment.total }})</span
+                  >
+                }
+                @if (personOf(t.personId); as p) {
+                  <span
+                    class="tag"
+                    [style.background]="p.color"
+                    >{{ p.name }}</span
+                  >
+                }
+                @for (id of t.tagIds ?? []; track id) {
+                  @if (tagOf(id); as tg) {
+                    <span
+                      class="tag"
+                      [style.background]="tg.color"
+                      >#{{ tg.name }}</span
+                    >
+                  }
+                }
+              </span>
+              <span
+                class="muted small"
+                [hidden]="!hasCard() && t.kind !== 'transfer'"
+                >{{
+                  accountName(t.accountId) +
+                    (t.kind === 'transfer'
+                      ? ' → ' + accountName(t.toAccountId ?? '')
+                      : '')
+                }}</span
+              >
+              <span
+                class="amount"
+                [class.accent]="t.kind === 'in'"
+              >
+                {{ t.kind === 'in' ? '+' : t.kind === 'transfer' ? '' : '−' }}
+                {{ brl(t.amountCents) }}
+              </span>
+            </div>
+            @if (editingId() === t.id) {
+              <div class="edit">
+                <input
+                  [value]="t.desc"
+                  (change)="save(t, { desc: $any($event.target).value })"
+                />
+                <input
+                  type="number"
+                  step="0.01"
+                  [value]="t.amountCents / 100"
+                  (change)="saveAmount(t, $any($event.target).value)"
+                />
+                <input
+                  type="date"
+                  [value]="t.date"
+                  (change)="save(t, { date: $any($event.target).value })"
+                />
+                <select
+                  (change)="save(t, { categoryId: $any($event.target).value }, true)"
+                >
+                  @for (c of cfg().categories; track c.id) {
+                    <option
+                      [value]="c.id"
+                      [selected]="c.id === t.categoryId"
+                    >
+                      {{ c.name }}
+                    </option>
+                  }
+                </select>
+                <select (change)="save(t, { accountId: $any($event.target).value })">
+                  @for (a of cfg().accounts; track a.id) {
+                    <option
+                      [value]="a.id"
+                      [selected]="a.id === t.accountId"
+                    >
+                      {{ a.name }}
+                    </option>
+                  }
+                </select>
+                <select
+                  (change)="save(t, { personId: $any($event.target).value || undefined })"
+                >
+                  <option value="">sem pessoa</option>
+                  @for (p of cfg().people; track p.id) {
+                    <option
+                      [value]="p.id"
+                      [selected]="p.id === t.personId"
+                    >
+                      {{ p.name }}
+                    </option>
+                  }
+                </select>
+                <div class="chips">
+                  @for (tg of cfg().tags; track tg.id) {
+                    <button
+                      type="button"
+                      class="chip"
+                      [style.border-color]="tg.color"
+                      [style.background]="
+                        (t.tagIds ?? []).includes(tg.id) ? tg.color : null
+                      "
+                      (click)="toggleTxTag(t, tg.id)"
+                    >
+                      #{{ tg.name }}
+                    </button>
+                  }
+                </div>
+                <button
+                  mat-button
+                  (click)="remove(t)"
+                >
+                  Apagar
+                </button>
+                @if (t.installment) {
+                  <button
+                    mat-button
+                    (click)="remove(t, true)"
+                  >
+                    Apagar todas as parcelas
+                  </button>
+                }
+              </div>
+            }
+          } @empty {
+            <p class="muted">
+              Nenhum lançamento. Digite algo como <em>32 mercado</em> acima e aperte
+              Enter.
+            </p>
+          }
+        </div>
+      </div>
+    }
   </div>
 }

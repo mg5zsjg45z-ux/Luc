@@ -321,3 +321,18 @@ input[type='color'] {
   width: 9em;
   padding: var(--s-half);
 }
+
+.blk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.dash-row {
+  align-items: center;
+  gap: var(--s);
+
+  .grow {
+    flex: 1;
+  }
+}
