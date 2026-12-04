@@ -228,6 +228,7 @@ const ea: ElectronAPI = {
   sendSettingsUpdate: (globalCfg) => _send('UPDATE_SETTINGS', globalCfg),
   updateTaskWidgetSettings: (cfg) => _send('UPDATE_TASK_WIDGET_SETTINGS', cfg),
   updateTaskWidgetUpcoming: (items) => _send('UPDATE_TASK_WIDGET_UPCOMING', items),
+  updateTaskWidgetTheme: (colors) => _send('UPDATE_TASK_WIDGET_THEME', colors),
   updateTitleBarDarkMode: (isDarkMode: boolean) =>
     _send('UPDATE_TITLE_BAR_DARK_MODE', isDarkMode),
   registerGlobalShortcuts: (keyboardCfg) =>

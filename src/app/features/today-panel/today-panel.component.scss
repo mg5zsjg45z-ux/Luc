@@ -1,9 +1,9 @@
 :host {
   display: block;
-  --luc-mint: #5ee0b4;
+  --luc-mint: var(--c-accent);
   --luc-gold: #ffd36e;
   --luc-rose: #ff9ec4;
-  --luc-indigo: #8087ff;
+  --luc-indigo: var(--c-primary);
 }
 
 .luc-today {
@@ -64,9 +64,13 @@ h3 {
   }
 }
 .hero {
-  background: linear-gradient(135deg, #343aa6, #1b1e46);
+  background: linear-gradient(
+    135deg,
+    var(--c-primary),
+    color-mix(in srgb, var(--c-primary) 78%, var(--c-contrast))
+  );
   border: 0;
-  color: #fff;
+  color: var(--c-contrast);
 }
 .hero-title {
   font-size: 22px;
@@ -81,7 +85,7 @@ h3 {
   border-radius: 10px;
   padding: 6px 16px 6px 8px;
   background: var(--luc-mint);
-  color: #0f1126;
+  color: var(--palette-accent-contrast-500, #0f1126);
   font-weight: 700;
   cursor: pointer;
 }
@@ -231,7 +235,7 @@ h3 {
     &.on {
       background: var(--luc-indigo);
       border-color: var(--luc-indigo);
-      color: #fff;
+      color: var(--c-contrast);
     }
   }
 }

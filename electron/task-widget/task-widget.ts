@@ -300,6 +300,7 @@ const createTaskWidgetWindowForGeneration = async (
     updateTaskWidgetContent();
     sendUpcomingToTaskWidget();
     sendDisplayToTaskWidget();
+    sendThemeToTaskWidget();
   });
 
   // Set visible on all workspaces immediately after creation
@@ -599,6 +600,42 @@ const sendToMainWindow = (channel: string, payload?: unknown): void => {
   }
 };
 
+// Theme colors chosen in the main window; only plain CSS color strings are accepted.
+type WidgetThemeColors = Readonly<{
+  primary: string;
+  contrast: string;
+  accent: string;
+  accentContrast: string;
+}>;
+const SAFE_COLOR_RE =
+  /^(#[0-9a-fA-F]{3,8}|rgba?\([0-9\s.,%/]+\)|hsla?\([0-9\s.,%/a-z]+\))$/;
+let currentThemeColors: WidgetThemeColors | null = null;
+
+const sendThemeToTaskWidget = (): void => {
+  if (!taskWidgetWin || taskWidgetWin.isDestroyed() || !currentThemeColors) {
+    return;
+  }
+  taskWidgetWin.webContents.send('update-theme', currentThemeColors);
+};
+
+export const updateTaskWidgetTheme = (colors: unknown): void => {
+  if (!colors || typeof colors !== 'object') return;
+  const c = colors as Record<string, unknown>;
+  const keys = ['primary', 'contrast', 'accent', 'accentContrast'] as const;
+  if (
+    !keys.every((k) => typeof c[k] === 'string' && SAFE_COLOR_RE.test(c[k] as string))
+  ) {
+    return;
+  }
+  currentThemeColors = {
+    primary: c['primary'] as string,
+    contrast: c['contrast'] as string,
+    accent: c['accent'] as string,
+    accentContrast: c['accentContrast'] as string,
+  };
+  sendThemeToTaskWidget();
+};
+
 const sendDisplayToTaskWidget = (): void => {
   if (!taskWidgetWin || taskWidgetWin.isDestroyed() || !isTaskWidgetEnabled) {
     return;
@@ -724,6 +761,9 @@ export const initTaskWidgetSettingsListener = (): void => {
   taskWidgetSettingsListenerRegistered = true;
   ipcMain.on(IPC.UPDATE_TASK_WIDGET_SETTINGS, (_ev, cfg: TaskWidgetConfig) => {
     applyTaskWidgetSettings(cfg);
+  });
+  ipcMain.on(IPC.UPDATE_TASK_WIDGET_THEME, (_ev, colors: unknown) => {
+    updateTaskWidgetTheme(colors);
   });
   ipcMain.on(IPC.UPDATE_TASK_WIDGET_UPCOMING, (_ev, items: unknown) => {
     updateTaskWidgetUpcoming(items);

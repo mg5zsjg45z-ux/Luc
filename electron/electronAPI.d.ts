@@ -263,6 +263,13 @@ export interface ElectronAPI {
 
   updateTaskWidgetUpcoming(items: { title: string; dueWithTime: number }[]): void;
 
+  updateTaskWidgetTheme(colors: {
+    primary: string;
+    contrast: string;
+    accent: string;
+    accentContrast: string;
+  }): void;
+
   updateTitleBarDarkMode(isDarkMode: boolean): void;
 
   registerGlobalShortcuts(keyboardConfig: KeyboardConfig): void;
