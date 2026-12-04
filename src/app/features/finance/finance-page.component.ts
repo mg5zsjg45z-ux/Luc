@@ -30,6 +30,14 @@ import {
 } from './finance-calc.util';
 import { parseSmartInput } from './finance-quick.util';
 import { accountBalance, cardAvailableLimit, netWorthCents } from './finance-ledger.util';
+import {
+  budgetLines,
+  copyBudget,
+  monthlyBudget,
+  moveBudget,
+  rule503020,
+  unassignedCents,
+} from './finance-budget.util';
 import { csvToRows, txsToCsv } from './finance-csv.util';
 
 const MONTHS = [
@@ -207,6 +215,45 @@ export class FinancePageComponent implements OnDestroy {
     );
   }
 
+  readonly budgetLinesView = computed(() =>
+    budgetLines(this.cfg(), this.month(), this._fin.allTxs()),
+  );
+  readonly budgetMethod = computed(() => this.cfg().budget?.method ?? 'traditional');
+  readonly incomeBase = computed(
+    () =>
+      this.cfg().expectedIncomeCents ??
+      Math.max(this.income(), this.forecast().incomeCents),
+  );
+  readonly unassigned = computed(() =>
+    unassignedCents(this.cfg(), this.month(), this.incomeBase()),
+  );
+  readonly groupLines = computed(() =>
+    rule503020(this.cfg(), this.month(), this.incomeBase(), this._fin.allTxs()),
+  );
+  readonly budgetOpen = signal(false);
+  readonly budgetMsg = signal('');
+  readonly groupLabel: Record<string, string> = {
+    needs: 'Necessidades',
+    wants: 'Desejos',
+    saving: 'Poupança',
+  };
+
+  copyBudgetFromPrev(): void {
+    this._fin.saveCfg(copyBudget(this.cfg(), addMonths(this.month(), -1), this.month()));
+    this.budgetMsg.set('Orçamento do mês anterior copiado para este mês.');
+  }
+
+  moveBudget(from: string, to: string, raw: string): void {
+    const cents = parseMoneyToCents(raw);
+    const r = moveBudget(this.cfg(), this.month(), from, to, cents ?? 0);
+    if (r.ok) {
+      this._fin.saveCfg(r.cfg);
+      this.budgetMsg.set('Valor movido (só neste mês).');
+    } else {
+      this.budgetMsg.set(r.reason);
+    }
+  }
+
   readonly categoryRows = computed(() => {
     const spent = byCategory(this.txs());
     const fc = this.forecast().byCategory;
@@ -215,7 +262,7 @@ export class FinancePageComponent implements OnDestroy {
       .map((c) => ({
         cat: c,
         spent: spent[c.id] ?? 0,
-        budget: c.budgetCents ?? 0,
+        budget: monthlyBudget(this.cfg(), this.month(), c),
         forecast: fc[c.id] ?? 0,
       }))
       .filter((r) => r.spent || r.budget || (this.isFuture() && r.forecast))

@@ -333,6 +333,125 @@
       </div>
     }
 
+    <!-- Orçamento -->
+    <div class="card">
+      <button
+        mat-button
+        (click)="budgetOpen.set(!budgetOpen())"
+      >
+        Orçamento ·
+        {{
+          budgetMethod() === 'envelope'
+            ? 'envelopes'
+            : budgetMethod() === 'zero'
+              ? 'base zero'
+              : budgetMethod() === 'rule503020'
+                ? '50/30/20'
+                : 'tradicional'
+        }}
+        <mat-icon>{{ budgetOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+      @if (budgetOpen()) {
+        @if (budgetMsg()) {
+          <p class="muted">{{ budgetMsg() }}</p>
+        }
+        @if (budgetMethod() === 'zero') {
+          <p>
+            Sem destino:
+            <strong [class.accent]="unassigned() >= 0">{{ brl(unassigned()) }}</strong>
+            <span class="muted small">
+              {{
+                unassigned() < 0
+                  ? '(destinou mais do que a renda esperada)'
+                  : 'da renda esperada'
+              }}
+            </span>
+          </p>
+        }
+        @if (
+          incomeBase() === 0 &&
+          (budgetMethod() === 'rule503020' || budgetMethod() === 'zero')
+        ) {
+          <p class="muted small">
+            Informe a renda esperada do mês nas configurações (ou lance uma entrada) para
+            calcular as metas.
+          </p>
+        }
+        @if (budgetMethod() === 'rule503020') {
+          @for (g of groupLines(); track g.group) {
+            <div class="row">
+              <span>{{ groupLabel[g.group] }}</span>
+              <span>
+                {{ brl(g.spentCents) }}
+                <span class="muted">/ {{ brl(g.targetCents) }}</span>
+              </span>
+            </div>
+            <div class="bar thin">
+              <div
+                class="fill"
+                [class.soft]="g.spentCents > g.targetCents"
+                [style.width.%]="pct(g.spentCents, g.targetCents || 1)"
+              ></div>
+            </div>
+          }
+        }
+        @for (l of budgetLinesView(); track l.cat.id) {
+          <div class="row">
+            <span>{{ l.cat.emoji }} {{ l.cat.name }}</span>
+            <span>
+              {{ brl(l.spent) }}
+              <span class="muted">
+                / {{ brl(l.budget + l.carry) }}
+                @if (l.carry) {
+                  (inclui {{ brl(l.carry) }} do mês anterior)
+                }
+              </span>
+              @if (l.alert !== null) {
+                <strong class="small">⚠ passou de {{ l.alert }}%</strong>
+              }
+            </span>
+          </div>
+        } @empty {
+          <p class="muted">
+            Defina limites por categoria em <mat-icon inline>tune</mat-icon> para
+            acompanhar aqui.
+          </p>
+        }
+        <div class="edit">
+          <button
+            mat-button
+            (click)="copyBudgetFromPrev()"
+          >
+            Copiar orçamento do mês anterior
+          </button>
+        </div>
+        <div class="edit">
+          <select #mvFrom>
+            @for (l of budgetLinesView(); track l.cat.id) {
+              <option [value]="l.cat.id">{{ l.cat.emoji }} {{ l.cat.name }}</option>
+            }
+          </select>
+          →
+          <select #mvTo>
+            @for (l of budgetLinesView(); track l.cat.id) {
+              <option [value]="l.cat.id">{{ l.cat.emoji }} {{ l.cat.name }}</option>
+            }
+          </select>
+          <input
+            #mvAmt
+            class="num"
+            placeholder="R$"
+          />
+          <button
+            mat-button
+            (click)="moveBudget(mvFrom.value, mvTo.value, mvAmt.value); mvAmt.value = ''"
+          >
+            Mover valor
+          </button>
+        </div>
+      }
+    </div>
+
     <div class="two">
       <div class="card">
         <h3>{{ isFuture() ? 'Previsão por categoria' : 'Para onde foi' }}</h3>

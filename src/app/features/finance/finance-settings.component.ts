@@ -4,7 +4,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { FinanceService, newFinanceId } from './finance.service';
 import { FinanceLockService } from './finance-lock.service';
-import { FINANCE_COLORS, FinanceCfg } from './finance.model';
+import { BudgetGroup, BudgetMethod, FINANCE_COLORS, FinanceCfg } from './finance.model';
+import { DEFAULT_503020 } from './finance-budget.util';
 import { parseMoneyToCents } from './finance-calc.util';
 
 type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
@@ -105,6 +106,44 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
         + cartão / conta
       </button>
 
+      <h3 class="mt">Método de orçamento</h3>
+      <div class="edit">
+        <select (change)="setMethod(val($event))">
+          @for (m of methods; track m.id) {
+            <option
+              [value]="m.id"
+              [selected]="(c.budget?.method ?? 'traditional') === m.id"
+            >
+              {{ m.label }}
+            </option>
+          }
+        </select>
+        @if (c.budget?.method === 'rule503020') {
+          @for (g of groups; track g.id) {
+            <label
+              >{{ g.label }} %
+              <input
+                class="num"
+                [value]="(c.budget?.percents ?? defaultPercents)[g.id]"
+                (change)="setPercent(g.id, val($event))"
+            /></label>
+          }
+        }
+      </div>
+      <div class="edit">
+        <span class="muted">Avisar quando passar de:</span>
+        @for (l of alertLevels; track l) {
+          <label
+            ><input
+              type="checkbox"
+              [checked]="(c.budget?.alertAt ?? []).includes(l)"
+              (change)="toggleAlert(l)"
+            />
+            {{ l }}%</label
+          >
+        }
+      </div>
+
       <h3 class="mt">Categorias e orçamento do mês</h3>
       @for (cat of c.categories; track cat.id; let i = $index) {
         <div class="edit">
@@ -125,6 +164,38 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
                 [value]="cat.budgetCents ? cat.budgetCents / 100 : ''"
                 (change)="patch('categories', i, { budgetCents: money($event) })"
             /></label>
+            <select (change)="patch('categories', i, { budgetPeriod: val($event) })">
+              <option
+                value="week"
+                [selected]="cat.budgetPeriod === 'week'"
+              >
+                por semana
+              </option>
+              <option
+                value="month"
+                [selected]="!cat.budgetPeriod || cat.budgetPeriod === 'month'"
+              >
+                por mês
+              </option>
+              <option
+                value="year"
+                [selected]="cat.budgetPeriod === 'year'"
+              >
+                por ano
+              </option>
+            </select>
+            @if (c.budget?.method === 'rule503020') {
+              <select (change)="patch('categories', i, { group: val($event) })">
+                @for (g of groups; track g.id) {
+                  <option
+                    [value]="g.id"
+                    [selected]="(cat.group ?? 'wants') === g.id"
+                  >
+                    {{ g.label }}
+                  </option>
+                }
+              </select>
+            }
           } @else {
             <span class="muted">entrada</span>
           }
@@ -356,6 +427,47 @@ export class FinanceSettingsComponent {
     return v === null ? undefined : v;
   }
   readonly guardMsg = signal('');
+  readonly methods: { id: BudgetMethod; label: string }[] = [
+    { id: 'traditional', label: 'Tradicional (limite por categoria)' },
+    { id: 'envelope', label: 'Envelopes (sobra passa para o mês seguinte)' },
+    { id: 'zero', label: 'Base zero (dar destino a toda a renda)' },
+    { id: 'rule503020', label: '50/30/20 (percentuais editáveis)' },
+  ];
+  readonly groups: { id: BudgetGroup; label: string }[] = [
+    { id: 'needs', label: 'Necessidades' },
+    { id: 'wants', label: 'Desejos' },
+    { id: 'saving', label: 'Poupança' },
+  ];
+  readonly defaultPercents = DEFAULT_503020;
+  readonly alertLevels = [50, 75, 90, 100];
+
+  setMethod(method: string): void {
+    this.save({
+      budget: {
+        ...(this.fin.cfg().budget ?? { method: 'traditional' }),
+        method: method as BudgetMethod,
+      },
+    });
+  }
+  setPercent(group: BudgetGroup, raw: string): void {
+    const b = this.fin.cfg().budget ?? { method: 'rule503020' as BudgetMethod };
+    const v = Math.max(0, Math.min(100, Math.round(Number(raw)) || 0));
+    this.save({
+      budget: { ...b, percents: { ...(b.percents ?? DEFAULT_503020), [group]: v } },
+    });
+  }
+  toggleAlert(level: number): void {
+    const b = this.fin.cfg().budget ?? { method: 'traditional' as BudgetMethod };
+    const cur = b.alertAt ?? [];
+    this.save({
+      budget: {
+        ...b,
+        alertAt: cur.includes(level)
+          ? cur.filter((x) => x !== level)
+          : [...cur, level].sort((a, c) => a - c),
+      },
+    });
+  }
 
   /** Conta com lançamentos não é apagada: é arquivada (o histórico continua). */
   removeAccount(i: number): void {
