@@ -45,3 +45,10 @@
 **Concluído:** barra de filtros na lista (busca sem acento no texto e na categoria, tipo, categoria, conta, faixa de valor), seleção com caixinhas e "selecionar todos", edição em lote (categoria, conta, pôr tag, apagar) e "Desfazer" para criar, alterar, apagar e lote (últimas 20 ações, só na sessão aberta). `finance-filter.util.ts` (`matchesFilter`, `applyBulk`) e `bulkUpdate/bulkRemove/undo` no serviço. Lote nunca põe categoria ou pessoa em transferência, nem deixa origem igual ao destino.
 **Testes:** 9 do filtro/lote e 5 do serviço (desfazer criação, lote, exclusão em dois meses, mudança de mês sem cópia).
 **Pendências:** desfazer não volta mudanças de configuração (contas, categorias, orçamento); filtros salvos com nome.
+
+## PR 8 — importar extrato do banco (OFX/QIF) com prévia (2026-12-04)
+
+**Concluído:** o botão de importar aceita `.ofx` e `.qif` além de CSV. `finance-statement.util.ts` lê OFX em SGML (sem tags de fechamento, comum nos bancos brasileiros) e em XML, e QIF com datas DD/MM/AAAA; valores em formato brasileiro ou americano; datas inválidas são puladas e contadas. Prévia com caixinhas: lançamentos já existentes (mesmo FITID, ou mesma data/tipo/valor/descrição) vêm desmarcados. Categoria adivinhada pela descrição. Novos campos opcionais `importId` (FITID) e `importBatch` em `FinanceTx`; "Desfazer importação" apaga o lote inteiro.
+**Segurança:** até 5000 linhas por arquivo, descrições limitadas a 200 caracteres, nada é executado; o arquivo fica só no computador.
+**Testes:** 6 do leitor/prévia e 1 do serviço (FITID repetido, desfazer lote).
+**Pendências:** XLSX; regras automáticas de categoria por descrição (SE/ENTÃO) virão com o PR de regras; conciliação automática do saldo do extrato (LEDGERBAL).

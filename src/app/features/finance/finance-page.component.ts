@@ -31,6 +31,7 @@ import {
 import { accountIcon, categoryIcon } from './finance-icons.util';
 import { monthOccurrences } from './finance-recurring.util';
 import { parseSmartInput } from './finance-quick.util';
+import { parseStatement, PreviewRow, previewStatement } from './finance-statement.util';
 import { BulkPatch, isFilterEmpty, matchesFilter, TxFilter } from './finance-filter.util';
 import {
   DASHBOARD_BLOCKS,
@@ -544,12 +545,74 @@ export class FinancePageComponent implements OnDestroy {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  // ---- extrato OFX/QIF com prévia ----
+  readonly statement = signal<{
+    fileName: string;
+    rows: PreviewRow[];
+    skipped: number;
+    include: ReadonlySet<number>;
+    accountId: string;
+  } | null>(null);
+  readonly lastBatch = signal<{ batch: string; added: number } | null>(null);
+  readonly statementCount = computed(() => this.statement()?.include.size ?? 0);
+
+  toggleStatementRow(i: number): void {
+    const st = this.statement();
+    if (!st) return;
+    const include = new Set(st.include);
+    if (include.has(i)) include.delete(i);
+    else include.add(i);
+    this.statement.set({ ...st, include });
+  }
+
+  setStatementAccount(accountId: string): void {
+    const st = this.statement();
+    if (st) this.statement.set({ ...st, accountId });
+  }
+
+  confirmStatement(): void {
+    const st = this.statement();
+    if (!st) return;
+    const rows = st.rows.filter((_, i) => st.include.has(i));
+    const r = this._fin.importStatement(rows, st.accountId);
+    this.statement.set(null);
+    this.lastBatch.set(r.added ? r : null);
+    this.importMsg.set(`${r.added} lançamentos do extrato importados`);
+  }
+
+  undoImport(): void {
+    const b = this.lastBatch();
+    if (!b) return;
+    const n = this._fin.removeImportBatch(b.batch);
+    this.lastBatch.set(null);
+    this.importMsg.set(`importação desfeita (${n} lançamentos apagados)`);
+  }
+
   async importCsv(ev: Event): Promise<void> {
     const input = ev.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
-    const { rows, skipped } = csvToRows(await file.text());
+    const text = await file.text();
+    if (/\.(ofx|qif)$/i.test(file.name) || /<OFX>|OFXHEADER|^!Type:/im.test(text)) {
+      const parsed = parseStatement(text);
+      if (!parsed.rows.length) {
+        this.importMsg.set('não encontrei lançamentos nesse extrato');
+        return;
+      }
+      const rows = previewStatement(parsed.rows, this._fin.allTxs());
+      this.statement.set({
+        fileName: file.name,
+        rows,
+        skipped: parsed.skipped,
+        include: new Set(
+          rows.map((r, i) => (r.duplicate ? -1 : i)).filter((i) => i >= 0),
+        ),
+        accountId: this.cfg().accounts.find((a) => a.type !== 'card')?.id ?? '',
+      });
+      return;
+    }
+    const { rows, skipped } = csvToRows(text);
     const r = this._fin.importRows(rows);
     this.importMsg.set(
       `${r.added} novos, ${r.updated} atualizados` +

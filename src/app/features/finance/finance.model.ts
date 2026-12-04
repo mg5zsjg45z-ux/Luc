@@ -140,6 +140,10 @@ export interface FinanceTx {
   installment?: { n: number; total: number; groupId: string };
   /** Lançado automaticamente por uma conta fixa. */
   recurringId?: string;
+  /** Código do banco (FITID) de um extrato importado: evita duplicar. */
+  importId?: string;
+  /** Lote de importação de extrato: permite desfazer a importação inteira. */
+  importBatch?: string;
 }
 
 export interface FinanceDashboardItem {
