@@ -31,6 +31,7 @@ import {
 import { accountIcon, categoryIcon } from './finance-icons.util';
 import { monthOccurrences } from './finance-recurring.util';
 import { parseSmartInput } from './finance-quick.util';
+import { BulkPatch, isFilterEmpty, matchesFilter, TxFilter } from './finance-filter.util';
 import {
   DASHBOARD_BLOCKS,
   dashboardLayout,
@@ -318,9 +319,67 @@ export class FinancePageComponent implements OnDestroy {
     return rows.map((r) => ({ ...r, outPct: pct(r.out, max), inPct: pct(r.in, max) }));
   });
 
+  // ---- filtros, seleção e desfazer ----
+  readonly filtersOpen = signal(false);
+  readonly txFilter = signal<TxFilter>({});
+  readonly hasTxFilter = computed(() => !isFilterEmpty(this.txFilter()));
+  readonly selected = signal<ReadonlySet<string>>(new Set());
+  readonly undoLabel = this._fin.undoLabel;
+
+  setFilter(patch: Partial<TxFilter>): void {
+    this.txFilter.set({ ...this.txFilter(), ...patch });
+  }
+
+  setAmountFilter(key: 'minCents' | 'maxCents', raw: string): void {
+    const v = String(raw).trim();
+    const n = Math.round(Number(v.replace(',', '.')) * 100);
+    this.setFilter({ [key]: v && Number.isFinite(n) ? n : null });
+  }
+
+  clearFilters(): void {
+    this.txFilter.set({});
+    this.filter.set(null);
+  }
+
+  toggleSelect(id: string): void {
+    const next = new Set(this.selected());
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    this.selected.set(next);
+  }
+
+  clearSelection(): void {
+    this.selected.set(new Set());
+  }
+
+  toggleSelectAll(): void {
+    const ids = this.list().map((t) => t.id);
+    const all = ids.length > 0 && ids.every((id) => this.selected().has(id));
+    this.selected.set(all ? new Set() : new Set(ids));
+  }
+
+  bulk(patch: BulkPatch): void {
+    this._fin.bulkUpdate(this.selected(), patch);
+  }
+
+  bulkRemove(): void {
+    this._fin.bulkRemove([...this.selected()]);
+    this.selected.set(new Set());
+    this.editingId.set(null);
+  }
+
+  undo(): void {
+    this._fin.undo();
+    this.lastAdded.set(null);
+  }
+
   readonly list = computed(() => {
     const f = this.filter();
+    const adv = this.txFilter();
+    const catName = (id: string): string =>
+      this.cfg().categories.find((c) => c.id === id)?.name ?? '';
     return [...this.txs()]
+      .filter((t) => matchesFilter(t, adv, catName))
       .filter(
         (t) =>
           !f ||
@@ -350,6 +409,7 @@ export class FinancePageComponent implements OnDestroy {
   shiftMonth(delta: number): void {
     this.month.set(addMonths(this.month(), delta));
     this.filter.set(null);
+    this.selected.set(new Set());
   }
 
   // ---- lançar ----

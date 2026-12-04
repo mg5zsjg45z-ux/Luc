@@ -1,0 +1,89 @@
+import { TestBed } from '@angular/core/testing';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import { PluginUserPersistenceService } from '../../plugins/plugin-user-persistence.service';
+import { DateService } from '../../core/date/date.service';
+import { FinanceService } from './finance.service';
+
+describe('FinanceService (lote e desfazer)', () => {
+  let svc: FinanceService;
+  let persisted: string[];
+
+  beforeEach(() => {
+    persisted = [];
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: Store, useValue: { select: () => of([]) } },
+        {
+          provide: PluginUserPersistenceService,
+          useValue: {
+            persistPluginUserData: (id: string) => {
+              persisted.push(id);
+              return Promise.resolve();
+            },
+          },
+        },
+        { provide: DateService, useValue: { todayStr: () => '2026-12-04' } },
+      ],
+    });
+    svc = TestBed.inject(FinanceService);
+  });
+
+  const add = (desc: string, date = '2026-12-01'): string =>
+    svc.addTx({
+      desc,
+      date,
+      amountCents: 1000,
+      kind: 'out',
+      categoryId: 'mercado',
+      accountId: 'pix',
+    }).id;
+
+  it('desfaz a criação', () => {
+    add('pão');
+    expect(svc.allTxs().length).toBe(1);
+    svc.undo();
+    expect(svc.allTxs().length).toBe(0);
+    expect(svc.undoLabel()).toBeNull();
+  });
+
+  it('desfaz alteração em lote', () => {
+    const a = add('a');
+    const b = add('b');
+    expect(svc.bulkUpdate(new Set([a, b]), { categoryId: 'casa' })).toBe(2);
+    expect(svc.allTxs().every((t) => t.categoryId === 'casa')).toBeTrue();
+    svc.undo();
+    expect(svc.allTxs().every((t) => t.categoryId === 'mercado')).toBeTrue();
+  });
+
+  it('desfaz exclusão em lote', () => {
+    const a = add('a');
+    const b = add('b', '2026-11-10');
+    expect(svc.bulkRemove([a, b])).toBe(2);
+    expect(svc.allTxs().length).toBe(0);
+    svc.undo();
+    expect(
+      svc
+        .allTxs()
+        .map((t) => t.id)
+        .sort(),
+    ).toEqual([a, b].sort());
+    expect(svc.txsOf('2026-11').length).toBe(1);
+  });
+
+  it('desfaz mudança de mês sem deixar cópia', () => {
+    const a = add('a');
+    const tx = svc.allTxs().find((t) => t.id === a)!;
+    svc.updateTx({ ...tx, date: '2027-01-05' });
+    expect(svc.txsOf('2027-01').length).toBe(1);
+    svc.undo();
+    expect(svc.txsOf('2027-01').length).toBe(0);
+    expect(svc.txsOf('2026-12').length).toBe(1);
+  });
+
+  it('lote sem mudança não cria passo de desfazer', () => {
+    const a = add('a');
+    expect(svc.bulkUpdate(new Set([a]), { categoryId: 'mercado' })).toBe(0);
+    expect(svc.undoLabel()).toBe('Lançamento criado');
+  });
+});
