@@ -243,7 +243,7 @@ select {
 
 .tx {
   display: grid;
-  grid-template-columns: 3.5em 1fr auto auto;
+  grid-template-columns: auto 3.5em 1fr auto auto;
   align-items: center;
   gap: var(--s);
   padding: var(--s-half) 0;
@@ -334,5 +334,34 @@ input[type='color'] {
 
   .grow {
     flex: 1;
+  }
+}
+
+.list-head,
+.filters,
+.bulk,
+.undo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s);
+
+  h3 {
+    margin: 0;
+  }
+
+  .grow {
+    flex: 1;
+  }
+}
+
+.filters {
+  input:not(.money) {
+    flex: 1;
+    min-width: 12em;
+  }
+
+  .money {
+    width: 7em;
   }
 }

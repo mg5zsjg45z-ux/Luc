@@ -662,22 +662,190 @@
       >
         <!-- Lista -->
         <div class="card">
-          <h3>
-            Lançamentos
-            @if (filter()) {
+          <div class="list-head">
+            <h3>Lançamentos</h3>
+            <span class="muted small">{{ list().length }}</span>
+            <span class="grow"></span>
+            @if (filter() || hasTxFilter()) {
               <button
                 mat-button
-                (click)="filter.set(null)"
+                (click)="clearFilters()"
               >
-                limpar filtro
+                limpar filtros
               </button>
             }
-          </h3>
+            <button
+              mat-icon-button
+              (click)="filtersOpen.set(!filtersOpen())"
+              matTooltip="Filtrar e buscar"
+            >
+              <mat-icon>filter_list</mat-icon>
+            </button>
+          </div>
+          @if (filtersOpen()) {
+            <div class="filters">
+              <input
+                placeholder="Buscar (ex.: padaria)"
+                [value]="txFilter().text ?? ''"
+                (input)="setFilter({ text: $any($event.target).value })"
+              />
+              <select (change)="setFilter({ kind: $any($event.target).value })">
+                <option
+                  value=""
+                  [selected]="!txFilter().kind"
+                >
+                  todos os tipos
+                </option>
+                <option
+                  value="out"
+                  [selected]="txFilter().kind === 'out'"
+                >
+                  gastos
+                </option>
+                <option
+                  value="in"
+                  [selected]="txFilter().kind === 'in'"
+                >
+                  entradas
+                </option>
+                <option
+                  value="transfer"
+                  [selected]="txFilter().kind === 'transfer'"
+                >
+                  transferências
+                </option>
+              </select>
+              <select (change)="setFilter({ categoryId: $any($event.target).value })">
+                <option value="">todas as categorias</option>
+                @for (c of cfg().categories; track c.id) {
+                  <option
+                    [value]="c.id"
+                    [selected]="c.id === txFilter().categoryId"
+                  >
+                    {{ c.name }}
+                  </option>
+                }
+              </select>
+              @if (hasCard()) {
+                <select (change)="setFilter({ accountId: $any($event.target).value })">
+                  <option value="">todas as contas</option>
+                  @for (a of cfg().accounts; track a.id) {
+                    <option
+                      [value]="a.id"
+                      [selected]="a.id === txFilter().accountId"
+                    >
+                      {{ a.name }}
+                    </option>
+                  }
+                </select>
+              }
+              <input
+                class="money"
+                type="number"
+                step="0.01"
+                placeholder="de R$"
+                (change)="setAmountFilter('minCents', $any($event.target).value)"
+              />
+              <input
+                class="money"
+                type="number"
+                step="0.01"
+                placeholder="até R$"
+                (change)="setAmountFilter('maxCents', $any($event.target).value)"
+              />
+            </div>
+          }
+          @if (undoLabel(); as u) {
+            <div class="undo-bar">
+              <span class="muted small">{{ u }}</span>
+              <button
+                mat-button
+                (click)="undo()"
+              >
+                <mat-icon>undo</mat-icon>
+                Desfazer
+              </button>
+            </div>
+          }
+          @if (list().length) {
+            <div class="bulk">
+              <input
+                type="checkbox"
+                [checked]="selected().size > 0 && selected().size >= list().length"
+                (change)="toggleSelectAll()"
+                matTooltip="Selecionar todos da lista"
+              />
+              @if (selected().size) {
+                <span class="small">{{ selected().size }} selecionado(s)</span>
+                <select
+                  (change)="
+                    bulk({ categoryId: $any($event.target).value });
+                    $any($event.target).value = ''
+                  "
+                >
+                  <option value="">mudar categoria…</option>
+                  @for (c of cfg().categories; track c.id) {
+                    <option [value]="c.id">{{ c.name }}</option>
+                  }
+                </select>
+                @if (hasCard()) {
+                  <select
+                    (change)="
+                      bulk({ accountId: $any($event.target).value });
+                      $any($event.target).value = ''
+                    "
+                  >
+                    <option value="">mudar conta…</option>
+                    @for (a of cfg().accounts; track a.id) {
+                      <option [value]="a.id">{{ a.name }}</option>
+                    }
+                  </select>
+                }
+                @if (cfg().tags.length) {
+                  <select
+                    (change)="
+                      bulk({ addTagId: $any($event.target).value });
+                      $any($event.target).value = ''
+                    "
+                  >
+                    <option value="">pôr tag…</option>
+                    @for (tg of cfg().tags; track tg.id) {
+                      <option [value]="tg.id">#{{ tg.name }}</option>
+                    }
+                  </select>
+                }
+                <button
+                  mat-button
+                  (click)="bulkRemove()"
+                >
+                  <mat-icon>delete</mat-icon>
+                  Apagar
+                </button>
+                <button
+                  mat-button
+                  (click)="clearSelection()"
+                >
+                  Cancelar
+                </button>
+              } @else {
+                <span class="muted small"
+                  >Marque lançamentos para mudar vários de uma vez.</span
+                >
+              }
+            </div>
+          }
           @for (t of list(); track t.id) {
             <div
               class="tx clickable"
+              [class.sel]="selected().has(t.id)"
               (click)="editingId.set(editingId() === t.id ? null : t.id)"
             >
+              <input
+                type="checkbox"
+                [checked]="selected().has(t.id)"
+                (click)="$event.stopPropagation()"
+                (change)="toggleSelect(t.id)"
+              />
               <span class="muted">{{ shortDate(t.date) }}</span>
               <span class="desc">
                 <mat-icon inline>{{

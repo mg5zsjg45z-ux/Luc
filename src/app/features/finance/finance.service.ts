@@ -23,6 +23,7 @@ import {
   splitInstallments,
 } from './finance-calc.util';
 import { CsvImportRow } from './finance-csv.util';
+import { applyBulk, BulkPatch } from './finance-filter.util';
 import {
   canDeleteCategory,
   reconciliationDelta,
@@ -57,6 +58,8 @@ export interface NewTxInput {
   tagIds?: string[];
   installments?: number;
 }
+
+const UNDO_LIMIT = 20;
 
 @Injectable({ providedIn: 'root' })
 export class FinanceService {
@@ -119,11 +122,17 @@ export class FinanceService {
       ...(n > 1 ? { installment: { n: i + 1, total: n, groupId } } : {}),
     }));
     this._upsertTxs(created);
+    this._pushUndo(
+      'Lançamento criado',
+      [],
+      created.map((t) => t.id),
+    );
     return created[0];
   }
 
   updateTx(tx: FinanceTx, opts: { learn?: boolean } = {}): void {
     const old = this.allTxs().find((t) => t.id === tx.id);
+    if (old) this._pushUndo('Lançamento alterado', [old], []);
     if (old && monthOf(old.date) !== monthOf(tx.date)) this._removeTxs([old.id]);
     this._upsertTxs([tx]);
     if (opts.learn && old && old.categoryId !== tx.categoryId && tx.desc) {
@@ -140,7 +149,52 @@ export class FinanceService {
             .filter((t) => t.installment?.groupId === tx.installment?.groupId)
             .map((t) => t.id)
         : [id];
-    this._removeTxs(ids);
+    this.bulkRemove(ids);
+  }
+
+  /** Aplica a mesma mudança a vários lançamentos; devolve quantos mudaram. */
+  bulkUpdate(ids: ReadonlySet<string>, patch: BulkPatch): number {
+    const all = this.allTxs();
+    const changed = applyBulk(all, ids, patch);
+    if (!changed.length) return 0;
+    const byId = new Map(all.map((t) => [t.id, t]));
+    this._pushUndo(
+      `${changed.length} lançamento(s) alterado(s)`,
+      changed.map((t) => byId.get(t.id) as FinanceTx),
+      [],
+    );
+    this._upsertTxs(changed);
+    return changed.length;
+  }
+
+  bulkRemove(ids: string[]): number {
+    const set = new Set(ids);
+    const gone = this.allTxs().filter((t) => set.has(t.id));
+    if (!gone.length) return 0;
+    this._pushUndo(`${gone.length} lançamento(s) apagado(s)`, gone, []);
+    this._removeTxs(gone.map((t) => t.id));
+    return gone.length;
+  }
+
+  // ---- desfazer ------------------------------------------------------
+
+  /** Descrição da última ação que dá para desfazer (só nesta sessão). */
+  readonly undoLabel = signal<string | null>(null);
+  private _undoStack: { label: string; before: FinanceTx[]; created: string[] }[] = [];
+
+  /** Volta os lançamentos ao estado anterior à última ação. */
+  undo(): void {
+    const last = this._undoStack.pop();
+    this.undoLabel.set(this._undoStack.at(-1)?.label ?? null);
+    if (!last) return;
+    this._removeTxs([...last.created, ...last.before.map((t) => t.id)]);
+    if (last.before.length) this._upsertTxs(last.before);
+  }
+
+  private _pushUndo(label: string, before: FinanceTx[], created: string[]): void {
+    this._undoStack.push({ label, before, created });
+    if (this._undoStack.length > UNDO_LIMIT) this._undoStack.shift();
+    this.undoLabel.set(label);
   }
 
   /** Cria a etiqueta se não existir (nome sem diferenciar maiúsculas/acentos) e devolve o id. */
