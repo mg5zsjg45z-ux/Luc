@@ -23,11 +23,13 @@ import {
   formatBRL,
   forecastMonth,
   monthOf,
+  parseMoneyToCents,
   parseQuickInput,
   parseTransferInput,
   pendingRecurring,
   sumKind,
 } from './finance-calc.util';
+import { accountBalance, cardAvailableLimit, netWorthCents } from './finance-ledger.util';
 import { csvToRows, txsToCsv } from './finance-csv.util';
 
 const MONTHS = [
@@ -148,6 +150,52 @@ export class FinancePageComponent implements OnDestroy {
       .accounts.filter((a) => a.type === 'card')
       .map((c) => cardBill(c, this.month(), this._fin.allTxs(), this.today)),
   );
+
+  readonly accountRows = computed(() => {
+    const all = this._fin.allTxs();
+    return this.cfg()
+      .accounts.filter((a) => !a.archived)
+      .map((a) => ({
+        acc: a,
+        balance: accountBalance(a, all),
+        available: a.type === 'card' ? cardAvailableLimit(a, all) : null,
+        bill: this.bills().find((b) => b.card.id === a.id)?.totalCents ?? 0,
+      }));
+  });
+  readonly netWorth = computed(() =>
+    netWorthCents(this.cfg().accounts, this._fin.allTxs()),
+  );
+  readonly accountsOpen = signal(false);
+  readonly accountMsg = signal('');
+
+  /** Paga a fatura a partir da primeira conta que não é cartão (transferência: não vira despesa). */
+  payBill(cardId: string, amountCents: number): void {
+    const from = this.cfg().accounts.find((a) => a.type !== 'card' && !a.archived);
+    if (!from || amountCents <= 0) {
+      this.accountMsg.set('Cadastre uma conta (Pix, dinheiro) para pagar a fatura.');
+      return;
+    }
+    this._fin.addTransfer({
+      date: this.today,
+      amountCents,
+      fromId: from.id,
+      toId: cardId,
+      desc: 'Pagamento de fatura',
+    });
+    this.accountMsg.set(`Fatura paga com "${from.name}". Não conta como novo gasto.`);
+  }
+
+  reconcile(accountId: string, raw: string): void {
+    const v = parseMoneyToCents(raw);
+    if (v === null) {
+      this.accountMsg.set('Valor inválido; nada foi alterado.');
+      return;
+    }
+    const d = this._fin.reconcileAccount(accountId, v, this.today);
+    this.accountMsg.set(
+      d === 0 ? 'Saldo já conferia.' : `Ajuste de ${formatBRL(d)} registrado.`,
+    );
+  }
 
   readonly categoryRows = computed(() => {
     const spent = byCategory(this.txs());
