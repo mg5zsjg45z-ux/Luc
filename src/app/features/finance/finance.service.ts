@@ -24,7 +24,11 @@ import {
   splitInstallments,
 } from './finance-calc.util';
 import { CsvImportRow } from './finance-csv.util';
-import { canDeleteCategory, txFingerprint } from './finance-ledger.util';
+import {
+  canDeleteCategory,
+  reconciliationDelta,
+  txFingerprint,
+} from './finance-ledger.util';
 import { migrateCfg, sanitizeMonthTxs } from './finance-migrate.util';
 
 /**
@@ -160,6 +164,27 @@ export class FinanceService {
     };
     this._upsertTxs([tx]);
     return tx;
+  }
+
+  /** Acerta o saldo da conta para o valor real do banco (ajuste fora dos relatórios). */
+  reconcileAccount(accountId: string, realBalanceCents: number, date: string): number {
+    const acc = this._cfg().accounts.find((a) => a.id === accountId);
+    if (!acc) return 0;
+    const delta = reconciliationDelta(acc, this.allTxs(), realBalanceCents);
+    if (delta === 0) return 0;
+    this._upsertTxs([
+      {
+        id: newFinanceId(),
+        date,
+        desc: 'Ajuste de saldo',
+        amountCents: Math.abs(delta),
+        kind: delta > 0 ? 'in' : 'out',
+        categoryId: delta > 0 ? 'renda' : 'outros',
+        accountId,
+        isAdjustment: true,
+      },
+    ]);
+    return delta;
   }
 
   /**

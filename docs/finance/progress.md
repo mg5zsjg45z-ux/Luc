@@ -8,3 +8,9 @@
 **Decisões:** transferências ficam fora do CSV exportado (o importador não as lê); PIN antigo é migrado no primeiro desbloqueio; sem criptografia (ver security-audit.md).
 **Pendências:** tela de contas/cartões/pagar fatura/conciliar; estorno/ajuste; mesclagem por lançamento no sync; todo o P1+.
 **Próximo passo:** PR 2.
+
+## PR 2 — contas e cartões na interface (2026-12-04)
+
+**Concluído:** painel "Contas" (saldo por conta, patrimônio, limite livre do cartão, pagar fatura como transferência, conferir saldo com ajuste fora dos relatórios); saldo inicial e limite nas configurações; conta com lançamentos é arquivada em vez de apagada; categoria em uso é reclassificada (Outros/Renda) antes de apagar; fatura ignora transferências.
+**Testes:** typecheck, checkFile e 17 testes do módulo passaram; `test:affected` e e2e não rodados neste PR ainda.
+**Pendências:** estorno, edição de transferência existente, edição de saldo inicial com data, tela de histórico de faturas, parcelamento de fatura, juros.

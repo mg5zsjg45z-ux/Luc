@@ -179,6 +179,52 @@
       }
     </div>
 
+    <!-- Contas -->
+    <div class="card">
+      <button
+        mat-button
+        (click)="accountsOpen.set(!accountsOpen())"
+      >
+        Contas · patrimônio {{ brl(netWorth()) }}
+        <mat-icon>{{ accountsOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+      @if (accountsOpen()) {
+        @if (accountMsg()) {
+          <p class="muted">{{ accountMsg() }}</p>
+        }
+        @for (r of accountRows(); track r.acc.id) {
+          <div class="row">
+            <span
+              >{{ r.acc.type === 'card' ? '💳' : r.acc.type === 'cash' ? '💵' : '⚡' }}
+              {{ r.acc.name }}</span
+            >
+            <strong>{{ brl(r.balance) }}</strong>
+            @if (r.available !== null) {
+              <span class="muted small">limite livre {{ brl(r.available) }}</span>
+            }
+            @if (r.acc.type === 'card' && r.bill > 0) {
+              <button
+                mat-button
+                (click)="payBill(r.acc.id, r.bill)"
+              >
+                Pagar fatura {{ brl(r.bill) }}
+              </button>
+            }
+            <input
+              #real
+              class="num"
+              placeholder="saldo no banco"
+              (keydown.enter)="reconcile(r.acc.id, real.value); real.value = ''"
+            />
+          </div>
+        }
+        <p class="muted small">
+          Digite o saldo real do banco e Enter: o Luc registra um ajuste que não conta
+          como gasto.
+        </p>
+      }
+    </div>
+
     <!-- Lançamento rápido -->
     <form
       class="card quick"

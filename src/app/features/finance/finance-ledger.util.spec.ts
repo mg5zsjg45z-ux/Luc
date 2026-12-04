@@ -8,7 +8,14 @@ import {
   splitByWeights,
   txFingerprint,
 } from './finance-ledger.util';
-import { parseTransferInput, splitInstallments } from './finance-calc.util';
+import {
+  billMonthFor,
+  byCategory,
+  cardBill,
+  parseTransferInput,
+  splitInstallments,
+  sumKind,
+} from './finance-calc.util';
 import { migrateCfg, sanitizeMonthTxs } from './finance-migrate.util';
 import { csvToRows, neutralizeFormula, txsToCsv } from './finance-csv.util';
 import { DEFAULT_FINANCE_CFG } from './finance.model';
@@ -184,5 +191,30 @@ describe('finance pin lockout', () => {
     expect(lockoutMs(3)).toBe(5000);
     expect(lockoutMs(4)).toBe(10_000);
     expect(lockoutMs(99)).toBe(15 * 60_000);
+  });
+});
+
+describe('finance adjustments and card bills', () => {
+  it('ajuste de saldo não conta como receita nem despesa', () => {
+    const adj = tx({ kind: 'out', isAdjustment: true, amountCents: 700 });
+    expect(sumKind([adj, tx({ amountCents: 300 })], 'out')).toBe(300);
+    expect(byCategory([adj])).toEqual({});
+    expect(accountBalance(bank, [adj])).toBe(99_300);
+  });
+  it('pagamento de fatura não entra na fatura nem como gasto', () => {
+    const purchase = tx({ accountId: 'c', amountCents: 5000, date: '2026-02-03' });
+    const pay = tx({
+      kind: 'transfer',
+      accountId: 'c',
+      toAccountId: 'b',
+      amountCents: 5000,
+    });
+    const bill = cardBill(
+      card,
+      billMonthFor('2026-02-03', card),
+      [purchase, pay],
+      '2026-03-01',
+    );
+    expect(bill.totalCents).toBe(5000);
   });
 });

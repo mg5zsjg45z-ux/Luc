@@ -19,6 +19,9 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
     @let c = fin.cfg();
     <div class="card set">
       <h3>Contas e cartões</h3>
+      @if (guardMsg()) {
+        <p class="muted">{{ guardMsg() }}</p>
+      }
       @for (a of c.accounts; track a.id; let i = $index) {
         <div class="edit">
           <input
@@ -45,7 +48,25 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
               Cartão de crédito
             </option>
           </select>
+          <label
+            >saldo inicial
+            <input
+              class="num"
+              [value]="
+                a.initialBalanceCents === undefined ? '' : a.initialBalanceCents / 100
+              "
+              (change)="
+                patch('accounts', i, { initialBalanceCents: signedMoney($event) })
+              "
+          /></label>
           @if (a.type === 'card') {
+            <label
+              >limite
+              <input
+                class="num"
+                [value]="a.limitCents === undefined ? '' : a.limitCents / 100"
+                (change)="patch('accounts', i, { limitCents: money($event) })"
+            /></label>
             <label
               >fecha dia
               <input
@@ -69,7 +90,7 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
           }
           <button
             mat-icon-button
-            (click)="removeAt('accounts', i)"
+            (click)="removeAccount(i)"
           >
             <mat-icon>delete</mat-icon>
           </button>
@@ -115,7 +136,7 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring';
           />
           <button
             mat-icon-button
-            (click)="removeAt('categories', i)"
+            (click)="removeCategory(cat.id)"
           >
             <mat-icon>delete</mat-icon>
           </button>
@@ -329,6 +350,41 @@ export class FinanceSettingsComponent {
     const v = parseMoneyToCents(this.val(ev));
     return v && v > 0 ? v : undefined;
   }
+  /** Saldo pode ser negativo; vazio = sem saldo inicial. */
+  signedMoney(ev: Event): number | undefined {
+    const v = parseMoneyToCents(this.val(ev));
+    return v === null ? undefined : v;
+  }
+  readonly guardMsg = signal('');
+
+  /** Conta com lançamentos não é apagada: é arquivada (o histórico continua). */
+  removeAccount(i: number): void {
+    const acc = this.fin.cfg().accounts[i];
+    const used = this.fin
+      .allTxs()
+      .some((t) => t.accountId === acc.id || t.toAccountId === acc.id);
+    if (used) {
+      this.patch('accounts', i, { archived: true });
+      this.guardMsg.set(
+        `"${acc.name}" tem lançamentos; foi arquivada em vez de apagada.`,
+      );
+    } else {
+      this.removeAt('accounts', i);
+    }
+  }
+
+  /** Categoria em uso: os lançamentos vão para "Outros"/"Renda" antes de apagar. */
+  removeCategory(id: string): void {
+    const cat = this.fin.cfg().categories.find((x) => x.id === id);
+    const target = cat?.isIncome ? 'renda' : 'outros';
+    if (id === target) {
+      this.guardMsg.set('Essa categoria é a padrão e não pode ser apagada.');
+      return;
+    }
+    this.fin.removeCategory(id, target);
+    this.guardMsg.set('');
+  }
+
   checked(ev: Event): boolean {
     return (ev.target as HTMLInputElement).checked;
   }

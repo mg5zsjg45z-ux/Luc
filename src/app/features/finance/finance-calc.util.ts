@@ -167,7 +167,12 @@ export const cardBill = (
   today: string,
 ): CardBill => {
   const totalCents = txs
-    .filter((t) => t.accountId === card.id && billMonthFor(t.date, card) === month)
+    .filter(
+      (t) =>
+        t.accountId === card.id &&
+        t.kind !== 'transfer' &&
+        billMonthFor(t.date, card) === month,
+    )
     .reduce((s, t) => s + (t.kind === 'out' ? t.amountCents : -t.amountCents), 0);
   const closing = card.closingDay ?? 31;
   const due = card.dueDay ?? closing;
@@ -186,12 +191,14 @@ export const cardBill = (
 // ---- resumo do mês -------------------------------------------------------
 
 export const sumKind = (txs: FinanceTx[], kind: FinanceKind): number =>
-  txs.filter((t) => t.kind === kind).reduce((s, t) => s + t.amountCents, 0);
+  txs
+    .filter((t) => t.kind === kind && !t.isAdjustment)
+    .reduce((s, t) => s + t.amountCents, 0);
 
 export const byCategory = (txs: FinanceTx[]): Record<string, number> => {
   const out: Record<string, number> = {};
   for (const t of txs) {
-    if (t.kind !== 'out') continue;
+    if (t.kind !== 'out' || t.isAdjustment) continue;
     out[t.categoryId] = (out[t.categoryId] ?? 0) + t.amountCents;
   }
   return out;
