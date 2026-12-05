@@ -42,6 +42,7 @@ import {
   getWasFullScreen,
   initWasFullScreen,
   setWasFullScreen,
+  shouldStartFullScreen,
 } from './window-full-screen-state';
 import {
   clampBoundsToDisplay,
@@ -344,16 +345,11 @@ export const createWindow = async ({
       : persistedWasMaximized === true;
   initWasMaximizedBeforeHide(wasMaximized);
 
-  // Full screen is owned the same way. The first launch with this flag adopts
-  // what the library restored before.
+  // Full screen is owned the same way (see window-full-screen-state.ts).
   const persistedWasFullScreen = simpleStore[SimpleStoreKey.WINDOW_WAS_FULL_SCREEN];
-  const wasFullScreen =
-    persistedWasFullScreen === undefined
-      ? mainWindowState.isFullScreen === true
-      : persistedWasFullScreen === true;
-  // Save an adopted value straight away: until then the library would still
-  // be the only record, and it saves false for a window closed while hidden.
-  initWasFullScreen(wasFullScreen, { isPersist: persistedWasFullScreen === undefined });
+  // Luc: always start full screen, whatever was saved last time.
+  const wasFullScreen = shouldStartFullScreen(persistedWasFullScreen);
+  initWasFullScreen(wasFullScreen, { isPersist: persistedWasFullScreen !== true });
 
   // #10058: the library gets the un-maximized geometry wrong the same two ways
   // it gets the flag wrong, so our own copy owns it. Applied before the

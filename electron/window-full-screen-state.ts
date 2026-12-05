@@ -41,3 +41,10 @@ export const initWasFullScreen = (
     );
   }
 };
+
+/**
+ * Luc: the main window always opens full screen, so the Windows taskbar does
+ * not take space from it. The saved value only matters while the app runs
+ * (hide to tray and show again); F11 still leaves full screen.
+ */
+export const shouldStartFullScreen = (_persisted: unknown): boolean => true;
