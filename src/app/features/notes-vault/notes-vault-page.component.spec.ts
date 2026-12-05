@@ -67,6 +67,18 @@ describe('NotesVaultPageComponent', () => {
     });
   }));
 
+  it('abre uma nota existente já editando, com a barra de formatação', fakeAsync(() => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.componentInstance.select('pcr');
+    fixture.detectChanges();
+    tick();
+
+    const page: HTMLElement = fixture.nativeElement;
+    expect(fixture.componentInstance.isEditing()).toBe(true);
+    expect(page.querySelector('note-format-toolbar')).not.toBeNull();
+    expect(page.querySelector('live-markdown-editor')).not.toBeNull();
+  }));
+
   it('Ctrl+O abre a troca rápida e bloqueia o atalho do navegador', () => {
     const fixture = TestBed.createComponent(NotesVaultPageComponent);
     fixture.detectChanges();

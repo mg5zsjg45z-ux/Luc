@@ -10,9 +10,6 @@
       class="today"
       cdkScrollable
     >
-      @if (!pluginEmbedId() && !teamOverview() && isOnTodayList()) {
-        <today-panel class="task-list-wrapper" />
-      }
       @if (!pluginEmbedId()) {
         <header class="work-view-header task-list-wrapper">
           @if (estimateRemainingToday() || workingToday()) {

@@ -67,10 +67,6 @@ export class MagicNavConfigService {
   );
 
   // Data signals
-  private readonly _mainWorkContext = toSignal(
-    this._workContextService.mainWorkContext$,
-    { initialValue: null },
-  );
   private readonly _inboxContext = toSignal(this._workContextService.inboxWorkContext$, {
     initialValue: null,
   });
@@ -338,21 +334,9 @@ export class MagicNavConfigService {
   // Private helpers
   private _buildWorkContextItems(): NavItem[] {
     const items: NavItem[] = [];
-    const mainContext = this._mainWorkContext();
     const inboxContext = this._inboxContext();
 
-    if (mainContext) {
-      items.push({
-        type: 'workContext',
-        id: `main-${mainContext.id}`,
-        label: mainContext.title,
-        icon: mainContext.icon || 'today',
-        route: `/tag/${mainContext.id}/tasks`,
-        workContext: mainContext,
-        workContextType: WorkContextType.TAG,
-        defaultIcon: 'today',
-      });
-    }
+    // Luc: no Today tab in the side nav; the day lives in the Planner.
 
     if (inboxContext) {
       items.push({

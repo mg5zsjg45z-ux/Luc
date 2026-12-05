@@ -52,6 +52,7 @@ export const getStartPageUrlPath = (
       return appFeatures.isBoardsEnabled ? '/boards' : todayUrl;
     case DefaultStartPage.Today:
     default:
-      return todayUrl;
+      // Luc has no Today tab: the day starts in the Planner.
+      return appFeatures.isPlannerEnabled ? '/planner' : todayUrl;
   }
 };

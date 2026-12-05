@@ -31,6 +31,9 @@ export const liveMarkdownTheme = EditorView.theme({
     caretColor: 'currentColor',
   },
   '.cm-line': { padding: '0' },
+  // A multi-line placeholder would make the empty line (and so the caret) as
+  // tall as all its lines; float it so the caret stays one line tall.
+  '.cm-placeholder': { position: 'absolute', pointerEvents: 'none' },
   '.cm-gutters': { display: 'none' },
 
   '.cm-md-h1': { fontSize: '22px', lineHeight: '24px', fontWeight: 'bold' },

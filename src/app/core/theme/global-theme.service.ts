@@ -1,3 +1,4 @@
+import { resolveLucPrimaryColor } from './luc-primary-color.util';
 import {
   computed,
   DestroyRef,
@@ -346,7 +347,7 @@ export class GlobalThemeService {
       this._materialCssVarsService.setContrastColorThresholdWarn(theme.hueWarn!);
     }
 
-    this._materialCssVarsService.setPrimaryColor(theme.primary!);
+    this._materialCssVarsService.setPrimaryColor(resolveLucPrimaryColor(theme.primary)!);
     this._materialCssVarsService.setAccentColor(theme.accent!);
     this._materialCssVarsService.setWarnColor(theme.warn!);
   }

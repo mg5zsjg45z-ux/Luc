@@ -615,6 +615,9 @@ body {
   --card-shadow: var(--whiteframe-shadow-2dp);
 
   // Navigation & panel (Cat B)
+  // Luc: the selected item is a card-coloured pill (white in the default
+  // light theme; themes that define their own keep it).
+  --sidenav-item-active-bg: var(--card-bg);
   --sidenav-hover-bg: rgba(205, 205, 205, 0.35);
   --overlay-bg: var(--c-backdrop, rgba(0, 0, 0, 0.6));
   --right-panel-bg-mobile: #fff;

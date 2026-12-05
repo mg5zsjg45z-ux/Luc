@@ -1,0 +1,36 @@
+<div class="formatting-toolbar">
+  @for (b of buttons; track b.label) {
+    @if (b.dividerBefore) {
+      <span class="toolbar-divider"></span>
+    }
+    <button
+      mat-icon-button
+      type="button"
+      matTooltipTouchGestures="off"
+      [attr.aria-label]="b.label"
+      [matTooltip]="
+        (b.tooltip | translate) + (b.shortcut ? shortcutLabels[b.shortcut].tooltip : '')
+      "
+      (mousedown)="$event.preventDefault()"
+      (click)="apply(b)"
+    >
+      @if (b.text) {
+        <span class="heading-label">{{ b.text }}</span>
+      } @else {
+        <mat-icon>{{ b.icon }}</mat-icon>
+      }
+    </button>
+  }
+  <span class="toolbar-divider"></span>
+  <button
+    mat-icon-button
+    type="button"
+    matTooltipTouchGestures="off"
+    [attr.aria-label]="T.F.NOTE.D_FULLSCREEN.TOOLBAR.KEYBOARD_SHORTCUTS | translate"
+    [matTooltip]="T.F.NOTE.D_FULLSCREEN.TOOLBAR.KEYBOARD_SHORTCUTS | translate"
+    (mousedown)="$event.preventDefault()"
+    (click)="openShortcutsHelp()"
+  >
+    <mat-icon>keyboard</mat-icon>
+  </button>
+</div>
