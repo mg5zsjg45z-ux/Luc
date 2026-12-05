@@ -13,7 +13,11 @@ import { Project } from '../../project/project.model';
 import { Tag } from '../../tag/tag.model';
 import { WorkContextThemeCfg, WorkContextType } from '../work-context.model';
 import { DEFAULT_TAG_COLOR } from '../work-context.const';
-import { getDefaultWorkContextTheme } from '../work-context-default-theme.util';
+import {
+  getDefaultWorkContextTheme,
+  SYSTEM_ENTITY_THEMES,
+} from '../work-context-default-theme.util';
+import { withDefaultColors } from '../luc-default-colors';
 import { ProjectService } from '../../project/project.service';
 import { TagService } from '../../tag/tag.service';
 import { buildWorkContextSettingsFormCfg } from './work-context-settings-form-cfg.const';
@@ -154,6 +158,30 @@ export class DialogWorkContextSettingsComponent {
     if (this.form.valid && next.title?.trim()) {
       this._applyChanges(next);
     }
+  }
+
+  /**
+   * Luc: undo color experiments. TODAY and the Inbox get their own colors
+   * back; other contexts keep their chosen main color, and their accent,
+   * warn and contrast settings return to the defaults.
+   */
+  restoreDefaultColors(): void {
+    const id = this.entityData.id;
+    const def = getDefaultWorkContextTheme(
+      this.isProject ? WorkContextType.PROJECT : WorkContextType.TAG,
+      id,
+    );
+    const isSystem = SYSTEM_ENTITY_THEMES.has(id);
+    const theme = withDefaultColors(this.entityData.theme, def, isSystem);
+    let next = { ...this.entityData, theme } as Project | Tag;
+    if (isSystem && !this.isProject) {
+      // The tag's own color would otherwise keep tinting the chip.
+      next = { ...next, color: null } as Tag;
+      this._userTouchedThemePrimary = true;
+      this._userTouchedTagColor = true;
+    }
+    this.entityData = next;
+    this._applyChanges(next);
   }
 
   done(): void {

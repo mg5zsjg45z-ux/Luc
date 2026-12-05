@@ -1056,6 +1056,7 @@
         "L_COLOR_ACCENT": "Cor de Destaque",
         "L_COLOR_PRIMARY": "Cor Primária",
         "L_COLOR_WARN": "Cor de Aviso/Erro",
+        "RESTORE_DEFAULT_COLORS": "Restaurar cores padrão",
         "L_HUE_ACCENT": "Limite para texto escuro em fundo de cor de destaque",
         "L_HUE_PRIMARY": "Limite para texto escuro em fundo de cor primária",
         "L_HUE_WARN": "Limite para texto escuro em fundo de cor de aviso",
@@ -3077,7 +3078,10 @@
       "WALLPAPER": "Papel de parede",
       "WALLPAPER_BUTTON": "Definir papel de parede…",
       "WALLPAPER_DIALOG_TITLE": "Papel de parede global",
-      "WALLPAPER_HINT": "Exibido nas páginas sem fundo próprio (Planejador, Agenda, Visualizações, Configurações…). Etiquetas e projetos com imagem própria têm prioridade sobre ele."
+      "WALLPAPER_HINT": "Exibido nas páginas sem fundo próprio (Planejador, Agenda, Visualizações, Configurações…). Etiquetas e projetos com imagem própria têm prioridade sobre ele.",
+      "COLORS": "Cores",
+      "COLORS_HINT": "Volta as cores principais do Luc para o padrão",
+      "COLORS_RESTORED": "Cores padrão restauradas"
     },
     "POMODORO": {
       "BREAK_DURATION": "Duração da pausa curta",

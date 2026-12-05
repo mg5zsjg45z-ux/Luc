@@ -15,6 +15,7 @@ let refreshIndicatorCalls;
 let localRestApiConfig;
 let focusCalls;
 let badgeCounts;
+let events;
 
 const resetModule = () => {
   delete require.cache[appControlModulePath];
@@ -25,7 +26,9 @@ const installMocks = () => {
     if (request === 'electron') {
       return {
         app: {
-          exit: () => {},
+          exit: () => {
+            events.push('exit');
+          },
           relaunch: () => {},
         },
         ipcMain: {
@@ -62,12 +65,32 @@ const installMocks = () => {
         getWin: () => ({
           webContents: {
             openDevTools: () => {},
+            session: {
+              clearStorageData: async () => {
+                events.push('clearStorage');
+              },
+            },
           },
-          reload: () => {},
+          reload: () => {
+            events.push('reload');
+          },
           setProgressBar: () => {},
           flashFrame: () => {},
           once: () => {},
         }),
+      };
+    }
+
+    if (request === '../task-widget/task-widget') {
+      return { destroyTaskWidget: () => {} };
+    }
+
+    if (request === '../backup') {
+      return {
+        deleteAllBackupFiles: () => {
+          events.push('deleteBackups');
+          return 3;
+        },
       };
     }
 
@@ -104,6 +127,7 @@ const installMocks = () => {
 
     if (request === '../indicator') {
       return {
+        destroyIndicator: () => {},
         refreshIndicator: () => {
           refreshIndicatorCalls += 1;
         },
@@ -169,6 +193,7 @@ test.beforeEach(() => {
   localRestApiConfig = undefined;
   focusCalls = [];
   badgeCounts = [];
+  events = [];
 
   installMocks();
 });
@@ -271,4 +296,21 @@ test('SHOW_OR_FOCUS routes reminder requests to the raise-only path (#10410)', (
   showOrFocusHandler({}, { isReminder: true });
 
   assert.deepEqual(focusCalls, ['showOrFocus', 'raiseForReminder']);
+});
+
+test('erasing this PC on quit also deletes the automatic backups (Luc)', async () => {
+  loadAppControlModule().initAppControlIpc();
+
+  await ipcHandlers.get('WIPE_LOCAL_DATA_AND_QUIT')();
+
+  // Left behind, the newest backup is offered back on the next start.
+  assert.deepEqual(events, ['deleteBackups', 'clearStorage', 'exit']);
+});
+
+test('erasing this PC and reloading also deletes the automatic backups (Luc)', async () => {
+  loadAppControlModule().initAppControlIpc();
+
+  await ipcHandlers.get('WIPE_LOCAL_DATA_AND_RELOAD')();
+
+  assert.deepEqual(events, ['deleteBackups', 'clearStorage', 'reload']);
 });

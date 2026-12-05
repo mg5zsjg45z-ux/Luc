@@ -4,3 +4,8 @@ mat-dialog-actions {
     direction: rtl;
   }
 }
+
+// Luc: "Restaurar cores padrão" sits on the left, apart from Cancel/Save.
+.restore-colors {
+  margin-right: auto;
+}

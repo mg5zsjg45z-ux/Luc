@@ -1056,6 +1056,7 @@
         "L_COLOR_ACCENT": "Accent Color",
         "L_COLOR_PRIMARY": "Primary Color",
         "L_COLOR_WARN": "Warn/Error Color",
+        "RESTORE_DEFAULT_COLORS": "Restore default colors",
         "L_HUE_ACCENT": "Threshold for dark text on accent color background",
         "L_HUE_PRIMARY": "Threshold for dark text on primary color background",
         "L_HUE_WARN": "Threshold for dark text on warn color background",
@@ -3077,7 +3078,10 @@
       "WALLPAPER": "Wallpaper",
       "WALLPAPER_BUTTON": "Set wallpaper",
       "WALLPAPER_DIALOG_TITLE": "Global wallpaper",
-      "WALLPAPER_HINT": "Shown on pages without their own background (Planner, Schedule, Views, Settings…). Tags and projects with their own image override it."
+      "WALLPAPER_HINT": "Shown on pages without their own background (Planner, Schedule, Views, Settings…). Tags and projects with their own image override it.",
+      "COLORS": "Colors",
+      "COLORS_HINT": "Puts Luc's main colors back to the defaults",
+      "COLORS_RESTORED": "Default colors restored"
     },
     "POMODORO": {
       "BREAK_DURATION": "Short break duration",

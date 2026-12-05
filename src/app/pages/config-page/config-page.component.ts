@@ -63,6 +63,7 @@ import { PluginShortcutCfg } from '../../plugins/plugin-api.model';
 import { CalendarFeedSettingsComponent } from '../../features/calendar-feed/calendar-feed-settings.component';
 import { AppLockSettingsComponent } from '../../features/app-lock/app-lock-settings.component';
 import { ThemeSelectorComponent } from '../../core/theme/theme-selector/theme-selector.component';
+import { LucDefaultColorsButtonComponent } from '../../features/work-context/luc-default-colors-button.component';
 import { Log } from '../../core/log';
 import { DialogLogsComponent } from '../../ui/dialog-logs/dialog-logs.component';
 import { SnackService } from '../../core/snack/snack.service';
@@ -111,6 +112,7 @@ const LINKED_SECTION_HIGHLIGHT_MS = 4000;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ThemeSelectorComponent,
+    LucDefaultColorsButtonComponent,
     AppLockSettingsComponent,
     CalendarFeedSettingsComponent,
     ConfigSectionComponent,

@@ -7,7 +7,7 @@ import {
 import { ProjectService } from '../../project/project.service';
 import { TagService } from '../../tag/tag.service';
 import { SnackService } from '../../../core/snack/snack.service';
-import { DEFAULT_PROJECT } from '../../project/project.const';
+import { DEFAULT_PROJECT, INBOX_PROJECT } from '../../project/project.const';
 import { DEFAULT_TAG, TODAY_TAG } from '../../tag/tag.const';
 import { Project } from '../../project/project.model';
 import { Tag } from '../../tag/tag.model';
@@ -132,5 +132,83 @@ describe('DialogWorkContextSettingsComponent', () => {
       't1',
       jasmine.objectContaining({ theme: DEFAULT_TAG.theme }),
     );
+  });
+
+  describe('restoreDefaultColors (Luc)', () => {
+    it('puts the TODAY tag back on its own colors', () => {
+      const entity = {
+        ...TODAY_TAG,
+        color: '#78909c',
+        theme: {
+          ...TODAY_TAG.theme,
+          primary: '#000000',
+          accent: '#000000',
+          warn: '#ff0011',
+        },
+      } as Tag;
+
+      setup({ isProject: false, entity }).restoreDefaultColors();
+
+      expect(tagService.updateTag).toHaveBeenCalledWith(
+        'TODAY',
+        jasmine.objectContaining({
+          color: null,
+          theme: jasmine.objectContaining({
+            primary: TODAY_TAG.theme.primary,
+            accent: TODAY_TAG.theme.accent,
+            warn: TODAY_TAG.theme.warn,
+          }),
+        }),
+      );
+    });
+
+    it('puts the Inbox back on its own colors', () => {
+      const entity = {
+        ...INBOX_PROJECT,
+        theme: { ...INBOX_PROJECT.theme, primary: '#ffffff', accent: '#6b6b6b' },
+      } as Project;
+
+      setup({ isProject: true, entity }).restoreDefaultColors();
+
+      expect(projectService.update).toHaveBeenCalledWith(
+        'INBOX_PROJECT',
+        jasmine.objectContaining({
+          theme: jasmine.objectContaining({
+            primary: INBOX_PROJECT.theme.primary,
+            accent: INBOX_PROJECT.theme.accent,
+            warn: INBOX_PROJECT.theme.warn,
+          }),
+        }),
+        undefined,
+      );
+    });
+
+    it("keeps a normal project's own color and resets the rest", () => {
+      const entity = {
+        ...DEFAULT_PROJECT,
+        id: 'p1',
+        title: 'Leitura',
+        theme: {
+          ...DEFAULT_PROJECT.theme,
+          primary: '#42a5f5',
+          accent: '#000000',
+          warn: '#000000',
+        },
+      } as Project;
+
+      setup({ isProject: true, entity }).restoreDefaultColors();
+
+      expect(projectService.update).toHaveBeenCalledWith(
+        'p1',
+        jasmine.objectContaining({
+          theme: jasmine.objectContaining({
+            primary: '#42a5f5',
+            accent: DEFAULT_PROJECT.theme.accent,
+            warn: DEFAULT_PROJECT.theme.warn,
+          }),
+        }),
+        undefined,
+      );
+    });
   });
 });
