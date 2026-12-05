@@ -60,8 +60,8 @@
   cursor: pointer;
 
   &.is-active {
-    background: color-mix(in srgb, var(--caderno-accent) 18%, transparent);
-    box-shadow: inset 3px 0 0 var(--caderno-accent);
+    background: var(--sidenav-item-active-bg);
+    color: var(--sidenav-active-text);
   }
 }
 
