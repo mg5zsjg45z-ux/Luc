@@ -520,6 +520,8 @@ export class PageTitleComponent {
     [/habits$/, T.MH.HABITS, NAV_SECTION_ICON.HABITS],
     [/nutrition$/, T.MH.NUTRITION, NAV_SECTION_ICON.NUTRITION],
     [/financas$/, T.MH.FINANCE, NAV_SECTION_ICON.FINANCE],
+    // Only the Caderno page, not a context's `/…/notes`.
+    [/^\/notes$/, T.MH.NOTES_VAULT, NAV_SECTION_ICON.NOTES_VAULT],
     [/stats$/, T.MH.STATS, NAV_SECTION_ICON.STATS],
     [/search$/, T.MH.SEARCH, NAV_SECTION_ICON.SEARCH],
     [/scheduled-list$/, T.WW.RECURRING_TASKS, NAV_SECTION_ICON.RECURRING_TASKS],

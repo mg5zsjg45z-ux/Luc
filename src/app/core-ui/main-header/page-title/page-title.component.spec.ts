@@ -234,6 +234,8 @@ describe('PageTitleComponent', () => {
       ['/scheduled-list', T.WW.RECURRING_TASKS],
       ['/donate', T.MH.DONATE],
       ['/config', T.PS.GLOBAL_SETTINGS],
+      // Luc: the Caderno page shows its own name, not the work context's.
+      ['/notes', T.MH.NOTES_VAULT],
     ];
 
     cases.forEach(([url, expectedKey]) => {
@@ -255,6 +257,11 @@ describe('PageTitleComponent', () => {
     it('falls back to the section title for an unknown view', () => {
       const c = setupComponent('/boards/missing');
       expect(c.displayTitle()).toBe(T.MH.BOARDS);
+    });
+
+    it("keeps the context title on a context's own notes route", () => {
+      const c = setupComponent('/active/notes');
+      expect(c.displayTitle()).toBe('Today');
     });
 
     it('falls through to activeWorkContextTitle for non-special routes', () => {
