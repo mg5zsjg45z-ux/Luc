@@ -4040,35 +4040,5 @@
     "PICK": "Pick a note on the side or create a new one.",
     "GRAPH": "Notes graph",
     "GRAPH_HINT": "Click a note to open it. Drag to move, scroll to zoom, double-click the background to recenter."
-  },
-  "LUC_TODAY": {
-    "GREET_MORNING": "Good morning",
-    "GREET_AFTERNOON": "Good afternoon",
-    "GREET_EVENING": "Good evening",
-    "SUMMARY": "{{n}} tasks today",
-    "NOW": "Now",
-    "NEXT": "Next",
-
-    "NOTHING_NOW": "Nothing scheduled for now",
-    "WORKED": "Worked today",
-    "REMAINING": "about {{time}} left",
-    "STUDY": "Evening study",
-    "STREAK": "{{n}} days",
-    "STREAK_BEST": "in a row · best {{n}}",
-    "YOUR_DAY": "Your day",
-    "TASKS": "Tasks",
-    "HABITS": "Habits and streaks",
-    "FOOD": "Food",
-    "CALORIES": "Calories",
-    "PROTEIN": "Protein",
-    "WATER": "Water",
-    "CONSISTENCY": "Consistency, last 8 weeks",
-    "PUSH_TOMORROW": "Move the {{n}} open tasks to tomorrow",
-    "PUSHED": "{{n}} tasks moved to tomorrow. No guilt.",
-    "UNDO": "Undo",
-    "NOTES_TITLE": "Quick note",
-    "NOTES_PLACEHOLDER": "Write it down and let it go...",
-    "NOTES_SAVE": "Save",
-    "NOTES_SAVED": "Saved to Notes"
   }
 }

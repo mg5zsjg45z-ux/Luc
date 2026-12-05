@@ -25,14 +25,25 @@ const project = (over: Partial<Project> = {}): Project =>
 
 describe('getStartPageUrlPath', () => {
   describe('built-in start pages', () => {
-    it('resolves undefined → Today', () => {
-      expect(getStartPageUrlPath(undefined, features(), undefined)).toBe(TODAY_URL);
+    // Luc has no Today tab: the day starts in the Planner.
+    it('resolves undefined → Planner', () => {
+      expect(getStartPageUrlPath(undefined, features(), undefined)).toBe('/planner');
     });
 
-    it('resolves Today', () => {
+    it('resolves Today → Planner', () => {
       expect(getStartPageUrlPath(DefaultStartPage.Today, features(), undefined)).toBe(
-        TODAY_URL,
+        '/planner',
       );
+    });
+
+    it('resolves Today to the Today list when the Planner is disabled', () => {
+      expect(
+        getStartPageUrlPath(
+          DefaultStartPage.Today,
+          features({ isPlannerEnabled: false }),
+          undefined,
+        ),
+      ).toBe(TODAY_URL);
     });
 
     it('resolves legacy Inbox → inbox project', () => {
@@ -83,8 +94,8 @@ describe('getStartPageUrlPath', () => {
       ).toBe(TODAY_URL);
     });
 
-    it('treats an empty string as Today', () => {
-      expect(getStartPageUrlPath('', features(), undefined)).toBe(TODAY_URL);
+    it('treats an empty string as the default (Planner)', () => {
+      expect(getStartPageUrlPath('', features(), undefined)).toBe('/planner');
     });
   });
 
