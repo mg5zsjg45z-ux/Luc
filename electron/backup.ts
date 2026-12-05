@@ -67,6 +67,32 @@ export const getBackupDirForDisplay = (): string =>
     ? getBackupDirWinStore()
     : getBackupDir();
 
+/**
+ * Luc: deletes every automatic backup file on this PC. Also used when erasing
+ * this PC's data: a backup left behind is offered back on the next start.
+ */
+export const deleteAllBackupFiles = (): number => {
+  let count = 0;
+  for (const dir of [getBackupDir(), getBackupDirWinStore()]) {
+    if (!existsSync(dir)) {
+      continue;
+    }
+    for (const name of readdirSync(dir)) {
+      if (!name.endsWith('.json')) {
+        continue;
+      }
+      try {
+        unlinkSync(path.join(dir, name));
+        count++;
+      } catch (e) {
+        log(`Could not delete backup file ${name}`);
+      }
+    }
+  }
+  log('Deleted backup files:', count);
+  return count;
+};
+
 // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
 export function initBackupAdapter(): void {
   console.log('Saving backups to', getBackupDir());
@@ -89,27 +115,7 @@ export function initBackupAdapter(): void {
   ipcMain.handle(IPC.BACKUP_LIST, (): LocalBackupMeta[] => listBackupFiles());
 
   // Luc: BACKUP_DELETE_ALL — removes every automatic backup file on this PC
-  ipcMain.handle(IPC.BACKUP_DELETE_ALL, (): number => {
-    let count = 0;
-    for (const dir of [getBackupDir(), getBackupDirWinStore()]) {
-      if (!existsSync(dir)) {
-        continue;
-      }
-      for (const name of readdirSync(dir)) {
-        if (!name.endsWith('.json')) {
-          continue;
-        }
-        try {
-          unlinkSync(path.join(dir, name));
-          count++;
-        } catch (e) {
-          log(`Could not delete backup file ${name}`);
-        }
-      }
-    }
-    log('Deleted backup files:', count);
-    return count;
-  });
+  ipcMain.handle(IPC.BACKUP_DELETE_ALL, (): number => deleteAllBackupFiles());
 
   // RESTORE_BACKUP
   ipcMain.handle(IPC.BACKUP_LOAD_DATA, (ev, backupPath: string): string => {

@@ -18,6 +18,7 @@ import { GlobalConfigState } from '../../src/app/features/config/global-config.m
 import { saveSimpleStore } from '../simple-store';
 import { SimpleStoreKey } from '../shared-with-frontend/simple-store.const';
 import { setDueTaskBadge } from '../due-task-badge';
+import { deleteAllBackupFiles } from '../backup';
 
 // On Linux, packaged builds ship a shell wrapper (`superproductivity`) next
 // to the Electron ELF (`superproductivity-bin`) that injects
@@ -52,14 +53,18 @@ export const initAppControlIpc = (): void => {
     app.relaunch(execPath ? { execPath } : undefined);
   });
   // Luc: "sign out and erase this PC" — the renderer has already synced, so
-  // wipe every stored byte (IndexedDB, localStorage, caches) and reload.
+  // wipe every stored byte (IndexedDB, localStorage, caches) and reload. The
+  // automatic backups go too: left behind, the newest one is offered back on
+  // the next start and brings all the data back.
   ipcMain.on(IPC.WIPE_LOCAL_DATA_AND_RELOAD, async () => {
+    deleteAllBackupFiles();
     const win = getWin();
     await win.webContents.session.clearStorageData();
     win.reload();
   });
   // Luc: quit prompt "sync, erase this PC and quit" — already synced.
   ipcMain.on(IPC.WIPE_LOCAL_DATA_AND_QUIT, async () => {
+    deleteAllBackupFiles();
     await getWin().webContents.session.clearStorageData();
     // app.exit skips before-quit: clean up tray and widget so nothing lingers.
     destroyTaskWidget();
