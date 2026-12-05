@@ -130,18 +130,51 @@
   flex: 1;
 }
 
+.folder-field {
+  display: flex;
+  align-items: center;
+  gap: var(--s-half);
+  min-width: 0;
+
+  input {
+    min-width: 0;
+    width: 100%;
+    padding: var(--s-half);
+    border: 1px solid var(--separator-color);
+    border-radius: var(--card-border-radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+}
+
+.folder-toggle {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s-half);
+}
+
+.folder-toggle mat-icon {
+  flex-shrink: 0;
+}
+
+.folder-content {
+  display: flex;
+  flex-direction: column;
+  padding-inline-start: var(--s2);
+}
+
+.folder-toggle,
+.list .item {
+  width: 100%;
+}
+
 .editor {
   flex: 1;
   min-height: 300px;
   padding: var(--s2);
   border: 1px solid var(--separator-color);
   border-radius: var(--card-border-radius);
-  background: transparent;
-  color: inherit;
-  font-family: monospace;
-  font-size: 14px;
-  line-height: 1.5;
-  resize: none;
 }
 
 .preview {

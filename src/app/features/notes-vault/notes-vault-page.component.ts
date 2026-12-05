@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,30 +16,50 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Store } from '@ngrx/store';
 import { MarkdownComponent } from 'ngx-markdown';
 import { nanoid } from 'nanoid';
+import { LiveMarkdownEditorComponent } from '../../ui/inline-markdown/live-markdown/live-markdown-editor.component';
 import { T } from '../../t.const';
 import { NoteService } from '../note/note.service';
 import { Note } from '../note/note.model';
 import { selectAllProjects } from '../project/store/project.selectors';
 import { NotesGraphComponent } from './notes-graph.component';
 import {
+  buildFolderTree,
+  FolderNode,
   getBacklinkIds,
+  getNoteBody,
+  getNoteFolder,
   getNoteLinkTitles,
   getNoteTags,
   getNoteTitle,
   matchesQuery,
   normalizeTitle,
   renderWikiLinks,
+  setNoteFolder,
   titleFromLinkHref,
+  withNoteBody,
 } from './notes-vault.util';
 
 interface VaultItem {
   note: Note;
   title: string;
+  folder: string;
   tags: string[];
   projectTitle: string | null;
 }
 
-const SAVE_DELAY_MS = 600;
+export const SAVE_DELAY_MS = 600;
+const COLLAPSED_KEY = 'caderno.collapsed';
+
+const readCollapsed = (): Set<string> => {
+  try {
+    const paths: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]');
+    return new Set(
+      Array.isArray(paths) ? paths.filter((path) => typeof path === 'string') : [],
+    );
+  } catch {
+    return new Set();
+  }
+};
 
 @Component({
   selector: 'notes-vault-page',
@@ -47,6 +68,8 @@ const SAVE_DELAY_MS = 600;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
+    NgTemplateOutlet,
+    LiveMarkdownEditorComponent,
     MatIconModule,
     MatButtonModule,
     MatTooltipModule,
@@ -74,6 +97,8 @@ export class NotesVaultPageComponent {
   isGraph = signal(false);
   /** Local draft so typing is not overwritten by the store round-trip. */
   draft = signal('');
+  readonly collapsed = signal<Set<string>>(readCollapsed());
+  private _creationFolder = signal('');
 
   private _saveTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -84,10 +109,33 @@ export class NotesVaultPageComponent {
       .map((note) => ({
         note,
         title: getNoteTitle(note.content),
-        tags: getNoteTags(note.content),
+        folder: getNoteFolder(note.content),
+        tags: getNoteTags(getNoteBody(note.content)),
         projectTitle: note.projectId ? projectTitles.get(note.projectId) || null : null,
       }));
   });
+
+  readonly itemById = computed(
+    () => new Map(this.items().map((item) => [item.note.id, item])),
+  );
+  readonly folderTree = computed<FolderNode>(() =>
+    buildFolderTree(
+      this.items().map(({ note, title, folder }) => ({ id: note.id, title, folder })),
+    ),
+  );
+  readonly folderPaths = computed(() => {
+    const paths: string[] = [];
+    const visit = (node: FolderNode): void => {
+      for (const child of node.children) {
+        paths.push(child.path);
+        visit(child);
+      }
+    };
+    visit(this.folderTree());
+    return paths;
+  });
+  readonly draftFolder = computed(() => getNoteFolder(this.draft()));
+  readonly body = computed(() => getNoteBody(this.draft()));
 
   allTags = computed(() => {
     const s = new Set<string>();
@@ -109,7 +157,7 @@ export class NotesVaultPageComponent {
     () => this.items().find((i) => i.note.id === this.selectedId()) || null,
   );
 
-  rendered = computed(() => renderWikiLinks(this.draft()));
+  rendered = computed(() => renderWikiLinks(this.body()));
 
   backlinks = computed<VaultItem[]>(() => {
     const sel = this.selected();
@@ -127,9 +175,7 @@ export class NotesVaultPageComponent {
   /** Linked titles that don't exist yet (shown so they can be created). */
   missingLinks = computed<string[]>(() => {
     const existing = new Set(this.items().map((i) => normalizeTitle(i.title)));
-    return getNoteLinkTitles(this.draft()).filter(
-      (l) => !existing.has(normalizeTitle(l)),
-    );
+    return getNoteLinkTitles(this.body()).filter((l) => !existing.has(normalizeTitle(l)));
   });
 
   constructor() {
@@ -149,24 +195,55 @@ export class NotesVaultPageComponent {
   select(id: string): void {
     this._flush();
     this.isGraph.set(false);
-    const item = this.items().find((i) => i.note.id === id);
+    const item = this.itemById().get(id);
+    this._creationFolder.set(item?.folder ?? '');
     this.selectedId.set(id);
     this.draft.set(item?.note.content || '');
-    this.isEditing.set(!item?.note.content);
+    this.isEditing.set(!this.body());
   }
 
   newNote(title = ''): void {
     this._flush();
     this.isGraph.set(false);
     const id = nanoid();
-    const content = title ? `# ${title}\n\n` : '';
+    const content = setNoteFolder(title ? `# ${title}\n\n` : '', this._creationFolder());
     this._noteService.add({ id, content, projectId: null, isPinnedToToday: false }, true);
     this.selectedId.set(id);
     this.draft.set(content);
     this.isEditing.set(true);
   }
 
-  onDraftChange(value: string): void {
+  toggleFolder(path: string): void {
+    const collapsed = new Set(this.collapsed());
+    if (collapsed.delete(path)) {
+      this._creationFolder.set(path);
+    } else {
+      collapsed.add(path);
+      const creationFolder = this._creationFolder();
+      if (creationFolder === path || creationFolder.startsWith(`${path}/`)) {
+        this._creationFolder.set(path.split('/').slice(0, -1).join('/'));
+      }
+    }
+    this.collapsed.set(collapsed);
+    try {
+      localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed]));
+    } catch {
+      // Keep the folder state for this session when storage is unavailable.
+    }
+  }
+
+  setFolder(folder: string): void {
+    if (getNoteFolder(setNoteFolder('', folder)) === this.draftFolder()) return;
+    this._scheduleSave(setNoteFolder(this.draft(), folder));
+    this._creationFolder.set(this.draftFolder());
+  }
+
+  onBodyChange(body: string): void {
+    if (body === this.body()) return;
+    this._scheduleSave(withNoteBody(this.draft(), body));
+  }
+
+  private _scheduleSave(value: string): void {
     this.draft.set(value);
     if (this._saveTimer) clearTimeout(this._saveTimer);
     this._saveTimer = setTimeout(() => this._flush(), SAVE_DELAY_MS);
@@ -215,10 +292,9 @@ export class NotesVaultPageComponent {
   }
 
   private _flush(): void {
-    if (this._saveTimer) {
-      clearTimeout(this._saveTimer);
-      this._saveTimer = null;
-    }
+    if (!this._saveTimer) return;
+    clearTimeout(this._saveTimer);
+    this._saveTimer = null;
     const sel = this.selected();
     if (!sel) return;
     const content = this.draft();
