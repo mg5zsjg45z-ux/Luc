@@ -14,8 +14,10 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  buildFolderColors,
   buildNotesGraph,
   getNeighborIds,
+  isGraphLabelShown,
   GraphNode,
   NotesGraph,
   stepNotesGraph,
@@ -40,6 +42,9 @@ interface DrawNode {
   x: number;
   y: number;
   r: number;
+  /** Folder color; null keeps the neutral style. */
+  color: string | null;
+  isLabelShown: boolean;
   isLit: boolean;
   isSelected: boolean;
 }
@@ -60,6 +65,7 @@ export class NotesGraphComponent {
   private _svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
 
   private _graph: NotesGraph = { nodes: [], edges: [] };
+  private _folderColors = new Map<string, string>();
   private _frame = signal(0);
   private _raf: number | null = null;
   private _ticks = 0;
@@ -134,12 +140,16 @@ export class NotesGraphComponent {
     this._frame();
     const lit = this._lit();
     const sel = this.selectedId();
+    const hover = this.hoverId();
+    const count = this._graph.nodes.length;
     return this._graph.nodes.map((n) => ({
       id: n.id,
       title: n.title,
       x: n.x,
       y: n.y,
       r: 5 + Math.min(10, Math.sqrt(n.degree) * 3),
+      color: this._folderColors.get(n.folder) ?? null,
+      isLabelShown: isGraphLabelShown(n.degree, count, n.id === hover || n.id === sel),
       isLit: !lit || lit.has(n.id),
       isSelected: n.id === sel,
     }));
@@ -153,6 +163,7 @@ export class NotesGraphComponent {
       untracked(() => {
         const prev = new Map(this._graph.nodes.map((n) => [n.id, { x: n.x, y: n.y }]));
         this._graph = buildNotesGraph(notes, prev);
+        this._folderColors = buildFolderColors(this._graph.nodes.map((n) => n.folder));
         this._restart();
       });
     });

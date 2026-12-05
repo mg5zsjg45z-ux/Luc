@@ -1,4 +1,10 @@
-import { getNoteLinks, getNoteTitle, normalizeTitle } from './notes-vault.util';
+import {
+  getNoteFolder,
+  getNoteLinks,
+  getNoteTitle,
+  normalizeTitle,
+} from './notes-vault.util';
+import { PRESET_COLORS } from '../../ui/work-context-color';
 
 export interface GraphNode {
   id: string;
@@ -9,6 +15,8 @@ export interface GraphNode {
   vy: number;
   /** Number of links touching this node (drives the circle size). */
   degree: number;
+  /** The note's `pasta:` folder ('' when none); drives the node color. */
+  folder: string;
   /** Pinned while the user drags it. */
   isFixed?: boolean;
 }
@@ -65,6 +73,7 @@ export const buildNotesGraph = (
     return {
       id: n.id,
       title: getNoteTitle(n.content),
+      folder: getNoteFolder(n.content),
       x: p ? p.x : Math.cos(angle) * r,
       y: p ? p.y : Math.sin(angle) * r,
       vx: 0,
@@ -75,6 +84,37 @@ export const buildNotesGraph = (
 
   return { nodes, edges };
 };
+
+/**
+ * Luc: one color per folder, so the notes of a folder (an era of the Bible
+ * reading, a subject) show as one group. Folders are colored in name order,
+ * which keeps numbered folders ("01 …", "02 …") apart; notes outside any
+ * folder get no entry and stay neutral.
+ */
+export const buildFolderColors = (folders: string[]): Map<string, string> => {
+  const sorted = [...new Set(folders.filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, 'pt-BR'),
+  );
+  return new Map(sorted.map((f, i) => [f, PRESET_COLORS[i % PRESET_COLORS.length]]));
+};
+
+/** Below this many notes every node is named. */
+export const GRAPH_ALL_LABELS_MAX_NODES = 60;
+/** In a bigger graph, only notes with this many links are named. */
+export const GRAPH_LABEL_MIN_DEGREE = 8;
+
+/**
+ * Luc: in a big graph the names pile up into a blur, so only the main notes
+ * (many links) are named; the others show their name while under focus.
+ */
+export const isGraphLabelShown = (
+  degree: number,
+  nodeCount: number,
+  isFocused: boolean,
+): boolean =>
+  isFocused ||
+  nodeCount <= GRAPH_ALL_LABELS_MAX_NODES ||
+  degree >= GRAPH_LABEL_MIN_DEGREE;
 
 const REPULSION = 5000;
 const SPRING_LEN = 80;

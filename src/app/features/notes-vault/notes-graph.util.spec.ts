@@ -1,4 +1,10 @@
-import { buildNotesGraph, getNeighborIds, stepNotesGraph } from './notes-graph.util';
+import {
+  buildNotesGraph,
+  getNeighborIds,
+  stepNotesGraph,
+  buildFolderColors,
+  isGraphLabelShown,
+} from './notes-graph.util';
 
 describe('notes-graph.util', () => {
   const notes = [
@@ -50,5 +56,32 @@ describe('notes-graph.util', () => {
   it('finds neighbors', () => {
     const g = buildNotesGraph(notes);
     expect([...getNeighborIds(g, 'b')].sort()).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('folder colors (Luc)', () => {
+  it('gives each folder its own color, the same for every note in it', () => {
+    const colors = buildFolderColors(['B/2', 'A', 'B/2', 'B/1', '']);
+    expect(colors.get('A')).toBeDefined();
+    expect(new Set([colors.get('A'), colors.get('B/1'), colors.get('B/2')]).size).toBe(3);
+    // Notes outside any folder keep the neutral color.
+    expect(colors.has('')).toBe(false);
+  });
+
+  it('keeps the folder on each node', () => {
+    const g = buildNotesGraph([{ id: 'a', content: 'pasta: Bíblia/01 Criação\n# A' }]);
+    expect(g.nodes[0].folder).toBe('Bíblia/01 Criação');
+  });
+});
+
+describe('isGraphLabelShown (Luc)', () => {
+  it('shows every name in a small graph', () => {
+    expect(isGraphLabelShown(1, 40, false)).toBeTrue();
+  });
+
+  it('in a big graph shows only the main notes, or the one under focus', () => {
+    expect(isGraphLabelShown(2, 378, false)).toBeFalse();
+    expect(isGraphLabelShown(30, 378, false)).toBeTrue();
+    expect(isGraphLabelShown(2, 378, true)).toBeTrue();
   });
 });
