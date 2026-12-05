@@ -40,6 +40,7 @@ import {
   getNoteLinkTitles,
   getNoteTags,
   getNoteTitle,
+  isInFolder,
   matchesQuery,
   normalizeTitle,
   renderWikiLinks,
@@ -110,6 +111,8 @@ export class NotesVaultPageComponent {
   /** Ctrl+B, Ctrl+I… like the note dialog. */
   readonly formatKeymap = buildFormatKeymap(() => this._editor());
   isGraph = signal(false);
+  /** Folder the graph is limited to (subfolders included); '' shows every note. */
+  graphFolder = signal('');
   /** Local draft so typing is not overwritten by the store round-trip. */
   draft = signal('');
   readonly collapsed = signal<Set<string>>(readCollapsed());
@@ -178,7 +181,9 @@ export class NotesVaultPageComponent {
   /** Boards are drawn on their own, not as dots of the graph. */
   graphNotes = computed(() =>
     this.filtered()
-      .filter((i) => !isBoardNote(i.note.content))
+      .filter(
+        (i) => !isBoardNote(i.note.content) && isInFolder(i.folder, this.graphFolder()),
+      )
       .map((i) => i.note),
   );
 
@@ -249,7 +254,14 @@ export class NotesVaultPageComponent {
 
   toggleGraph(): void {
     this._flush();
+    if (!this.isGraph()) this.graphFolder.set('');
     this.isGraph.update((v) => !v);
+  }
+
+  openFolderGraph(path: string): void {
+    this._flush();
+    this.graphFolder.set(path);
+    this.isGraph.set(true);
   }
 
   openFromGraph(id: string): void {

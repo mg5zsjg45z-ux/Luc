@@ -51,6 +51,29 @@ describe('NotesVaultPageComponent', () => {
     expect(page.querySelector('.list > .item')?.textContent).toContain('Diário');
   });
 
+  it('o botão da pasta abre o gráfico só com as notas dela', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    const cmp = fixture.componentInstance;
+
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.folder-graph')!
+      .click();
+
+    expect(cmp.isGraph()).toBe(true);
+    expect(cmp.graphFolder()).toBe('Medicina');
+    expect(cmp.graphNotes().map((n) => n.id)).toEqual(['pcr']);
+
+    cmp.toggleGraph();
+    cmp.toggleGraph();
+    expect(
+      cmp
+        .graphNotes()
+        .map((n) => n.id)
+        .sort(),
+    ).toEqual(['diario', 'pcr']);
+  });
+
   it('saves a folder change while preserving the note body', fakeAsync(() => {
     const fixture = TestBed.createComponent(NotesVaultPageComponent);
     fixture.componentInstance.select('pcr');

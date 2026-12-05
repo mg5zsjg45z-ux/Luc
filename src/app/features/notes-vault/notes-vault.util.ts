@@ -36,6 +36,10 @@ export const getNoteFolder = (content: string): string => {
   return m ? normalizeFolder(m[1]) : '';
 };
 
+/** True when `folder` is `path` itself or one of its subfolders; an empty `path` means every folder. */
+export const isInFolder = (folder: string, path: string): boolean =>
+  !path || folder === path || folder.startsWith(path + '/');
+
 /** Content without the leading `pasta:` line. */
 export const getNoteBody = (content: string): string => {
   const [first, rest] = splitFirstLine(content);

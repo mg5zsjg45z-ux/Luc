@@ -7,6 +7,7 @@ import {
   getNoteLinkTitles,
   getNoteTags,
   getNoteTitle,
+  isInFolder,
   matchesQuery,
   rankNotes,
   renderWikiLinks,
@@ -121,6 +122,22 @@ describe('notes-vault.util', () => {
 
     it('respeita o limite', () => {
       expect(rankNotes(items, '', 2)).toEqual(['c', 'b']);
+    });
+  });
+
+  describe('isInFolder', () => {
+    it('sem pasta escolhida, aceita todas', () => {
+      expect(isInFolder('A/B', '')).toBe(true);
+      expect(isInFolder('', '')).toBe(true);
+    });
+    it('aceita a própria pasta e as subpastas', () => {
+      expect(isInFolder('Estudo Médico', 'Estudo Médico')).toBe(true);
+      expect(isInFolder('Estudo Médico/01 Cardiologia/PCR', 'Estudo Médico')).toBe(true);
+    });
+    it('recusa pastas com nome parecido e pastas de fora', () => {
+      expect(isInFolder('Estudo Médico 2', 'Estudo Médico')).toBe(false);
+      expect(isInFolder('Leitura Bíblica', 'Estudo Médico')).toBe(false);
+      expect(isInFolder('', 'Estudo Médico')).toBe(false);
     });
   });
 });
