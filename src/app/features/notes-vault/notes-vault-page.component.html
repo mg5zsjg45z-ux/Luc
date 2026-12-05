@@ -73,15 +73,27 @@
       @for (folder of node.children; track folder.path) {
         @let isCollapsed = collapsed().has(folder.path);
         <div class="folder-group">
-          <button
-            type="button"
-            class="item folder-toggle"
-            [attr.aria-expanded]="!isCollapsed"
-            (click)="toggleFolder(folder.path)"
-          >
-            <mat-icon>{{ isCollapsed ? 'folder' : 'folder_open' }}</mat-icon>
-            <span class="item-title">{{ folder.name }}</span>
-          </button>
+          <div class="folder-row">
+            <button
+              type="button"
+              class="item folder-toggle"
+              [attr.aria-expanded]="!isCollapsed"
+              (click)="toggleFolder(folder.path)"
+            >
+              <mat-icon>{{ isCollapsed ? 'folder' : 'folder_open' }}</mat-icon>
+              <span class="item-title">{{ folder.name }}</span>
+            </button>
+            <button
+              type="button"
+              class="folder-graph"
+              [class.is-active]="isGraph() && graphFolder() === folder.path"
+              [matTooltip]="T.NOTES_VAULT.GRAPH_OF_FOLDER | translate"
+              [attr.aria-label]="T.NOTES_VAULT.GRAPH_OF_FOLDER | translate"
+              (click)="openFolderGraph(folder.path)"
+            >
+              <mat-icon>hub</mat-icon>
+            </button>
+          </div>
           @if (!isCollapsed) {
             <div class="folder-content">
               <ng-container
@@ -128,6 +140,27 @@
 
   <main class="main">
     @if (isGraph()) {
+      <div class="graph-bar">
+        <select
+          class="graph-folder"
+          [attr.aria-label]="T.NOTES_VAULT.GRAPH_FOLDER | translate"
+          [value]="graphFolder()"
+          (change)="graphFolder.set($any($event.target).value)"
+        >
+          <option value="">{{ T.NOTES_VAULT.GRAPH_ALL_FOLDERS | translate }}</option>
+          @for (f of folderPaths(); track f) {
+            <option
+              [value]="f"
+              [selected]="f === graphFolder()"
+            >
+              {{ f }}
+            </option>
+          }
+        </select>
+        <span class="muted"
+          >{{ graphNotes().length }} {{ T.NOTES_VAULT.GRAPH_COUNT | translate }}</span
+        >
+      </div>
       <p class="muted">{{ T.NOTES_VAULT.GRAPH_HINT | translate }}</p>
       <notes-graph
         [notes]="graphNotes()"
