@@ -4043,6 +4043,17 @@
     "NO_BACKLINKS": "No notes link here yet.",
     "PICK": "Pick a note on the side or create a new one.",
     "GRAPH": "Notes graph",
-    "GRAPH_HINT": "Click a note to open it. Drag to move, scroll to zoom, double-click the background to recenter."
+    "GRAPH_HINT": "Click a note to open it. Drag to move, scroll to zoom, double-click the background to recenter.",
+    "NEW_BOARD": "New board",
+    "BOARD_UNTITLED": "New board",
+    "BOARD_TITLE": "Board name",
+    "BOARD_ADD_NOTE": "+ Note: type its name",
+    "BOARD_ADD_TEXT": "Text",
+    "BOARD_AUTO": "Arrange automatically…",
+    "BOARD_CONFIRM_AUTO": "Replace this board with the notes of the chosen folder?",
+    "BOARD_CENTER": "Back to the start of the board",
+    "BOARD_HINT": "Drag cards and the background. Pull a dot onto another card to connect. Double-click: open the note, write in a text or arrow (on the background adds a text). Delete removes the selection.",
+    "BOARD_MISSING": "Note not found",
+    "BOARD_LABEL_HINT": "Arrow text"
   }
 }

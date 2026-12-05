@@ -1,0 +1,457 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  HostListener,
+  inject,
+  input,
+  OnInit,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { nanoid } from 'nanoid';
+import { T } from '../../t.const';
+import { buildFolderColors } from './notes-graph.util';
+import {
+  autoLayoutFolder,
+  Board,
+  BoardNode,
+  BoardSide,
+  curveBetween,
+  edgePath,
+  half,
+  NOTE_CARD_HEIGHT,
+  NOTE_CARD_WIDTH,
+  noteFilePath,
+  nodeTitle,
+  parseBoard,
+  pickSides,
+  serializeBoard,
+  setBoardTitle,
+  sidePoint,
+  TEXT_CARD_HEIGHT,
+  TEXT_CARD_WIDTH,
+  times,
+} from './notes-board.util';
+import { getNoteTitle, normalizeTitle } from './notes-vault.util';
+
+export interface BoardNoteRef {
+  id: string;
+  title: string;
+  folder: string;
+}
+
+type Selection = { kind: 'node' | 'edge'; id: string } | null;
+
+type Drag =
+  | { kind: 'pan'; sx: number; sy: number; px: number; py: number }
+  | {
+      kind: 'node';
+      id: string;
+      sx: number;
+      sy: number;
+      nx: number;
+      ny: number;
+      moved: boolean;
+    }
+  | { kind: 'connect'; from: string; side: BoardSide; x: number; y: number };
+
+const SIDES: BoardSide[] = ['top', 'right', 'bottom', 'left'];
+const VIEW_MARGIN = 40;
+
+/**
+ * Luc: a "Quadro" — note cards placed by hand and joined by curved arrows,
+ * like a node editor. The board lives in the note's content (JSON Canvas),
+ * read once when the board opens; every change is sent back through
+ * `changed` so the page saves it like typed text.
+ */
+@Component({
+  selector: 'notes-board',
+  templateUrl: './notes-board.component.html',
+  styleUrl: './notes-board.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatIconModule, MatButtonModule, MatTooltipModule, TranslateModule],
+})
+export class NotesBoardComponent implements OnInit {
+  private _translate = inject(TranslateService);
+  readonly T = T;
+  readonly SIDES = SIDES;
+
+  content = input.required<string>();
+  notes = input<BoardNoteRef[]>([]);
+  folders = input<string[]>([]);
+  changed = output<string>();
+  openNote = output<string>();
+  remove = output<void>();
+
+  private _viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
+  private _textArea = viewChild<ElementRef<HTMLTextAreaElement>>('textArea');
+  private _edgeInput = viewChild<ElementRef<HTMLInputElement>>('edgeInput');
+
+  readonly board = signal<Board>({ nodes: [], edges: [] });
+  readonly title = signal('');
+  readonly zoom = signal(1);
+  readonly pan = signal({ x: VIEW_MARGIN, y: VIEW_MARGIN });
+  readonly selection = signal<Selection>(null);
+  readonly editingText = signal<string | null>(null);
+  readonly editingEdge = signal<string | null>(null);
+  readonly drag = signal<Drag | null>(null);
+  private _content = '';
+
+  readonly noteTitles = computed(() =>
+    [
+      ...new Set(
+        this.notes()
+          .map((n) => n.title)
+          .filter(Boolean),
+      ),
+    ].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })),
+  );
+
+  private readonly _byTitle = computed(
+    () => new Map(this.notes().map((n) => [normalizeTitle(n.title), n])),
+  );
+
+  private readonly _colors = computed(() =>
+    buildFolderColors(this.notes().map((n) => n.folder)),
+  );
+
+  readonly stageTransform = computed(() => {
+    const p = this.pan();
+    return `translate(${p.x}px, ${p.y}px) scale(${this.zoom()})`;
+  });
+
+  readonly drawNodes = computed(() => {
+    const sel = this.selection();
+    return this.board().nodes.map((n) => {
+      const title = nodeTitle(n);
+      const ref = n.type === 'file' ? this._byTitle().get(normalizeTitle(title)) : null;
+      return {
+        ...n,
+        title,
+        folder: ref?.folder ?? '',
+        color: ref ? (this._colors().get(ref.folder) ?? null) : null,
+        isMissing: n.type === 'file' && !ref,
+        isSelected: sel?.kind === 'node' && sel.id === n.id,
+      };
+    });
+  });
+
+  readonly drawEdges = computed(() => {
+    const nodes = new Map(this.board().nodes.map((n) => [n.id, n]));
+    const sel = this.selection();
+    return this.board().edges.flatMap((e) => {
+      const a = nodes.get(e.fromNode);
+      const b = nodes.get(e.toNode);
+      if (!a || !b) return [];
+      const auto = pickSides(a, b);
+      const fromSide = e.fromSide ?? auto.fromSide;
+      const toSide = e.toSide ?? auto.toSide;
+      const p = sidePoint(a, fromSide);
+      const q = sidePoint(b, toSide);
+      return [
+        {
+          id: e.id,
+          d: edgePath(a, b, fromSide, toSide),
+          label: e.label ?? '',
+          mx: (p.x + q.x) / 2,
+          my: (p.y + q.y) / 2,
+          isSelected: sel?.kind === 'edge' && sel.id === e.id,
+        },
+      ];
+    });
+  });
+
+  readonly tempPath = computed(() => {
+    const d = this.drag();
+    if (d?.kind !== 'connect') return '';
+    const from = this.board().nodes.find((n) => n.id === d.from);
+    return from ? curveBetween(sidePoint(from, d.side), d.side, d, null) : '';
+  });
+
+  constructor() {
+    // Put the cursor in a text card or arrow label as soon as it opens.
+    effect(() => this._textArea()?.nativeElement.focus());
+    effect(() => this._edgeInput()?.nativeElement.focus());
+  }
+
+  ngOnInit(): void {
+    this._content = this.content();
+    this.title.set(getNoteTitle(this._content));
+    this.board.set(parseBoard(this._content));
+    this._fitTopLeft();
+  }
+
+  // --- Changes -------------------------------------------------------------
+
+  private _commit(board: Board): void {
+    this.board.set(board);
+    this._content = serializeBoard(this._content, board);
+    this.changed.emit(this._content);
+  }
+
+  rename(title: string): void {
+    const t = title.trim();
+    if (!t || t === this.title()) return;
+    this.title.set(t);
+    this._content = setBoardTitle(this._content, t);
+    this.changed.emit(this._content);
+  }
+
+  addNote(title: string): boolean {
+    const ref = this._byTitle().get(normalizeTitle(title));
+    if (!ref) return false;
+    const c = this._viewCenter();
+    this._addNode({
+      id: nanoid(10),
+      type: 'file',
+      file: noteFilePath(ref.folder, ref.title),
+      x: Math.round(c.x - half(NOTE_CARD_WIDTH)),
+      y: Math.round(c.y - half(NOTE_CARD_HEIGHT)),
+      width: NOTE_CARD_WIDTH,
+      height: NOTE_CARD_HEIGHT,
+    });
+    return true;
+  }
+
+  addText(at?: { x: number; y: number }): void {
+    const c = at ?? this._viewCenter();
+    const id = nanoid(10);
+    this._addNode({
+      id,
+      type: 'text',
+      text: '',
+      x: Math.round(c.x - half(TEXT_CARD_WIDTH)),
+      y: Math.round(c.y - half(TEXT_CARD_HEIGHT)),
+      width: TEXT_CARD_WIDTH,
+      height: TEXT_CARD_HEIGHT,
+    });
+    this.editingText.set(id);
+  }
+
+  private _addNode(node: BoardNode): void {
+    const b = this.board();
+    this._commit({ ...b, nodes: [...b.nodes, node] });
+    this.selection.set({ kind: 'node', id: node.id });
+  }
+
+  setText(id: string, text: string): void {
+    this.editingText.set(null);
+    const b = this.board();
+    const node = b.nodes.find((n) => n.id === id);
+    if (!node || node.text === text) return;
+    this._commit({ ...b, nodes: b.nodes.map((n) => (n.id === id ? { ...n, text } : n)) });
+  }
+
+  setEdgeLabel(id: string, label: string): void {
+    this.editingEdge.set(null);
+    const b = this.board();
+    const clean = label.trim();
+    this._commit({
+      ...b,
+      edges: b.edges.map((e) => {
+        if (e.id !== id) return e;
+        const next = { ...e };
+        delete next.label;
+        if (clean) next.label = clean;
+        return next;
+      }),
+    });
+  }
+
+  deleteSelection(): void {
+    const sel = this.selection();
+    if (!sel) return;
+    const b = this.board();
+    this.selection.set(null);
+    if (sel.kind === 'edge') {
+      this._commit({ ...b, edges: b.edges.filter((e) => e.id !== sel.id) });
+    } else {
+      this._commit({
+        nodes: b.nodes.filter((n) => n.id !== sel.id),
+        edges: b.edges.filter((e) => e.fromNode !== sel.id && e.toNode !== sel.id),
+      });
+    }
+  }
+
+  autoLayout(folder: string): void {
+    if (!folder) return;
+    if (
+      this.board().nodes.length &&
+      !window.confirm(this._translate.instant(T.NOTES_VAULT.BOARD_CONFIRM_AUTO))
+    ) {
+      return;
+    }
+    this.selection.set(null);
+    this._commit(autoLayoutFolder(this.notes(), folder));
+    this._fitTopLeft();
+  }
+
+  // --- View ----------------------------------------------------------------
+
+  private _fitTopLeft(): void {
+    const nodes = this.board().nodes;
+    this.zoom.set(1);
+    if (!nodes.length) {
+      this.pan.set({ x: VIEW_MARGIN, y: VIEW_MARGIN });
+      return;
+    }
+    const minX = Math.min(...nodes.map((n) => n.x));
+    const minY = Math.min(...nodes.map((n) => n.y));
+    this.pan.set({ x: VIEW_MARGIN - minX, y: VIEW_MARGIN - minY });
+  }
+
+  resetView(): void {
+    this._fitTopLeft();
+  }
+
+  private _toBoard(clientX: number, clientY: number): { x: number; y: number } {
+    const r = this._viewport().nativeElement.getBoundingClientRect();
+    const p = this.pan();
+    const z = this.zoom();
+    return { x: (clientX - r.left - p.x) / z, y: (clientY - r.top - p.y) / z };
+  }
+
+  private _viewCenter(): { x: number; y: number } {
+    const r = this._viewport().nativeElement.getBoundingClientRect();
+    return this._toBoard(r.left + half(r.width), r.top + half(r.height));
+  }
+
+  onWheel(ev: WheelEvent): void {
+    ev.preventDefault();
+    const z = this.zoom();
+    const nz = Math.min(2.5, Math.max(0.15, z * (ev.deltaY < 0 ? 1.12 : 1 / 1.12)));
+    const r = this._viewport().nativeElement.getBoundingClientRect();
+    const cx = ev.clientX - r.left;
+    const cy = ev.clientY - r.top;
+    const p = this.pan();
+    this.pan.set({ x: cx - times(cx - p.x, nz / z), y: cy - times(cy - p.y, nz / z) });
+    this.zoom.set(nz);
+  }
+
+  // --- Pointer -------------------------------------------------------------
+
+  onBackgroundDown(ev: PointerEvent): void {
+    if (ev.button !== 0) return;
+    this.selection.set(null);
+    const p = this.pan();
+    this.drag.set({ kind: 'pan', sx: ev.clientX, sy: ev.clientY, px: p.x, py: p.y });
+  }
+
+  onBackgroundDblClick(ev: MouseEvent): void {
+    if ((ev.target as HTMLElement).closest('.card, .edge-hit, input, textarea')) return;
+    this.addText(this._toBoard(ev.clientX, ev.clientY));
+  }
+
+  onCardDown(ev: PointerEvent, id: string): void {
+    ev.stopPropagation();
+    if (ev.button !== 0 || this.editingText() === id) return;
+    const node = this.board().nodes.find((n) => n.id === id);
+    if (!node) return;
+    this.selection.set({ kind: 'node', id });
+    this.drag.set({
+      kind: 'node',
+      id,
+      sx: ev.clientX,
+      sy: ev.clientY,
+      nx: node.x,
+      ny: node.y,
+      moved: false,
+    });
+  }
+
+  onCardDblClick(
+    ev: MouseEvent,
+    node: { id: string; type: string; title: string },
+  ): void {
+    ev.stopPropagation();
+    if (node.type === 'text') {
+      this.editingText.set(node.id);
+      return;
+    }
+    const ref = this._byTitle().get(normalizeTitle(node.title));
+    if (ref) this.openNote.emit(ref.id);
+  }
+
+  onHandleDown(ev: PointerEvent, id: string, side: BoardSide): void {
+    ev.stopPropagation();
+    if (ev.button !== 0) return;
+    const at = this._toBoard(ev.clientX, ev.clientY);
+    this.drag.set({ kind: 'connect', from: id, side, x: at.x, y: at.y });
+  }
+
+  onEdgeDown(ev: PointerEvent, id: string): void {
+    ev.stopPropagation();
+    this.selection.set({ kind: 'edge', id });
+  }
+
+  onEdgeDblClick(ev: MouseEvent, id: string): void {
+    ev.stopPropagation();
+    this.editingEdge.set(id);
+  }
+
+  @HostListener('window:pointermove', ['$event'])
+  onPointerMove(ev: PointerEvent): void {
+    const d = this.drag();
+    if (!d) return;
+    if (d.kind === 'pan') {
+      this.pan.set({ x: d.px + ev.clientX - d.sx, y: d.py + ev.clientY - d.sy });
+    } else if (d.kind === 'node') {
+      const z = this.zoom();
+      const x = Math.round(d.nx + times(ev.clientX - d.sx, 1 / z));
+      const y = Math.round(d.ny + times(ev.clientY - d.sy, 1 / z));
+      this.drag.set({ ...d, moved: true });
+      this.board.update((b) => ({
+        ...b,
+        nodes: b.nodes.map((n) => (n.id === d.id ? { ...n, x, y } : n)),
+      }));
+    } else {
+      const at = this._toBoard(ev.clientX, ev.clientY);
+      this.drag.set({ ...d, x: at.x, y: at.y });
+    }
+  }
+
+  @HostListener('window:pointerup', ['$event'])
+  onPointerUp(ev: PointerEvent): void {
+    const d = this.drag();
+    this.drag.set(null);
+    if (!d) return;
+    if (d.kind === 'node' && d.moved) {
+      this._commit(this.board());
+    } else if (d.kind === 'connect') {
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const toId = el?.closest('[data-node-id]')?.getAttribute('data-node-id');
+      this._connect(d.from, d.side, toId ?? null);
+    }
+  }
+
+  private _connect(fromId: string, fromSide: BoardSide, toId: string | null): void {
+    if (!toId || toId === fromId) return;
+    const b = this.board();
+    const a = b.nodes.find((n) => n.id === fromId);
+    const t = b.nodes.find((n) => n.id === toId);
+    if (!a || !t) return;
+    if (b.edges.some((e) => e.fromNode === fromId && e.toNode === toId)) return;
+    const { toSide } = pickSides(a, t);
+    const edge = { id: nanoid(10), fromNode: fromId, toNode: toId, fromSide, toSide };
+    this._commit({ ...b, edges: [...b.edges, edge] });
+    this.selection.set({ kind: 'edge', id: edge.id });
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(ev: KeyboardEvent): void {
+    if (ev.key !== 'Delete' && ev.key !== 'Backspace') return;
+    const target = ev.target as HTMLElement | null;
+    if (target?.closest('input, textarea, [contenteditable="true"]')) return;
+    if (!this.selection()) return;
+    ev.preventDefault();
+    this.deleteSelection();
+  }
+}

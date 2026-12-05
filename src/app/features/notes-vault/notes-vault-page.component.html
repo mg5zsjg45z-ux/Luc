@@ -20,6 +20,14 @@
       <button
         mat-icon-button
         type="button"
+        [matTooltip]="T.NOTES_VAULT.NEW_BOARD | translate"
+        (click)="newBoard()"
+      >
+        <mat-icon>dashboard_customize</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        type="button"
         [matTooltip]="T.NOTES_VAULT.NEW | translate"
         (click)="newNote()"
       >
@@ -126,6 +134,17 @@
         [selectedId]="selectedId()"
         (openNote)="openFromGraph($event)"
       ></notes-graph>
+    } @else if (isBoard()) {
+      @for (id of [selectedId()]; track id) {
+        <notes-board
+          [content]="draft()"
+          [notes]="boardNotes()"
+          [folders]="folderPaths()"
+          (changed)="onBoardChange($event)"
+          (openNote)="select($event)"
+          (remove)="remove()"
+        ></notes-board>
+      }
     } @else if (selected()) {
       <div class="toolbar">
         <button
