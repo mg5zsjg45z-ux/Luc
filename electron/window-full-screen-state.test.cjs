@@ -98,3 +98,11 @@ test('a value adopted from the window-state library is saved when asked', () => 
   assert.equal(getWasFullScreen(), true);
   assert.deepEqual(savedCalls, [{ key: 'windowWasFullScreen', value: true }]);
 });
+
+test('Luc always starts full screen, even when it was left windowed', () => {
+  const { shouldStartFullScreen } = loadModule();
+
+  assert.equal(shouldStartFullScreen(false), true);
+  assert.equal(shouldStartFullScreen(undefined), true);
+  assert.equal(shouldStartFullScreen(true), true);
+});
