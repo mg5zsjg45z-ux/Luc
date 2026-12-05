@@ -13,6 +13,14 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
+  <button
+    class="restore-colors"
+    (click)="restoreDefaultColors()"
+    mat-button
+    type="button"
+  >
+    {{ T.F.PROJECT.FORM_THEME.RESTORE_DEFAULT_COLORS | translate }}
+  </button>
   <div class="wrap-buttons">
     <button
       (click)="cancelEdit()"
