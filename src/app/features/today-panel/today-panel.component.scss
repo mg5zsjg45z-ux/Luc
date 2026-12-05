@@ -14,8 +14,8 @@
 
 .card {
   background: var(--card-bg);
-  border: 1px solid var(--divider-color);
-  border-radius: 14px;
+  border-radius: var(--card-border-radius);
+  box-shadow: var(--card-shadow);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -26,15 +26,15 @@
 
 h2 {
   margin: 0;
-  font-size: 26px;
+  font-size: var(--font-size-2xl);
 }
 h3 {
   margin: 0 0 6px;
-  font-size: 15px;
+  font-size: var(--font-size-lg);
 }
 .mu {
   opacity: 0.7;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
 }
 .top {
   display: flex;
@@ -48,7 +48,7 @@ h3 {
   max-width: 380px;
   font-style: italic;
   opacity: 0.7;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
 }
 .now-row {
   display: grid;
@@ -69,11 +69,11 @@ h3 {
     var(--c-primary),
     color-mix(in srgb, var(--c-primary) 78%, var(--c-contrast))
   );
-  border: 0;
-  color: var(--c-contrast);
+  box-shadow: none;
+  color: var(--palette-primary-contrast-500, #fff);
 }
 .hero-title {
-  font-size: 22px;
+  font-size: var(--font-size-2xl);
 }
 .go {
   align-self: flex-start;
@@ -83,14 +83,14 @@ h3 {
   gap: 4px;
   border: 0;
   border-radius: 10px;
-  padding: 6px 16px 6px 8px;
-  background: var(--luc-mint);
-  color: var(--palette-accent-contrast-500, #0f1126);
+  padding: 6px 16px;
+  background: var(--c-primary);
+  color: var(--palette-primary-contrast-500, #fff);
   font-weight: 700;
   cursor: pointer;
 }
-.big {
-  font-size: 28px;
+.luc-big {
+  font-size: var(--font-size-3xl);
   line-height: 1.2;
 }
 .mint {
@@ -136,7 +136,7 @@ h3 {
     border-radius: 10px;
     padding: 4px 8px;
     box-sizing: border-box;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     font-weight: 700;
     color: #0f1126;
     overflow: hidden;
@@ -154,7 +154,7 @@ h3 {
 .hours {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 .cols {
   display: grid;
@@ -167,7 +167,7 @@ h3 {
   gap: 8px;
   padding: 7px 0;
   border-bottom: 1px solid var(--divider-color);
-  font-size: 14px;
+  font-size: var(--font-size-md);
   &:last-child {
     border: 0;
   }
@@ -199,7 +199,7 @@ h3 {
   color: var(--luc-mint);
   cursor: pointer;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   text-decoration: underline;
 }
 .qn {

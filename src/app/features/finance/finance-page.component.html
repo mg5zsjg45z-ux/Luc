@@ -255,7 +255,7 @@
           @if (isCurrent()) {
             <div class="card tile">
               <span class="muted">Pode gastar hoje</span>
-              <strong class="big accent">{{ brl(spendToday().perDayCents) }}</strong>
+              <strong class="luc-big accent">{{ brl(spendToday().perDayCents) }}</strong>
               <span class="muted">
                 @if (spendToday().leftCents >= 0) {
                   sobram {{ brl(spendToday().leftCents) }} em
@@ -269,7 +269,7 @@
           @if (isFuture()) {
             <div class="card tile">
               <span class="muted">Previsão de gastos</span>
-              <strong class="big">{{ brl(forecast().totalOutCents) }}</strong>
+              <strong class="luc-big">{{ brl(forecast().totalOutCents) }}</strong>
               <span class="muted">
                 fixas {{ brl(forecast().fixedOutCents) }} · parcelas
                 {{ brl(forecast().installmentsCents) }} · resto
@@ -278,7 +278,7 @@
             </div>
             <div class="card tile">
               <span class="muted">Renda esperada</span>
-              <strong class="big accent">{{ brl(forecast().incomeCents) }}</strong>
+              <strong class="luc-big accent">{{ brl(forecast().incomeCents) }}</strong>
               <span class="muted">
                 sobra prevista
                 {{ brl(forecast().incomeCents - forecast().totalOutCents) }}
@@ -287,7 +287,7 @@
           } @else {
             <div class="card tile">
               <span class="muted">Gasto no mês</span>
-              <strong class="big">{{ brl(spent()) }}</strong>
+              <strong class="luc-big">{{ brl(spent()) }}</strong>
               @if (planned()) {
                 <span class="muted">de {{ brl(planned()) }} planejado</span>
                 <div class="bar">
@@ -300,7 +300,7 @@
             </div>
             <div class="card tile">
               <span class="muted">Entradas</span>
-              <strong class="big accent">{{ brl(income()) }}</strong>
+              <strong class="luc-big accent">{{ brl(income()) }}</strong>
               <span class="muted">saldo {{ brl(income() - spent()) }}</span>
             </div>
           }
@@ -311,7 +311,7 @@
                 (click)="filter.set(filter() === b.card.id ? null : b.card.id)"
               >
                 <span class="muted">Fatura {{ b.card.name }}</span>
-                <strong class="big">{{ brl(b.totalCents) }}</strong>
+                <strong class="luc-big">{{ brl(b.totalCents) }}</strong>
                 <span class="muted">
                   {{ b.isClosed ? 'fechada' : 'fecha ' + shortDate(b.closingDate) }} ·
                   vence

@@ -42,7 +42,7 @@
 
   text {
     fill: var(--text-color);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     text-anchor: middle;
     pointer-events: none;
   }

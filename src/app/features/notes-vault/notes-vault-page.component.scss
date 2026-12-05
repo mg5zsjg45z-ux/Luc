@@ -1,13 +1,9 @@
 :host {
-  // Caderno: bright blue accent, scoped to this page.
-  --caderno-accent: #0b66da;
-  --caderno-accent-contrast: #fff;
+  // Caderno: the app's main colour, so it follows the theme.
+  --caderno-accent: var(--c-primary);
+  --caderno-accent-contrast: var(--palette-primary-contrast-500, #fff);
   display: block;
   height: 100%;
-}
-
-:host-context(body.isDarkTheme) {
-  --caderno-accent: #2f8cff;
 }
 
 .page {
@@ -65,7 +61,7 @@
   padding: 2px var(--s);
   border-radius: 999px;
   border: 1px solid var(--separator-color);
-  font-size: 12px;
+  font-size: var(--font-size-sm);
 
   &.is-active {
     background: var(--caderno-accent);
@@ -107,7 +103,7 @@
 .item-meta,
 .muted,
 .empty {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   color: var(--text-color-muted);
 }
 
@@ -194,7 +190,7 @@
   h4 {
     width: 100%;
     margin: 0;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     color: var(--text-color-muted);
   }
 }

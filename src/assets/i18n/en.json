@@ -4048,8 +4048,7 @@
     "SUMMARY": "{{n}} tasks today",
     "NOW": "Now",
     "NEXT": "Next",
-    "START": "Start",
-    "PAUSE": "Pause",
+
     "NOTHING_NOW": "Nothing scheduled for now",
     "WORKED": "Worked today",
     "REMAINING": "about {{time}} left",

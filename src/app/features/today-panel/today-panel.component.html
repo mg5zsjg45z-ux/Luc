@@ -35,14 +35,6 @@
         @if (nextTask(); as nx) {
           <span class="mu">{{ T.LUC_TODAY.NEXT | translate }}: {{ nx.title }}</span>
         }
-        <button
-          type="button"
-          class="go"
-          (click)="toggleNow()"
-        >
-          <mat-icon>{{ isRunning() ? 'pause' : 'play_arrow' }}</mat-icon>
-          {{ (isRunning() ? T.LUC_TODAY.PAUSE : T.LUC_TODAY.START) | translate }}
-        </button>
       } @else {
         <span class="mu">{{ T.LUC_TODAY.NOTHING_NOW | translate }}</span>
       }
@@ -50,7 +42,7 @@
 
     <div class="card">
       <span class="mu">{{ T.LUC_TODAY.WORKED | translate }}</span>
-      <strong class="big mint">{{
+      <strong class="luc-big mint">{{
         (workedMs() | msToString: false : true) || '0m'
       }}</strong>
       <span class="mu">{{
@@ -62,7 +54,7 @@
     @if (study(); as s) {
       <div class="card">
         <span class="mu">{{ T.LUC_TODAY.STUDY | translate }}</span>
-        <strong class="big"
+        <strong class="luc-big"
           >{{ (s.worked | msToString: false : true) || '0m' }}
           <small class="mu">/ {{ s.goal | msToString: false : true }}</small></strong
         >
@@ -73,7 +65,7 @@
     @if (topStreak(); as st) {
       <div class="card">
         <span class="mu">{{ st.title }}</span>
-        <strong class="big gold">{{
+        <strong class="luc-big gold">{{
           T.LUC_TODAY.STREAK | translate: { n: st.current }
         }}</strong>
         <span class="mu">{{ T.LUC_TODAY.STREAK_BEST | translate: { n: st.best } }}</span>

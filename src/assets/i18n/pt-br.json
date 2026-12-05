@@ -4049,8 +4049,7 @@
     "SUMMARY": "{{n}} tarefas hoje",
     "NOW": "Agora",
     "NEXT": "Depois",
-    "START": "Começar",
-    "PAUSE": "Pausar",
+
     "NOTHING_NOW": "Nada marcado por enquanto",
     "WORKED": "Trabalhado hoje",
     "REMAINING": "restam ~{{time}}",

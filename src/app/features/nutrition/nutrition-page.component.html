@@ -163,7 +163,7 @@
       <h3>{{ T.NUTRITION.WATER | translate }}</h3>
       @let wt = targets()?.waterMl ?? 0;
       <div class="macro-head">
-        <span class="big">{{ waterMl() | nutNumber: 0 : 0 }} ml</span>
+        <span class="luc-big">{{ waterMl() | nutNumber: 0 : 0 }} ml</span>
         @if (wt) {
           <span>/ {{ wt | nutNumber: 0 : 0 }} ml</span>
         }

@@ -10,7 +10,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { MatIcon } from '@angular/material/icon';
 import { T } from '../../t.const';
 import { selectAllTasks } from '../tasks/store/task.selectors';
 import { selectAllProjects } from '../project/store/project.selectors';
@@ -47,7 +46,7 @@ const BLOCK_COLORS = [
   templateUrl: './today-panel.component.html',
   styleUrl: './today-panel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, MsToStringPipe, RouterLink, MatIcon],
+  imports: [TranslatePipe, MsToStringPipe, RouterLink],
 })
 export class TodayPanelComponent {
   private _store = inject(Store);
@@ -96,9 +95,6 @@ export class TodayPanelComponent {
   );
   readonly nowTask = computed(() =>
     pickNowTask(this.todayTasks(), this._currentId(), this._now()),
-  );
-  readonly isRunning = computed(
-    () => !!this.nowTask() && this.nowTask()?.id === this._currentId(),
   );
   readonly nextTask = computed(() => {
     const now = this.nowTask();
@@ -185,13 +181,6 @@ export class TodayPanelComponent {
       waterPct: pct(water, targets.waterMl),
     };
   });
-
-  toggleNow(): void {
-    const n = this.nowTask();
-    if (!n) return;
-    if (this.isRunning()) this._taskService.pauseCurrent();
-    else this._taskService.setCurrentId(n.id);
-  }
 
   // --- Passar pendentes para amanhã (sem culpa: dá para desfazer) ---
   private _pushed = signal<string[]>([]);
