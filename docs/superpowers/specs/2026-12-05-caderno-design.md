@@ -16,6 +16,7 @@ O Jonathan quer um caderno de notas completo dentro do Luc, que "não fique em d
 4. Escrita rica: `[[link]]` com sugestões enquanto digita, nota embutida `![[nota]]`, imagens, modelos e "nota do dia".
 5. Diferenciais do Luc: transformar linha em tarefa, ligar nota a tarefa, ver as tarefas do dia dentro da nota do dia.
 6. Destaque em azul brilhante, legível nos temas claro e escuro.
+7. Gráfico de notas bonito e personalizável (ver seção "Gráfico").
 
 ## Fora do escopo
 
@@ -66,12 +67,23 @@ Também descartado: embutir um app de notas de terceiros inteiro com outra marca
 
 Três colunas: árvore à esquerda (pastas, notas, etiquetas), editor com abas no centro, painel à direita (índice, links para cá, gráfico local), que pode ser recolhido. Em tela estreita, as laterais viram gavetas.
 
+## Gráfico
+
+- **Cor padrão por pasta** (decisão do Jonathan). Notas sem pasta: cinza neutro.
+- **Grupos de cor personalizados:** regras "pasta / #etiqueta / projeto → cor", em ordem de prioridade; paleta pronta de cores vivas + seletor livre.
+- **Legenda** clicável (mostra/esconde grupo).
+- Tamanho da bolinha proporcional ao número de ligações; ao passar o mouse, a nota e as vizinhas acendem e o resto esmaece; linhas na cor da origem; nomes aparecem conforme o zoom.
+- Filtros: esconder notas soltas; profundidade do gráfico local; controles de afastamento e força.
+- **Modo Espaço** (liga/desliga): halo de brilho nas notas na cor da pasta, fundo azul-noite com estrelas que piscam devagar e névoa suave; ligações finas e luminosas; controle de intensidade do brilho. Fundo desenhado uma vez (sem custo por quadro); respeita "reduzir animações" do sistema.
+- As preferências do gráfico (regras de cor, modo Espaço, brilho) **sincronizam**: guardadas numa nota de configuração especial do Caderno ou na configuração existente do app, a critério de quem constrói, sem mudar o modelo `Note`.
+
 ## Etapas de entrega
 
 Cada etapa vira um pull request próprio, com captura de tela para ele aprovar.
 
 1. **Base:** renomear para Caderno; editor novo com formatação ao vivo; pastas (linha `pasta:`); `Ctrl+O`; azul brilhante como destaque.
 2. **Links e navegação:** sugestões de `[[ ]]`, criar nota ao clicar num link inexistente, índice de títulos, painel direito com links para cá e gráfico local.
+2B. **Gráfico:** cores por pasta, grupos personalizados, legenda, modo Espaço.
 3. **Produtividade:** abas e tela dividida, `Ctrl+P` com lista de comandos, modelos, nota do dia.
 4. **Ligação com o Luc:** linha → tarefa, `[[tarefa:…]]`, tarefas de hoje na nota do dia, botão "abrir nota" nas tarefas.
 5. **Escrita rica:** notas embutidas `![[ ]]`, imagens, renomear nota atualizando todos os links que apontam para ela.
@@ -87,4 +99,5 @@ Cada etapa vira um pull request próprio, com captura de tela para ele aprovar.
 - Pastas definidas por uma linha `pasta:` no topo da nota, para não mudar o formato sincronizado.
 - Notas de projeto também aparecem no Caderno (como hoje), com o nome do projeto como etiqueta.
 - Abas e divisão de tela não sincronizam entre aparelhos.
-- Ordem das etapas acima.
+- Ordem das etapas acima (gráfico logo após os links).
+- Preferências do gráfico sincronizam; abas e tela dividida não.
