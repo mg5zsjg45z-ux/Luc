@@ -3323,7 +3323,7 @@
     "TRIGGER_SYNC": "Sincronizar!",
     "UNPLAN_ALL_TASKS": "Desagendar tudo",
     "ARCHIVED_PROJECTS": "Projetos arquivados",
-    "NOTES_VAULT": "Notas"
+    "NOTES_VAULT": "Caderno"
   },
   "MIGRATE": {
     "C_DOWNLOAD_BACKUP": "Deseja baixar um backup dos seus dados legados (pode ser usado com versões mais antigas do Luc)?",
@@ -4020,7 +4020,7 @@
     "WORKING_TODAY_ARCHIVED": "Tempo trabalhado hoje em tarefas arquivadas"
   },
   "NOTES_VAULT": {
-    "TITLE": "Notas",
+    "TITLE": "Caderno",
     "SEARCH": "Buscar notas…",
     "NEW": "Nova nota",
     "UNTITLED": "Sem título",
