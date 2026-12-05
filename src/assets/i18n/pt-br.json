@@ -3080,7 +3080,7 @@
       "WALLPAPER_DIALOG_TITLE": "Papel de parede global",
       "WALLPAPER_HINT": "Exibido nas páginas sem fundo próprio (Planejador, Agenda, Visualizações, Configurações…). Etiquetas e projetos com imagem própria têm prioridade sobre ele.",
       "COLORS": "Cores",
-      "COLORS_HINT": "Volta as cores do Hoje e da Caixa de Entrada para as do Luc",
+      "COLORS_HINT": "Volta as cores principais do Luc para o padrão",
       "COLORS_RESTORED": "Cores padrão restauradas"
     },
     "POMODORO": {

@@ -3080,7 +3080,7 @@
       "WALLPAPER_DIALOG_TITLE": "Global wallpaper",
       "WALLPAPER_HINT": "Shown on pages without their own background (Planner, Schedule, Views, Settings…). Tags and projects with their own image override it.",
       "COLORS": "Colors",
-      "COLORS_HINT": "Puts Today and the Inbox back on their default colors",
+      "COLORS_HINT": "Puts Luc's main colors back to the defaults",
       "COLORS_RESTORED": "Default colors restored"
     },
     "POMODORO": {
