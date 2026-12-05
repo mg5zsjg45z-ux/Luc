@@ -10,7 +10,6 @@ import { GlobalConfigService } from '../config/global-config.service';
 import { DefaultStartPage } from '../config/default-start-page.const';
 import { selectIsOverlayShown } from '../focus-mode/store/focus-mode.selectors';
 import { selectAllProjects } from '../project/store/project.selectors';
-import { TODAY_TAG } from '../tag/tag.const';
 import { LayoutService } from '../../core-ui/layout/layout.service';
 
 /**
@@ -22,7 +21,8 @@ import { LayoutService } from '../../core-ui/layout/layout.service';
 @Component({ standalone: true, template: '' })
 class DummyComponent {}
 
-const TODAY_URL = `/tag/${TODAY_TAG.id}/tasks`;
+// Luc has no Today tab: the default start destination is the Planner.
+const START_URL = '/planner';
 
 describe('AndroidBackButtonService integration with real Router (#7972)', () => {
   let service: AndroidBackButtonService;
@@ -101,33 +101,33 @@ describe('AndroidBackButtonService integration with real Router (#7972)', () => 
   });
 
   it('collapses repeated tab switches: back pops to the start destination', fakeAsync(() => {
-    router.navigateByUrl(TODAY_URL);
+    router.navigateByUrl(START_URL);
     tick();
-    router.navigateByUrl('/planner');
+    router.navigateByUrl('/schedule');
     tick();
-    router.navigateByUrl(TODAY_URL);
+    router.navigateByUrl(START_URL);
     tick();
-    router.navigateByUrl('/planner');
+    router.navigateByUrl('/schedule');
     tick();
-    expect(router.url).toBe('/planner');
+    expect(router.url).toBe('/schedule');
 
     service.handleBackButton();
     tick();
 
-    expect(router.url).toBe(TODAY_URL);
+    expect(router.url).toBe(START_URL);
     expect(minimizeApp).not.toHaveBeenCalled();
     expect(historyBack).not.toHaveBeenCalled();
   }));
 
   it('exits the app when back is pressed on the start destination', fakeAsync(() => {
-    router.navigateByUrl(TODAY_URL);
+    router.navigateByUrl(START_URL);
     tick();
 
     service.handleBackButton();
     tick();
 
     expect(minimizeApp).toHaveBeenCalled();
-    expect(router.url).toBe(TODAY_URL);
+    expect(router.url).toBe(START_URL);
   }));
 
   it('pops a project task list (top-level) to the start destination', fakeAsync(() => {
@@ -138,7 +138,7 @@ describe('AndroidBackButtonService integration with real Router (#7972)', () => 
     service.handleBackButton();
     tick();
 
-    expect(router.url).toBe(TODAY_URL);
+    expect(router.url).toBe(START_URL);
   }));
 
   it('navigates up via history on a non-top-level page (real serialized URL)', fakeAsync(() => {

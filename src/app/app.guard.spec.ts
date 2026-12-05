@@ -35,6 +35,8 @@ describe('DefaultStartPageGuard', () => {
   let getByIdOnce$: jasmine.Spy;
 
   const TODAY_URL = `/tag/${TODAY_TAG.id}/tasks`;
+  // Luc has no Today tab: the default start page opens the Planner.
+  const PLANNER_URL = '/planner';
 
   const runGuard = async (): Promise<UrlTree> => {
     const result = await guard.canActivate({} as any, {} as any).toPromise();
@@ -89,14 +91,14 @@ describe('DefaultStartPageGuard', () => {
     expect(router.serializeUrl(tree)).toBe(path);
   };
 
-  it('routes undefined → Today', async () => {
+  it('routes undefined → Planner (Luc)', async () => {
     misc$.next({ defaultStartPage: undefined });
-    expectUrl(await runGuard(), TODAY_URL);
+    expectUrl(await runGuard(), PLANNER_URL);
   });
 
-  it('routes DefaultStartPage.Today → Today', async () => {
+  it('routes DefaultStartPage.Today → Planner (Luc)', async () => {
     misc$.next({ defaultStartPage: 0 });
-    expectUrl(await runGuard(), TODAY_URL);
+    expectUrl(await runGuard(), PLANNER_URL);
   });
 
   it('routes legacy Inbox (1) → /project/INBOX_PROJECT/tasks', async () => {
@@ -184,15 +186,15 @@ describe('DefaultStartPageGuard', () => {
 
   // Regression: empty-string ids previously threw synchronously in
   // ProjectService.getByIdOnce$ and blocked the guard entirely.
-  it('falls back to Today when defaultStartPage is an empty string', async () => {
+  it('falls back to the Planner (Luc) when defaultStartPage is an empty string', async () => {
     misc$.next({ defaultStartPage: '' });
-    expectUrl(await runGuard(), TODAY_URL);
+    expectUrl(await runGuard(), PLANNER_URL);
     expect(getByIdOnce$).not.toHaveBeenCalled();
   });
 
-  it('falls back to Today when misc config itself is undefined', async () => {
+  it('falls back to the Planner (Luc) when misc config itself is undefined', async () => {
     misc$.next(undefined);
-    expectUrl(await runGuard(), TODAY_URL);
+    expectUrl(await runGuard(), PLANNER_URL);
   });
 });
 
