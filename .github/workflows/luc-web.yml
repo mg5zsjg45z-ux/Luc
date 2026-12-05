@@ -4,14 +4,17 @@
 # Data stays in each browser (IndexedDB); nothing is stored on GitHub.
 name: Luc - site (versão web)
 
+# SITE DESLIGADO POR ENQUANTO (2026-12-05): a publicação automática a cada push
+# em main está desativada. Para religar, descomente o bloco "push" abaixo.
+# Também dá para publicar na mão: Actions > "Luc - site (versão web)" > Run workflow.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
+  # push:
+  #   branches:
+  #     - main
+  #   paths-ignore:
+  #     - 'docs/**'
+  #     - '**/*.md'
 
 # A newer push to main supersedes an in-progress deploy.
 concurrency:
