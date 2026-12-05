@@ -963,6 +963,25 @@ export class LocalRestApiTaskRoutesService implements LocalRestApiFeatureRoutes 
       return createSuccessResponse(requestId, 200, await this._getTaskById(taskId));
     }
 
+    // Luc: removes one attachment (e.g. a PDF replaced by a Caderno note).
+    if (segments.length === 4 && segments[2] === 'attachments' && method === 'DELETE') {
+      const attachmentId = segments[3];
+      const task = await this._getTaskById(taskId);
+      if (!task) {
+        return createErrorResponse(requestId, 404, 'TASK_NOT_FOUND', 'Task not found');
+      }
+      if (!(task.attachments || []).some((a) => a.id === attachmentId)) {
+        return createErrorResponse(
+          requestId,
+          404,
+          'ATTACHMENT_NOT_FOUND',
+          'Attachment not found',
+        );
+      }
+      this._taskAttachmentService.deleteAttachment(taskId, attachmentId);
+      return createSuccessResponse(requestId, 200, await this._getTaskById(taskId));
+    }
+
     if (segments.length === 3 && segments[2] === 'start' && method === 'POST') {
       const task = await this._getTaskById(taskId);
       if (!task) {
