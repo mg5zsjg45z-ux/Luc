@@ -8,20 +8,22 @@
   padding-top: 12vh;
 }
 
-.backdrop {
+.switcher-backdrop {
   position: absolute;
   inset: 0;
+  z-index: 0;
   background: rgba(0, 0, 0, 0.35);
 }
 
 .box {
   position: relative;
+  z-index: 1;
   width: min(560px, 92vw);
   max-height: 60vh;
   display: flex;
   flex-direction: column;
   border-radius: var(--card-border-radius);
-  background: var(--bg-lighter, var(--bg));
+  background: var(--card-bg);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
   overflow: hidden;
 }
