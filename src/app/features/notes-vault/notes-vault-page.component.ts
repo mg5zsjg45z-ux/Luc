@@ -24,6 +24,8 @@ import { NoteService } from '../note/note.service';
 import { Note } from '../note/note.model';
 import { selectAllProjects } from '../project/store/project.selectors';
 import { NotesGraphComponent } from './notes-graph.component';
+import { BoardNoteRef, NotesBoardComponent } from './notes-board.component';
+import { isBoardNote, newBoardContent } from './notes-board.util';
 import { NoteSwitcherComponent, SwitcherItem } from './note-switcher.component';
 import {
   buildFormatKeymap,
@@ -83,6 +85,7 @@ const readCollapsed = (): Set<string> => {
     TranslateModule,
     MarkdownComponent,
     NotesGraphComponent,
+    NotesBoardComponent,
     NoteSwitcherComponent,
     NoteFormatToolbarComponent,
   ],
@@ -172,7 +175,21 @@ export class NotesVaultPageComponent {
     );
   });
 
-  graphNotes = computed(() => this.filtered().map((i) => i.note));
+  /** Boards are drawn on their own, not as dots of the graph. */
+  graphNotes = computed(() =>
+    this.filtered()
+      .filter((i) => !isBoardNote(i.note.content))
+      .map((i) => i.note),
+  );
+
+  /** Notes a board can show as cards. */
+  readonly boardNotes = computed<BoardNoteRef[]>(() =>
+    this.items()
+      .filter((i) => i.title && !isBoardNote(i.note.content))
+      .map((i) => ({ id: i.note.id, title: i.title, folder: i.folder })),
+  );
+
+  readonly isBoard = computed(() => !!this.selected() && isBoardNote(this.draft()));
 
   selected = computed<VaultItem | null>(
     () => this.items().find((i) => i.note.id === this.selectedId()) || null,
@@ -260,6 +277,22 @@ export class NotesVaultPageComponent {
     this.selectedId.set(id);
     this.draft.set(content);
     this.isEditing.set(true);
+  }
+
+  newBoard(): void {
+    this._flush();
+    this.isGraph.set(false);
+    const id = nanoid();
+    const content = newBoardContent(
+      this._translate.instant(T.NOTES_VAULT.BOARD_UNTITLED),
+    );
+    this._noteService.add({ id, content, projectId: null, isPinnedToToday: false }, true);
+    this.selectedId.set(id);
+    this.draft.set(content);
+  }
+
+  onBoardChange(content: string): void {
+    this._scheduleSave(content);
   }
 
   toggleFolder(path: string): void {

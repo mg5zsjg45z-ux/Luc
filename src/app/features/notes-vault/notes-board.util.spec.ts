@@ -1,0 +1,165 @@
+import {
+  autoLayoutFolder,
+  BOARD_FOLDER,
+  edgePath,
+  emptyBoard,
+  isBoardNote,
+  newBoardContent,
+  nodeTitle,
+  parseBoard,
+  pickSides,
+  serializeBoard,
+  setBoardTitle,
+} from './notes-board.util';
+import { getNoteFolder, getNoteTitle } from './notes-vault.util';
+
+describe('notes-board.util (Luc quadros)', () => {
+  it('creates a board note in the Quadros folder with a title', () => {
+    const content = newBoardContent('História');
+    expect(getNoteFolder(content)).toBe(BOARD_FOLDER);
+    expect(getNoteTitle(content)).toBe('História');
+    expect(isBoardNote(content)).toBeTrue();
+    expect(parseBoard(content)).toEqual(emptyBoard());
+  });
+
+  it('tells a board note from a normal note', () => {
+    expect(isBoardNote('# Nota\n\ntexto')).toBeFalse();
+    expect(isBoardNote('# Nota\n\n```json\n{}\n```')).toBeFalse();
+  });
+
+  it('keeps folder and title when saving the board', () => {
+    const content = newBoardContent('Quadro');
+    const board = {
+      nodes: [
+        {
+          id: 'a',
+          type: 'file' as const,
+          file: 'X/Nota A.md',
+          x: 0,
+          y: 0,
+          width: 200,
+          height: 60,
+        },
+        {
+          id: 'b',
+          type: 'text' as const,
+          text: 'oi',
+          x: 300,
+          y: 0,
+          width: 200,
+          height: 60,
+        },
+      ],
+      edges: [{ id: 'e', fromNode: 'a', toNode: 'b', label: 'leva a' }],
+    };
+    const saved = serializeBoard(content, board);
+    expect(getNoteFolder(saved)).toBe(BOARD_FOLDER);
+    expect(getNoteTitle(saved)).toBe('Quadro');
+    expect(parseBoard(saved)).toEqual(board);
+  });
+
+  it('renames a board without touching the cards', () => {
+    const content = serializeBoard(newBoardContent('Velho'), {
+      nodes: [
+        {
+          id: 'a',
+          type: 'text',
+          text: '# não é título',
+          x: 0,
+          y: 0,
+          width: 1,
+          height: 1,
+        },
+      ],
+      edges: [],
+    });
+    const renamed = setBoardTitle(content, 'Novo');
+    expect(getNoteTitle(renamed)).toBe('Novo');
+    expect(parseBoard(renamed).nodes[0].text).toBe('# não é título');
+  });
+
+  it('reads a broken board as empty instead of failing', () => {
+    expect(parseBoard('# Q\n\n```json-canvas\n{oops\n```')).toEqual(emptyBoard());
+    expect(parseBoard('# Q\n\n```json-canvas\n{"nodes":5}\n```')).toEqual(emptyBoard());
+  });
+
+  it('drops edges whose cards are gone', () => {
+    const content = serializeBoard(newBoardContent('Q'), {
+      nodes: [{ id: 'a', type: 'text', text: '', x: 0, y: 0, width: 1, height: 1 }],
+      edges: [{ id: 'e', fromNode: 'a', toNode: 'zz' }],
+    });
+    expect(parseBoard(content).edges).toEqual([]);
+  });
+
+  it('gets the note title from a file card', () => {
+    expect(
+      nodeTitle({
+        id: 'a',
+        type: 'file',
+        file: 'A/B/Nota X.md',
+        x: 0,
+        y: 0,
+        width: 1,
+        height: 1,
+      }),
+    ).toBe('Nota X');
+  });
+
+  describe('autoLayoutFolder', () => {
+    const notes = [
+      { title: 'História', folder: 'Bíblia' },
+      { title: 'Patriarcas', folder: 'Bíblia/02 Patriarcas' },
+      { title: 'Leitura 005', folder: 'Bíblia/02 Patriarcas' },
+      { title: 'Criação', folder: 'Bíblia/01 Criação' },
+      { title: 'Leitura 002', folder: 'Bíblia/01 Criação' },
+      { title: 'Leitura 001', folder: 'Bíblia/01 Criação' },
+      { title: 'Fora', folder: 'Outra' },
+    ];
+    const board = autoLayoutFolder(notes, 'Bíblia');
+    const byTitle = new Map(board.nodes.map((n) => [nodeTitle(n), n]));
+
+    it('puts only the notes of that folder on the board', () => {
+      expect(board.nodes.length).toBe(6);
+      expect(byTitle.has('Fora')).toBeFalse();
+    });
+
+    it('makes one column per subfolder in order, head note on top', () => {
+      const criacao = byTitle.get('Criação')!;
+      const patri = byTitle.get('Patriarcas')!;
+      expect(criacao.x).toBeLessThan(patri.x);
+      expect(criacao.y).toBe(patri.y);
+      // Readings below their head, in name order.
+      const l1 = byTitle.get('Leitura 001')!;
+      const l2 = byTitle.get('Leitura 002')!;
+      expect(l1.x).toBe(criacao.x);
+      expect(l1.y).toBeGreaterThan(criacao.y);
+      expect(l2.y).toBeGreaterThan(l1.y);
+      // Notes right in the folder go to a first column.
+      expect(byTitle.get('História')!.x).toBeLessThan(criacao.x);
+    });
+
+    it('links the start note and the column heads in a line', () => {
+      const id = (t: string): string => byTitle.get(t)!.id;
+      expect(board.edges.map((e) => [e.fromNode, e.toNode])).toEqual([
+        [id('História'), id('Criação')],
+        [id('Criação'), id('Patriarcas')],
+      ]);
+    });
+  });
+
+  describe('edges', () => {
+    const a = { x: 0, y: 0, width: 100, height: 50 };
+    const b = { x: 300, y: 0, width: 100, height: 50 };
+
+    it('connects facing sides', () => {
+      expect(pickSides(a, b)).toEqual({ fromSide: 'right', toSide: 'left' });
+      expect(pickSides(b, a)).toEqual({ fromSide: 'left', toSide: 'right' });
+      const below = { x: 0, y: 300, width: 100, height: 50 };
+      expect(pickSides(a, below)).toEqual({ fromSide: 'bottom', toSide: 'top' });
+    });
+
+    it('draws a curve from side to side', () => {
+      expect(edgePath(a, b, 'right', 'left')).toMatch(/^M 100 25 C .+ 300 25$/);
+    });
+  });
+});

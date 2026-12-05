@@ -4044,6 +4044,17 @@
     "NO_BACKLINKS": "Nenhuma nota cita esta ainda.",
     "PICK": "Escolha uma nota ao lado ou crie uma nova.",
     "GRAPH": "Gráfico das notas",
-    "GRAPH_HINT": "Clique numa nota para abrir. Arraste para mover, use a roda do mouse para zoom e clique duas vezes no fundo para centralizar."
+    "GRAPH_HINT": "Clique numa nota para abrir. Arraste para mover, use a roda do mouse para zoom e clique duas vezes no fundo para centralizar.",
+    "NEW_BOARD": "Novo quadro",
+    "BOARD_UNTITLED": "Quadro novo",
+    "BOARD_TITLE": "Nome do quadro",
+    "BOARD_ADD_NOTE": "+ Nota: digite o nome",
+    "BOARD_ADD_TEXT": "Texto",
+    "BOARD_AUTO": "Montar automaticamente…",
+    "BOARD_CONFIRM_AUTO": "Trocar o que está no quadro pelas notas da pasta escolhida?",
+    "BOARD_CENTER": "Voltar ao início do quadro",
+    "BOARD_HINT": "Arraste os cartões e o fundo. Puxe uma bolinha até outro cartão para ligar. Dois cliques: abrir a nota, escrever num texto ou numa seta (no fundo cria um texto). Delete apaga o que está selecionado.",
+    "BOARD_MISSING": "Nota não encontrada",
+    "BOARD_LABEL_HINT": "Texto da seta"
   }
 }

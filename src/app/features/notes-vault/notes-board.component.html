@@ -1,0 +1,190 @@
+<div class="board-bar">
+  <input
+    #titleInput
+    class="board-title"
+    type="text"
+    [value]="title()"
+    [attr.aria-label]="T.NOTES_VAULT.BOARD_TITLE | translate"
+    (blur)="rename(titleInput.value)"
+    (keydown.enter)="titleInput.blur()"
+  />
+  <input
+    #noteInput
+    class="board-add"
+    type="text"
+    list="board-note-titles"
+    [placeholder]="T.NOTES_VAULT.BOARD_ADD_NOTE | translate"
+    (keydown.enter)="addNote(noteInput.value) && (noteInput.value = '')"
+    (change)="addNote(noteInput.value) && (noteInput.value = '')"
+  />
+  <datalist id="board-note-titles">
+    @for (t of noteTitles(); track t) {
+      <option [value]="t"></option>
+    }
+  </datalist>
+  <button
+    mat-stroked-button
+    type="button"
+    (click)="addText()"
+  >
+    <mat-icon>text_fields</mat-icon>
+    {{ T.NOTES_VAULT.BOARD_ADD_TEXT | translate }}
+  </button>
+  <select
+    #autoSelect
+    class="board-auto"
+    (change)="autoLayout(autoSelect.value); autoSelect.value = ''"
+  >
+    <option value="">{{ T.NOTES_VAULT.BOARD_AUTO | translate }}</option>
+    @for (f of folders(); track f) {
+      <option [value]="f">{{ f }}</option>
+    }
+  </select>
+  <span class="spacer"></span>
+  <button
+    mat-icon-button
+    type="button"
+    [matTooltip]="T.NOTES_VAULT.BOARD_CENTER | translate"
+    (click)="resetView()"
+  >
+    <mat-icon>center_focus_strong</mat-icon>
+  </button>
+  <button
+    mat-icon-button
+    type="button"
+    [matTooltip]="T.NOTES_VAULT.DELETE | translate"
+    (click)="remove.emit()"
+  >
+    <mat-icon>delete</mat-icon>
+  </button>
+</div>
+<p class="board-hint">{{ T.NOTES_VAULT.BOARD_HINT | translate }}</p>
+
+<div
+  #viewport
+  class="viewport"
+  [class.is-panning]="drag()?.kind === 'pan'"
+  (pointerdown)="onBackgroundDown($event)"
+  (dblclick)="onBackgroundDblClick($event)"
+  (wheel)="onWheel($event)"
+>
+  <div
+    class="stage"
+    [style.transform]="stageTransform()"
+  >
+    <svg
+      class="edges"
+      width="1"
+      height="1"
+    >
+      <defs>
+        <marker
+          id="board-arrow"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z"></path>
+        </marker>
+      </defs>
+      @for (e of drawEdges(); track e.id) {
+        <g
+          class="edge"
+          [class.is-selected]="e.isSelected"
+        >
+          <path
+            class="edge-hit"
+            [attr.d]="e.d"
+            (pointerdown)="onEdgeDown($event, e.id)"
+            (dblclick)="onEdgeDblClick($event, e.id)"
+          ></path>
+          <path
+            class="edge-line"
+            [attr.d]="e.d"
+            marker-end="url(#board-arrow)"
+          ></path>
+          @if (e.label && editingEdge() !== e.id) {
+            <text
+              class="edge-label"
+              [attr.x]="e.mx"
+              [attr.y]="e.my - 6"
+            >
+              {{ e.label }}
+            </text>
+          }
+        </g>
+      }
+      @if (tempPath()) {
+        <path
+          class="edge-line is-temp"
+          [attr.d]="tempPath()"
+        ></path>
+      }
+    </svg>
+
+    @for (e of drawEdges(); track e.id) {
+      @if (editingEdge() === e.id) {
+        <input
+          #edgeInput
+          class="edge-input"
+          type="text"
+          [value]="e.label"
+          [placeholder]="T.NOTES_VAULT.BOARD_LABEL_HINT | translate"
+          [style.left.px]="e.mx - 90"
+          [style.top.px]="e.my - 16"
+          (pointerdown)="$event.stopPropagation()"
+          (blur)="setEdgeLabel(e.id, edgeInput.value)"
+          (keydown.enter)="edgeInput.blur()"
+          (keydown.escape)="editingEdge.set(null)"
+        />
+      }
+    }
+
+    @for (n of drawNodes(); track n.id) {
+      <div
+        class="card"
+        [class.is-text]="n.type === 'text'"
+        [class.is-selected]="n.isSelected"
+        [class.is-missing]="n.isMissing"
+        [attr.data-node-id]="n.id"
+        [style.left.px]="n.x"
+        [style.top.px]="n.y"
+        [style.width.px]="n.width"
+        [style.height.px]="n.height"
+        (pointerdown)="onCardDown($event, n.id)"
+        (dblclick)="onCardDblClick($event, n)"
+      >
+        @if (n.type === 'file') {
+          <span
+            class="stripe"
+            [style.background]="n.color"
+          ></span>
+          <span class="card-title">{{ n.title }}</span>
+          <span class="card-meta">{{
+            n.isMissing ? (T.NOTES_VAULT.BOARD_MISSING | translate) : n.folder
+          }}</span>
+        } @else if (editingText() === n.id) {
+          <textarea
+            #textArea
+            class="card-edit"
+            [value]="n.text || ''"
+            (pointerdown)="$event.stopPropagation()"
+            (blur)="setText(n.id, textArea.value)"
+            (keydown.escape)="textArea.blur()"
+          ></textarea>
+        } @else {
+          <span class="card-text">{{ n.text }}</span>
+        }
+        @for (side of SIDES; track side) {
+          <span
+            [class]="'handle handle-' + side"
+            (pointerdown)="onHandleDown($event, n.id, side)"
+          ></span>
+        }
+      </div>
+    }
+  </div>
+</div>
