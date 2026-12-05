@@ -65,3 +65,10 @@
 **Decisão:** o dinheiro guardado numa meta é um registro à parte e NÃO vira gasto nem transferência (não mexe em saldo nem relatórios). Ligar meta a uma conta real (poupança) fica para o PR de patrimônio.
 **Testes:** 5 novos.
 **Pendências:** vincular meta a conta; meta de quitar dívida (PR de dívidas).
+
+## PR 11 — dívidas e financiamentos (2026-12-04)
+
+**Concluído:** bloco "Dívidas" no painel: cadastrar com saldo, juros ao mês e parcela; "quita em mês/ano" e juros totais por dívida; aviso quando a parcela não cobre os juros; registrar pagamento (abate o saldo, guarda histórico) e corrigir o saldo pelo extrato; simulação "se eu pagar R$ X a mais" comparando avalanche (maior juro primeiro) e bola de neve (menor saldo primeiro), com estrela na que paga menos juros. `finance-debts.util.ts` (juros em centavos inteiros, simulação limitada a 600 meses) e `finance-debts.component.ts`; campo opcional `cfg.debts`.
+**Decisão:** o pagamento registrado na dívida não cria lançamento automaticamente (evita contar duas vezes quem já lança a parcela como gasto). A integração com contas e patrimônio vem no PR de patrimônio.
+**Testes:** 8 novos.
+**Pendências:** juros compostos diários/CET; tabela SAC x Price; vincular parcela recorrente à dívida.

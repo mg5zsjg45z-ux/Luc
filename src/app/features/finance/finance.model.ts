@@ -175,6 +175,19 @@ export interface FinanceGoal {
   doneOn?: string;
 }
 
+/** Dívida ou financiamento: saldo informado pelo usuário, juros ao mês e parcela. */
+export interface FinanceDebt {
+  id: string;
+  name: string;
+  balanceCents: number;
+  /** Juros ao mês em %, ex.: 1.99. */
+  monthlyRatePct: number;
+  /** Parcela ou pagamento mínimo mensal. */
+  paymentCents: number;
+  /** Pagamentos registrados (abatem o saldo). */
+  payments?: { date: string; amountCents: number }[];
+}
+
 export interface FinanceDashboardItem {
   id: string;
   hidden?: boolean;
@@ -191,6 +204,8 @@ export interface FinanceCfg {
   rules?: FinanceRule[];
   /** Metas de economia. */
   goals?: FinanceGoal[];
+  /** Dívidas e financiamentos. */
+  debts?: FinanceDebt[];
   accounts: FinanceAccount[];
   categories: FinanceCategory[];
   people: FinanceLabel[];
