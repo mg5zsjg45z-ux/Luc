@@ -13,9 +13,89 @@ const CODE_RE = /```[\s\S]*?```|`[^`\n]*`/g;
 export const normalizeTitle = (title: string): string =>
   title.trim().toLocaleLowerCase('pt-BR');
 
+// Pastas: an optional first line `pasta: A/B`. It lives in the content so the
+// synced Note model stays unchanged.
+const FOLDER_LINE_RE = /^pasta:[ \t]*(.*)$/;
+
+const normalizeFolder = (folder: string): string =>
+  (folder || '')
+    .split('/')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join('/');
+
+const splitFirstLine = (content: string): [string, string | null] => {
+  const text = content || '';
+  const i = text.indexOf('\n');
+  return i === -1 ? [text, null] : [text.slice(0, i), text.slice(i + 1)];
+};
+
+/** Folder path from a leading `pasta:` line, normalized; '' when absent. */
+export const getNoteFolder = (content: string): string => {
+  const m = splitFirstLine(content)[0].match(FOLDER_LINE_RE);
+  return m ? normalizeFolder(m[1]) : '';
+};
+
+/** Content without the leading `pasta:` line. */
+export const getNoteBody = (content: string): string => {
+  const [first, rest] = splitFirstLine(content);
+  return FOLDER_LINE_RE.test(first) ? (rest ?? '') : content || '';
+};
+
+/** Adds, replaces or (for an empty folder) removes the `pasta:` line. */
+export const setNoteFolder = (content: string, folder: string): string => {
+  const body = getNoteBody(content);
+  const path = normalizeFolder(folder);
+  return path ? `pasta: ${path}\n${body}` : body;
+};
+
+/** Replaces the body while keeping the note's folder line. */
+export const withNoteBody = (content: string, body: string): string =>
+  setNoteFolder(body, getNoteFolder(content));
+
+export interface FolderNode {
+  name: string;
+  path: string;
+  children: FolderNode[];
+  noteIds: string[];
+}
+
+/** Folder tree for the side list; folders and notes sorted pt-BR. */
+export const buildFolderTree = (
+  notes: { id: string; folder: string; title: string }[],
+): FolderNode => {
+  const root: FolderNode = { name: '', path: '', children: [], noteIds: [] };
+  const titles = new Map<string, string>();
+  for (const n of notes) {
+    titles.set(n.id, n.title);
+    let node = root;
+    for (const name of normalizeFolder(n.folder).split('/').filter(Boolean)) {
+      let child = node.children.find((c) => c.name === name);
+      if (!child) {
+        const path = node.path ? `${node.path}/${name}` : name;
+        child = { name, path, children: [], noteIds: [] };
+        node.children.push(child);
+      }
+      node = child;
+    }
+    node.noteIds.push(n.id);
+  }
+  const sortNode = (node: FolderNode): void => {
+    node.children.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    node.noteIds.sort((a, b) =>
+      (titles.get(a) || '').localeCompare(titles.get(b) || '', 'pt-BR'),
+    );
+    node.children.forEach(sortNode);
+  };
+  sortNode(root);
+  return root;
+};
+
 /** First non-empty line, without leading markdown heading/list markers. */
 export const getNoteTitle = (content: string): string => {
-  const line = (content || '').split('\n').find((l) => l.trim().length > 0);
+  const line = getNoteBody(content)
+    .split('\n')
+    .find((l) => l.trim().length > 0);
   if (!line) return '';
   return line
     .replace(/^\s*#{1,6}\s+/, '')
