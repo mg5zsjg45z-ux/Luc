@@ -168,6 +168,7 @@ const LOGGED_ROUTES = [
   '/tasks/:id',
   '/tasks/:id/start',
   '/tasks/:id/attachments',
+  '/tasks/:id/attachments/:id',
   '/tasks/:id/time',
   '/tasks/:id/archive',
   '/tasks/:id/restore',

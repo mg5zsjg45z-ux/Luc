@@ -50,6 +50,10 @@
   &.is-selected circle,
   &:hover circle {
     fill: var(--c-primary);
+    // A folder color (inline fill) wins over the fill above, so the ring
+    // marks the note instead.
+    stroke: var(--c-primary);
+    stroke-width: 3;
   }
 }
 

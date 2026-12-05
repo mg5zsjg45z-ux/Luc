@@ -31,8 +31,13 @@
       (pointerenter)="hoverId.set(n.id)"
       (pointerleave)="hoverId.set(null)"
     >
-      <circle [attr.r]="n.r"></circle>
-      <text [attr.y]="n.r + 13">{{ n.title || '…' }}</text>
+      <circle
+        [attr.r]="n.r"
+        [style.fill]="n.color"
+      ></circle>
+      @if (n.isLabelShown) {
+        <text [attr.y]="n.r + 13">{{ n.title || '…' }}</text>
+      }
     </g>
   }
 </svg>

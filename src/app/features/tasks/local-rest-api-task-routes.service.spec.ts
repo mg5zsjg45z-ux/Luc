@@ -172,6 +172,7 @@ describe('LocalRestApiTaskRoutesService', () => {
     featureBridgeMock.issueLink.and.returnValue(Promise.resolve(''));
     taskAttachmentServiceMock = jasmine.createSpyObj('TaskAttachmentService', [
       'addAttachment',
+      'deleteAttachment',
     ]);
 
     TestBed.configureTestingModule({
@@ -2421,6 +2422,48 @@ describe('LocalRestApiTaskRoutesService', () => {
           }),
         );
         expect(response.status).toBe(404);
+      });
+    });
+
+    describe('DELETE /tasks/:id/attachments/:attachmentId (Luc)', () => {
+      const mockOnce = (task: unknown): void => {
+        Object.defineProperty(taskServiceMock, 'getByIdOnce$', {
+          get: () => (_id: string) => of(task),
+        });
+      };
+      const withAttachment = (): unknown => ({
+        ...createMockTask('task-1'),
+        attachments: [{ id: 'att-1', type: 'FILE', path: 'C:\docs\a.pdf' }],
+      });
+
+      it('should remove the attachment', async () => {
+        mockOnce(withAttachment());
+        const response = await sendRequestAndWait(
+          createRequest('DELETE', '/tasks/task-1/attachments/att-1'),
+        );
+        expect(response.body.ok).toBe(true);
+        expect(taskAttachmentServiceMock.deleteAttachment).toHaveBeenCalledWith(
+          'task-1',
+          'att-1',
+        );
+      });
+
+      it('should return 404 when the task has no such attachment', async () => {
+        mockOnce(withAttachment());
+        const response = await sendRequestAndWait(
+          createRequest('DELETE', '/tasks/task-1/attachments/nope'),
+        );
+        expect(response.status).toBe(404);
+        expect(taskAttachmentServiceMock.deleteAttachment).not.toHaveBeenCalled();
+      });
+
+      it('should return 404 for non-existent task', async () => {
+        mockOnce(undefined);
+        const response = await sendRequestAndWait(
+          createRequest('DELETE', '/tasks/nope/attachments/att-1'),
+        );
+        expect(response.status).toBe(404);
+        expect(taskAttachmentServiceMock.deleteAttachment).not.toHaveBeenCalled();
       });
     });
 

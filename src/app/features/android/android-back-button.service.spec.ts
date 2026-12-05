@@ -22,6 +22,8 @@ import { TaskFocusService } from '../tasks/task-focus.service';
 import { TaskMultiSelectService } from '../tasks/task-multi-select.service';
 
 const TODAY_URL = `/tag/${TODAY_TAG.id}/tasks`;
+// Luc has no Today tab: the default start destination is the Planner.
+const START_URL = '/planner';
 
 const project = (over: Partial<Project>): Project =>
   ({ id: 'p1', isArchived: false, isHiddenFromMenu: false, ...over }) as Project;
@@ -364,17 +366,17 @@ describe('AndroidBackButtonService (#7972)', () => {
 
   describe('top-level destinations', () => {
     it('pops to the start destination when not already there', () => {
-      routerUrl = '/planner';
+      routerUrl = '/schedule';
 
       service.handleBackButton(false);
 
-      expect(navigateByUrl).toHaveBeenCalledWith(TODAY_URL, { replaceUrl: true });
+      expect(navigateByUrl).toHaveBeenCalledWith(START_URL, { replaceUrl: true });
       expect(minimizeApp).not.toHaveBeenCalled();
       expect(historyBack).not.toHaveBeenCalled();
     });
 
     it('exits the app when already on the start destination', () => {
-      routerUrl = TODAY_URL;
+      routerUrl = START_URL;
 
       service.handleBackButton();
 
@@ -397,11 +399,11 @@ describe('AndroidBackButtonService (#7972)', () => {
 
       service.handleBackButton();
 
-      expect(navigateByUrl).toHaveBeenCalledWith(TODAY_URL, { replaceUrl: true });
+      expect(navigateByUrl).toHaveBeenCalledWith(START_URL, { replaceUrl: true });
     });
 
     it('ignores query/fragment when comparing to the start destination', () => {
-      routerUrl = `${TODAY_URL}?foo=1#bar`;
+      routerUrl = `${START_URL}?foo=1#bar`;
 
       service.handleBackButton();
 
@@ -414,7 +416,7 @@ describe('AndroidBackButtonService (#7972)', () => {
 
       service.handleBackButton();
 
-      expect(navigateByUrl).toHaveBeenCalledWith(TODAY_URL, { replaceUrl: true });
+      expect(navigateByUrl).toHaveBeenCalledWith(START_URL, { replaceUrl: true });
       expect(historyBack).not.toHaveBeenCalled();
     });
 
@@ -551,13 +553,13 @@ describe('AndroidBackButtonService (#7972)', () => {
       expect(navigateByUrl).toHaveBeenCalledWith(TODAY_URL, { replaceUrl: true });
     });
 
-    it('falls back to Today when misc config is undefined', () => {
+    it('falls back to the Planner (Luc) when misc config is undefined', () => {
       misc = undefined;
-      routerUrl = '/planner';
+      routerUrl = '/schedule';
 
       service.handleBackButton();
 
-      expect(navigateByUrl).toHaveBeenCalledWith(TODAY_URL, { replaceUrl: true });
+      expect(navigateByUrl).toHaveBeenCalledWith(START_URL, { replaceUrl: true });
     });
   });
 
