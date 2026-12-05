@@ -3323,7 +3323,7 @@
     "TRIGGER_SYNC": "Sincronizar!",
     "UNPLAN_ALL_TASKS": "Desagendar tudo",
     "ARCHIVED_PROJECTS": "Projetos arquivados",
-    "NOTES_VAULT": "Notas"
+    "NOTES_VAULT": "Caderno"
   },
   "MIGRATE": {
     "C_DOWNLOAD_BACKUP": "Deseja baixar um backup dos seus dados legados (pode ser usado com versões mais antigas do Luc)?",
@@ -4020,7 +4020,9 @@
     "WORKING_TODAY_ARCHIVED": "Tempo trabalhado hoje em tarefas arquivadas"
   },
   "NOTES_VAULT": {
-    "TITLE": "Notas",
+    "TITLE": "Caderno",
+    "SWITCHER_PLACEHOLDER": "Ir para nota…",
+    "SWITCHER_EMPTY": "Nenhuma nota com esse nome",
     "SEARCH": "Buscar notas…",
     "NEW": "Nova nota",
     "UNTITLED": "Sem título",
@@ -4030,6 +4032,9 @@
     "DELETE": "Apagar nota",
     "CONFIRM_DELETE": "Apagar esta nota?",
     "EDITOR_HINT": "# Título da nota\n\nEscreva em Markdown. Use [[Outra nota]] para ligar notas e #etiqueta para marcar.",
+    "FOLDER": "Pasta",
+    "FOLDER_HINT": "Ex.: Medicina/Cardio",
+    "NO_FOLDER": "Sem pasta",
     "MISSING_LINKS": "Links para notas que ainda não existem (clique para criar)",
     "BACKLINKS": "Notas que citam esta",
     "NO_BACKLINKS": "Nenhuma nota cita esta ainda.",

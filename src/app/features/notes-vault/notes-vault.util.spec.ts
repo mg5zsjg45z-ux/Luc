@@ -1,12 +1,18 @@
 import {
+  buildFolderTree,
   getBacklinkIds,
+  getNoteBody,
+  getNoteFolder,
   getNoteLinks,
   getNoteLinkTitles,
   getNoteTags,
   getNoteTitle,
   matchesQuery,
+  rankNotes,
   renderWikiLinks,
+  setNoteFolder,
   titleFromLinkHref,
+  withNoteBody,
 } from './notes-vault.util';
 
 describe('notes-vault.util', () => {
@@ -52,5 +58,69 @@ describe('notes-vault.util', () => {
   it('matches queries ignoring accents and case', () => {
     expect(matchesQuery('Insuficiência Cardíaca', 'cardiaca insuf')).toBe(true);
     expect(matchesQuery('abc', 'abd')).toBe(false);
+  });
+
+  describe('pastas', () => {
+    it('lê e normaliza a pasta', () => {
+      expect(getNoteFolder('pasta: Medicina/Cardio\n# PCR')).toBe('Medicina/Cardio');
+      expect(getNoteFolder('pasta:  Medicina / Cardio/ \n# PCR')).toBe('Medicina/Cardio');
+      expect(getNoteFolder('# PCR\npasta: X')).toBe('');
+      expect(getNoteFolder('')).toBe('');
+    });
+
+    it('põe, troca e remove a linha de pasta', () => {
+      expect(setNoteFolder('# PCR', 'Medicina')).toBe('pasta: Medicina\n# PCR');
+      expect(setNoteFolder('pasta: A\n# PCR', 'B/C')).toBe('pasta: B/C\n# PCR');
+      expect(setNoteFolder('pasta: A\n# PCR', '  ')).toBe('# PCR');
+    });
+
+    it('separa e junta o corpo', () => {
+      expect(getNoteBody('pasta: A\n# PCR\ntexto')).toBe('# PCR\ntexto');
+      expect(getNoteBody('# PCR')).toBe('# PCR');
+      expect(withNoteBody('pasta: A\n# Velho', '# Novo')).toBe('pasta: A\n# Novo');
+    });
+
+    it('o título ignora a linha de pasta', () => {
+      expect(getNoteTitle('pasta: A\n\n# PCR')).toBe('PCR');
+    });
+
+    it('monta a árvore ordenada', () => {
+      const tree = buildFolderTree([
+        { id: '1', folder: 'Medicina/Cardio', title: 'PCR' },
+        { id: '2', folder: '', title: 'Diário' },
+        { id: '3', folder: 'Bíblia', title: 'Gênesis' },
+        { id: '4', folder: 'Medicina/Cardio', title: 'FA' },
+      ]);
+      expect(tree.noteIds).toEqual(['2']);
+      expect(tree.children.map((c) => c.name)).toEqual(['Bíblia', 'Medicina']);
+      const cardio = tree.children[1].children[0];
+      expect(cardio.path).toBe('Medicina/Cardio');
+      expect(cardio.noteIds).toEqual(['4', '1']);
+    });
+  });
+
+  describe('rankNotes', () => {
+    const items = [
+      { id: 'a', title: 'Fibrilação', folder: 'Medicina', modified: 1 },
+      { id: 'b', title: 'PCR', folder: 'Medicina', modified: 3 },
+      { id: 'c', title: 'Revisão de PCR', folder: '', modified: 5 },
+    ];
+
+    it('sem busca, ordena pelas mais recentes', () => {
+      expect(rankNotes(items, '')).toEqual(['c', 'b', 'a']);
+    });
+
+    it('com busca, título que começa com o termo vem primeiro', () => {
+      expect(rankNotes(items, 'pcr')).toEqual(['b', 'c']);
+    });
+
+    it('ignora acentos e também procura na pasta', () => {
+      expect(rankNotes(items, 'fibrilacao')).toEqual(['a']);
+      expect(rankNotes(items, 'medicina')).toEqual(['b', 'a']);
+    });
+
+    it('respeita o limite', () => {
+      expect(rankNotes(items, '', 2)).toEqual(['c', 'b']);
+    });
   });
 });

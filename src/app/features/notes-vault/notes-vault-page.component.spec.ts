@@ -1,0 +1,104 @@
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { provideMockStore } from '@ngrx/store/testing';
+import { TranslateModule } from '@ngx-translate/core';
+import { provideMarkdown } from 'ngx-markdown';
+import { of } from 'rxjs';
+import { Note } from '../note/note.model';
+import { NoteService } from '../note/note.service';
+import { selectAllProjects } from '../project/store/project.selectors';
+import { NotesVaultPageComponent, SAVE_DELAY_MS } from './notes-vault-page.component';
+
+describe('NotesVaultPageComponent', () => {
+  const makeNote = (id: string, content: string): Note => ({
+    id,
+    content,
+    created: 0,
+    modified: 0,
+    projectId: null,
+    isPinnedToToday: false,
+  });
+  const notes = [
+    makeNote('pcr', 'pasta: Medicina\n# PCR'),
+    makeNote('diario', '# Diário'),
+  ];
+  let update: jasmine.Spy;
+
+  beforeEach(() => {
+    const getItem = spyOn(Storage.prototype, 'getItem').and.callThrough();
+    getItem.withArgs('caderno.collapsed').and.returnValue(null);
+    update = jasmine.createSpy('update');
+    TestBed.configureTestingModule({
+      imports: [NotesVaultPageComponent, TranslateModule.forRoot()],
+      providers: [
+        provideMarkdown(),
+        provideMockStore({ selectors: [{ selector: selectAllProjects, value: [] }] }),
+        { provide: NoteService, useValue: { notes$: of(notes), update } },
+      ],
+    });
+  });
+
+  it('renders Medicina and its note separately from the root note', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+
+    const page: HTMLElement = fixture.nativeElement;
+    const group = page.querySelector('.folder-group');
+    expect(group?.querySelector('.folder-toggle')?.textContent).toContain('Medicina');
+    expect(
+      group?.querySelector('.item:not(.folder-toggle) .item-title')?.textContent,
+    ).toContain('PCR');
+    expect(group?.textContent).not.toContain('Diário');
+    expect(page.querySelector('.list > .item')?.textContent).toContain('Diário');
+  });
+
+  it('saves a folder change while preserving the note body', fakeAsync(() => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.componentInstance.select('pcr');
+    fixture.detectChanges();
+
+    fixture.componentInstance.setFolder('Bíblia');
+    expect(update).not.toHaveBeenCalled();
+
+    tick(SAVE_DELAY_MS);
+
+    expect(update).toHaveBeenCalledOnceWith('pcr', {
+      content: 'pasta: Bíblia\n# PCR',
+      modified: jasmine.any(Number),
+    });
+  }));
+
+  it('Ctrl+O abre a troca rápida e bloqueia o atalho do navegador', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+
+    const ev = new KeyboardEvent('keydown', {
+      key: 'o',
+      ctrlKey: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(ev);
+    fixture.detectChanges();
+
+    expect(ev.defaultPrevented).toBe(true);
+    expect(fixture.componentInstance.isSwitcherOpen()).toBe(true);
+    expect(fixture.nativeElement.querySelector('note-switcher')).not.toBeNull();
+  });
+
+  it('ao trocar de nota pela troca rápida, salva antes o texto pendente', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    const page = fixture.componentInstance;
+    page.select('pcr');
+    fixture.detectChanges();
+    page.onBodyChange('# PCR\nnovo texto');
+    page.openSwitcher();
+
+    page.onSwitcherPick('diario');
+
+    expect(update).toHaveBeenCalledOnceWith('pcr', {
+      content: 'pasta: Medicina\n# PCR\nnovo texto',
+      modified: jasmine.any(Number),
+    });
+    expect(page.selectedId()).toBe('diario');
+    expect(page.isSwitcherOpen()).toBe(false);
+  });
+});

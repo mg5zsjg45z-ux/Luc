@@ -1,6 +1,13 @@
 :host {
+  // Caderno: bright blue accent, scoped to this page.
+  --caderno-accent: #0b66da;
+  --caderno-accent-contrast: #fff;
   display: block;
   height: 100%;
+}
+
+:host-context(body.isDarkTheme) {
+  --caderno-accent: #2f8cff;
 }
 
 .page {
@@ -61,9 +68,9 @@
   font-size: 12px;
 
   &.is-active {
-    background: var(--c-primary);
-    color: var(--c-contrast);
-    border-color: var(--c-primary);
+    background: var(--caderno-accent);
+    color: var(--caderno-accent-contrast);
+    border-color: var(--caderno-accent);
   }
 }
 
@@ -85,7 +92,8 @@
   }
 
   &.is-active {
-    background: var(--selected-task-bg-color, rgba(127, 127, 127, 0.18));
+    background: var(--sidenav-item-active-bg);
+    color: var(--sidenav-active-text);
   }
 }
 
@@ -122,18 +130,51 @@
   flex: 1;
 }
 
+.folder-field {
+  display: flex;
+  align-items: center;
+  gap: var(--s-half);
+  min-width: 0;
+
+  input {
+    min-width: 0;
+    width: 100%;
+    padding: var(--s-half);
+    border: 1px solid var(--separator-color);
+    border-radius: var(--card-border-radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+}
+
+.folder-toggle {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s-half);
+}
+
+.folder-toggle mat-icon {
+  flex-shrink: 0;
+}
+
+.folder-content {
+  display: flex;
+  flex-direction: column;
+  padding-inline-start: var(--s2);
+}
+
+.folder-toggle,
+.list .item {
+  width: 100%;
+}
+
 .editor {
   flex: 1;
   min-height: 300px;
   padding: var(--s2);
   border: 1px solid var(--separator-color);
   border-radius: var(--card-border-radius);
-  background: transparent;
-  color: inherit;
-  font-family: monospace;
-  font-size: 14px;
-  line-height: 1.5;
-  resize: none;
 }
 
 .preview {
@@ -159,7 +200,7 @@
 }
 
 .link {
-  color: var(--c-primary);
+  color: var(--caderno-accent);
   text-decoration: underline;
 }
 
@@ -170,5 +211,10 @@
 }
 
 .side-head .is-active {
-  color: var(--c-primary);
+  color: var(--caderno-accent);
+}
+
+.new-note {
+  background: var(--caderno-accent);
+  color: var(--caderno-accent-contrast);
 }

@@ -43,24 +43,79 @@
     }
 
     <div class="list">
-      @for (item of filtered(); track item.note.id) {
-        <button
-          type="button"
-          class="item"
-          [class.is-active]="item.note.id === selectedId()"
-          (click)="select(item.note.id)"
-        >
-          <span class="item-title">{{
-            item.title || (T.NOTES_VAULT.UNTITLED | translate)
-          }}</span>
-          @if (item.projectTitle) {
-            <span class="item-meta">{{ item.projectTitle }}</span>
-          }
-        </button>
-      } @empty {
+      @if (!items().length || !filtered().length) {
         <p class="empty">{{ T.NOTES_VAULT.EMPTY | translate }}</p>
+      } @else if (query().trim() || activeTag()) {
+        @for (item of filtered(); track item.note.id) {
+          <ng-container
+            *ngTemplateOutlet="noteItem; context: { $implicit: item, showFolder: true }"
+          />
+        }
+      } @else {
+        <ng-container
+          *ngTemplateOutlet="folderItems; context: { $implicit: folderTree() }"
+        />
       }
     </div>
+
+    <ng-template
+      #folderItems
+      let-node
+    >
+      @for (folder of node.children; track folder.path) {
+        @let isCollapsed = collapsed().has(folder.path);
+        <div class="folder-group">
+          <button
+            type="button"
+            class="item folder-toggle"
+            [attr.aria-expanded]="!isCollapsed"
+            (click)="toggleFolder(folder.path)"
+          >
+            <mat-icon>{{ isCollapsed ? 'folder' : 'folder_open' }}</mat-icon>
+            <span class="item-title">{{ folder.name }}</span>
+          </button>
+          @if (!isCollapsed) {
+            <div class="folder-content">
+              <ng-container
+                *ngTemplateOutlet="folderItems; context: { $implicit: folder }"
+              />
+            </div>
+          }
+        </div>
+      }
+      @for (id of node.noteIds; track id) {
+        @if (itemById().get(id); as item) {
+          <ng-container
+            *ngTemplateOutlet="noteItem; context: { $implicit: item, showFolder: false }"
+          />
+        }
+      }
+    </ng-template>
+
+    <ng-template
+      #noteItem
+      let-item
+      let-showFolder="showFolder"
+    >
+      <button
+        type="button"
+        class="item"
+        [class.is-active]="item.note.id === selectedId()"
+        (click)="select(item.note.id)"
+      >
+        <span class="item-title">{{
+          item.title || (T.NOTES_VAULT.UNTITLED | translate)
+        }}</span>
+        @if (showFolder) {
+          <span class="item-meta">{{
+            item.folder || (T.NOTES_VAULT.NO_FOLDER | translate)
+          }}</span>
+        }
+        @if (item.projectTitle) {
+          <span class="item-meta">{{ item.projectTitle }}</span>
+        }
+      </button>
+    </ng-template>
   </aside>
 
   <main class="main">
@@ -71,7 +126,7 @@
         [selectedId]="selectedId()"
         (openNote)="openFromGraph($event)"
       ></notes-graph>
-    } @else if (selected(); as sel) {
+    } @else if (selected()) {
       <div class="toolbar">
         <button
           mat-stroked-button
@@ -81,6 +136,27 @@
           <mat-icon>{{ isEditing() ? 'visibility' : 'edit' }}</mat-icon>
           {{ (isEditing() ? T.NOTES_VAULT.VIEW : T.NOTES_VAULT.EDIT) | translate }}
         </button>
+        <label class="folder-field">
+          {{ T.NOTES_VAULT.FOLDER | translate }}
+          <input
+            #folderInput
+            type="text"
+            list="caderno-folders"
+            [value]="draftFolder()"
+            [placeholder]="T.NOTES_VAULT.FOLDER_HINT | translate"
+            (blur)="setFolder(folderInput.value); folderInput.value = draftFolder()"
+            (keydown.enter)="
+              $event.preventDefault();
+              setFolder(folderInput.value);
+              folderInput.value = draftFolder()
+            "
+          />
+        </label>
+        <datalist id="caderno-folders">
+          @for (path of folderPaths(); track path) {
+            <option [value]="path"></option>
+          }
+        </datalist>
         <span class="spacer"></span>
         <button
           mat-icon-button
@@ -93,12 +169,14 @@
       </div>
 
       @if (isEditing()) {
-        <textarea
-          class="editor"
-          [placeholder]="T.NOTES_VAULT.EDITOR_HINT | translate"
-          [ngModel]="draft()"
-          (ngModelChange)="onDraftChange($event)"
-        ></textarea>
+        @for (id of [selectedId()]; track id) {
+          <live-markdown-editor
+            class="editor"
+            [model]="body()"
+            [placeholderTxt]="T.NOTES_VAULT.EDITOR_HINT | translate"
+            (docChanged)="onBodyChange($event)"
+          />
+        }
       } @else {
         <div
           class="preview"
@@ -146,6 +224,7 @@
         <p>{{ T.NOTES_VAULT.PICK | translate }}</p>
         <button
           mat-flat-button
+          class="new-note"
           type="button"
           (click)="newNote()"
         >
@@ -156,3 +235,11 @@
     }
   </main>
 </div>
+
+@if (isSwitcherOpen()) {
+  <note-switcher
+    [items]="switcherItems()"
+    (pick)="onSwitcherPick($event)"
+    (dismiss)="closeSwitcher()"
+  ></note-switcher>
+}

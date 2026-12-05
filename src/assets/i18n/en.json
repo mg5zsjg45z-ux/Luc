@@ -3323,7 +3323,7 @@
     "TRIGGER_SYNC": "Sync!",
     "UNPLAN_ALL_TASKS": "Unplan all tasks",
     "ARCHIVED_PROJECTS": "Archived Projects",
-    "NOTES_VAULT": "Notes"
+    "NOTES_VAULT": "Notebook"
   },
   "MIGRATE": {
     "C_DOWNLOAD_BACKUP": "Do you want to download a backup of your legacy data (can be used with older versions of Luc)?",
@@ -4019,7 +4019,9 @@
     "WORKING_TODAY_ARCHIVED": "Time worked today on archived tasks"
   },
   "NOTES_VAULT": {
-    "TITLE": "Notes",
+    "TITLE": "Notebook",
+    "SWITCHER_PLACEHOLDER": "Go to note…",
+    "SWITCHER_EMPTY": "No matching note",
     "SEARCH": "Search notes…",
     "NEW": "New note",
     "UNTITLED": "Untitled",
@@ -4029,6 +4031,9 @@
     "DELETE": "Delete note",
     "CONFIRM_DELETE": "Delete this note?",
     "EDITOR_HINT": "# Note title\n\nWrite in Markdown. Use [[Other note]] to link notes and #tag to tag.",
+    "FOLDER": "Folder",
+    "FOLDER_HINT": "e.g. Work/Ideas",
+    "NO_FOLDER": "No folder",
     "MISSING_LINKS": "Links to notes that do not exist yet (click to create)",
     "BACKLINKS": "Notes linking here",
     "NO_BACKLINKS": "No notes link here yet.",
