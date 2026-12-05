@@ -4,7 +4,6 @@ import {
   getNoteTitle,
   normalizeTitle,
 } from './notes-vault.util';
-import { PRESET_COLORS } from '../../ui/work-context-color';
 
 export interface GraphNode {
   id: string;
@@ -86,16 +85,44 @@ export const buildNotesGraph = (
 };
 
 /**
- * Luc: one color per folder, so the notes of a folder (an era of the Bible
- * reading, a subject) show as one group. Folders are colored in name order,
- * which keeps numbered folders ("01 …", "02 …") apart; notes outside any
- * folder get no entry and stay neutral.
+ * Hues for the top folders, in turn: Luc's blue first, then hues far apart
+ * from each other so two folders never look alike.
+ */
+const FOLDER_HUES = [222, 145, 28, 275, 350, 185, 48, 310];
+const FOLDER_SATURATION = 65;
+/** The top folder's own notes: the darkest tone. */
+const TOP_FOLDER_LIGHTNESS = 28;
+/** Subfolders spread between these tones, in name order. */
+const SUBFOLDER_LIGHTNESS_MIN = 38;
+const SUBFOLDER_LIGHTNESS_MAX = 72;
+
+/**
+ * Luc: one color per top folder, and tones of it for its subfolders
+ * (darker to lighter in name order, so "01 …" to "12 …" reads as a
+ * gradient). Many hues made the graph look like a rainbow. Notes outside
+ * any folder get no entry and stay neutral.
  */
 export const buildFolderColors = (folders: string[]): Map<string, string> => {
   const sorted = [...new Set(folders.filter(Boolean))].sort((a, b) =>
     a.localeCompare(b, 'pt-BR'),
   );
-  return new Map(sorted.map((f, i) => [f, PRESET_COLORS[i % PRESET_COLORS.length]]));
+  const topOf = (f: string): string => f.split('/')[0];
+  const tops = [...new Set(sorted.map(topOf))];
+  const out = new Map<string, string>();
+  tops.forEach((top, i) => {
+    const hue = FOLDER_HUES[i % FOLDER_HUES.length];
+    const tone = (l: number): string =>
+      `hsl(${hue}, ${FOLDER_SATURATION}%, ${Math.round(l)}%)`;
+    out.set(top, tone(TOP_FOLDER_LIGHTNESS));
+    const subs = sorted.filter((f) => f !== top && topOf(f) === top);
+    const span = SUBFOLDER_LIGHTNESS_MAX - SUBFOLDER_LIGHTNESS_MIN;
+    subs.forEach((f, j) => {
+      const at = subs.length > 1 ? j / (subs.length - 1) : 0.5;
+      const offset = at * span;
+      out.set(f, tone(SUBFOLDER_LIGHTNESS_MIN + offset));
+    });
+  });
+  return out;
 };
 
 /** Below this many notes every node is named. */

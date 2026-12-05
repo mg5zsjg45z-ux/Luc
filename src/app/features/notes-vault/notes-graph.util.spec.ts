@@ -60,12 +60,32 @@ describe('notes-graph.util', () => {
 });
 
 describe('folder colors (Luc)', () => {
-  it('gives each folder its own color, the same for every note in it', () => {
-    const colors = buildFolderColors(['B/2', 'A', 'B/2', 'B/1', '']);
-    expect(colors.get('A')).toBeDefined();
-    expect(new Set([colors.get('A'), colors.get('B/1'), colors.get('B/2')]).size).toBe(3);
-    // Notes outside any folder keep the neutral color.
-    expect(colors.has('')).toBe(false);
+  const hsl = (c: string | undefined): number[] =>
+    (c?.match(/[\d.]+/g) || []).map(Number);
+
+  it('gives each top folder one color, and its subfolders tones of it', () => {
+    const colors = buildFolderColors(['A/02 Dois', 'A', 'A/01 Um', 'B', 'B/x']);
+    const [hA, , lA] = hsl(colors.get('A'));
+    const [h1, , l1] = hsl(colors.get('A/01 Um'));
+    const [h2, , l2] = hsl(colors.get('A/02 Dois'));
+    expect(h1).toBe(hA);
+    expect(h2).toBe(hA);
+    // Subfolders differ in tone, in name order (01 darker than 02).
+    expect(l1).toBeLessThan(l2);
+    expect(new Set([lA, l1, l2]).size).toBe(3);
+    // Another top folder gets another hue, shared by its subfolder.
+    const [hB] = hsl(colors.get('B'));
+    expect(hB).not.toBe(hA);
+    expect(hsl(colors.get('B/x'))[0]).toBe(hB);
+  });
+
+  it('colors a subfolder even when the top folder has no notes of its own', () => {
+    const colors = buildFolderColors(['A/1', 'A/2']);
+    expect(hsl(colors.get('A/1'))[0]).toBe(hsl(colors.get('A/2'))[0]);
+  });
+
+  it('leaves notes outside any folder neutral', () => {
+    expect(buildFolderColors(['', 'A']).has('')).toBe(false);
   });
 
   it('keeps the folder on each node', () => {
