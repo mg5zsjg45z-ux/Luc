@@ -36,6 +36,7 @@ import { initPowerMonitorHandlers } from './power-monitor-handlers';
 import { evaluateGpuStartupGuard } from './gpu-startup-guard';
 import { START_MINIMIZED_ARG } from './start-minimized';
 import * as fs from 'fs';
+import { applyAppDisplayName } from './app-display-name';
 
 const ICONS_FOLDER = __dirname + '/assets/icons/';
 const APP_DISPLAY_NAME = 'Luc';
@@ -170,14 +171,13 @@ export const startApp = (): void => {
     // from `superproductivity.desktop`. Must run before the first window is
     // created. #9674, #9450.
     app.setDesktopName(LINUX_DESKTOP_NAME);
-
-    // Preserve the historical userData path based on package.json `name`, while
-    // exposing a human-readable app name to Linux desktop environments (#8640).
-    // Safe for the window identity because of the pin above.
-    const userDataPath = app.getPath('userData');
-    app.setPath('userData', userDataPath);
-    app.setName(APP_DISPLAY_NAME);
   }
+
+  // Preserve the historical userData path based on package.json `name`, while
+  // exposing a human-readable app name (#8640). Luc: Windows too, so native
+  // confirm/alert boxes say "Luc" instead of "superProductivity". On Linux
+  // this is safe for the window identity because of the pin above.
+  applyAppDisplayName(app, process.platform, APP_DISPLAY_NAME);
 
   // Defense-in-depth against GPU init failures on confined Linux packages
   // (Snap Mesa ABI drift, missing DRI nodes under Flatpak, etc.) where the
