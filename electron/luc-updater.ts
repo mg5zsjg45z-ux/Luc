@@ -1,4 +1,4 @@
-import { app, dialog, net } from 'electron';
+import { app, dialog, IncomingMessage, net } from 'electron';
 import { spawn } from 'child_process';
 import { createHash } from 'crypto';
 import { createWriteStream } from 'fs';
@@ -45,27 +45,49 @@ const fetchLatest = async (): Promise<LucReleaseInfo | null> => {
   return res.ok ? parseLatestRelease(await res.json()) : null;
 };
 
-const downloadInstaller = async (url: string, sha256: string): Promise<string> => {
+/**
+ * Opens the installer download. net.fetch() hides the final URL after a
+ * redirect (Response.url is empty), so net.request() is used instead: every
+ * redirect is checked against the GitHub hosts before it is followed.
+ */
+const openDownload = (url: string): Promise<IncomingMessage> =>
+  new Promise((resolve, reject) => {
+    const req = net.request({ url, redirect: 'manual' });
+    Object.entries(REQUEST_HEADERS).forEach(([k, v]) => req.setHeader(k, v));
+    req.on('redirect', (_status: number, _method: string, redirectUrl: string) => {
+      if (!isAllowedDownloadUrl(redirectUrl)) {
+        req.abort();
+        reject(new Error('download redirected to an unexpected host'));
+        return;
+      }
+      req.followRedirect();
+    });
+    req.on('response', (res: IncomingMessage) => {
+      if (res.statusCode !== 200) {
+        reject(new Error(`download failed: ${res.statusCode}`));
+        return;
+      }
+      resolve(res);
+    });
+    req.on('error', reject);
+    req.end();
+  });
+
+export const downloadInstaller = async (url: string, sha256: string): Promise<string> => {
   // Fresh private folder per download: no predictable path another process could pre-create.
   const target = join(
     await mkdtemp(join(tmpdir(), 'luc-update-')),
     'Luc-Setup-update.exe',
   );
-  const res = await net.fetch(url, { headers: REQUEST_HEADERS });
-  if (!res.ok || !res.body) {
-    throw new Error(`download failed: ${res.status}`);
-  }
-  if (!isAllowedDownloadUrl(res.url)) {
-    throw new Error('download redirected to an unexpected host');
-  }
+  const res = await openDownload(url);
   const hash = createHash('sha256');
   const hasher = new Transform({
-    transform(chunk, _enc, cb): void {
+    transform: (chunk, _enc, cb): void => {
       hash.update(chunk);
       cb(null, chunk);
     },
   });
-  await pipeline(Readable.fromWeb(res.body as never), hasher, createWriteStream(target));
+  await pipeline(res as unknown as Readable, hasher, createWriteStream(target));
   if (hash.digest('hex') !== sha256) {
     await unlink(target).catch(() => undefined);
     throw new Error('download checksum mismatch');
