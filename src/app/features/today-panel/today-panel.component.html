@@ -191,43 +191,5 @@
         }
       </div>
     </div>
-
-    <div class="card news">
-      <div class="tabs">
-        <button
-          type="button"
-          [class.on]="newsTab() === 'politica'"
-          (click)="setNewsTab('politica')"
-        >
-          {{ T.LUC_TODAY.NEWS_POLITICS | translate }}
-        </button>
-        <button
-          type="button"
-          [class.on]="newsTab() === 'medicina'"
-          (click)="setNewsTab('medicina')"
-        >
-          {{ T.LUC_TODAY.NEWS_MEDICINE | translate }}
-        </button>
-      </div>
-      @if (!isDesktop) {
-        <span class="mu">{{ T.LUC_TODAY.NEWS_ONLY_APP | translate }}</span>
-      } @else if (newsList() === 'loading') {
-        <span class="mu">{{ T.LUC_TODAY.NEWS_LOADING | translate }}</span>
-      } @else if (newsList() === 'error') {
-        <span class="mu">{{ T.LUC_TODAY.NEWS_OFFLINE | translate }}</span>
-      } @else {
-        @for (n of $any(newsList()); track n.link) {
-          <a
-            class="item"
-            [href]="n.link"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span>{{ n.title }}</span>
-            <small class="mu">{{ n.source }}</small>
-          </a>
-        }
-      }
-    </div>
   </div>
 </section>

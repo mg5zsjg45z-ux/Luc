@@ -4065,11 +4065,6 @@
     "NOTES_TITLE": "Quick note",
     "NOTES_PLACEHOLDER": "Write it down and let it go...",
     "NOTES_SAVE": "Save",
-    "NOTES_SAVED": "Saved to Notes",
-    "NEWS_POLITICS": "Politics",
-    "NEWS_MEDICINE": "Medicine",
-    "NEWS_LOADING": "Loading news...",
-    "NEWS_OFFLINE": "No news right now (offline?)",
-    "NEWS_ONLY_APP": "News only show in the Windows app."
+    "NOTES_SAVED": "Saved to Notes"
   }
 }

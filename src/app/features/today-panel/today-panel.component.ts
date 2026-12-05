@@ -18,7 +18,6 @@ import { selectAllSimpleCounters } from '../simple-counter/store/simple-counter.
 import { selectTodayStr } from '../../root-store/app-state/app-state.selectors';
 import { TaskService } from '../tasks/task.service';
 import { NoteService } from '../note/note.service';
-import { IS_ELECTRON } from '../../app.constants';
 import { NutritionService } from '../nutrition/nutrition.service';
 import { addDays } from '../nutrition/nutrition-calc.util';
 import { habitStats } from '../stats/stats-habits.util';
@@ -61,7 +60,6 @@ export class TodayPanelComponent {
   constructor() {
     const id = setInterval(() => this._now.set(Date.now()), 30_000);
     inject(DestroyRef).onDestroy(() => clearInterval(id));
-    this._loadNews();
   }
 
   readonly T = T;
@@ -232,36 +230,4 @@ export class TodayPanelComponent {
     this.noteText.set('');
     this.noteSaved.set(true);
   }
-
-  // --- Notícias (só no app do Windows: o navegador não pode ler esses sites) ---
-  readonly isDesktop = IS_ELECTRON;
-  readonly newsTab = signal<'politica' | 'medicina'>('politica');
-  readonly news = signal<Record<string, NewsItem[] | 'loading' | 'error'>>({});
-  readonly newsList = computed(() => this.news()[this.newsTab()] ?? 'loading');
-
-  setNewsTab(tab: 'politica' | 'medicina'): void {
-    this.newsTab.set(tab);
-    this._loadNews();
-  }
-
-  private _loadNews(): void {
-    if (!IS_ELECTRON) return;
-    const kind = this.newsTab();
-    const cur = this.news()[kind];
-    if (Array.isArray(cur)) return;
-    this.news.update((n) => ({ ...n, [kind]: 'loading' }));
-    window.ea
-      .lucFetchNews(kind)
-      .then((items) =>
-        this.news.update((n) => ({ ...n, [kind]: items.length ? items : 'error' })),
-      )
-      .catch(() => this.news.update((n) => ({ ...n, [kind]: 'error' })));
-  }
-}
-
-interface NewsItem {
-  title: string;
-  link: string;
-  source: string;
-  time: number;
 }

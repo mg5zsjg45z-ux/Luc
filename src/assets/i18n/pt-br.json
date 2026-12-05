@@ -4066,11 +4066,6 @@
     "NOTES_TITLE": "Nota rápida",
     "NOTES_PLACEHOLDER": "Escreva e solte da cabeça...",
     "NOTES_SAVE": "Guardar",
-    "NOTES_SAVED": "Guardada em Notas",
-    "NEWS_POLITICS": "Política",
-    "NEWS_MEDICINE": "Medicina",
-    "NEWS_LOADING": "Buscando notícias...",
-    "NEWS_OFFLINE": "Sem notícias agora (sem internet?)",
-    "NEWS_ONLY_APP": "As notícias aparecem só no aplicativo do Windows."
+    "NOTES_SAVED": "Guardada em Notas"
   }
 }
