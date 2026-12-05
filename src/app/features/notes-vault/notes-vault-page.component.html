@@ -171,7 +171,7 @@
       @if (isEditing()) {
         @for (id of [selectedId()]; track id) {
           <live-markdown-editor
-            class="editor"
+            class="editor fill-height"
             [model]="body()"
             [placeholderTxt]="T.NOTES_VAULT.EDITOR_HINT | translate"
             (docChanged)="onBodyChange($event)"
