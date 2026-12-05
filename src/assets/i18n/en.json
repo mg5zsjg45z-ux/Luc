@@ -4020,6 +4020,8 @@
   },
   "NOTES_VAULT": {
     "TITLE": "Notebook",
+    "SWITCHER_PLACEHOLDER": "Go to note…",
+    "SWITCHER_EMPTY": "No matching note",
     "SEARCH": "Search notes…",
     "NEW": "New note",
     "UNTITLED": "Untitled",

@@ -8,6 +8,7 @@ import {
   getNoteTags,
   getNoteTitle,
   matchesQuery,
+  rankNotes,
   renderWikiLinks,
   setNoteFolder,
   titleFromLinkHref,
@@ -95,6 +96,31 @@ describe('notes-vault.util', () => {
       const cardio = tree.children[1].children[0];
       expect(cardio.path).toBe('Medicina/Cardio');
       expect(cardio.noteIds).toEqual(['4', '1']);
+    });
+  });
+
+  describe('rankNotes', () => {
+    const items = [
+      { id: 'a', title: 'Fibrilação', folder: 'Medicina', modified: 1 },
+      { id: 'b', title: 'PCR', folder: 'Medicina', modified: 3 },
+      { id: 'c', title: 'Revisão de PCR', folder: '', modified: 5 },
+    ];
+
+    it('sem busca, ordena pelas mais recentes', () => {
+      expect(rankNotes(items, '')).toEqual(['c', 'b', 'a']);
+    });
+
+    it('com busca, título que começa com o termo vem primeiro', () => {
+      expect(rankNotes(items, 'pcr')).toEqual(['b', 'c']);
+    });
+
+    it('ignora acentos e também procura na pasta', () => {
+      expect(rankNotes(items, 'fibrilacao')).toEqual(['a']);
+      expect(rankNotes(items, 'medicina')).toEqual(['b', 'a']);
+    });
+
+    it('respeita o limite', () => {
+      expect(rankNotes(items, '', 2)).toEqual(['c', 'b']);
     });
   });
 });

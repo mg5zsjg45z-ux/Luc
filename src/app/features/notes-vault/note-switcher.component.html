@@ -1,0 +1,39 @@
+<div
+  class="backdrop"
+  (click)="dismiss.emit()"
+></div>
+<div
+  class="box"
+  role="dialog"
+>
+  <input
+    #input
+    class="query"
+    type="text"
+    autocomplete="off"
+    [placeholder]="T.NOTES_VAULT.SWITCHER_PLACEHOLDER | translate"
+    [value]="query()"
+    (input)="onQuery($any($event.target).value)"
+    (keydown)="onKeydown($event)"
+  />
+  <div class="results">
+    @for (item of results(); track item.id; let i = $index) {
+      <button
+        type="button"
+        class="result"
+        [class.is-active]="i === activeIndex()"
+        (mouseenter)="activeIndex.set(i)"
+        (click)="pick.emit(item.id)"
+      >
+        <span class="title">{{
+          item.title || (T.NOTES_VAULT.UNTITLED | translate)
+        }}</span>
+        @if (item.folder) {
+          <span class="folder">{{ item.folder }}</span>
+        }
+      </button>
+    } @empty {
+      <p class="empty">{{ T.NOTES_VAULT.SWITCHER_EMPTY | translate }}</p>
+    }
+  </div>
+</div>

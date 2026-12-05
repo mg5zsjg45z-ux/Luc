@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  HostListener,
   inject,
   signal,
 } from '@angular/core';
@@ -22,6 +23,7 @@ import { NoteService } from '../note/note.service';
 import { Note } from '../note/note.model';
 import { selectAllProjects } from '../project/store/project.selectors';
 import { NotesGraphComponent } from './notes-graph.component';
+import { NoteSwitcherComponent, SwitcherItem } from './note-switcher.component';
 import {
   buildFolderTree,
   FolderNode,
@@ -76,6 +78,7 @@ const readCollapsed = (): Set<string> => {
     TranslateModule,
     MarkdownComponent,
     NotesGraphComponent,
+    NoteSwitcherComponent,
   ],
 })
 export class NotesVaultPageComponent {
@@ -99,6 +102,7 @@ export class NotesVaultPageComponent {
   draft = signal('');
   readonly collapsed = signal<Set<string>>(readCollapsed());
   private _creationFolder = signal('');
+  readonly isSwitcherOpen = signal(false);
 
   private _saveTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -134,6 +138,14 @@ export class NotesVaultPageComponent {
     visit(this.folderTree());
     return paths;
   });
+  readonly switcherItems = computed<SwitcherItem[]>(() =>
+    this.items().map(({ note, title, folder }) => ({
+      id: note.id,
+      title,
+      folder,
+      modified: note.modified || 0,
+    })),
+  );
   readonly draftFolder = computed(() => getNoteFolder(this.draft()));
   readonly body = computed(() => getNoteBody(this.draft()));
 
@@ -180,6 +192,33 @@ export class NotesVaultPageComponent {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this._flush());
+  }
+
+  /** Ctrl+O (Cmd+O on Mac) opens the quick switcher while the Caderno is open. */
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(ev: KeyboardEvent): void {
+    if (
+      (ev.ctrlKey || ev.metaKey) &&
+      !ev.altKey &&
+      !ev.shiftKey &&
+      ev.key.toLowerCase() === 'o'
+    ) {
+      ev.preventDefault();
+      this.openSwitcher();
+    }
+  }
+
+  openSwitcher(): void {
+    this.isSwitcherOpen.set(true);
+  }
+
+  closeSwitcher(): void {
+    this.isSwitcherOpen.set(false);
+  }
+
+  onSwitcherPick(id: string): void {
+    this.isSwitcherOpen.set(false);
+    this.select(id);
   }
 
   toggleGraph(): void {

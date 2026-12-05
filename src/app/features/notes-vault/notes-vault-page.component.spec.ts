@@ -66,4 +66,39 @@ describe('NotesVaultPageComponent', () => {
       modified: jasmine.any(Number),
     });
   }));
+
+  it('Ctrl+O abre a troca rápida e bloqueia o atalho do navegador', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+
+    const ev = new KeyboardEvent('keydown', {
+      key: 'o',
+      ctrlKey: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(ev);
+    fixture.detectChanges();
+
+    expect(ev.defaultPrevented).toBe(true);
+    expect(fixture.componentInstance.isSwitcherOpen()).toBe(true);
+    expect(fixture.nativeElement.querySelector('note-switcher')).not.toBeNull();
+  });
+
+  it('ao trocar de nota pela troca rápida, salva antes o texto pendente', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    const page = fixture.componentInstance;
+    page.select('pcr');
+    fixture.detectChanges();
+    page.onBodyChange('# PCR\nnovo texto');
+    page.openSwitcher();
+
+    page.onSwitcherPick('diario');
+
+    expect(update).toHaveBeenCalledOnceWith('pcr', {
+      content: 'pasta: Medicina\n# PCR\nnovo texto',
+      modified: jasmine.any(Number),
+    });
+    expect(page.selectedId()).toBe('diario');
+    expect(page.isSwitcherOpen()).toBe(false);
+  });
 });

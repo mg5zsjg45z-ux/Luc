@@ -178,3 +178,41 @@ export const matchesQuery = (content: string, query: string): boolean => {
     .filter(Boolean)
     .every((w) => hay.includes(w));
 };
+
+const foldText = (s: string): string =>
+  (s || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+/**
+ * Note ids for the quick switcher (Ctrl+O). Without a query: most recently
+ * modified first. With a query: notes whose title or folder contains every
+ * word (accent/case-insensitive); titles starting with the query come first,
+ * ties broken by most recent.
+ */
+export const rankNotes = (
+  items: { id: string; title: string; folder: string; modified: number }[],
+  query: string,
+  limit = 20,
+): string[] => {
+  const q = foldText(query).trim();
+  const words = q.split(/\s+/).filter(Boolean);
+  return items
+    .map((item) => {
+      const title = foldText(item.title);
+      const hay = `${title} ${foldText(item.folder)}`;
+      return {
+        item,
+        isMatch: words.every((w) => hay.includes(w)),
+        isPrefix: !!q && title.startsWith(q),
+      };
+    })
+    .filter((r) => r.isMatch)
+    .sort(
+      (a, b) =>
+        Number(b.isPrefix) - Number(a.isPrefix) || b.item.modified - a.item.modified,
+    )
+    .slice(0, limit)
+    .map((r) => r.item.id);
+};

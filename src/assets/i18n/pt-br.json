@@ -4021,6 +4021,8 @@
   },
   "NOTES_VAULT": {
     "TITLE": "Caderno",
+    "SWITCHER_PLACEHOLDER": "Ir para nota…",
+    "SWITCHER_EMPTY": "Nenhuma nota com esse nome",
     "SEARCH": "Buscar notas…",
     "NEW": "Nova nota",
     "UNTITLED": "Sem título",

@@ -235,3 +235,11 @@
     }
   </main>
 </div>
+
+@if (isSwitcherOpen()) {
+  <note-switcher
+    [items]="switcherItems()"
+    (pick)="onSwitcherPick($event)"
+    (dismiss)="closeSwitcher()"
+  ></note-switcher>
+}
