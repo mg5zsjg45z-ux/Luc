@@ -170,12 +170,17 @@
 
       @if (isEditing()) {
         @for (id of [selectedId()]; track id) {
-          <live-markdown-editor
-            class="editor fill-height"
-            [model]="body()"
-            [placeholderTxt]="T.NOTES_VAULT.EDITOR_HINT | translate"
-            (docChanged)="onBodyChange($event)"
-          />
+          <div class="editor-box">
+            <note-format-toolbar [editor]="editor" />
+            <live-markdown-editor
+              #editor
+              class="editor fill-height"
+              [model]="body()"
+              [placeholderTxt]="T.NOTES_VAULT.EDITOR_HINT | translate"
+              [extraKeymap]="formatKeymap"
+              (docChanged)="onBodyChange($event)"
+            />
+          </div>
         }
       } @else {
         <div

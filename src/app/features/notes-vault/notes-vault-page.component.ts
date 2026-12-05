@@ -6,6 +6,7 @@ import {
   HostListener,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
@@ -24,6 +25,10 @@ import { Note } from '../note/note.model';
 import { selectAllProjects } from '../project/store/project.selectors';
 import { NotesGraphComponent } from './notes-graph.component';
 import { NoteSwitcherComponent, SwitcherItem } from './note-switcher.component';
+import {
+  buildFormatKeymap,
+  NoteFormatToolbarComponent,
+} from './note-format-toolbar.component';
 import {
   buildFolderTree,
   FolderNode,
@@ -79,6 +84,7 @@ const readCollapsed = (): Set<string> => {
     MarkdownComponent,
     NotesGraphComponent,
     NoteSwitcherComponent,
+    NoteFormatToolbarComponent,
   ],
 })
 export class NotesVaultPageComponent {
@@ -97,6 +103,9 @@ export class NotesVaultPageComponent {
   activeTag = signal<string | null>(null);
   selectedId = signal<string | null>(null);
   isEditing = signal(false);
+  private readonly _editor = viewChild<LiveMarkdownEditorComponent>('editor');
+  /** Ctrl+B, Ctrl+I… like the note dialog. */
+  readonly formatKeymap = buildFormatKeymap(() => this._editor());
   isGraph = signal(false);
   /** Local draft so typing is not overwritten by the store round-trip. */
   draft = signal('');
@@ -238,7 +247,8 @@ export class NotesVaultPageComponent {
     this._creationFolder.set(item?.folder ?? '');
     this.selectedId.set(id);
     this.draft.set(item?.note.content || '');
-    this.isEditing.set(!this.body());
+    // Caderno: notes open ready to write, like the note dialog.
+    this.isEditing.set(true);
   }
 
   newNote(title = ''): void {
