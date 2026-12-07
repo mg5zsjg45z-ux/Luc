@@ -1,4 +1,6 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DestroyRef, inject, Injectable } from '@angular/core';
+import { pairwise } from 'rxjs/operators';
 import { IS_ELECTRON } from '../../app.constants';
 import { SnackService } from '../../core/snack/snack.service';
 import { SyncWrapperService } from '../../imex/sync/sync-wrapper.service';
@@ -9,6 +11,7 @@ import { isSyncResultOk } from './luc-close-prompt.service';
 
 /** Luc (web version): idle time after which this browser's data is erased. */
 export const WEB_AUTO_WIPE_IDLE_MINUTES = 5;
+const FIRST_SYNC_FLAG = 'LUC_WEB_FIRST_SYNC_DONE';
 const ACTIVITY_EVENTS = ['mousedown', 'keydown', 'touchstart', 'wheel'] as const;
 
 /**
@@ -45,11 +48,45 @@ export class WebAutoWipeService {
     ACTIVITY_EVENTS.forEach((ev) =>
       window.addEventListener(ev, this._onActivity, { passive: true }),
     );
+    this._warnUntilFirstSync();
     this._timer = setInterval(() => void this._checkIdle(), 30 * 1000);
     this._destroyRef.onDestroy(() => {
       clearInterval(this._timer);
       ACTIVITY_EVENTS.forEach((ev) => window.removeEventListener(ev, this._onActivity));
     });
+  }
+
+  /**
+   * A fresh browser copy (first visit or after an erase) must finish its first
+   * sync before the user creates tasks: a task made first can trigger the
+   * "use my data" prompt, and accepting it would overwrite the server.
+   * The flag lives in localStorage, so every erase resets it.
+   */
+  private _warnUntilFirstSync(): void {
+    try {
+      if (localStorage.getItem(FIRST_SYNC_FLAG)) {
+        return;
+      }
+    } catch {
+      return;
+    }
+    this._snackService.open({
+      type: 'CUSTOM',
+      ico: 'info',
+      msg: T.F.LUC_CLOSE.WEB_FRESH_COPY,
+      config: { duration: 20000 },
+    });
+    this._syncWrapperService.isSyncInProgress$
+      .pipe(pairwise(), takeUntilDestroyed(this._destroyRef))
+      .subscribe(([was, now]) => {
+        if (was && !now && this._globalConfigService.cfg()?.sync?.isEnabled) {
+          try {
+            localStorage.setItem(FIRST_SYNC_FLAG, '1');
+          } catch {
+            // ignore
+          }
+        }
+      });
   }
 
   private async _checkIdle(): Promise<void> {

@@ -108,6 +108,7 @@
       "SYNC_FAILED": "A sincronização falhou, então o Luc continua aberto e nada foi apagado. Verifique a conexão e tente de novo.",
       "SYNC_QUIT": "Sincronizar e sair",
       "TITLE": "Fechar o Luc",
+      "WEB_FRESH_COPY": "Esta é uma cópia nova do Luc. Aguarde a primeira sincronização terminar antes de criar tarefas e nunca escolha \"Usar Meus Dados\" se aparecer um aviso.",
       "WIPE_QUIT": "Sincronizar, apagar deste PC e sair",
       "WIPE_NO_SYNC_QUIT": "Apagar deste PC sem sincronizar e sair",
       "WIPE_NO_SYNC_CONFIRM": "Isto apaga os dados do Luc deste PC sem sincronizar antes. O que não foi sincronizado será perdido para sempre. Continuar?"
