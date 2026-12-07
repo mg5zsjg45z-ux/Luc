@@ -1,5 +1,6 @@
 import { DestroyRef, inject, Injectable } from '@angular/core';
 import { IS_ELECTRON } from '../../app.constants';
+import { LS } from '../../core/persistence/storage-keys.const';
 import { SnackService } from '../../core/snack/snack.service';
 import { SyncWrapperService } from '../../imex/sync/sync-wrapper.service';
 import { wipeBrowserDataAndReload } from '../../imex/sync/dialog-sync-cfg/wipe-browser-data.util';
@@ -9,7 +10,19 @@ import { isSyncResultOk } from './luc-close-prompt.service';
 
 /** Luc (web version): idle time after which this browser's data is erased. */
 export const WEB_AUTO_WIPE_IDLE_MINUTES = 5;
-const ACTIVITY_EVENTS = ['mousedown', 'keydown', 'touchstart', 'wheel'] as const;
+const ACTIVITY_EVENTS = [
+  'mousedown',
+  'keydown',
+  'touchstart',
+  'wheel',
+  'pointerdown',
+] as const;
+const CHECK_INTERVAL_MS = 30 * 1000;
+/** A tick this late means the computer slept (or the tab was frozen). */
+const SUSPEND_GAP_MS = 3 * CHECK_INTERVAL_MS;
+/** After a failed sync, wait this long before trying again (no error spam). */
+const RETRY_AFTER_FAILURE_MS = 5 * 60 * 1000;
+const ACTIVITY_WRITE_THROTTLE_MS = 5 * 1000;
 
 /**
  * Without sync the browser holds the only copy, so it is never erased then.
@@ -34,8 +47,16 @@ export class WebAutoWipeService {
   private _lastActivity = Date.now();
   private _timer?: ReturnType<typeof setInterval>;
   private _isWiping = false;
+  private _lastTick = Date.now();
+  private _lastActivityWrite = 0;
+  private _retryNotBefore = 0;
   private readonly _onActivity = (): void => {
-    this._lastActivity = Date.now();
+    this._markActive();
+  };
+  private readonly _onVisible = (): void => {
+    if (document.visibilityState === 'visible') {
+      this._markActive();
+    }
   };
 
   init(): void {
@@ -45,19 +66,59 @@ export class WebAutoWipeService {
     ACTIVITY_EVENTS.forEach((ev) =>
       window.addEventListener(ev, this._onActivity, { passive: true }),
     );
-    this._timer = setInterval(() => void this._checkIdle(), 30 * 1000);
+    document.addEventListener('visibilitychange', this._onVisible);
+    this._timer = setInterval(() => void this._checkIdle(), CHECK_INTERVAL_MS);
     this._destroyRef.onDestroy(() => {
       clearInterval(this._timer);
+      document.removeEventListener('visibilitychange', this._onVisible);
       ACTIVITY_EVENTS.forEach((ev) => window.removeEventListener(ev, this._onActivity));
     });
   }
 
+  /**
+   * Activity is shared through localStorage so an idle background tab never
+   * erases the browser storage while the user works in another tab.
+   */
+  private _markActive(): void {
+    const now = Date.now();
+    this._lastActivity = now;
+    if (now - this._lastActivityWrite < ACTIVITY_WRITE_THROTTLE_MS) {
+      return;
+    }
+    this._lastActivityWrite = now;
+    try {
+      localStorage.setItem(LS.LUC_WEB_LAST_ACTIVITY, String(now));
+    } catch {
+      // storage may be blocked; the per-tab value still works
+    }
+  }
+
+  private _getLastActivity(): number {
+    try {
+      const shared = Number(localStorage.getItem(LS.LUC_WEB_LAST_ACTIVITY));
+      return Number.isFinite(shared)
+        ? Math.max(this._lastActivity, shared)
+        : this._lastActivity;
+    } catch {
+      return this._lastActivity;
+    }
+  }
+
   private async _checkIdle(): Promise<void> {
+    const now = Date.now();
+    // Waking up from sleep: the user is just coming back, so give them the
+    // full idle time instead of signing them out the moment the PC wakes.
+    const wasSuspended = now - this._lastTick > SUSPEND_GAP_MS;
+    this._lastTick = now;
+    if (wasSuspended) {
+      this._markActive();
+      return;
+    }
+    if (now < this._retryNotBefore) {
+      return;
+    }
     const isSyncEnabled = !!this._globalConfigService.cfg()?.sync?.isEnabled;
-    if (
-      this._isWiping ||
-      !shouldAutoWipe(Date.now() - this._lastActivity, isSyncEnabled)
-    ) {
+    if (this._isWiping || !shouldAutoWipe(now - this._getLastActivity(), isSyncEnabled)) {
       return;
     }
     this._isWiping = true;
@@ -66,6 +127,7 @@ export class WebAutoWipeService {
         await wipeBrowserDataAndReload();
         return;
       }
+      this._retryNotBefore = Date.now() + RETRY_AFTER_FAILURE_MS;
       this._snackService.open({ type: 'ERROR', msg: T.F.LUC_CLOSE.SYNC_FAILED });
     } finally {
       this._isWiping = false;
