@@ -11,13 +11,13 @@
 #
 name: 'CodeQL Advanced'
 
+# Pausado a pedido do Jonathan (2026-12-09): roda só manualmente (aba Actions > Run workflow).
+# Para reativar, restaure os gatilhos abaixo:
+#   push: { branches: ['main'] }
+#   pull_request: { branches: ['main'] }
+#   schedule: [{ cron: '42 13 * * 3' }]
 on:
-  push:
-    branches: ['main']
-  pull_request:
-    branches: ['main']
-  schedule:
-    - cron: '42 13 * * 3'
+  workflow_dispatch:
 
 jobs:
   analyze:

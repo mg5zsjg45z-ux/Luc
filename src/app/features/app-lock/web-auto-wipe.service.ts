@@ -1,4 +1,6 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DestroyRef, inject, Injectable } from '@angular/core';
+import { pairwise } from 'rxjs/operators';
 import { IS_ELECTRON } from '../../app.constants';
 import { LS } from '../../core/persistence/storage-keys.const';
 import { SnackService } from '../../core/snack/snack.service';
@@ -23,6 +25,7 @@ const SUSPEND_GAP_MS = 3 * CHECK_INTERVAL_MS;
 /** After a failed sync, wait this long before trying again (no error spam). */
 const RETRY_AFTER_FAILURE_MS = 5 * 60 * 1000;
 const ACTIVITY_WRITE_THROTTLE_MS = 5 * 1000;
+const FIRST_SYNC_FLAG = 'LUC_WEB_FIRST_SYNC_DONE';
 
 /**
  * Without sync the browser holds the only copy, so it is never erased then.
@@ -67,6 +70,7 @@ export class WebAutoWipeService {
       window.addEventListener(ev, this._onActivity, { passive: true }),
     );
     document.addEventListener('visibilitychange', this._onVisible);
+    this._warnUntilFirstSync();
     this._timer = setInterval(() => void this._checkIdle(), CHECK_INTERVAL_MS);
     this._destroyRef.onDestroy(() => {
       clearInterval(this._timer);
@@ -102,6 +106,39 @@ export class WebAutoWipeService {
     } catch {
       return this._lastActivity;
     }
+  }
+
+  /**
+   * A fresh browser copy (first visit or after an erase) must finish its first
+   * sync before the user creates tasks: a task made first can trigger the
+   * "use my data" prompt, and accepting it would overwrite the server.
+   * The flag lives in localStorage, so every erase resets it.
+   */
+  private _warnUntilFirstSync(): void {
+    try {
+      if (localStorage.getItem(FIRST_SYNC_FLAG)) {
+        return;
+      }
+    } catch {
+      return;
+    }
+    this._snackService.open({
+      type: 'CUSTOM',
+      ico: 'info',
+      msg: T.F.LUC_CLOSE.WEB_FRESH_COPY,
+      config: { duration: 20000 },
+    });
+    this._syncWrapperService.isSyncInProgress$
+      .pipe(pairwise(), takeUntilDestroyed(this._destroyRef))
+      .subscribe(([was, now]) => {
+        if (was && !now && this._globalConfigService.cfg()?.sync?.isEnabled) {
+          try {
+            localStorage.setItem(FIRST_SYNC_FLAG, '1');
+          } catch {
+            // ignore
+          }
+        }
+      });
   }
 
   private async _checkIdle(): Promise<void> {
