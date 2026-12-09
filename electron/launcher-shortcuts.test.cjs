@@ -21,7 +21,7 @@ const loadModule = (platform) => {
     }
     if (request === './protocol-handler') {
       return {
-        PROTOCOL_PREFIX: 'superproductivity://',
+        PROTOCOL_PREFIX: 'luc://',
         processProtocolUrl: (url, win) => openedUrls.push({ url, win }),
       };
     }
@@ -60,9 +60,9 @@ test('macOS dock menu opens New task, Today and Inbox through the protocol handl
     ['New task', 'Today', 'Inbox'],
   );
   assert.deepEqual(openedUrls, [
-    { url: 'superproductivity://add-task', win },
-    { url: 'superproductivity://today', win },
-    { url: 'superproductivity://inbox', win },
+    { url: 'luc://add-task', win },
+    { url: 'luc://today', win },
+    { url: 'luc://inbox', win },
   ]);
   assert.equal(app.userTasks, null);
 });
@@ -76,9 +76,9 @@ test('Windows installer build relaunches the exe with each URL from the jump lis
   assert.deepEqual(
     app.userTasks.map((task) => [task.title, task.arguments]),
     [
-      ['New task', 'superproductivity://add-task'],
-      ['Today', 'superproductivity://today'],
-      ['Inbox', 'superproductivity://inbox'],
+      ['New task', 'luc://add-task'],
+      ['Today', 'luc://today'],
+      ['Inbox', 'luc://inbox'],
     ],
   );
   assert.ok(
