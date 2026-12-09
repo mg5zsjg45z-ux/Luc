@@ -1,4 +1,10 @@
 <div class="formatting-toolbar">
+  <!-- First, so it stays visible when the toolbar scrolls sideways. mousedown is
+       kept away from the button so the editor keeps its cursor. -->
+  <voice-mic-button
+    (mousedown)="$event.preventDefault()"
+    (transcribed)="insertDictation($event)"
+  ></voice-mic-button>
   @for (b of buttons; track b.label) {
     @if (b.dividerBefore) {
       <span class="toolbar-divider"></span>

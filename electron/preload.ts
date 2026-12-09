@@ -26,6 +26,7 @@ import {
   toPayloadOnlyIpcListener,
 } from './shared-with-frontend/preload-api';
 import { createOneShotApiConsumer } from './shared-with-frontend/one-shot-api-consumer';
+import { VoiceStatus, VoiceTranscribeResult } from './shared-with-frontend/voice.model';
 import { CertTrustElectronApi } from './shared-with-frontend/cert-trust-hosts';
 
 let pluginNodeExecutionApiConsumed = false;
@@ -62,6 +63,10 @@ const ea: ElectronAPI = {
   // ------
   getUserDataPath: () => _invoke('GET_PATH', 'userData') as Promise<string>,
   getBackupPath: () => _invoke('GET_BACKUP_PATH') as Promise<string>,
+  voiceStatus: (modelId) => _invoke('VOICE_STATUS', modelId) as Promise<VoiceStatus>,
+  voiceDownload: (modelId) => _invoke('VOICE_DOWNLOAD', modelId) as Promise<void>,
+  voiceTranscribe: (req) =>
+    _invoke('VOICE_TRANSCRIBE', req) as Promise<VoiceTranscribeResult>,
   checkBackupAvailable: () =>
     _invoke('BACKUP_IS_AVAILABLE') as Promise<false | LocalBackupMeta>,
   listBackups: () => _invoke('BACKUP_LIST') as Promise<LocalBackupMeta[]>,

@@ -21,6 +21,8 @@ import {
   insertTable,
   TextTransformResult,
 } from '../../ui/inline-markdown/markdown-toolbar.util';
+import { VoiceMicButtonComponent } from '../../ui/voice-dictation/voice-mic-button.component';
+import { insertDictatedText } from '../../ui/voice-dictation/insert-dictated-text.util';
 import { DialogMarkdownShortcutsComponent } from '../../ui/dialog-fullscreen-markdown/dialog-markdown-shortcuts.component';
 import {
   MARKDOWN_SHORTCUTS,
@@ -180,7 +182,7 @@ export const buildFormatKeymap = (
   templateUrl: './note-format-toolbar.component.html',
   styleUrls: ['./note-format-toolbar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatIconButton, MatIcon, MatTooltip, TranslatePipe],
+  imports: [MatIconButton, MatIcon, MatTooltip, TranslatePipe, VoiceMicButtonComponent],
 })
 export class NoteFormatToolbarComponent {
   readonly T = T;
@@ -189,6 +191,12 @@ export class NoteFormatToolbarComponent {
   readonly editor = input<FormatTarget | undefined | null>(undefined);
 
   private readonly _matDialog = inject(MatDialog);
+
+  insertDictation(dictated: string): void {
+    this.editor()?.applyTransform((text, start, end) =>
+      insertDictatedText(text, start, end, dictated),
+    );
+  }
 
   apply(button: FormatButton): void {
     this.editor()?.applyTransform(button.transform);

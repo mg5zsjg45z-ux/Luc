@@ -148,6 +148,10 @@
         </button>
       }
 
+      @if (!isSearchMode()) {
+        <voice-mic-button (transcribed)="onVoiceText($event)"></voice-mic-button>
+      }
+
       @let addToBottomLabel =
         isAddToBottom()
           ? (T.F.TASK.ADD_TASK_BAR.TOOLTIP_ADD_TO_TOP | translate)

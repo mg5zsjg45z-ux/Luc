@@ -2568,6 +2568,20 @@
         "TRACK_HERE_AGAIN": "Cronometrar aqui de novo"
       }
     },
+    "VOICE": {
+      "DOWNLOAD_BTN": "Baixar",
+      "DOWNLOAD_ERROR": "Não foi possível baixar o reconhecimento de voz. Verifique a conexão e tente de novo.",
+      "DOWNLOAD_MSG": "O ditado por voz funciona offline no seu PC. Precisa de um download único de cerca de {{mb}} MB. Nada do que você fala sai do computador.",
+      "DOWNLOAD_PROGRESS": "Baixando o reconhecimento de voz… {{pct}}%",
+      "DOWNLOAD_TITLE": "Baixar o reconhecimento de voz?",
+      "MIC_DENIED": "O Luc não conseguiu usar o microfone. Confira a privacidade do microfone no Windows.",
+      "MIC_START": "Ditar (voz para texto)",
+      "MIC_STOP": "Parar e transcrever",
+      "NOTHING_HEARD": "Não ouvi nada. Tente de novo, um pouco mais perto do microfone.",
+      "READY": "Reconhecimento de voz pronto. Clique no microfone e fale.",
+      "TRANSCRIBE_ERROR": "Não foi possível transcrever o áudio.",
+      "TRANSCRIBING": "Transcrevendo…"
+    },
     "WORKLOG": {
       "CMP": {
         "DAYS_WORKED": "Dias trabalhados:",
