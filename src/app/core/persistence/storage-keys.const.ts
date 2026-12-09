@@ -132,6 +132,8 @@ export enum LS {
   // Colors and bars of the last rendered frame, painted by the launch screen in
   // index.html before any JS runs (see launch-frame.ts). Device-local.
   LAUNCH_FRAME = 'SUP_LAUNCH_FRAME',
+  // Luc web: last user activity across all tabs (idle auto-wipe)
+  LUC_WEB_LAST_ACTIVITY = 'LUC_WEB_LAST_ACTIVITY',
   // How long the last start took until the boot splash faded (ms since
   // navigation start). The launch screen skips its tip after a quick one.
   // Device-local.
