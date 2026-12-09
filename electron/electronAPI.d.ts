@@ -29,6 +29,12 @@ import {
   AssistantAccessScope,
   AssistantAccessState,
 } from './shared-with-frontend/assistant-access.model';
+import {
+  VoiceModelId,
+  VoiceStatus,
+  VoiceTranscribeRequest,
+  VoiceTranscribeResult,
+} from './shared-with-frontend/voice.model';
 import { JiraElectronApi } from './shared-with-frontend/jira-request.model';
 
 export interface ElectronAPI {
@@ -43,6 +49,12 @@ export interface ElectronAPI {
   getUserDataPath(): Promise<string>;
 
   getBackupPath(): Promise<string>;
+
+  /** Luc: offline voice dictation (whisper.cpp). */
+  voiceStatus(modelId?: VoiceModelId): Promise<VoiceStatus>;
+  /** Downloads engine + model; progress arrives on the VOICE_DOWNLOAD_PROGRESS channel. */
+  voiceDownload(modelId?: VoiceModelId): Promise<void>;
+  voiceTranscribe(req: VoiceTranscribeRequest): Promise<VoiceTranscribeResult>;
 
   checkBackupAvailable(): Promise<false | LocalBackupMeta>;
 

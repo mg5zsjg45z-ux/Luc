@@ -54,7 +54,7 @@ import {
 import { markGpuStartupSuccess } from './gpu-startup-guard';
 import { isAppOriginUrl } from './navigation-guard';
 import { assertSecureWebPreferences } from './web-preferences-guard';
-import { isAllowedSessionPermission } from './session-permissions';
+import { isAllowedMediaRequest, isAllowedSessionPermission } from './session-permissions';
 import { applyJiraImageAuth } from './jira-image-auth';
 
 // Long enough to outlast a resize or move gesture, so a drag records one
@@ -318,13 +318,21 @@ export const createWindow = async ({
 
   // Deny unnecessary permissions (webcam, microphone, geolocation, etc.)
   mainWin.webContents.session.setPermissionRequestHandler(
-    (_webContents, permission, callback) => {
-      callback(isAllowedSessionPermission(permission));
+    (_webContents, permission, callback, details) => {
+      callback(
+        isAllowedSessionPermission(permission) ||
+          isAllowedMediaRequest(permission, details),
+      );
     },
   );
-  mainWin.webContents.session.setPermissionCheckHandler((_webContents, permission) => {
-    return isAllowedSessionPermission(permission);
-  });
+  mainWin.webContents.session.setPermissionCheckHandler(
+    (_webContents, permission, _origin, details) => {
+      return (
+        isAllowedSessionPermission(permission) ||
+        isAllowedMediaRequest(permission, details)
+      );
+    },
+  );
 
   mainWindowState.manage(mainWin);
 

@@ -2568,6 +2568,20 @@
         "TRACK_HERE_AGAIN": "Track here again"
       }
     },
+    "VOICE": {
+      "DOWNLOAD_BTN": "Download",
+      "DOWNLOAD_ERROR": "Could not download voice recognition. Check your connection and try again.",
+      "DOWNLOAD_MSG": "Voice dictation runs offline on your PC. It needs a one-time download of about {{mb}} MB. Nothing you say leaves your computer.",
+      "DOWNLOAD_PROGRESS": "Downloading voice recognition… {{pct}}%",
+      "DOWNLOAD_TITLE": "Download voice recognition?",
+      "MIC_DENIED": "Luc could not use the microphone. Check Windows microphone privacy settings.",
+      "MIC_START": "Dictate (voice to text)",
+      "MIC_STOP": "Stop and transcribe",
+      "NOTHING_HEARD": "I did not hear anything. Try again, a bit closer to the microphone.",
+      "READY": "Voice recognition ready. Click the microphone and speak.",
+      "TRANSCRIBE_ERROR": "Could not transcribe the audio.",
+      "TRANSCRIBING": "Transcribing…"
+    },
     "WORKLOG": {
       "CMP": {
         "DAYS_WORKED": "Days, worked:",

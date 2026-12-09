@@ -72,6 +72,7 @@ import { AddTaskBarParserService } from './add-task-bar-parser.service';
 import { rollWeekendDateForRepeat } from './roll-weekend-date-for-repeat';
 import { ShortSyntaxSegment, splitTextByRanges } from '../short-syntax-ranges';
 import { AddTaskBarActionsComponent } from './add-task-bar-actions/add-task-bar-actions.component';
+import { VoiceMicButtonComponent } from '../../../ui/voice-dictation/voice-mic-button.component';
 import { MarkdownPasteService } from '../markdown-paste.service';
 import { dateStrToUtcDate } from '../../../util/date-str-to-utc-date';
 import { isValidSplitTime } from '../../../util/is-valid-split-time';
@@ -138,6 +139,7 @@ export interface TaskAddEvent {
     IssueIconPipe,
     TagComponent,
     AddTaskBarActionsComponent,
+    VoiceMicButtonComponent,
     TranslateModule,
     SelectOptionRowComponent,
   ],
@@ -893,6 +895,14 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
       target.value = value;
     }
     this.stateService.updateInputTxt(value);
+  }
+
+  /** Appends dictated text (voice button) to the title and refocuses the field. */
+  onVoiceText(text: string): void {
+    const current = this.stateService.inputTxt().trim();
+    const dictated = text.replace(/[\r\n]+/g, ' ').trim();
+    this.stateService.updateInputTxt(current ? `${current} ${dictated}` : dictated);
+    this.focusInput();
   }
 
   onPaste(event: ClipboardEvent): void {
