@@ -6,6 +6,7 @@ import { of } from 'rxjs';
 import { Note } from '../note/note.model';
 import { NoteService } from '../note/note.service';
 import { selectAllProjects } from '../project/store/project.selectors';
+import { VoiceDictationService } from '../../ui/voice-dictation/voice-dictation.service';
 import { NotesVaultPageComponent, SAVE_DELAY_MS } from './notes-vault-page.component';
 
 describe('NotesVaultPageComponent', () => {
@@ -33,6 +34,8 @@ describe('NotesVaultPageComponent', () => {
         provideMarkdown(),
         provideMockStore({ selectors: [{ selector: selectAllProjects, value: [] }] }),
         { provide: NoteService, useValue: { notes$: of(notes), update } },
+        // Dictation only exists in the Windows desktop app: hide the mic here.
+        { provide: VoiceDictationService, useValue: { isAvailable: false } },
       ],
     });
   });
