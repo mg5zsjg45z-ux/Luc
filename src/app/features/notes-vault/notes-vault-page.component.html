@@ -1,5 +1,11 @@
-<div class="page">
-  <aside class="side">
+<div
+  class="page"
+  [class.is-full]="isFull()"
+>
+  <aside
+    class="side"
+    [hidden]="isFull()"
+  >
     <div class="side-head">
       <input
         type="search"
@@ -210,6 +216,17 @@
           }
         </datalist>
         <span class="spacer"></span>
+        <button
+          mat-icon-button
+          type="button"
+          [matTooltip]="
+            (isFull() ? T.NOTES_VAULT.EXIT_FULLSCREEN : T.NOTES_VAULT.FULLSCREEN)
+              | translate
+          "
+          (click)="toggleFull()"
+        >
+          <mat-icon>{{ isFull() ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>
+        </button>
         <button
           mat-icon-button
           type="button"

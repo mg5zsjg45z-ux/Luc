@@ -286,3 +286,18 @@
   background: var(--caderno-accent);
   color: var(--caderno-accent-contrast);
 }
+
+// Tela cheia: the Caderno fills the whole window (Fullscreen API on its host)
+// and the note list is hidden (Ctrl+O still jumps between notes).
+:host(:fullscreen) {
+  background: var(--bg);
+}
+
+.side[hidden] {
+  display: none;
+}
+
+.page.is-full {
+  padding: var(--s3) var(--s4);
+  background: var(--bg);
+}
