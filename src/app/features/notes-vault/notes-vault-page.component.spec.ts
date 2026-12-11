@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TranslateModule } from '@ngx-translate/core';
@@ -7,6 +8,7 @@ import { Note } from '../note/note.model';
 import { NoteService } from '../note/note.service';
 import { selectAllProjects } from '../project/store/project.selectors';
 import { VoiceDictationService } from '../../ui/voice-dictation/voice-dictation.service';
+import { WindowFullscreenService } from '../../ui/fullscreen/window-fullscreen.service';
 import { NotesVaultPageComponent, SAVE_DELAY_MS } from './notes-vault-page.component';
 
 describe('NotesVaultPageComponent', () => {
@@ -138,5 +140,68 @@ describe('NotesVaultPageComponent', () => {
     });
     expect(page.selectedId()).toBe('diario');
     expect(page.isSwitcherOpen()).toBe(false);
+  });
+
+  describe('tela cheia', () => {
+    let isFullscreen: ReturnType<typeof signal<boolean>>;
+    let allowed: boolean;
+    let fakeFullscreen: { enter: jasmine.Spy; exit: jasmine.Spy };
+
+    beforeEach(() => {
+      isFullscreen = signal(false);
+      allowed = true;
+      fakeFullscreen = {
+        enter: jasmine.createSpy('enter').and.callFake(async () => {
+          if (allowed) isFullscreen.set(true);
+        }),
+        exit: jasmine.createSpy('exit').and.callFake(async () => {
+          isFullscreen.set(false);
+        }),
+      };
+      TestBed.overrideProvider(WindowFullscreenService, {
+        useValue: { ...fakeFullscreen, isFullscreen: isFullscreen.asReadonly() },
+      });
+    });
+
+    const create = (): NotesVaultPageComponent => {
+      const fixture = TestBed.createComponent(NotesVaultPageComponent);
+      fixture.detectChanges();
+      return fixture.componentInstance;
+    };
+
+    it('põe a janela inteira em tela cheia, para menus e diálogos continuarem visíveis', async () => {
+      const page = create();
+      await page.toggleFull();
+      expect(fakeFullscreen.enter).toHaveBeenCalledWith();
+      expect(page.isFull()).toBe(true);
+      await page.toggleFull();
+      expect(fakeFullscreen.exit).toHaveBeenCalled();
+      expect(page.isFull()).toBe(false);
+    });
+
+    it('se o Windows recusar, mantém a lista de notas à vista', async () => {
+      allowed = false;
+      const page = create();
+      await page.toggleFull();
+      expect(page.isFull()).toBe(false);
+    });
+
+    it('volta ao normal quando a tela cheia acaba pelo Esc', async () => {
+      const page = create();
+      await page.toggleFull();
+      isFullscreen.set(false);
+      TestBed.tick();
+      expect(page.isFull()).toBe(false);
+    });
+
+    it('não desliga o F11 que já estava ligado antes', async () => {
+      isFullscreen.set(true);
+      const page = create();
+      await page.toggleFull();
+      expect(page.isFull()).toBe(true);
+      await page.toggleFull();
+      expect(page.isFull()).toBe(false);
+      expect(fakeFullscreen.exit).not.toHaveBeenCalled();
+    });
   });
 });

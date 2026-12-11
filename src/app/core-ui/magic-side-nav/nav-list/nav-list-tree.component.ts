@@ -19,7 +19,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { TreeDndComponent } from '../../../ui/tree-dnd/tree.component';
 import { TreeNode } from '../../../ui/tree-dnd/tree.types';
 import { NavItemComponent } from '../nav-item/nav-item.component';
-import { NavItem, NavRouteItem, NavTreeItem } from '../magic-side-nav.model';
+import { NavItem, NavTreeItem } from '../magic-side-nav.model';
 import { MagicNavConfigService } from '../magic-nav-config.service';
 import { T } from '../../../t.const';
 import {
@@ -36,7 +36,6 @@ import { Project } from '../../../features/project/project.model';
 import { isSingleEmoji } from '../../../util/extract-first-emoji';
 import { expandCollapseAni } from '../../../ui/tree-dnd/tree.animations';
 import { Log } from '../../../core/log';
-import { NAV_SECTION_ICON } from '../nav-section-icons.const';
 
 const TREE_INDENT = 16;
 
@@ -44,14 +43,6 @@ export const getProjectVisibilityIconColor = (project: Project): string | null =
   isSingleEmoji(project.icon || DEFAULT_PROJECT_ICON)
     ? null
     : (project.theme?.primary ?? null);
-
-const ARCHIVED_PROJECTS_NAV_ITEM: NavRouteItem = {
-  type: 'route',
-  id: 'archived-projects',
-  label: T.F.PROJECT.ARCHIVED_PROJECTS.NAV_LABEL,
-  icon: NAV_SECTION_ICON.ARCHIVED_PROJECTS,
-  route: '/archived-projects',
-};
 
 @Component({
   selector: 'nav-list-tree',
@@ -93,7 +84,6 @@ export class NavListTreeComponent {
   readonly isSingleEmoji = isSingleEmoji;
   readonly getProjectVisibilityIconColor = getProjectVisibilityIconColor;
   readonly MenuTreeKind = MenuTreeKind;
-  readonly ARCHIVED_PROJECTS_NAV_ITEM = ARCHIVED_PROJECTS_NAV_ITEM;
 
   // Access to service methods and data for visibility menu (includes Inbox for unhiding)
   readonly allUnarchivedProjects = this._navConfigService.allUnarchivedProjects;
@@ -103,10 +93,6 @@ export class NavListTreeComponent {
 
   readonly treeNodes = signal<TreeNode<MenuTreeViewNode>[]>([]);
   readonly treeKind = computed<MenuTreeKind>(() => this.item().treeKind);
-  readonly archivedProjectsCount = this._navConfigService.archivedProjectsCount;
-  readonly isArchivedProjectsLinkShown = computed(
-    () => this.treeKind() === MenuTreeKind.PROJECT && this.archivedProjectsCount() > 0,
-  );
   // Off for the first render, so the lists and folders that are already open
   // appear without animating in on app start.
   readonly isAnimationEnabled = signal(false);

@@ -1,8 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 
-/** Selectors for the Recently deleted trash (History → bottom link → dialog). */
+/** Selectors for the Trash (side menu item → dialog). */
 export const RECENTLY_DELETED = {
-  LINK: 'history .recently-deleted-btn',
+  LINK: 'magic-side-nav .nav-trash',
   DIALOG: 'dialog-recently-deleted',
   ENTRY: 'dialog-recently-deleted .entry',
   RESTORE_BTN: '.restore-btn',
@@ -60,9 +60,6 @@ export const deleteTaskViaContextMenu = async (
 };
 
 export const openRecentlyDeleted = async (page: Page): Promise<void> => {
-  await page.evaluate(() => {
-    window.location.hash = '#/tag/TODAY/history';
-  });
   await page.locator(RECENTLY_DELETED.LINK).click();
   await page.locator(RECENTLY_DELETED.DIALOG).waitFor({ state: 'visible' });
 };

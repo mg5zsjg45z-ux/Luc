@@ -4,7 +4,6 @@ import {
   computed,
   DestroyRef,
   effect,
-  ElementRef,
   HostListener,
   inject,
   signal,
@@ -99,7 +98,6 @@ export class NotesVaultPageComponent {
   private _store = inject(Store);
   private _translate = inject(TranslateService);
   private _windowFullscreen = inject(WindowFullscreenService);
-  private _host = inject<ElementRef<HTMLElement>>(ElementRef);
   private _enteredFullscreen = false;
 
   readonly T = T;
@@ -236,7 +234,7 @@ export class NotesVaultPageComponent {
     });
     // Esc (handled by the browser) leaves the window fullscreen: follow it.
     effect(() => {
-      if (!this._windowFullscreen.isFullscreen() && this._enteredFullscreen) {
+      if (!this._windowFullscreen.isFullscreen() && this.isFull()) {
         this._enteredFullscreen = false;
         this.isFull.set(false);
       }
@@ -246,12 +244,24 @@ export class NotesVaultPageComponent {
   async toggleFull(): Promise<void> {
     if (this.isFull()) {
       this.isFull.set(false);
-      await this._windowFullscreen.exit();
+      // Leave a fullscreen the user had already turned on (F11) alone.
+      if (this._enteredFullscreen) {
+        this._enteredFullscreen = false;
+        await this._windowFullscreen.exit();
+      }
       return;
     }
+    // The whole window goes fullscreen (not only this element), so menus,
+    // tooltips and dialogs, which render in the CDK overlay on <body>, stay
+    // visible. The page then covers the app chrome via `.page.is-full`.
+    const wasFullscreen = this._windowFullscreen.isFullscreen();
+    await this._windowFullscreen.enter();
+    if (!this._windowFullscreen.isFullscreen()) {
+      // Refused by the browser: keep the normal layout, note list included.
+      return;
+    }
+    this._enteredFullscreen = !wasFullscreen;
     this.isFull.set(true);
-    await this._windowFullscreen.enter(this._host.nativeElement);
-    this._enteredFullscreen = this._windowFullscreen.isFullscreen();
   }
 
   /** Ctrl+O (Cmd+O on Mac) opens the quick switcher while the Caderno is open. */
@@ -259,10 +269,6 @@ export class NotesVaultPageComponent {
   onDocumentKeydown(ev: KeyboardEvent): void {
     if (ev.key === 'F11') {
       ev.preventDefault();
-      void this.toggleFull();
-      return;
-    }
-    if (ev.key === 'Escape' && this.isFull() && !this.isSwitcherOpen()) {
       void this.toggleFull();
       return;
     }
