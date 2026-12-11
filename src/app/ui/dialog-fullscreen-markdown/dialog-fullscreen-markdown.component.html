@@ -280,6 +280,22 @@
   </div>
 
   <button
+    mat-icon-button
+    type="button"
+    (click)="toggleWindowFullscreen()"
+    [matTooltip]="
+      (windowFullscreen.isFullscreen()
+        ? T.NOTES_VAULT.EXIT_FULLSCREEN
+        : T.NOTES_VAULT.FULLSCREEN
+      ) | translate
+    "
+  >
+    <mat-icon>{{
+      windowFullscreen.isFullscreen() ? 'fullscreen_exit' : 'fullscreen'
+    }}</mat-icon>
+  </button>
+
+  <button
     id="T-close-note"
     (click)="close(true)"
     mat-button

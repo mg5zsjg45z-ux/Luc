@@ -4042,6 +4042,8 @@
     "TITLE": "Caderno",
     "SWITCHER_PLACEHOLDER": "Ir para nota…",
     "SWITCHER_EMPTY": "Nenhuma nota com esse nome",
+    "FULLSCREEN": "Tela cheia (F11)",
+    "EXIT_FULLSCREEN": "Sair da tela cheia (Esc)",
     "SEARCH": "Buscar notas…",
     "NEW": "Nova nota",
     "UNTITLED": "Sem título",

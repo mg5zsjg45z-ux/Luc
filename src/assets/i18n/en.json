@@ -4041,6 +4041,8 @@
     "TITLE": "Notebook",
     "SWITCHER_PLACEHOLDER": "Go to note…",
     "SWITCHER_EMPTY": "No matching note",
+    "FULLSCREEN": "Full screen (F11)",
+    "EXIT_FULLSCREEN": "Exit full screen (Esc)",
     "SEARCH": "Search notes…",
     "NEW": "New note",
     "UNTITLED": "Untitled",

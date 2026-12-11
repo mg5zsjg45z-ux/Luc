@@ -13,6 +13,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { WindowFullscreenService } from '../fullscreen/window-fullscreen.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -93,6 +94,8 @@ const ALL_VIEW_MODES: ['SPLIT', 'PARSED', 'TEXT_ONLY'] = ['SPLIT', 'PARSED', 'TE
 })
 export class DialogFullscreenMarkdownComponent implements OnInit, AfterViewInit {
   private readonly _destroyRef = inject(DestroyRef);
+  readonly windowFullscreen = inject(WindowFullscreenService);
+  private _enteredWindowFullscreen = false;
   private readonly _clipboardImageService = inject(ClipboardImageService);
   private readonly _taskAttachmentService = inject(TaskAttachmentService);
   private readonly _clipboardPasteHandler = inject(ClipboardPasteHandlerService);
@@ -165,7 +168,16 @@ export class DialogFullscreenMarkdownComponent implements OnInit, AfterViewInit 
    */
   isDiscardConfirmOpen = false;
 
+  /** Real window "tela cheia" (like F11); left again when the dialog closes. */
+  async toggleWindowFullscreen(): Promise<void> {
+    this._enteredWindowFullscreen = !this.windowFullscreen.isFullscreen();
+    await this.windowFullscreen.toggle();
+  }
+
   constructor() {
+    this._destroyRef.onDestroy(() => {
+      if (this._enteredWindowFullscreen) void this.windowFullscreen.exit();
+    });
     // Set initial content synchronously for immediate rendering
     this.resolvedContentData = this.data.content || '';
 

@@ -3,6 +3,8 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
+  ElementRef,
   HostListener,
   inject,
   signal,
@@ -20,6 +22,7 @@ import { MarkdownComponent } from 'ngx-markdown';
 import { nanoid } from 'nanoid';
 import { LiveMarkdownEditorComponent } from '../../ui/inline-markdown/live-markdown/live-markdown-editor.component';
 import { T } from '../../t.const';
+import { WindowFullscreenService } from '../../ui/fullscreen/window-fullscreen.service';
 import { NoteService } from '../note/note.service';
 import { Note } from '../note/note.model';
 import { selectAllProjects } from '../project/store/project.selectors';
@@ -95,6 +98,9 @@ export class NotesVaultPageComponent {
   private _noteService = inject(NoteService);
   private _store = inject(Store);
   private _translate = inject(TranslateService);
+  private _windowFullscreen = inject(WindowFullscreenService);
+  private _host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private _enteredFullscreen = false;
 
   readonly T = T;
 
@@ -118,6 +124,8 @@ export class NotesVaultPageComponent {
   readonly collapsed = signal<Set<string>>(readCollapsed());
   private _creationFolder = signal('');
   readonly isSwitcherOpen = signal(false);
+  /** Tela cheia: the Caderno covers the whole window and the note list is hidden. */
+  readonly isFull = signal(false);
 
   private _saveTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -222,12 +230,42 @@ export class NotesVaultPageComponent {
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this._flush());
+    inject(DestroyRef).onDestroy(() => {
+      this._flush();
+      if (this._enteredFullscreen) void this._windowFullscreen.exit();
+    });
+    // Esc (handled by the browser) leaves the window fullscreen: follow it.
+    effect(() => {
+      if (!this._windowFullscreen.isFullscreen() && this._enteredFullscreen) {
+        this._enteredFullscreen = false;
+        this.isFull.set(false);
+      }
+    });
+  }
+
+  async toggleFull(): Promise<void> {
+    if (this.isFull()) {
+      this.isFull.set(false);
+      await this._windowFullscreen.exit();
+      return;
+    }
+    this.isFull.set(true);
+    await this._windowFullscreen.enter(this._host.nativeElement);
+    this._enteredFullscreen = this._windowFullscreen.isFullscreen();
   }
 
   /** Ctrl+O (Cmd+O on Mac) opens the quick switcher while the Caderno is open. */
   @HostListener('document:keydown', ['$event'])
   onDocumentKeydown(ev: KeyboardEvent): void {
+    if (ev.key === 'F11') {
+      ev.preventDefault();
+      void this.toggleFull();
+      return;
+    }
+    if (ev.key === 'Escape' && this.isFull() && !this.isSwitcherOpen()) {
+      void this.toggleFull();
+      return;
+    }
     if (
       (ev.ctrlKey || ev.metaKey) &&
       !ev.altKey &&
