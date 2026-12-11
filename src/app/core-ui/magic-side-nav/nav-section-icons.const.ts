@@ -14,4 +14,5 @@ export const NAV_SECTION_ICON = {
   DONATE: 'favorite',
   SETTINGS: 'settings',
   ARCHIVED_PROJECTS: 'archive',
+  TRASH: 'delete',
 } as const;
