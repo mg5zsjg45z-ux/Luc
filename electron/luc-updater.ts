@@ -95,6 +95,38 @@ export const downloadInstaller = async (url: string, sha256: string): Promise<st
   return target;
 };
 
+let pendingInstaller: string | null = null;
+
+/** Starts the silent installer. Must run only after Luc has fully closed. */
+export const startInstaller = (installer: string): void => {
+  const child = spawn(installer, ['--updated', '/S', '--force-run'], {
+    detached: true,
+    stdio: 'ignore',
+  });
+  child.once('error', (e) => error('Luc update installer failed to start', e));
+  child.unref();
+};
+
+/**
+ * Starting the installer while Luc was still open made it close Luc by force
+ * while the close prompt (and sync before close) was still running. 'will-quit'
+ * fires only after every window closed and all before-close work finished; a
+ * hard exit (app.exit, e.g. "wipe and quit") skips it, so nothing installs then.
+ */
+export const installOnQuit = (installer: string): void => {
+  const isFirst = pendingInstaller === null;
+  pendingInstaller = installer;
+  if (!isFirst) {
+    return;
+  }
+  app.once('will-quit', () => {
+    if (pendingInstaller) {
+      log('Luc closed, starting silent install');
+      startInstaller(pendingInstaller);
+    }
+  });
+};
+
 const checkOnce = async (): Promise<void> => {
   const currentBuild = getCurrentBuild();
   if (isBusy || currentBuild === null) {
@@ -104,6 +136,7 @@ const checkOnce = async (): Promise<void> => {
   try {
     const latest = await fetchLatest();
     if (
+      pendingInstaller !== null ||
       !latest ||
       !isNewerBuild(currentBuild, latest.build) ||
       latest.build <= declinedBuild
@@ -125,17 +158,10 @@ const checkOnce = async (): Promise<void> => {
       return;
     }
     const installer = await downloadInstaller(latest.downloadUrl, latest.sha256);
-    log('Luc update downloaded, starting silent install');
-    const child = spawn(installer, ['--updated', '/S', '--force-run'], {
-      detached: true,
-      stdio: 'ignore',
-    });
-    // Only close Luc once the installer really started; otherwise keep running.
-    await new Promise<void>((resolve, reject) => {
-      child.once('spawn', resolve);
-      child.once('error', reject);
-    });
-    child.unref();
+    log('Luc update downloaded, installing once the app has closed');
+    installOnQuit(installer);
+    // Goes through the normal close flow (close prompt, sync before close).
+    // If the user cancels it, the update installs the next time Luc closes.
     app.quit();
   } catch (e) {
     error('Luc update check failed', e);

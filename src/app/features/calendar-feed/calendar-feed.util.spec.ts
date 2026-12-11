@@ -29,6 +29,28 @@ describe('buildCalendarIcs', () => {
   });
 
   it('escapeIcsText', () => {
-    expect(escapeIcsText('a;b\nc')).toBe('a\;b\\nc');
+    expect(escapeIcsText('a;b\nc')).toBe('a\\;b\\nc');
+  });
+
+  it('quebra linhas longas por bytes, sem passar de 75 nem cortar acentos', () => {
+    const title =
+      'Revisão de anatomia: coração, pulmões e circulação — ' + 'ç'.repeat(60);
+    const ics = buildCalendarIcs(
+      [
+        {
+          ...base,
+          title,
+          dueDay: '2026-12-31',
+          dueWithTime: undefined,
+        } as unknown as Task,
+      ],
+      0,
+    );
+    const encoder = new TextEncoder();
+    for (const line of ics.split('\r\n')) {
+      expect(encoder.encode(line).length).toBeLessThanOrEqual(75);
+    }
+    const unfolded = ics.replace(/\r\n /g, '');
+    expect(unfolded).toContain(`SUMMARY:${escapeIcsText(title)}`);
   });
 });
