@@ -16,6 +16,8 @@ const START =
 let script = [];
 let followed = [];
 let aborted = false;
+const quitHandlers = [];
+const spawned = [];
 
 const fakeRequest = () => {
   const req = new EventEmitter();
@@ -46,9 +48,22 @@ const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
   if (request === 'electron') {
     return {
-      app: { isPackaged: false },
+      app: {
+        isPackaged: false,
+        once: (event, handler) => quitHandlers.push({ event, handler }),
+      },
       dialog: {},
       net: { request: () => fakeRequest(), fetch: () => Promise.reject(new Error('no')) },
+    };
+  }
+  if (request === 'child_process') {
+    return {
+      spawn: (file, args) => {
+        spawned.push({ file, args });
+        const child = new EventEmitter();
+        child.unref = () => undefined;
+        return child;
+      },
     };
   }
   if (request === 'electron-log/main') {
@@ -56,7 +71,7 @@ Module._load = function (request, parent, isMain) {
   }
   return originalLoad.call(this, request, parent, isMain);
 };
-const { downloadInstaller } = require('./luc-updater.ts');
+const { downloadInstaller, installOnQuit } = require('./luc-updater.ts');
 
 test.beforeEach(() => {
   script = [];
@@ -86,4 +101,19 @@ test('refuses a redirect to a host that is not GitHub', async () => {
 
 test('refuses a download whose checksum does not match', async () => {
   await assert.rejects(downloadInstaller(START, '0'.repeat(64)), /checksum/);
+});
+
+test('waits for Luc to close before starting the installer', () => {
+  installOnQuit('C:/tmp/first.exe');
+  installOnQuit('C:/tmp/second.exe');
+
+  // Nothing runs while the close prompt / sync before close may still be open.
+  assert.equal(spawned.length, 0);
+  assert.equal(quitHandlers.length, 1);
+  assert.equal(quitHandlers[0].event, 'will-quit');
+
+  quitHandlers[0].handler();
+  assert.deepEqual(spawned, [
+    { file: 'C:/tmp/second.exe', args: ['--updated', '/S', '--force-run'] },
+  ]);
 });

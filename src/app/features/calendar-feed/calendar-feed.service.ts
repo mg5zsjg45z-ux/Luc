@@ -79,7 +79,11 @@ export class CalendarFeedService {
       const ics = buildCalendarIcs(tasks);
       const res = await fetch(`${CALENDAR_FEED_BASE_URL}/enviar`, {
         method: 'PUT',
-        headers: { Authorization: `Bearer ${code}`, 'Content-Type': 'text/calendar' },
+        headers: {
+          Authorization: `Bearer ${code}`,
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          'Content-Type': 'text/calendar',
+        },
         body: ics,
       });
       this.lastStatus.set(
