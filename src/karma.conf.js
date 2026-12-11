@@ -72,6 +72,9 @@ module.exports = function (config) {
           '--disable-default-apps',
           '--disable-popup-blocking',
           '--disable-translate',
+          // Specs expect English month/day names; pin the browser language so a
+          // non-English OS (e.g. pt-BR Windows) does not fail date-format specs.
+          '--lang=en-US',
           '--disable-background-timer-throttling',
           '--disable-renderer-backgrounding',
           '--disable-device-discovery-notifications',

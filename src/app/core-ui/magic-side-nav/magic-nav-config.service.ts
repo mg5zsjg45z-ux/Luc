@@ -39,6 +39,7 @@ import { AppFeaturesConfig } from '../../features/config/global-config.model';
 import { SnackService } from '../../core/snack/snack.service';
 import { IS_DONATION_UI_RESTRICTED } from '../../app.constants';
 import { DIALOG_AUTO_FOCUS_TYPING } from '../../util/dialog-auto-focus';
+import { DialogRecentlyDeletedComponent } from '../../features/tasks/recently-deleted/dialog-recently-deleted/dialog-recently-deleted.component';
 
 @Injectable({
   providedIn: 'root',
@@ -250,6 +251,23 @@ export class MagicNavConfigService {
             } as NavItem,
           ]
         : []),
+
+      // Luc: Archive and Trash always visible, not tucked under Projects/History
+      {
+        type: 'route',
+        id: 'archive',
+        label: T.MH.ARCHIVE,
+        icon: NAV_SECTION_ICON.ARCHIVED_PROJECTS,
+        route: '/archived-projects',
+      },
+      {
+        type: 'action',
+        id: 'trash',
+        label: T.MH.TRASH,
+        icon: NAV_SECTION_ICON.TRASH,
+        action: () =>
+          this._matDialog.open(DialogRecentlyDeletedComponent, { restoreFocus: true }),
+      },
 
       // Help Menu (rendered as mat-menu)
       // Donation links are disabled on native iOS and every macOS desktop build

@@ -3342,7 +3342,9 @@
     "TRIGGER_SYNC": "Sync!",
     "UNPLAN_ALL_TASKS": "Unplan all tasks",
     "ARCHIVED_PROJECTS": "Archived Projects",
-    "NOTES_VAULT": "Notebook"
+    "NOTES_VAULT": "Notebook",
+    "ARCHIVE": "Archive",
+    "TRASH": "Trash"
   },
   "MIGRATE": {
     "C_DOWNLOAD_BACKUP": "Do you want to download a backup of your legacy data (can be used with older versions of Luc)?",

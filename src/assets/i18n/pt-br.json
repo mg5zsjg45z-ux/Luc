@@ -2052,11 +2052,11 @@
         "SET_DEADLINE": "Definir prazo"
       },
       "D_RECENTLY_DELETED": {
-        "CONFIRM_EMPTY": "Remover permanentemente tudo em Excluídas recentemente neste dispositivo?",
+        "CONFIRM_EMPTY": "Remover permanentemente tudo o que está na Lixeira neste dispositivo?",
         "DELETED_ON": "Excluída {{date}}",
         "EMPTY": "Esvaziar",
         "INTRO": "As tarefas excluídas ficam aqui neste dispositivo por {{days}} dias.",
-        "LINK": "Excluídas recentemente",
+        "LINK": "Lixeira",
         "NONE": "Nada excluído nos últimos {{days}} dias.",
         "RESTORE": "Restaurar",
         "RESTORE_ARIA": "Restaurar \"{{title}}\"",
@@ -2065,7 +2065,7 @@
           "ONE": "+{{nr}} subtarefa",
           "OTHER": "+{{nr}} subtarefas"
         },
-        "TITLE": "Excluídas recentemente"
+        "TITLE": "Lixeira"
       },
       "D_REMINDER_VIEW": {
         "ADD_TO_TODAY": "Adicionar a Hoje",
@@ -3342,7 +3342,9 @@
     "TRIGGER_SYNC": "Sincronizar!",
     "UNPLAN_ALL_TASKS": "Desagendar tudo",
     "ARCHIVED_PROJECTS": "Projetos arquivados",
-    "NOTES_VAULT": "Caderno"
+    "NOTES_VAULT": "Caderno",
+    "ARCHIVE": "Arquivo",
+    "TRASH": "Lixeira"
   },
   "MIGRATE": {
     "C_DOWNLOAD_BACKUP": "Deseja baixar um backup dos seus dados legados (pode ser usado com versões mais antigas do Luc)?",
