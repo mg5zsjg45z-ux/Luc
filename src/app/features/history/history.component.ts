@@ -40,7 +40,6 @@ import {
   WorklogYear,
 } from '../worklog/worklog.model';
 import { sortWorklogDays } from '../worklog/worklog-week/worklog-week.component';
-import { DialogRecentlyDeletedComponent } from '../tasks/recently-deleted/dialog-recently-deleted/dialog-recently-deleted.component';
 
 @Component({
   selector: 'history',
@@ -161,10 +160,6 @@ export class HistoryComponent {
         rangeEnd,
       },
     });
-  }
-
-  openRecentlyDeleted(): void {
-    this._matDialog.open(DialogRecentlyDeletedComponent, { restoreFocus: true });
   }
 
   viewTaskDetails(task: Task): void {

@@ -2052,11 +2052,11 @@
         "SET_DEADLINE": "Set deadline"
       },
       "D_RECENTLY_DELETED": {
-        "CONFIRM_EMPTY": "Permanently remove everything in Recently deleted on this device?",
+        "CONFIRM_EMPTY": "Permanently remove everything in the Trash on this device?",
         "DELETED_ON": "Deleted {{date}}",
         "EMPTY": "Empty",
         "INTRO": "Deleted tasks stay here on this device for {{days}} days.",
-        "LINK": "Recently deleted",
+        "LINK": "Trash",
         "NONE": "Nothing deleted in the last {{days}} days.",
         "RESTORE": "Restore",
         "RESTORE_ARIA": "Restore \"{{title}}\"",
@@ -2065,7 +2065,7 @@
           "ONE": "+{{nr}} subtask",
           "OTHER": "+{{nr}} subtasks"
         },
-        "TITLE": "Recently deleted"
+        "TITLE": "Trash"
       },
       "D_REMINDER_VIEW": {
         "ADD_TO_TODAY": "Add to Today",
@@ -3343,7 +3343,6 @@
     "UNPLAN_ALL_TASKS": "Unplan all tasks",
     "ARCHIVED_PROJECTS": "Archived Projects",
     "NOTES_VAULT": "Notebook",
-    "ARCHIVE": "Archive",
     "TRASH": "Trash"
   },
   "MIGRATE": {

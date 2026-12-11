@@ -252,11 +252,11 @@ export class MagicNavConfigService {
           ]
         : []),
 
-      // Luc: Archive and Trash always visible, not tucked under Projects/History
+      // Luc: archived projects and Trash always visible here, and only here
       {
         type: 'route',
-        id: 'archive',
-        label: T.MH.ARCHIVE,
+        id: 'archived-projects',
+        label: T.MH.ARCHIVED_PROJECTS,
         icon: NAV_SECTION_ICON.ARCHIVED_PROJECTS,
         route: '/archived-projects',
       },
@@ -265,6 +265,7 @@ export class MagicNavConfigService {
         id: 'trash',
         label: T.MH.TRASH,
         icon: NAV_SECTION_ICON.TRASH,
+        tourClass: 'nav-trash',
         action: () =>
           this._matDialog.open(DialogRecentlyDeletedComponent, { restoreFocus: true }),
       },

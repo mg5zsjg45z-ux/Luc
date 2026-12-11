@@ -298,6 +298,10 @@
 }
 
 .page.is-full {
+  // Above the side menu and header, below the CDK overlay (1000).
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-focus-mode-overlay);
   padding: var(--s3) var(--s4);
   background: var(--bg);
 }
