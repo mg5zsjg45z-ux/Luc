@@ -73,6 +73,9 @@ const readCollapsed = (): Set<string> => {
   }
 };
 
+/** Body class that hides the app chrome while the Caderno is in tela cheia. */
+export const BODY_FULL_CLASS = 'isCadernoFull';
+
 @Component({
   selector: 'notes-vault-page',
   templateUrl: './notes-vault-page.component.html',
@@ -231,6 +234,11 @@ export class NotesVaultPageComponent {
     inject(DestroyRef).onDestroy(() => {
       this._flush();
       if (this._enteredFullscreen) void this._windowFullscreen.exit();
+      document.body.classList.remove(BODY_FULL_CLASS);
+    });
+    // Hides the side menu and header (styles.scss) while the Caderno is full.
+    effect(() => {
+      document.body.classList.toggle(BODY_FULL_CLASS, this.isFull());
     });
     // Esc (handled by the browser) leaves the window fullscreen: follow it.
     effect(() => {

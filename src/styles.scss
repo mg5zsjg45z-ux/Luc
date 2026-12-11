@@ -39,6 +39,14 @@ pre,
 // where it is used. Left as is: `-l` (magic-side-nav.component.ts times its
 // collapse against it) and `-enter`/`-leave` (focus-mode-main mirrors the
 // fixed-duration `fadeSwap` Angular animation with them).
+// Caderno em tela cheia: only the notebook is shown (notes-vault-page).
+body.isCadernoFull {
+  magic-side-nav,
+  .header-wrapper {
+    display: none !important;
+  }
+}
+
 body.isTouchPrimary {
   --transition-duration-s: 120ms;
   --transition-duration-m: 175ms;

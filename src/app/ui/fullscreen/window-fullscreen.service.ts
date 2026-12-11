@@ -10,9 +10,11 @@ export class WindowFullscreenService {
   readonly isFullscreen = this._isFullscreen.asReadonly();
 
   constructor() {
-    document.addEventListener('fullscreenchange', () => {
-      this._isFullscreen.set(!!document.fullscreenElement);
-    });
+    document.addEventListener('fullscreenchange', () => this._sync());
+  }
+
+  private _sync(): void {
+    this._isFullscreen.set(!!document.fullscreenElement);
   }
 
   async toggle(): Promise<void> {
@@ -27,6 +29,9 @@ export class WindowFullscreenService {
     } catch {
       // Not allowed (e.g. no user gesture): the in-app layout still works.
     }
+    // 'fullscreenchange' can arrive after the promise settles: read the real
+    // state now, so callers can trust isFullscreen() right after awaiting.
+    this._sync();
   }
 
   async exit(): Promise<void> {
@@ -36,5 +41,6 @@ export class WindowFullscreenService {
     } catch {
       // Already left.
     }
+    this._sync();
   }
 }

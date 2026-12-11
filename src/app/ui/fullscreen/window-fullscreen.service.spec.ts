@@ -27,6 +27,14 @@ describe('WindowFullscreenService', () => {
     expect(service.isFullscreen()).toBe(false);
   });
 
+  it('knows the state right after entering, even before fullscreenchange fires', async () => {
+    (document.documentElement.requestFullscreen as jasmine.Spy).and.callFake(async () => {
+      fullscreenEl = document.documentElement;
+    });
+    await service.enter();
+    expect(service.isFullscreen()).toBe(true);
+  });
+
   it('does not throw when the browser refuses fullscreen', async () => {
     (document.documentElement.requestFullscreen as jasmine.Spy).and.rejectWith(
       new Error('denied'),

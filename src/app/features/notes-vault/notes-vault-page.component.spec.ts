@@ -9,7 +9,11 @@ import { NoteService } from '../note/note.service';
 import { selectAllProjects } from '../project/store/project.selectors';
 import { VoiceDictationService } from '../../ui/voice-dictation/voice-dictation.service';
 import { WindowFullscreenService } from '../../ui/fullscreen/window-fullscreen.service';
-import { NotesVaultPageComponent, SAVE_DELAY_MS } from './notes-vault-page.component';
+import {
+  BODY_FULL_CLASS,
+  NotesVaultPageComponent,
+  SAVE_DELAY_MS,
+} from './notes-vault-page.component';
 
 describe('NotesVaultPageComponent', () => {
   const makeNote = (id: string, content: string): Note => ({
@@ -172,11 +176,15 @@ describe('NotesVaultPageComponent', () => {
     it('põe a janela inteira em tela cheia, para menus e diálogos continuarem visíveis', async () => {
       const page = create();
       await page.toggleFull();
+      TestBed.tick();
       expect(fakeFullscreen.enter).toHaveBeenCalledWith();
       expect(page.isFull()).toBe(true);
+      expect(document.body.classList).toContain(BODY_FULL_CLASS);
       await page.toggleFull();
+      TestBed.tick();
       expect(fakeFullscreen.exit).toHaveBeenCalled();
       expect(page.isFull()).toBe(false);
+      expect(document.body.classList).not.toContain(BODY_FULL_CLASS);
     });
 
     it('se o Windows recusar, mantém a lista de notas à vista', async () => {
