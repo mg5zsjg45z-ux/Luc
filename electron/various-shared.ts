@@ -30,6 +30,14 @@ export function showOrFocus(passedWin: BrowserWindow): void {
     return;
   }
 
+  // Luc: a window that is already visible and full screen only needs focus.
+  // show()/restore() make Windows pop the taskbar over a full-screen app.
+  if (win.isVisible() && win.isFullScreen() && !win.isMinimized()) {
+    win.focus();
+    if (!win.webContents.isDestroyed()) win.webContents.focus();
+    return;
+  }
+
   // Preserve these before restore(): its synchronous unmaximize and
   // leave-full-screen events can clear them.
   const wasMaximized = getWasMaximizedBeforeHide();
@@ -86,6 +94,11 @@ export function raiseForReminder(passedWin: BrowserWindow): void {
     return;
   }
   if (!win || win.isDestroyed()) {
+    return;
+  }
+
+  // Luc: already visible in full screen: don't raise it (that shows the taskbar).
+  if (win.isVisible() && win.isFullScreen() && !win.isMinimized()) {
     return;
   }
 

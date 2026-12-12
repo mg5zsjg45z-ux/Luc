@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { NotifyService } from './notify.service';
 import { CapacitorNotificationService } from '../platform/capacitor-notification.service';
 import { CapacitorPlatformService } from '../platform/capacitor-platform.service';
+import { SnackService } from '../snack/snack.service';
 import { UiHelperService } from '../../features/ui-helper/ui-helper.service';
 
 describe('NotifyService', () => {
@@ -29,6 +30,10 @@ describe('NotifyService', () => {
         {
           provide: UiHelperService,
           useValue: jasmine.createSpyObj('UiHelperService', ['focusApp']),
+        },
+        {
+          provide: SnackService,
+          useValue: jasmine.createSpyObj('SnackService', ['open']),
         },
         {
           provide: TranslateService,

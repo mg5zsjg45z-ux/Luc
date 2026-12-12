@@ -7,6 +7,7 @@ import { TranslateService } from '@ngx-translate/core';
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports -- grandfathered layer-boundary debt
 import { UiHelperService } from '../../features/ui-helper/ui-helper.service';
 import { Log } from '../log';
+import { SnackService } from '../snack/snack.service';
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports -- grandfathered layer-boundary debt
 import { generateNotificationId } from '../../features/android/android-notification-id.util';
 import { CapacitorNotificationService } from '../platform/capacitor-notification.service';
@@ -22,6 +23,7 @@ export class NotifyService {
   private _uiHelperService = inject(UiHelperService);
   private _platformService = inject(CapacitorPlatformService);
   private _notificationService = inject(CapacitorNotificationService);
+  private _snackService = inject(SnackService);
 
   async notifyDesktop(options: NotifyModel): Promise<Notification | undefined> {
     if (!IS_MOBILE) {
@@ -83,6 +85,17 @@ export class NotifyService {
         }
       } catch (error) {
         Log.err('NotifyService: Failed to show mobile notification', error);
+      }
+      return undefined;
+    }
+
+    // Luc: the native Windows toast ignores the app theme (always white) and
+    // clicking it makes Windows show the taskbar over a full-screen app. While
+    // the Luc window is on screen, show the message inside the app instead.
+    if (IS_ELECTRON && document.visibilityState === 'visible') {
+      const msg = [title, body].filter((part) => !!part).join(' - ');
+      if (msg) {
+        this._snackService.open({ msg, type: 'CUSTOM', ico: 'notifications' });
       }
       return undefined;
     }
