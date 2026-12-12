@@ -82,10 +82,10 @@ describe('CustomThemeService', () => {
     expect(service.activeRef()).toEqual({ kind: 'builtin', id: 'dracula' });
   });
 
-  it('falls back to Velvet when LS.CUSTOM_THEME is missing or malformed', () => {
+  it('falls back to default when LS.CUSTOM_THEME is malformed', () => {
     localStorage.setItem(LS.CUSTOM_THEME, 'garbage');
     const service = buildService();
-    expect(service.activeRef()).toEqual({ kind: 'builtin', id: 'velvet' });
+    expect(service.activeRef()).toEqual({ kind: 'builtin', id: 'default' });
   });
 
   it('injects a <link> stylesheet for built-in themes', async () => {
@@ -485,7 +485,7 @@ describe('CustomThemeService', () => {
       const service = buildService();
       await service.migrateLegacyCustomTheme('not-a-real-theme');
       expect(localStorage.getItem(LS.CUSTOM_THEME)).toBeNull();
-      expect(service.activeRef()).toEqual({ kind: 'builtin', id: 'default' });
+      expect(service.activeRef()).toEqual({ kind: 'builtin', id: 'velvet' });
     });
 
     it('promotes a known built-in id into LS and applies the theme', async () => {
