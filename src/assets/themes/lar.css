@@ -122,7 +122,7 @@ body:not(.isDarkTheme) {
   --c-contrast: var(--palette-primary-contrast-500);
   --focus-ring-color: var(--focus-ring, var(--palette-primary-500));
   --c-success: #6b7f3a;
-  --c-warning: #c27c0e;
+  --c-warning: #b87408;
   --c-error: #a8322a;
   --c-info: #5c7a8a;
 

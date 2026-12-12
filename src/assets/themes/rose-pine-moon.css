@@ -150,7 +150,7 @@ body:not(.isDarkTheme) {
 
   --text-color: var(--rp-text);
   --text-color-less-intense: rgba(87, 82, 121, 0.87);
-  --text-color-muted: rgba(87, 82, 121, 0.56);
+  --text-color-muted: rgba(87, 82, 121, 0.86);
   --text-color-more-intense: #3f3a5f;
   --text-color-most-intense: #2f2a4a;
 

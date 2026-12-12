@@ -131,7 +131,7 @@ body.isDarkTheme {
   /* Secondary colors */
   --c-success: var(--nord14);
   --c-warning: var(--nord13);
-  --c-error: var(--nord11);
+  --c-error: #e0959d;
   --c-info: var(--nord8);
 
   /* Alternative accent */
