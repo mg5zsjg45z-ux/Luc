@@ -13,7 +13,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { existsSync, readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { getConfig } = require('app-builder-lib/out/util/config/config');
 
@@ -61,14 +61,23 @@ test('appx config builds only the appx target', async () => {
   );
 });
 
-test('Store workflow builds from the in-repo appx config', () => {
-  const workflow = readFileSync(
-    join(ROOT, '.github', 'workflows', 'build-create-windows-store-on-release.yml'),
-    'utf8',
-  );
-  assert.ok(
-    workflow.includes(`--config ${APPX_CONFIG}`),
-    `Store workflow must pass --config ${APPX_CONFIG}`,
-  );
-  assert.doesNotMatch(workflow, /WIN_STORE_ELECTRON_BUILDER_YML/);
-});
+// Luc doesn't ship the Microsoft Store workflow; run this only where it exists.
+const STORE_WORKFLOW_EXISTS = existsSync(
+  join(ROOT, '.github', 'workflows', 'build-create-windows-store-on-release.yml'),
+);
+
+test(
+  'Store workflow builds from the in-repo appx config',
+  { skip: !STORE_WORKFLOW_EXISTS },
+  () => {
+    const workflow = readFileSync(
+      join(ROOT, '.github', 'workflows', 'build-create-windows-store-on-release.yml'),
+      'utf8',
+    );
+    assert.ok(
+      workflow.includes(`--config ${APPX_CONFIG}`),
+      `Store workflow must pass --config ${APPX_CONFIG}`,
+    );
+    assert.doesNotMatch(workflow, /WIN_STORE_ELECTRON_BUILDER_YML/);
+  },
+);
