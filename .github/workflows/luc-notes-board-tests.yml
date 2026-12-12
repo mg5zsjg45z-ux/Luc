@@ -1,0 +1,23 @@
+name: Caderno - testes do quadro
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/app/features/notes-vault/**'
+      - '.github/workflows/luc-notes-board-tests.yml'
+permissions:
+  contents: read
+jobs:
+  board-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-deps
+      - run: npm run env
+      - name: Testes do Caderno
+        run: npm run test:fast -- --include='src/app/features/notes-vault/**/*.spec.ts'
+      - name: Verificar tipos
+        run: npm run typecheck
