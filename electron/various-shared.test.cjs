@@ -16,6 +16,8 @@ let mockEnsureIndicator = false;
 let mockIsMac = false;
 let mockWasMaximizedBeforeHide = false;
 let mockWasFullScreen = false;
+let mockTaskWidgetAlwaysShow = true;
+let mockHideTaskWidgetCalls = 0;
 
 const installMocks = () => {
   Module._load = function patchedLoad(request, parent, isMain) {
@@ -39,9 +41,11 @@ const installMocks = () => {
     }
     if (request === './task-widget/task-widget') {
       return {
-        getIsTaskWidgetAlwaysShow: () => true,
+        getIsTaskWidgetAlwaysShow: () => mockTaskWidgetAlwaysShow,
         getIsTaskWidgetUserForcedVisible: () => false,
-        hideTaskWidget: () => {},
+        hideTaskWidget: () => {
+          mockHideTaskWidgetCalls++;
+        },
       };
     }
     if (request === './shared-state') {
@@ -296,9 +300,33 @@ test('showOrFocus re-enters full screen after re-maximizing a hidden window', ()
   assert.equal(win.isFullScreen(), true);
 });
 
-test('showOrFocus does not restore a visible full-screen window out of full screen', () => {
+test('showOrFocus does not restore a visible full-screen window out of full screen on win32', () => {
   mockWasMaximizedBeforeHide = true;
   mockWasFullScreen = true;
+  mockTaskWidgetAlwaysShow = false;
+  mockHideTaskWidgetCalls = 0;
+  const { showOrFocus } = loadModule();
+  const win = makeWin({
+    visible: true,
+    minimized: false,
+    focused: false,
+    fullScreen: true,
+  });
+  win.moveTop = () => win.calls.push('moveTop');
+
+  withPlatform('win32', () => showOrFocus(win));
+
+  // No restore() (it would leave full screen), no maximize() (it leaves full
+  // screen on X11) and no show() (Windows pops the taskbar over the window):
+  // a visible full-screen window is only raised and focused, and the task
+  // widget is still hidden.
+  assert.deepEqual(win.calls, ['moveTop', 'focus']);
+  assert.equal(win.isFullScreen(), true);
+  assert.equal(mockHideTaskWidgetCalls, 1);
+  mockTaskWidgetAlwaysShow = true;
+});
+
+test('showOrFocus keeps show() for a visible full-screen window on other platforms (#8448)', () => {
   const { showOrFocus } = loadModule();
   const win = makeWin({
     visible: true,
@@ -307,13 +335,10 @@ test('showOrFocus does not restore a visible full-screen window out of full scre
     fullScreen: true,
   });
 
-  showOrFocus(win);
+  withPlatform('linux', () => showOrFocus(win));
 
-  // No restore() (it would leave full screen), no maximize() (it leaves full
-  // screen on X11) and no show() (Windows pops the taskbar over the window):
-  // a visible full-screen window only gets focus.
-  assert.deepEqual(win.calls, ['focus']);
-  assert.equal(win.isFullScreen(), true);
+  assert.ok(win.calls.includes('show'));
+  assert.ok(!win.calls.includes('restore'));
 });
 
 test('showOrFocus re-enters full screen for a minimized full-screen window', () => {
@@ -500,4 +525,20 @@ test('raiseForReminder on other platforms keeps plain showOrFocus behavior', (t)
 
     assert.deepEqual(win.calls, ['restore', 'show', 'focus', 'wc.focus'], platform);
   }
+});
+
+test('raiseForReminder flashes a covered full-screen window instead of doing nothing', () => {
+  const { raiseForReminder } = loadModule();
+  const win = makeReminderWin({
+    visible: true,
+    minimized: false,
+    focused: false,
+    fullScreen: true,
+  });
+
+  withPlatform('win32', () => raiseForReminder(win));
+
+  assert.deepEqual(win.calls, ['flashFrame:true']);
+  win.emit('focus');
+  assert.deepEqual(win.calls, ['flashFrame:true', 'flashFrame:false']);
 });

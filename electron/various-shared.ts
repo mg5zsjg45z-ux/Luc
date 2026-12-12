@@ -32,7 +32,15 @@ export function showOrFocus(passedWin: BrowserWindow): void {
 
   // Luc: a window that is already visible and full screen only needs focus.
   // show()/restore() make Windows pop the taskbar over a full-screen app.
-  if (win.isVisible() && win.isFullScreen() && !win.isMinimized()) {
+  // Only on Windows; elsewhere show() is harmless and helps when isVisible() is stale (#8448).
+  if (
+    process.platform === 'win32' &&
+    win.isVisible() &&
+    win.isFullScreen() &&
+    !win.isMinimized()
+  ) {
+    _hideTaskWidgetUnlessPinned();
+    win.moveTop();
     win.focus();
     if (!win.webContents.isDestroyed()) win.webContents.focus();
     return;
@@ -97,8 +105,13 @@ export function raiseForReminder(passedWin: BrowserWindow): void {
     return;
   }
 
-  // Luc: already visible in full screen: don't raise it (that shows the taskbar).
+  // Luc: already visible in full screen: don't raise it (that shows the taskbar),
+  // but still flash the frame so the reminder is noticed.
   if (win.isVisible() && win.isFullScreen() && !win.isMinimized()) {
+    if (!win.isFocused()) {
+      win.flashFrame(true);
+      win.once('focus', () => win.flashFrame(false));
+    }
     return;
   }
 
