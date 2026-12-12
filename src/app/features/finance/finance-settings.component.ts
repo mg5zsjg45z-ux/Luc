@@ -98,6 +98,7 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring' | 'ru
           }
           <button
             mat-icon-button
+            aria-label="Remover forma de pagamento"
             (click)="removeAccount(i)"
           >
             <mat-icon>delete</mat-icon>
@@ -216,6 +217,7 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring' | 'ru
           />
           <button
             mat-icon-button
+            aria-label="Remover categoria"
             (click)="removeCategory(cat.id)"
           >
             <mat-icon>delete</mat-icon>
@@ -260,6 +262,7 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring' | 'ru
             />
             <button
               mat-icon-button
+              [attr.aria-label]="key === 'people' ? 'Remover pessoa' : 'Remover tag'"
               (click)="removeAt(key, i)"
             >
               <mat-icon>delete</mat-icon>
@@ -367,6 +370,7 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring' | 'ru
           <button
             mat-icon-button
             [disabled]="first"
+            aria-label="Subir regra"
             (click)="moveRule(i, -1)"
           >
             <mat-icon>arrow_upward</mat-icon>
@@ -374,12 +378,14 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring' | 'ru
           <button
             mat-icon-button
             [disabled]="last"
+            aria-label="Descer regra"
             (click)="moveRule(i, 1)"
           >
             <mat-icon>arrow_downward</mat-icon>
           </button>
           <button
             mat-icon-button
+            aria-label="Remover regra"
             (click)="removeAt('rules', i)"
           >
             <mat-icon>delete</mat-icon>
@@ -494,6 +500,7 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring' | 'ru
           </select>
           <button
             mat-icon-button
+            aria-label="Remover conta fixa"
             (click)="removeAt('recurring', i)"
           >
             <mat-icon>delete</mat-icon>
