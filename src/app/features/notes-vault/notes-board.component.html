@@ -45,6 +45,7 @@
     mat-icon-button
     type="button"
     [matTooltip]="T.NOTES_VAULT.BOARD_CENTER | translate"
+    [attr.aria-label]="T.NOTES_VAULT.BOARD_CENTER | translate"
     (click)="resetView()"
   >
     <mat-icon>center_focus_strong</mat-icon>
@@ -53,6 +54,7 @@
     mat-icon-button
     type="button"
     [matTooltip]="T.NOTES_VAULT.DELETE | translate"
+    [attr.aria-label]="T.NOTES_VAULT.DELETE | translate"
     (click)="remove.emit()"
   >
     <mat-icon>delete</mat-icon>
