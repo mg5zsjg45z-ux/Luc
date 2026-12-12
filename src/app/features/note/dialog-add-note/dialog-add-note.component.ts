@@ -13,6 +13,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { SnackService } from '../../../core/snack/snack.service';
 import { IS_MOBILE } from 'src/app/util/is-mobile';
 import { LiveMarkdownEditorComponent } from '../../../ui/inline-markdown/live-markdown/live-markdown-editor.component';
+import { NoteStyleBarComponent } from '../../notes-vault/note-style-bar.component';
 
 @Component({
   // selector: 'dialog-add-note',
@@ -34,6 +35,7 @@ import { LiveMarkdownEditorComponent } from '../../../ui/inline-markdown/live-ma
     MatIconButton,
     TranslatePipe,
     LiveMarkdownEditorComponent,
+    NoteStyleBarComponent,
   ],
 })
 export class DialogAddNoteComponent extends DialogFullscreenMarkdownComponent {

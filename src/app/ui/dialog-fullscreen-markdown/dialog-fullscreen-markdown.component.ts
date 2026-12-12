@@ -60,6 +60,18 @@ import { IS_IOS } from 'src/app/util/is-ios';
 import { Keyboard } from '@capacitor/keyboard';
 import { DialogMarkdownShortcutsComponent } from './dialog-markdown-shortcuts.component';
 import { LiveMarkdownEditorComponent } from '../inline-markdown/live-markdown/live-markdown-editor.component';
+// eslint-disable-next-line @typescript-eslint/no-restricted-imports -- same style bar as the Caderno, so both note editors stay alike
+import { NoteStyleBarComponent } from '../../features/notes-vault/note-style-bar.component';
+// eslint-disable-next-line @typescript-eslint/no-restricted-imports -- same style bar as the Caderno
+import { noteColorExtension } from '../../features/notes-vault/note-color.extension';
+// eslint-disable-next-line @typescript-eslint/no-restricted-imports -- same style bar as the Caderno
+import {
+  colorAt,
+  NoteStyle,
+  noteStyleVars,
+  readNoteStyle,
+  writeNoteStyle,
+} from '../../features/notes-vault/note-style.util';
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports -- grandfathered layer-boundary debt
 import { GlobalConfigService } from '../../features/config/global-config.service';
 import {
@@ -90,6 +102,7 @@ const ALL_VIEW_MODES: ['SPLIT', 'PARSED', 'TEXT_ONLY'] = ['SPLIT', 'PARSED', 'TE
     MatTooltip,
     TranslatePipe,
     LiveMarkdownEditorComponent,
+    NoteStyleBarComponent,
   ],
 })
 export class DialogFullscreenMarkdownComponent implements OnInit, AfterViewInit {
@@ -147,6 +160,32 @@ export class DialogFullscreenMarkdownComponent implements OnInit, AfterViewInit 
       },
     },
   ];
+  /** Font, size, spacing, alignment and colour: shared with the Caderno (per device). */
+  readonly noteStyle = signal<NoteStyle>(readNoteStyle());
+  readonly noteStyleVars = computed(() => noteStyleVars(this.noteStyle()));
+  readonly colorExtensions = [noteColorExtension];
+  private readonly _caret = signal(0);
+  private readonly _content = signal('');
+  readonly caretColor = computed(() => colorAt(this._content(), this._caret()));
+  /** First line of the note, used as the file name when saving. */
+  readonly noteTitle = computed(
+    () =>
+      this._content()
+        .split('\n')
+        .map((l) => l.replace(/^[#>\s*-]+/, '').trim())
+        .find((l) => !!l)
+        ?.slice(0, 60) ?? '',
+  );
+
+  onNoteStyleChange(style: NoteStyle): void {
+    this.noteStyle.set(style);
+    writeNoteStyle(style);
+  }
+
+  onCaretMoved(pos: number): void {
+    this._caret.set(pos);
+  }
+
   readonly contentChanged = output<string>();
   private readonly _contentChanges$ = new Subject<string>();
   private _currentPastePlaceholder: string | null = null;
@@ -243,6 +282,7 @@ export class DialogFullscreenMarkdownComponent implements OnInit, AfterViewInit 
   }
 
   async ngOnInit(): Promise<void> {
+    this._content.set(this.data.content || '');
     // Push a fake state for our dialog in the history when it's displayed in fullscreen
     if (IS_MOBILE) {
       if (!window.history.state?.[HISTORY_STATE.DIALOG_FULLSCREEN_MARKDOWN]) {
@@ -267,6 +307,7 @@ export class DialogFullscreenMarkdownComponent implements OnInit, AfterViewInit 
 
   onLiveEditorDocChanged(content: string): void {
     this.data.content = content;
+    this._content.set(content);
     // Routed through the same hook the textarea's (ngModelChange) fires rather
     // than pushing _contentChanges$ directly: DialogAddNoteComponent overrides
     // it to checkpoint the draft into sessionStorage, so bypassing it silently
