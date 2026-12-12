@@ -5,6 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { SnackService } from '../../core/snack/snack.service';
 import { provideMarkdown } from 'ngx-markdown';
 import { BehaviorSubject } from 'rxjs';
+import { TaskService } from '../tasks/task.service';
 import { DateService } from '../../core/date/date.service';
 import { Note } from '../note/note.model';
 import { NoteService } from '../note/note.service';
@@ -32,6 +33,7 @@ describe('NotesVaultPageComponent', () => {
   ];
   let update: jasmine.Spy;
   let add: jasmine.Spy;
+  let addTask: jasmine.Spy;
   let notes$: BehaviorSubject<Note[]>;
 
   beforeEach(() => {
@@ -40,6 +42,8 @@ describe('NotesVaultPageComponent', () => {
     localStorage.removeItem('luc.notes-drafts');
     update = jasmine.createSpy('update');
     add = jasmine.createSpy('add');
+    let n = 0;
+    addTask = jasmine.createSpy('addTask').and.callFake(() => `t${++n}`);
     notes$ = new BehaviorSubject<Note[]>(notes);
     TestBed.configureTestingModule({
       imports: [NotesVaultPageComponent, TranslateModule.forRoot()],
@@ -47,6 +51,7 @@ describe('NotesVaultPageComponent', () => {
         provideMarkdown(),
         { provide: SnackService, useValue: { open: jasmine.createSpy('open') } },
         provideMockStore({ selectors: [{ selector: selectAllProjects, value: [] }] }),
+        { provide: TaskService, useValue: { add: addTask } },
         { provide: DateService, useValue: { todayStr: () => '2026-12-12' } },
         { provide: NoteService, useValue: { notes$, update, add } },
         // Dictation only exists in the Windows desktop app: hide the mic here.
@@ -418,4 +423,19 @@ describe('NotesVaultPageComponent', () => {
     expect(add).toHaveBeenCalledTimes(1);
     expect(fixture.componentInstance.selectedId()).toBe(created.id);
   });
+
+  it('cria tarefas das linhas [ ] e marca as linhas, sem repetir', fakeAsync(() => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.select('diario');
+    page.onBodyChange('# Diário\n- [ ] Ler\n- [x] Ok\n- [ ] Escrever');
+    expect(page.convertibleItems().length).toBe(2);
+    page.convertChecklist();
+    expect(addTask.calls.allArgs().map((a) => a[0])).toEqual(['Ler', 'Escrever']);
+    expect(page.body()).toContain('- [ ] Ler <!-- tarefa:t1 -->');
+    page.convertChecklist();
+    expect(addTask).toHaveBeenCalledTimes(2);
+    tick(SAVE_DELAY_MS);
+  }));
 });

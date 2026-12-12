@@ -349,6 +349,17 @@
           }
         </datalist>
         <span class="spacer"></span>
+        @if (convertibleItems().length) {
+          <button
+            mat-icon-button
+            type="button"
+            [matTooltip]="T.NOTES_VAULT.MAKE_TASKS | translate"
+            [attr.aria-label]="T.NOTES_VAULT.MAKE_TASKS | translate"
+            (click)="convertChecklist()"
+          >
+            <mat-icon>playlist_add_check</mat-icon>
+          </button>
+        }
         <button
           mat-icon-button
           type="button"
