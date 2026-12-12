@@ -32,7 +32,7 @@ describe('NotesVaultPageComponent', () => {
 
   beforeEach(() => {
     const getItem = spyOn(Storage.prototype, 'getItem').and.callThrough();
-    getItem.withArgs('caderno.collapsed').and.returnValue(null);
+    getItem.withArgs('caderno.expanded').and.returnValue(null);
     update = jasmine.createSpy('update');
     TestBed.configureTestingModule({
       imports: [NotesVaultPageComponent, TranslateModule.forRoot()],
@@ -48,6 +48,8 @@ describe('NotesVaultPageComponent', () => {
 
   it('renders Medicina and its note separately from the root note', () => {
     const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.toggleFolder('Medicina');
     fixture.detectChanges();
 
     const page: HTMLElement = fixture.nativeElement;
@@ -146,6 +148,18 @@ describe('NotesVaultPageComponent', () => {
     expect(page.isSwitcherOpen()).toBe(false);
   });
 
+  it('começa com as pastas fechadas e lembra as que foram abertas', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    const page: HTMLElement = fixture.nativeElement;
+    expect(page.querySelector('.folder-group .item:not(.folder-toggle)')).toBeNull();
+    const setItem = spyOn(Storage.prototype, 'setItem');
+    fixture.componentInstance.toggleFolder('Medicina');
+    fixture.detectChanges();
+    expect(page.querySelector('.folder-group .item:not(.folder-toggle)')).not.toBeNull();
+    expect(setItem).toHaveBeenCalledWith('caderno.expanded', '["Medicina"]');
+  });
+
   describe('tela cheia', () => {
     let isFullscreen: ReturnType<typeof signal<boolean>>;
     let allowed: boolean;
@@ -167,16 +181,16 @@ describe('NotesVaultPageComponent', () => {
       });
     });
 
-    const create = async (): Promise<NotesVaultPageComponent> => {
+    const create = (): NotesVaultPageComponent => {
       const fixture = TestBed.createComponent(NotesVaultPageComponent);
       fixture.detectChanges();
-      await fixture.whenStable();
-      TestBed.tick();
       return fixture.componentInstance;
     };
 
-    it('abre já em tela cheia, com a janela inteira (menus e diálogos continuam visíveis)', async () => {
-      const page = await create();
+    it('põe a janela inteira em tela cheia, para menus e diálogos continuarem visíveis', async () => {
+      const page = create();
+      await page.toggleFull();
+      TestBed.tick();
       expect(fakeFullscreen.enter).toHaveBeenCalledWith();
       expect(page.isFull()).toBe(true);
       expect(document.body.classList).toContain(BODY_FULL_CLASS);
@@ -189,12 +203,14 @@ describe('NotesVaultPageComponent', () => {
 
     it('se o Windows recusar, mantém a lista de notas à vista', async () => {
       allowed = false;
-      const page = await create();
+      const page = create();
+      await page.toggleFull();
       expect(page.isFull()).toBe(false);
     });
 
     it('volta ao normal quando a tela cheia acaba pelo Esc', async () => {
-      const page = await create();
+      const page = create();
+      await page.toggleFull();
       isFullscreen.set(false);
       TestBed.tick();
       expect(page.isFull()).toBe(false);
@@ -202,7 +218,8 @@ describe('NotesVaultPageComponent', () => {
 
     it('não desliga o F11 que já estava ligado antes', async () => {
       isFullscreen.set(true);
-      const page = await create();
+      const page = create();
+      await page.toggleFull();
       expect(page.isFull()).toBe(true);
       await page.toggleFull();
       expect(page.isFull()).toBe(false);
