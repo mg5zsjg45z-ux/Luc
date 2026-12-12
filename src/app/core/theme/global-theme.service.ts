@@ -66,6 +66,7 @@ import { lockViewportZoom } from './lock-viewport-zoom.util';
 import { LS } from '../persistence/storage-keys.const';
 import { Log, PluginLog } from '../log';
 import { LayoutService } from '../../core-ui/layout/layout.service';
+import { startIosWebScrollReset } from './ios-web-scroll-reset.util';
 import { IosKeyboardService } from './ios-keyboard.service';
 import { CSS_VAR_KEYBOARD_HEIGHT } from './keyboard-css-vars.const';
 import { OverlayContainer } from '@angular/cdk/overlay';
@@ -514,6 +515,11 @@ export class GlobalThemeService {
     // styles/mixins/_ios-focus-zoom.scss).
     if (this._platformService.isIOSWebKit()) {
       this.document.body.classList.add(BodyClass.isIOSWebKit);
+      // Native iOS has IosKeyboardService; Safari / PWA need the scroll reset.
+      if (!this._platformService.isNative) {
+        const stop = startIosWebScrollReset(this.document);
+        this._destroyRef.onDestroy(stop);
+      }
     }
 
     if (IS_ANDROID_WEB_VIEW) {
