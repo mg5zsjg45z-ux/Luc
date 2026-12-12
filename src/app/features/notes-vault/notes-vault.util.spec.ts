@@ -110,6 +110,15 @@ describe('notes-vault.util', () => {
     });
   });
 
+  it('ordena números pelo valor (Nota 2 antes de Nota 10)', () => {
+    const tree = buildFolderTree([
+      { id: '10', folder: '', title: 'Nota 10' },
+      { id: '2', folder: '', title: 'Nota 2' },
+      { id: '1', folder: '', title: 'Nota 1' },
+    ]);
+    expect(tree.noteIds).toEqual(['1', '2', '10']);
+  });
+
   describe('rankNotes', () => {
     const items = [
       { id: 'a', title: 'Fibrilação', folder: 'Medicina', modified: 1 },

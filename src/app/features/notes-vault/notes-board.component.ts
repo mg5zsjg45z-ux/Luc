@@ -28,6 +28,7 @@ import {
   BoardSide,
   curveBetween,
   edgePath,
+  freeSpot,
   half,
   NOTE_CARD_HEIGHT,
   NOTE_CARD_WIDTH,
@@ -211,12 +212,17 @@ export class NotesBoardComponent implements OnInit {
     const ref = this._byTitle().get(normalizeTitle(title));
     if (!ref) return false;
     const c = this._viewCenter();
+    const spot = freeSpot(
+      this.board().nodes,
+      Math.round(c.x - half(NOTE_CARD_WIDTH)),
+      Math.round(c.y - half(NOTE_CARD_HEIGHT)),
+    );
     this._addNode({
       id: nanoid(10),
       type: 'file',
       file: noteFilePath(ref.folder, ref.title),
-      x: Math.round(c.x - half(NOTE_CARD_WIDTH)),
-      y: Math.round(c.y - half(NOTE_CARD_HEIGHT)),
+      x: spot.x,
+      y: spot.y,
       width: NOTE_CARD_WIDTH,
       height: NOTE_CARD_HEIGHT,
     });
@@ -226,12 +232,17 @@ export class NotesBoardComponent implements OnInit {
   addText(at?: { x: number; y: number }): void {
     const c = at ?? this._viewCenter();
     const id = nanoid(10);
+    const spot = freeSpot(
+      this.board().nodes,
+      Math.round(c.x - half(TEXT_CARD_WIDTH)),
+      Math.round(c.y - half(TEXT_CARD_HEIGHT)),
+    );
     this._addNode({
       id,
       type: 'text',
       text: '',
-      x: Math.round(c.x - half(TEXT_CARD_WIDTH)),
-      y: Math.round(c.y - half(TEXT_CARD_HEIGHT)),
+      x: spot.x,
+      y: spot.y,
       width: TEXT_CARD_WIDTH,
       height: TEXT_CARD_HEIGHT,
     });
