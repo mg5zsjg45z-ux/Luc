@@ -199,6 +199,21 @@ export class NutritionService {
     }));
   }
 
+  /** Desfaz uma remoção: devolve o alimento à posição em que estava. */
+  restoreEntry(
+    date: string,
+    meal: NutritionMealType,
+    entry: NutritionMealEntry,
+    index: number,
+  ): void {
+    this._updateDay(date, (d) => {
+      const list = [...(d.meals?.[meal] ?? [])];
+      if (list.some((e) => e.id === entry.id)) return d;
+      list.splice(Math.min(index, list.length), 0, entry);
+      return { ...d, meals: { ...d.meals, [meal]: list } };
+    });
+  }
+
   addCustomFood(
     food: Omit<NutritionFood, 'id' | 'isCustom' | 'measures'>,
   ): NutritionFood {

@@ -11,11 +11,11 @@
 
   /* Frosted-glass backdrop-filter tokens — single source of truth for
      blur/saturate intensities. Pair with a per-surface bg color. */
-  --velvet-frost: blur(20px) saturate(180%);
-  --velvet-frost-strong: blur(28px) saturate(180%);
-  --velvet-frost-deep: blur(32px) saturate(180%);
-  --velvet-frost-tooltip: blur(12px) saturate(160%);
-  --velvet-frost-tile: blur(8px);
+  --velvet-frost: blur(32px) saturate(190%);
+  --velvet-frost-strong: blur(44px) saturate(190%);
+  --velvet-frost-deep: blur(52px) saturate(190%);
+  --velvet-frost-tooltip: blur(20px) saturate(170%);
+  --velvet-frost-tile: blur(16px);
 }
 
 body.isDarkTheme {
@@ -35,7 +35,7 @@ body.isDarkTheme {
   --velvet-border: var(--velvet-fill-2);
   --velvet-border-strong: var(--velvet-fill-5);
   --velvet-fg: #e6e6e6;
-  --velvet-fg-muted: #858184;
+  --velvet-fg-muted: #9c989b;
 
   /* Public theme contract */
   --surface-1: var(--velvet-bg);
@@ -443,8 +443,8 @@ body.isDarkTheme nav-folder > .folder-title {
 /* Banner: warm-tinted, frosted */
 body.isDarkTheme banner .content-wrapper {
   background: var(--velvet-pane-4) !important;
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(32px) saturate(170%);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
   border-radius: 8px;
   margin: 4px 8px;
 }
@@ -608,8 +608,8 @@ body.isDarkTheme right-panel .resize-handle:active {
 /* Edge close-handle: frosted bg with coral icon on hover */
 body.isDarkTheme right-panel .edge-close-handle {
   background: var(--velvet-pane-4) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--velvet-fill-3);
   border-right: none;
   transition:
@@ -678,8 +678,8 @@ body.isDarkTheme task .inner-wrapper {
 body.isDarkTheme note .note,
 body.isDarkTheme .standard-note {
   background: var(--velvet-pane-1) !important;
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
 }
 
 /* Inner top highlight — the macOS frosted-glass tell */

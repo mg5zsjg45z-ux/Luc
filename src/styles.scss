@@ -12,6 +12,7 @@
 @include meta.load-css('styles/themes');
 @include meta.load-css('styles/page');
 @include meta.load-css('styles/util');
+@include meta.load-css('styles/accessibility');
 @include meta.load-css('styles/components/components');
 
 * {

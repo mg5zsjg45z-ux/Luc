@@ -74,6 +74,9 @@
           class="left"
           [class.is-over]="left < 0"
         >
+          <mat-icon aria-hidden="true">{{
+            left < 0 ? 'warning' : 'check_circle'
+          }}</mat-icon>
           {{ (left < 0 ? -left : left) | nutNumber: 0 : 0 }}
           {{ (left < 0 ? T.NUTRITION.OVER : T.NUTRITION.LEFT) | translate }}
         </div>
@@ -100,6 +103,12 @@
         <div class="macro-head">
           <span>{{ T.NUTRITION.PROTEIN | translate }}</span>
           <span
+            [class.is-over]="isOver(totals().protein, t?.protein)"
+            [attr.title]="
+              isOver(totals().protein, t?.protein)
+                ? (T.NUTRITION.OVER_TARGET | translate)
+                : null
+            "
             >{{ totals().protein | nutNumber: 0 : 0 }}
             @if (t) {
               / {{ t.protein }}
@@ -107,7 +116,15 @@
             g</span
           >
         </div>
-        <div class="bar">
+        <div
+          class="bar"
+          role="progressbar"
+          [class.is-over]="isOver(totals().protein, t?.protein)"
+          [attr.aria-valuenow]="totals().protein"
+          aria-valuemin="0"
+          [attr.aria-valuemax]="t?.protein"
+          [attr.aria-label]="T.NUTRITION.PROTEIN | translate"
+        >
           <div
             class="fill protein-fill"
             [style.width.%]="pct(totals().protein, t?.protein ?? 0)"
@@ -118,6 +135,12 @@
         <div class="macro-head">
           <span>{{ T.NUTRITION.CARBS | translate }}</span>
           <span
+            [class.is-over]="isOver(totals().carbs, t?.carbs)"
+            [attr.title]="
+              isOver(totals().carbs, t?.carbs)
+                ? (T.NUTRITION.OVER_TARGET | translate)
+                : null
+            "
             >{{ totals().carbs | nutNumber: 0 : 0 }}
             @if (t) {
               / {{ t.carbs }}
@@ -125,7 +148,15 @@
             g</span
           >
         </div>
-        <div class="bar">
+        <div
+          class="bar"
+          role="progressbar"
+          [class.is-over]="isOver(totals().carbs, t?.carbs)"
+          [attr.aria-valuenow]="totals().carbs"
+          aria-valuemin="0"
+          [attr.aria-valuemax]="t?.carbs"
+          [attr.aria-label]="T.NUTRITION.CARBS | translate"
+        >
           <div
             class="fill carbs-fill"
             [style.width.%]="pct(totals().carbs, t?.carbs ?? 0)"
@@ -136,6 +167,10 @@
         <div class="macro-head">
           <span>{{ T.NUTRITION.FAT | translate }}</span>
           <span
+            [class.is-over]="isOver(totals().fat, t?.fat)"
+            [attr.title]="
+              isOver(totals().fat, t?.fat) ? (T.NUTRITION.OVER_TARGET | translate) : null
+            "
             >{{ totals().fat | nutNumber: 0 : 0 }}
             @if (t) {
               / {{ t.fat }}
@@ -143,7 +178,15 @@
             g</span
           >
         </div>
-        <div class="bar">
+        <div
+          class="bar"
+          role="progressbar"
+          [class.is-over]="isOver(totals().fat, t?.fat)"
+          [attr.aria-valuenow]="totals().fat"
+          aria-valuemin="0"
+          [attr.aria-valuemax]="t?.fat"
+          [attr.aria-label]="T.NUTRITION.FAT | translate"
+        >
           <div
             class="fill fat-fill"
             [style.width.%]="pct(totals().fat, t?.fat ?? 0)"
@@ -226,6 +269,7 @@
           (click)="estimateExercise()"
         >
           {{ T.NUTRITION.EXERCISE_ESTIMATE | translate }}
+          <mat-icon iconPositionEnd>arrow_downward</mat-icon>
         </button>
       </div>
       <div class="exercise-result">
