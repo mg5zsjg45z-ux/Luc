@@ -1,0 +1,161 @@
+<div class="style-bar">
+  <select
+    class="pick font"
+    [attr.aria-label]="T.NOTES_VAULT.STYLE.FONT | translate"
+    [title]="T.NOTES_VAULT.STYLE.FONT | translate"
+    (change)="onSelect('fontFamily', $event)"
+  >
+    @for (f of fonts; track f.value) {
+      <option
+        [value]="f.value"
+        [selected]="f.value === style().fontFamily"
+      >
+        {{ f.label }}
+      </option>
+    }
+  </select>
+  <button
+    mat-icon-button
+    type="button"
+    [attr.aria-label]="T.NOTES_VAULT.STYLE.SMALLER | translate"
+    [matTooltip]="T.NOTES_VAULT.STYLE.SMALLER | translate"
+    (click)="step(-1)"
+  >
+    <mat-icon>text_decrease</mat-icon>
+  </button>
+  <select
+    class="pick size"
+    [attr.aria-label]="T.NOTES_VAULT.STYLE.SIZE | translate"
+    [title]="T.NOTES_VAULT.STYLE.SIZE | translate"
+    (change)="onSelect('fontSize', $event)"
+  >
+    @for (s of sizes; track s) {
+      <option
+        [value]="s"
+        [selected]="s === style().fontSize"
+      >
+        {{ s }}
+      </option>
+    }
+  </select>
+  <button
+    mat-icon-button
+    type="button"
+    [attr.aria-label]="T.NOTES_VAULT.STYLE.BIGGER | translate"
+    [matTooltip]="T.NOTES_VAULT.STYLE.BIGGER | translate"
+    (click)="step(1)"
+  >
+    <mat-icon>text_increase</mat-icon>
+  </button>
+  <span class="divider"></span>
+  <mat-icon class="lead">format_line_spacing</mat-icon>
+  <select
+    class="pick spacing"
+    [attr.aria-label]="T.NOTES_VAULT.STYLE.SPACING | translate"
+    [title]="T.NOTES_VAULT.STYLE.SPACING | translate"
+    (change)="onSelect('lineHeight', $event)"
+  >
+    @for (h of lineHeights; track h) {
+      <option
+        [value]="h"
+        [selected]="h === style().lineHeight"
+      >
+        {{ h }}
+      </option>
+    }
+  </select>
+  <span class="divider"></span>
+  @for (a of aligns; track a) {
+    <button
+      mat-icon-button
+      type="button"
+      [class.active]="style().align === a"
+      [attr.aria-pressed]="style().align === a"
+      [attr.aria-label]="alignLabels[a] | translate"
+      [matTooltip]="alignLabels[a] | translate"
+      (click)="patch({ align: a })"
+    >
+      <mat-icon>{{ alignIcons[a] }}</mat-icon>
+    </button>
+  }
+  <span class="divider"></span>
+  <label
+    class="color"
+    [title]="T.NOTES_VAULT.STYLE.COLOR | translate"
+  >
+    <mat-icon>format_color_text</mat-icon>
+    <input
+      type="color"
+      [value]="colorValue()"
+      [attr.aria-label]="T.NOTES_VAULT.STYLE.COLOR | translate"
+      (input)="patch({ color: $any($event.target).value })"
+    />
+  </label>
+  @if (style().color) {
+    <button
+      mat-icon-button
+      type="button"
+      [attr.aria-label]="T.NOTES_VAULT.STYLE.COLOR_RESET | translate"
+      [matTooltip]="T.NOTES_VAULT.STYLE.COLOR_RESET | translate"
+      (click)="patch({ color: '' })"
+    >
+      <mat-icon>format_color_reset</mat-icon>
+    </button>
+  }
+  <span class="divider"></span>
+  <button
+    mat-icon-button
+    type="button"
+    [attr.aria-label]="T.NOTES_VAULT.STYLE.PRINT | translate"
+    [matTooltip]="T.NOTES_VAULT.STYLE.PRINT | translate"
+    (click)="print()"
+  >
+    <mat-icon>print</mat-icon>
+  </button>
+  <button
+    mat-icon-button
+    type="button"
+    [attr.aria-label]="T.NOTES_VAULT.STYLE.SAVE | translate"
+    [matTooltip]="T.NOTES_VAULT.STYLE.SAVE | translate"
+    [matMenuTriggerFor]="saveMenu"
+  >
+    <mat-icon>save_alt</mat-icon>
+  </button>
+  @if (canShare) {
+    <button
+      mat-icon-button
+      type="button"
+      [attr.aria-label]="T.NOTES_VAULT.STYLE.SHARE | translate"
+      [matTooltip]="T.NOTES_VAULT.STYLE.SHARE | translate"
+      (click)="share()"
+    >
+      <mat-icon>share</mat-icon>
+    </button>
+  }
+  <mat-menu #saveMenu="matMenu">
+    <button
+      mat-menu-item
+      type="button"
+      (click)="print()"
+    >
+      <mat-icon>picture_as_pdf</mat-icon>
+      {{ T.NOTES_VAULT.STYLE.SAVE_PDF | translate }}
+    </button>
+    <button
+      mat-menu-item
+      type="button"
+      (click)="save('md')"
+    >
+      <mat-icon>description</mat-icon>
+      {{ T.NOTES_VAULT.STYLE.SAVE_MD | translate }}
+    </button>
+    <button
+      mat-menu-item
+      type="button"
+      (click)="save('txt')"
+    >
+      <mat-icon>text_snippet</mat-icon>
+      {{ T.NOTES_VAULT.STYLE.SAVE_TXT | translate }}
+    </button>
+  </mat-menu>
+</div>

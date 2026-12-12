@@ -245,9 +245,19 @@
         </button>
       </div>
 
+      <note-style-bar
+        [style]="style()"
+        [title]="selected()?.title || ''"
+        [content]="body()"
+        (styleChange)="onStyleChange($event)"
+      />
+
       @if (isEditing()) {
         @for (id of [selectedId()]; track id) {
-          <div class="editor-box">
+          <div
+            class="editor-box styled"
+            [style]="styleVars()"
+          >
             <note-format-toolbar [editor]="editor" />
             <live-markdown-editor
               #editor
@@ -261,7 +271,8 @@
         }
       } @else {
         <div
-          class="preview"
+          class="preview styled"
+          [style]="styleVars()"
           (click)="onPreviewClick($event)"
           (dblclick)="toggleEdit()"
         >

@@ -28,6 +28,13 @@ import { selectAllProjects } from '../project/store/project.selectors';
 import { NotesGraphComponent } from './notes-graph.component';
 import { BoardNoteRef, NotesBoardComponent } from './notes-board.component';
 import { isBoardNote, newBoardContent } from './notes-board.util';
+import { NoteStyleBarComponent } from './note-style-bar.component';
+import {
+  NoteStyle,
+  noteStyleVars,
+  readNoteStyle,
+  writeNoteStyle,
+} from './note-style.util';
 import { NoteSwitcherComponent, SwitcherItem } from './note-switcher.component';
 import {
   buildFormatKeymap,
@@ -95,6 +102,7 @@ export const BODY_FULL_CLASS = 'isCadernoFull';
     NotesBoardComponent,
     NoteSwitcherComponent,
     NoteFormatToolbarComponent,
+    NoteStyleBarComponent,
   ],
 })
 export class NotesVaultPageComponent {
@@ -120,6 +128,9 @@ export class NotesVaultPageComponent {
   private readonly _editor = viewChild<LiveMarkdownEditorComponent>('editor');
   /** Ctrl+B, Ctrl+I… like the note dialog. */
   readonly formatKeymap = buildFormatKeymap(() => this._editor());
+  /** Font, size, spacing, alignment and colour of the note text (per device). */
+  readonly style = signal<NoteStyle>(readNoteStyle());
+  readonly styleVars = computed(() => noteStyleVars(this.style()));
   isGraph = signal(false);
   /** Folder the graph is limited to (subfolders included); '' shows every note. */
   graphFolder = signal('');
@@ -245,11 +256,11 @@ export class NotesVaultPageComponent {
     });
     // Esc (handled by the browser) leaves the window fullscreen: follow it.
     effect(() => {
-      if (
-        this._usesWindowFullscreen &&
-        !this._windowFullscreen.isFullscreen() &&
-        this.isFull()
-      ) {
+      // Read the signals first: an early `false` on a plain field would leave
+      // this effect with no dependencies, so it would never run again.
+      const windowFull = this._windowFullscreen.isFullscreen();
+      const full = this.isFull();
+      if (this._usesWindowFullscreen && !windowFull && full) {
         this._usesWindowFullscreen = false;
         this._enteredFullscreen = false;
         this.isFull.set(false);
@@ -401,6 +412,11 @@ export class NotesVaultPageComponent {
     this.draft.set(value);
     if (this._saveTimer) clearTimeout(this._saveTimer);
     this._saveTimer = setTimeout(() => this._flush(), SAVE_DELAY_MS);
+  }
+
+  onStyleChange(style: NoteStyle): void {
+    this.style.set(style);
+    writeNoteStyle(style);
   }
 
   toggleEdit(): void {
