@@ -9,7 +9,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { EditorState, type Extension } from '@codemirror/state';
+import { EditorState, type Extension, type StateEffect } from '@codemirror/state';
 import {
   EditorView,
   KeyBinding,
@@ -147,6 +147,11 @@ export class LiveMarkdownEditorComponent {
 
   focus(): void {
     this._view?.focus();
+  }
+
+  /** Dispatch state effects defined by `extraExtensions`, without touching the text. */
+  dispatchEffects(...effects: StateEffect<unknown>[]): void {
+    this._view?.dispatch({ effects });
   }
 
   undo(): void {
