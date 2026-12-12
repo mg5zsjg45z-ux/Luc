@@ -4105,6 +4105,7 @@
     "BOARD_AUTO": "Arrange automatically…",
     "BOARD_CONFIRM_AUTO": "Replace this board with the notes of the chosen folder?",
     "BOARD_CENTER": "Back to the start of the board",
+    "TODAY_NOTE": "Today's note",
     "FAVORITES": "Favorites",
     "FAVORITE": "Add to favorites",
     "UNFAVORITE": "Remove from favorites",
