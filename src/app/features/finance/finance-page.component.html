@@ -757,6 +757,53 @@
                 <mat-icon inline>tune</mat-icon> e marque nos lançamentos.
               </p>
             }
+            <h3 class="mt">Este mês × mês passado</h3>
+            @for (r of compareRows(); track r.categoryId) {
+              <div class="row">
+                <span
+                  ><mat-icon inline>{{ r.cat.icon }}</mat-icon> {{ r.cat.name }}</span
+                >
+                <span class="small">
+                  {{ brl(r.current) }}
+                  <span
+                    class="muted"
+                    [class.accent]="r.delta < 0"
+                    >({{ r.delta > 0 ? '+' : r.delta < 0 ? '−' : ''
+                    }}{{ brl(r.delta < 0 ? -r.delta : r.delta) }})</span
+                  >
+                </span>
+              </div>
+            } @empty {
+              <p class="muted">Sem gastos neste mês nem no anterior.</p>
+            }
+            <h3 class="mt">Patrimônio nos últimos 6 meses</h3>
+            <svg
+              viewBox="0 0 300 80"
+              width="100%"
+              height="80"
+              role="img"
+              [attr.aria-label]="
+                'Patrimônio: ' + brl(netWorthLine().series[5].cents) + ' neste mês'
+              "
+            >
+              <polyline
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                [attr.points]="netWorthLine().points"
+              />
+            </svg>
+            <p class="muted small">
+              {{ netWorthLine().change >= 0 ? '+' : '−'
+              }}{{
+                brl(
+                  netWorthLine().change < 0
+                    ? -netWorthLine().change
+                    : netWorthLine().change
+                )
+              }}
+              em 6 meses
+            </p>
             <h3 class="mt">Últimos 6 meses</h3>
             <div class="hist">
               @for (h of history(); track h.month) {
@@ -994,6 +1041,13 @@
                     >({{ t.installment.n }}/{{ t.installment.total }})</span
                   >
                 }
+                @if (t.note) {
+                  <mat-icon
+                    inline
+                    [matTooltip]="t.note"
+                    >notes</mat-icon
+                  >
+                }
                 @if (personOf(t.personId); as p) {
                   <span
                     class="tag"
@@ -1034,6 +1088,15 @@
                 <input
                   [value]="t.desc"
                   (change)="save(t, { desc: $any($event.target).value })"
+                />
+                <input
+                  placeholder="Nota (opcional)"
+                  aria-label="Nota do lançamento"
+                  maxlength="500"
+                  [value]="t.note ?? ''"
+                  (change)="
+                    save(t, { note: $any($event.target).value.trim() || undefined })
+                  "
                 />
                 <input
                   type="number"
