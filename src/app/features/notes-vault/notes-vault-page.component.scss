@@ -494,3 +494,28 @@
     padding: 6px;
   }
 }
+
+.trash,
+.versions {
+  padding: 8px 12px;
+
+  .trash-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .trash-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+  }
+
+  .trash-text {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

@@ -41,6 +41,8 @@ describe('NotesVaultPageComponent', () => {
     getItem.withArgs('caderno.expanded').and.returnValue(null);
     localStorage.removeItem('luc.notes-drafts');
     localStorage.removeItem('caderno.tabs');
+    localStorage.removeItem('luc.notes-versions');
+    localStorage.removeItem('luc.notes-trash');
     update = jasmine.createSpy('update');
     add = jasmine.createSpy('add');
     let n = 0;
@@ -530,5 +532,34 @@ describe('NotesVaultPageComponent', () => {
     page.closeTab('pcr');
     expect(page.selectedId()).toBeNull();
     localStorage.removeItem('caderno.tabs');
+  });
+
+  it('guarda a versão anterior ao salvar e permite restaurar sem perder o texto atual', fakeAsync(() => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.select('diario');
+    page.onBodyChange('# Diário\nnovo');
+    tick(SAVE_DELAY_MS);
+    page.toggleHistory();
+    expect(page.versions().map((v) => v.content)).toEqual(['# Diário']);
+    page.restoreVersion(page.versions()[0]);
+    expect(page.draft()).toBe('# Diário');
+    expect(page.versions().some((v) => v.content === '# Diário\nnovo')).toBe(true);
+  }));
+
+  it('lixeira: nota apagada pode ser restaurada como nota nova', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    localStorage.setItem(
+      'luc.notes-trash',
+      JSON.stringify([{ id: 'x', content: '# Apagada', at: 1 }]),
+    );
+    page.openTrash();
+    expect(page.trash().length).toBe(1);
+    page.restoreFromTrash(page.trash()[0]);
+    expect(add.calls.mostRecent().args[0].content).toBe('# Apagada');
+    expect(page.trash()).toEqual([]);
   });
 });
