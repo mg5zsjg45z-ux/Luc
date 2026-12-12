@@ -303,6 +303,9 @@
   inset: 0;
   z-index: var(--z-focus-mode-overlay);
   padding: var(--s3) var(--s4);
+  // iPhone: keep clear of the notch and the home bar.
+  padding-top: max(var(--s3), var(--safe-area-top));
+  padding-bottom: max(var(--s3), var(--safe-area-bottom));
   background: var(--bg);
 }
 
