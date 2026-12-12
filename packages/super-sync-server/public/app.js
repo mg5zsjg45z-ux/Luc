@@ -191,6 +191,7 @@ function showAccountSettings() {
   accountSettings.classList.remove('hidden');
   hideMessage();
   initTwoFactorSettings(state.token, showMessage);
+  initMuseSettings(state.token, showMessage);
 }
 
 function showTokenDisplay() {
