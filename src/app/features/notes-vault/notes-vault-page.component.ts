@@ -35,6 +35,8 @@ import { BoardNoteRef, NotesBoardComponent } from './notes-board.component';
 import { isBoardNote, newBoardContent } from './notes-board.util';
 import { colorAt } from './note-style.util';
 import { noteColorExtension } from './note-color.extension';
+import { bundleNotes, newContents, parseBundle } from './notes-bundle.util';
+import { download } from '../../util/download';
 import { NoteSearchIndex } from './notes-search.util';
 import { NoteStyleBarComponent } from './note-style-bar.component';
 import {
@@ -540,6 +542,40 @@ export class NotesVaultPageComponent {
     this.selectedId.set(id);
     this._startDraft(content);
     this.isEditing.set(true);
+  }
+
+  /** Saves every note (folders included) as one Markdown file. */
+  async exportAll(): Promise<void> {
+    this._flush();
+    const text = bundleNotes(this._notes().map((n) => n.content));
+    await download(`caderno-${this._dateService.todayStr()}.md`, text, {
+      askWhere: true,
+    });
+  }
+
+  /** Adds notes from .md/.txt files (or an export of the whole Caderno); never overwrites. */
+  async importFiles(files: FileList | null): Promise<void> {
+    if (!files?.length) return;
+    this._flush();
+    const incoming: string[] = [];
+    for (const file of Array.from(files)) {
+      incoming.push(...parseBundle(await file.text()));
+    }
+    const fresh = newContents(
+      incoming,
+      this._notes().map((n) => n.content),
+    );
+    for (const content of fresh) {
+      this._noteService.add(
+        { id: nanoid(), content, projectId: null, isPinnedToToday: false },
+        true,
+      );
+    }
+    this._snack.open({
+      type: 'SUCCESS',
+      msg: T.NOTES_VAULT.IMPORTED,
+      translateParams: { count: fresh.length },
+    });
   }
 
   newBoard(): void {
