@@ -36,6 +36,15 @@
       <button
         mat-icon-button
         type="button"
+        [matTooltip]="T.NOTES_VAULT.NEW_FOLDER | translate"
+        [attr.aria-label]="T.NOTES_VAULT.NEW_FOLDER | translate"
+        (click)="startNewFolder()"
+      >
+        <mat-icon>create_new_folder</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        type="button"
         [matTooltip]="T.NOTES_VAULT.NEW | translate"
         [attr.aria-label]="T.NOTES_VAULT.NEW | translate"
         (click)="newNote()"
@@ -43,6 +52,20 @@
         <mat-icon>add</mat-icon>
       </button>
     </div>
+
+    @if (folderEdit()?.mode === 'new') {
+      <input
+        #newFolderInput
+        class="search folder-name"
+        type="text"
+        autofocus
+        [placeholder]="T.NOTES_VAULT.FOLDER_NAME_HINT | translate"
+        [attr.aria-label]="T.NOTES_VAULT.NEW_FOLDER | translate"
+        (keydown.enter)="commitFolderEdit(newFolderInput.value)"
+        (keydown.escape)="cancelFolderEdit()"
+        (blur)="commitFolderEdit(newFolderInput.value)"
+      />
+    }
 
     @if (allTags().length) {
       <div class="tags">
@@ -83,25 +106,57 @@
         @let isCollapsed = !expanded().has(folder.path);
         <div class="folder-group">
           <div class="folder-row">
-            <button
-              type="button"
-              class="item folder-toggle"
-              [attr.aria-expanded]="!isCollapsed"
-              (click)="toggleFolder(folder.path)"
-            >
-              <mat-icon>{{ isCollapsed ? 'folder' : 'folder_open' }}</mat-icon>
-              <span class="item-title">{{ folder.name }}</span>
-            </button>
-            <button
-              type="button"
-              class="folder-graph"
-              [class.is-active]="isGraph() && graphFolder() === folder.path"
-              [matTooltip]="T.NOTES_VAULT.GRAPH_OF_FOLDER | translate"
-              [attr.aria-label]="T.NOTES_VAULT.GRAPH_OF_FOLDER | translate"
-              (click)="openFolderGraph(folder.path)"
-            >
-              <mat-icon>hub</mat-icon>
-            </button>
+            @if (folderEdit()?.mode === 'rename' && folderEdit()?.path === folder.path) {
+              <input
+                #renameInput
+                class="search folder-name"
+                type="text"
+                autofocus
+                [value]="folder.name"
+                [attr.aria-label]="T.NOTES_VAULT.RENAME_FOLDER | translate"
+                (keydown.enter)="commitFolderEdit(renameInput.value)"
+                (keydown.escape)="cancelFolderEdit()"
+                (blur)="commitFolderEdit(renameInput.value)"
+              />
+            } @else {
+              <button
+                type="button"
+                class="item folder-toggle"
+                [attr.aria-expanded]="!isCollapsed"
+                (click)="toggleFolder(folder.path)"
+              >
+                <mat-icon>{{ isCollapsed ? 'folder' : 'folder_open' }}</mat-icon>
+                <span class="item-title">{{ folder.name }}</span>
+              </button>
+              <button
+                type="button"
+                class="folder-graph folder-action"
+                [matTooltip]="T.NOTES_VAULT.RENAME_FOLDER | translate"
+                [attr.aria-label]="T.NOTES_VAULT.RENAME_FOLDER | translate"
+                (click)="startRenameFolder(folder.path)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="folder-graph folder-action"
+                [matTooltip]="T.NOTES_VAULT.DELETE_FOLDER | translate"
+                [attr.aria-label]="T.NOTES_VAULT.DELETE_FOLDER | translate"
+                (click)="deleteFolder(folder.path)"
+              >
+                <mat-icon>folder_delete</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="folder-graph"
+                [class.is-active]="isGraph() && graphFolder() === folder.path"
+                [matTooltip]="T.NOTES_VAULT.GRAPH_OF_FOLDER | translate"
+                [attr.aria-label]="T.NOTES_VAULT.GRAPH_OF_FOLDER | translate"
+                (click)="openFolderGraph(folder.path)"
+              >
+                <mat-icon>hub</mat-icon>
+              </button>
+            }
           </div>
           @if (!isCollapsed) {
             <div class="folder-content">

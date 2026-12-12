@@ -9,6 +9,7 @@ import {
   getNoteTitle,
   isInFolder,
   matchesQuery,
+  moveFolderPath,
   rankNotes,
   renderWikiLinks,
   setNoteFolder,
@@ -17,6 +18,15 @@ import {
 } from './notes-vault.util';
 
 describe('notes-vault.util', () => {
+  it('moves a folder path with its subfolders and leaves others alone', () => {
+    expect(moveFolderPath('A', 'A', 'B')).toBe('B');
+    expect(moveFolderPath('A/x/y', 'A', 'B')).toBe('B/x/y');
+    expect(moveFolderPath('A/x', 'A', '')).toBe('x');
+    expect(moveFolderPath('A', 'A', '')).toBe('');
+    expect(moveFolderPath('AB', 'A', 'C')).toBe('AB');
+    expect(moveFolderPath('', 'A', 'C')).toBe('');
+  });
+
   it('derives the title from the first non-empty line', () => {
     expect(getNoteTitle('\n\n# Cardiologia \ntexto')).toBe('Cardiologia');
     expect(getNoteTitle('- [ ] item')).toBe('item');

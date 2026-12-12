@@ -68,7 +68,7 @@ describe('NotesVaultPageComponent', () => {
     const cmp = fixture.componentInstance;
 
     (fixture.nativeElement as HTMLElement)
-      .querySelector<HTMLButtonElement>('.folder-graph')!
+      .querySelector<HTMLButtonElement>('.folder-graph:not(.folder-action)')!
       .click();
 
     expect(cmp.isGraph()).toBe(true);
@@ -100,6 +100,30 @@ describe('NotesVaultPageComponent', () => {
       modified: jasmine.any(Number),
     });
   }));
+
+  it('renomeia a pasta mudando só a linha pasta: das notas dela', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.componentInstance.startRenameFolder('Medicina');
+    fixture.componentInstance.commitFolderEdit('Saúde');
+
+    expect(update).toHaveBeenCalledOnceWith('pcr', {
+      content: 'pasta: Saúde\n# PCR',
+      modified: jasmine.any(Number),
+    });
+  });
+
+  it('apagar a pasta move as notas para fora, sem apagar nada', () => {
+    const remove = jasmine.createSpy('remove');
+    TestBed.inject(NoteService).remove = remove;
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.componentInstance.deleteFolder('Medicina');
+
+    expect(update).toHaveBeenCalledOnceWith('pcr', {
+      content: '# PCR',
+      modified: jasmine.any(Number),
+    });
+    expect(remove).not.toHaveBeenCalled();
+  });
 
   it('abre uma nota existente já editando, com a barra de formatação', fakeAsync(() => {
     const fixture = TestBed.createComponent(NotesVaultPageComponent);
