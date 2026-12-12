@@ -278,9 +278,29 @@
           >{{ graphNotes().length }} {{ T.NOTES_VAULT.GRAPH_COUNT | translate }}</span
         >
       </div>
+      @if (graphLegend().length) {
+        <div class="graph-legend">
+          @for (f of graphLegend(); track f.path) {
+            <button
+              type="button"
+              class="legend-item"
+              [class.is-active]="graphFolder() === f.path"
+              [attr.aria-pressed]="graphFolder() === f.path"
+              (click)="toggleGraphFolder(f.path)"
+            >
+              <span
+                class="swatch"
+                [style.background]="f.color"
+              ></span>
+              {{ f.path }}
+            </button>
+          }
+        </div>
+      }
       <p class="muted">{{ T.NOTES_VAULT.GRAPH_HINT | translate }}</p>
       <notes-graph
         [notes]="graphNotes()"
+        [colorFolders]="folderPaths()"
         [selectedId]="selectedId()"
         (openNote)="openFromGraph($event)"
       ></notes-graph>

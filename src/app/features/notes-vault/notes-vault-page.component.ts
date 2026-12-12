@@ -40,6 +40,7 @@ import { download } from '../../util/download';
 import { findConvertibleItems, markConverted } from './notes-tasks.util';
 import { TaskService } from '../tasks/task.service';
 import { hasReviewMarker, reviewDays, withReviewMarker } from './notes-review.util';
+import { buildFolderColors } from './notes-graph.util';
 import { NoteSearchIndex } from './notes-search.util';
 import { NoteStyleBarComponent } from './note-style-bar.component';
 import {
@@ -260,6 +261,17 @@ export class NotesVaultPageComponent {
       this.items().map(({ note, title, folder }) => ({ id: note.id, title, folder })),
     ),
   );
+  /** Top-level folders with their graph colour: the graph legend (click filters the graph). */
+  readonly graphLegend = computed(() => {
+    const colors = buildFolderColors(this.folderPaths());
+    const tops = this.folderTree().children.map((c) => c.path);
+    return tops.map((path) => ({ path, color: colors.get(path) ?? '' }));
+  });
+
+  toggleGraphFolder(path: string): void {
+    this.graphFolder.set(this.graphFolder() === path ? '' : path);
+  }
+
   readonly folderPaths = computed(() => {
     const paths: string[] = [];
     const visit = (node: FolderNode): void => {
