@@ -1,4 +1,4 @@
-import type { Extension, Range } from '@codemirror/state';
+import { type Extension, type Range, StateEffect, StateField } from '@codemirror/state';
 import {
   Decoration,
   type DecorationSet,
@@ -6,7 +6,7 @@ import {
   ViewPlugin,
   type ViewUpdate,
 } from '@codemirror/view';
-import { FONT_COLOR_RE } from './note-style.util';
+import { colorAt, FONT_COLOR_RE } from './note-style.util';
 
 const HIDE = Decoration.replace({});
 
@@ -33,8 +33,37 @@ const build = (view: EditorView): DecorationSet => {
   return Decoration.set(out, true);
 };
 
+/** Set by "Automático": the caret at the end of a colored run types plain text. */
+export const plainTypingEffect = StateEffect.define<boolean>();
+
+const plainTyping = StateField.define<boolean>({
+  create: () => false,
+  update: (value, tr) => {
+    for (const e of tr.effects) if (e.is(plainTypingEffect)) return e.value;
+    return tr.docChanged || tr.selection ? false : value;
+  },
+});
+
+/**
+ * Like Word: typing at the end of a colored run continues its color, whether
+ * the caret got there by arrow key or by click. The caret rests after the
+ * hidden closing tag, so the text is slipped in just before it.
+ */
+const continueColor = EditorView.inputHandler.of((view, from, to, text) => {
+  if (from !== to || !text || view.state.field(plainTyping)) return false;
+  const doc = view.state.doc.toString();
+  if (!doc.startsWith('</font>', from - 7) || colorAt(doc, from - 7) === '') return false;
+  const at = from - '</font>'.length;
+  view.dispatch({
+    changes: { from: at, insert: text },
+    selection: { anchor: at + text.length },
+    userEvent: 'input.type',
+  });
+  return true;
+});
+
 /** Shows `<font color>` text in its colour inside the Caderno editor. */
-export const noteColorExtension: Extension = ViewPlugin.fromClass(
+const colorView = ViewPlugin.fromClass(
   class {
     decorations: DecorationSet;
     constructor(view: EditorView) {
@@ -54,3 +83,5 @@ export const noteColorExtension: Extension = ViewPlugin.fromClass(
       ),
   },
 );
+
+export const noteColorExtension: Extension = [plainTyping, continueColor, colorView];

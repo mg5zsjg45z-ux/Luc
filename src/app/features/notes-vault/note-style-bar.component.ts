@@ -12,10 +12,12 @@ import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
+import type { StateEffect } from '@codemirror/state';
 import { MarkdownService } from 'ngx-markdown';
 import { SnackService } from '../../core/snack/snack.service';
 import { T } from '../../t.const';
 import { download } from '../../util/download';
+import { plainTypingEffect } from './note-color.extension';
 import type { FormatTarget } from './note-format-toolbar.component';
 import { Log } from '../../core/log';
 import {
@@ -36,6 +38,7 @@ import {
 export interface EditorHistory {
   undo(): void;
   redo(): void;
+  dispatchEffects(...effects: StateEffect<unknown>[]): void;
 }
 
 const LAST_COLOR_KEY = 'caderno.ultimaCor';
@@ -137,7 +140,10 @@ export class NoteStyleBarComponent {
         // Keep it for this session when storage is unavailable.
       }
     }
-    this.editor()?.applyTransform((t, a, b) => applyTextColor(t, a, b, color));
+    const ed = this.editor();
+    ed?.applyTransform((t, a, b) => applyTextColor(t, a, b, color));
+    // "Automático" at the end of a colored run: the next typing stays plain.
+    if (!color) ed?.dispatchEffects(plainTypingEffect.of(true));
   }
 
   step(dir: 1 | -1): void {
