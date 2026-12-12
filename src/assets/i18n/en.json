@@ -4097,8 +4097,7 @@
       "ALIGN_LEFT": "Align left",
       "ALIGN_CENTER": "Center",
       "ALIGN_RIGHT": "Align right",
-      "COLOR": "Text color (select text first)",
-      "COLOR_RESET": "Default color",
+      "COLOR": "Text color",
       "SAVE": "Save",
       "SHARE": "Share",
       "SAVE_PDF": "PDF (print)",
@@ -4107,7 +4106,10 @@
       "UNDO": "Undo",
       "REDO": "Redo",
       "SAVED": "Saved to {{path}}",
-      "OPEN_FOLDER": "Open folder"
+      "OPEN_FOLDER": "Open folder",
+      "COLOR_MORE": "More colors",
+      "COLOR_AUTO": "Automatic",
+      "COLOR_CUSTOM": "More colors…"
     }
   },
   "LUC_UPDATE": {

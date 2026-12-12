@@ -80,28 +80,73 @@
   }
   <span class="divider"></span>
   @if (editor(); as ed) {
-    <label
-      class="color"
-      [title]="T.NOTES_VAULT.STYLE.COLOR | translate"
-    >
-      <mat-icon>format_color_text</mat-icon>
-      <input
-        type="color"
-        value="#c0392b"
+    <span class="color-split">
+      <button
+        mat-icon-button
+        type="button"
+        class="color-main"
         [attr.aria-label]="T.NOTES_VAULT.STYLE.COLOR | translate"
-        (change)="setColor($event)"
-      />
-    </label>
-    <button
-      mat-icon-button
-      type="button"
-      [attr.aria-label]="T.NOTES_VAULT.STYLE.COLOR_RESET | translate"
-      [matTooltip]="T.NOTES_VAULT.STYLE.COLOR_RESET | translate"
-      (mousedown)="$event.preventDefault()"
-      (click)="clearColor()"
-    >
-      <mat-icon>format_color_reset</mat-icon>
-    </button>
+        [matTooltip]="T.NOTES_VAULT.STYLE.COLOR | translate"
+        (mousedown)="$event.preventDefault()"
+        (click)="applyColor(lastColor())"
+      >
+        <mat-icon>format_color_text</mat-icon>
+        <span
+          class="color-bar"
+          [style.background]="shownColor()"
+        ></span>
+      </button>
+      <button
+        mat-icon-button
+        type="button"
+        class="color-arrow"
+        [attr.aria-label]="T.NOTES_VAULT.STYLE.COLOR_MORE | translate"
+        [matTooltip]="T.NOTES_VAULT.STYLE.COLOR_MORE | translate"
+        [matMenuTriggerFor]="colorMenu"
+        (mousedown)="$event.preventDefault()"
+      >
+        <mat-icon>arrow_drop_down</mat-icon>
+      </button>
+    </span>
+    <!-- Outside the menu (a closing menu would destroy it); opened by "Mais cores". -->
+    <input
+      #picker
+      class="native-picker"
+      type="color"
+      tabindex="-1"
+      aria-hidden="true"
+      [value]="shownColor()"
+      (change)="applyColor($any($event.target).value)"
+    />
+    <mat-menu #colorMenu="matMenu">
+      <button
+        mat-menu-item
+        type="button"
+        (click)="applyColor('')"
+      >
+        <mat-icon>format_color_reset</mat-icon>
+        {{ T.NOTES_VAULT.STYLE.COLOR_AUTO | translate }}
+      </button>
+      <div class="palette">
+        @for (c of palette; track c) {
+          <button
+            type="button"
+            class="swatch"
+            [style.background]="c"
+            [attr.aria-label]="c"
+            (click)="applyColor(c)"
+          ></button>
+        }
+      </div>
+      <button
+        mat-menu-item
+        type="button"
+        (click)="picker.click()"
+      >
+        <mat-icon>palette</mat-icon>
+        {{ T.NOTES_VAULT.STYLE.COLOR_CUSTOM | translate }}
+      </button>
+    </mat-menu>
     <span class="divider"></span>
     <button
       mat-icon-button

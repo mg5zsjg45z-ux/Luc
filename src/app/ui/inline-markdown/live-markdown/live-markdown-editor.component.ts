@@ -65,6 +65,8 @@ export class LiveMarkdownEditorComponent {
   readonly docChanged = output<string>();
   /** Committed value, emitted on blur — mirrors the textarea path. */
   readonly changed = output<string>();
+  /** Caret / selection start, for toolbars that show the format at the caret. */
+  readonly caretMoved = output<number>();
   readonly blurred = output<void>();
   readonly focused = output<void>();
   readonly pasted = output<ClipboardEvent>();
@@ -214,6 +216,9 @@ export class LiveMarkdownEditorComponent {
           EditorView.updateListener.of((update) => {
             if (update.docChanged) {
               this.docChanged.emit(update.state.doc.toString());
+            }
+            if (update.docChanged || update.selectionSet) {
+              this.caretMoved.emit(update.state.selection.main.from);
             }
             if (update.focusChanged) {
               if (update.view.hasFocus) {

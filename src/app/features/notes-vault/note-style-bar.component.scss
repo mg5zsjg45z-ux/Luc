@@ -65,25 +65,51 @@
     }
   }
 
-  .color {
-    position: relative;
+  .color-split {
     display: inline-flex;
     align-items: center;
+  }
+
+  .color-main {
+    position: relative;
+
+    .color-bar {
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      bottom: 3px;
+      height: 3px;
+      border-radius: 1px;
+    }
+  }
+
+  // Narrow arrow next to the "A", like Word's split button.
+  .color-arrow {
+    min-width: 16px !important;
+    width: 16px !important;
+  }
+
+  .native-picker {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(5, 28px);
+  gap: 6px;
+  padding: 8px 16px;
+
+  .swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--divider-color);
     cursor: pointer;
-
-    mat-icon {
-      font-size: 18px;
-      width: 18px;
-      height: 18px;
-    }
-
-    input {
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      border: 0;
-      background: none;
-      cursor: pointer;
-    }
+    padding: 0;
   }
 }

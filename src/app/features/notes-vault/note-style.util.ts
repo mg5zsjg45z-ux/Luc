@@ -120,74 +120,162 @@ export const markdownToPlainText = (md: string): string =>
     .replace(/`([^`\n]+)`/g, '$1');
 
 // ---------------------------------------------------------------------------
-// Text colour of a selection. Stored in the note as `<font color="#rrggbb">`:
+// Text colour, like in Word. Stored in the note as `<font color="#rrggbb">`:
 // plain HTML that Angular's sanitizer keeps, so the preview, printing and the
-// editor all show it without any new syntax.
+// editor all show it without any new syntax. Spans never nest: every change
+// rebuilds the colour runs, so a recolour splits or merges them cleanly.
 // ---------------------------------------------------------------------------
 
 export const FONT_COLOR_RE = /<font color="(#[0-9a-fA-F]{6})">([\s\S]*?)<\/font>/g;
-const OPEN_RE = /<font color="#[0-9a-fA-F]{6}">$/;
 const CLOSE = '</font>';
 const COLOR_VALUE_RE = /^#[0-9a-fA-F]{6}$/;
+const openTag = (color: string): string => `<font color="${color}">`;
 
-interface TextTransformResult {
+export interface TextTransformResult {
   text: string;
   selectionStart: number;
   selectionEnd: number;
 }
 
+interface ColorSpan {
+  from: number;
+  to: number;
+  innerFrom: number;
+  innerTo: number;
+  color: string;
+}
+
+const findSpans = (text: string): ColorSpan[] =>
+  [...text.matchAll(FONT_COLOR_RE)].map((m) => ({
+    from: m.index,
+    to: m.index + m[0].length,
+    innerFrom: m.index + m[0].length - CLOSE.length - m[2].length,
+    innerTo: m.index + m[0].length - CLOSE.length,
+    color: m[1].toLowerCase(),
+  }));
+
+/** Colour of the text at the caret ('' = the theme's colour). */
+export const colorAt = (text: string, pos: number): string =>
+  findSpans(text).find((sp) => sp.innerFrom <= pos && pos <= sp.innerTo)?.color ?? '';
+
 /**
- * Colours the selected text. A selection that already sits inside a colour
- * tag only swaps the colour; no selection changes nothing.
+ * Sets the colour of the selection ('' = automatic). With no selection the
+ * colour applies to what is typed next: an empty span is opened at the caret
+ * (splitting a span the caret is inside) and the caret placed in it.
  */
 export const applyTextColor = (
   text: string,
   start: number,
   end: number,
-  color: string,
+  rawColor: string,
 ): TextTransformResult => {
-  const unchanged = { text, selectionStart: start, selectionEnd: end };
-  if (!COLOR_VALUE_RE.test(color) || start === end) return unchanged;
-  const open = `<font color="${color.toLowerCase()}">`;
-  const before = text.slice(0, start);
-  const m = before.match(OPEN_RE);
-  if (m && text.slice(end, end + CLOSE.length) === CLOSE) {
-    const from = start - m[0].length;
-    return {
-      text: text.slice(0, from) + open + text.slice(start),
-      selectionStart: from + open.length,
-      selectionEnd: from + open.length + (end - start),
-    };
+  const color = rawColor.toLowerCase();
+  if (color && !COLOR_VALUE_RE.test(color)) {
+    return { text, selectionStart: start, selectionEnd: end };
   }
-  return {
-    text: before + open + text.slice(start, end) + CLOSE + text.slice(end),
-    selectionStart: start + open.length,
-    selectionEnd: end + open.length,
-  };
+  return start === end
+    ? colorAtCaret(text, start, color)
+    : colorRange(text, start, end, color);
 };
 
-/** Removes colour tags that touch the selection (all of them when none). */
-export const clearTextColor = (
+const caretAt = (text: string, pos: number): TextTransformResult => ({
+  text,
+  selectionStart: pos,
+  selectionEnd: pos,
+});
+
+const colorAtCaret = (text: string, pos: number, color: string): TextTransformResult => {
+  const ctx = findSpans(text).find((sp) => sp.innerFrom <= pos && pos <= sp.innerTo);
+  const insertAt = (
+    at: number,
+    insert: string,
+    caretOffset: number,
+  ): TextTransformResult =>
+    caretAt(text.slice(0, at) + insert + text.slice(at), at + caretOffset);
+  if (!ctx) {
+    return color
+      ? insertAt(pos, openTag(color) + CLOSE, openTag(color).length)
+      : caretAt(text, pos);
+  }
+  if (ctx.color === color) return caretAt(text, pos);
+  if (ctx.innerFrom === ctx.innerTo) {
+    // Empty span the caret sits in: change or drop its colour.
+    const next = color ? openTag(color) + CLOSE : '';
+    return caretAt(
+      text.slice(0, ctx.from) + next + text.slice(ctx.to),
+      ctx.from + (color ? openTag(color).length : 0),
+    );
+  }
+  if (pos === ctx.innerFrom) {
+    return color
+      ? insertAt(ctx.from, openTag(color) + CLOSE, openTag(color).length)
+      : caretAt(text, ctx.from);
+  }
+  if (pos === ctx.innerTo) {
+    return color
+      ? insertAt(ctx.to, openTag(color) + CLOSE, openTag(color).length)
+      : caretAt(text, ctx.to);
+  }
+  // Strictly inside: close the old span, open the new one, reopen the old one.
+  const reopen = openTag(ctx.color);
+  const mid = color ? openTag(color) + CLOSE : '';
+  return insertAt(
+    pos,
+    CLOSE + mid + reopen,
+    CLOSE.length + (color ? openTag(color).length : 0),
+  );
+};
+
+const colorRange = (
   text: string,
   start: number,
   end: number,
+  color: string,
 ): TextTransformResult => {
-  let out = '';
-  let last = 0;
-  let selStart = start;
-  let selEnd = end;
-  for (const m of text.matchAll(FONT_COLOR_RE)) {
-    const from = m.index;
-    const to = from + m[0].length;
-    if (to < start || from > end) continue;
-    const openLen = m[0].length - m[2].length - CLOSE.length;
-    out += text.slice(last, from) + m[2];
-    last = to;
-    if (start > from) selStart -= Math.min(start, from + openLen) - from;
-    if (end > from) selEnd -= Math.min(end, from + openLen) - from;
-    if (start >= to) selStart -= CLOSE.length;
-    if (end >= to) selEnd -= CLOSE.length;
+  const spans = findSpans(text);
+  // Plain text (tags removed) with one colour per character.
+  let plain = '';
+  const colors: string[] = [];
+  let cursor = 0;
+  const take = (to: number, c: string): void => {
+    const piece = text.slice(cursor, to);
+    plain += piece;
+    for (let k = 0; k < piece.length; k++) colors.push(c);
+  };
+  for (const sp of spans) {
+    take(sp.from, '');
+    cursor = sp.innerFrom;
+    take(sp.innerTo, sp.color);
+    cursor = sp.to;
   }
-  out += text.slice(last);
-  return { text: out, selectionStart: selStart, selectionEnd: selEnd };
+  take(text.length, '');
+  const toPlain = (pos: number): number => {
+    let removed = 0;
+    for (const sp of spans) {
+      removed += Math.max(0, Math.min(pos, sp.innerFrom) - sp.from);
+      removed += Math.max(0, Math.min(pos, sp.to) - sp.innerTo);
+    }
+    return pos - removed;
+  };
+  const ps = toPlain(start);
+  const pe = toPlain(end);
+  if (pe <= ps) return caretAt(text, start);
+  for (let k = ps; k < pe; k++) colors[k] = color;
+
+  let out = '';
+  const rawIdx: number[] = [];
+  for (let a = 0; a < plain.length; ) {
+    let b = a;
+    while (b < plain.length && colors[b] === colors[a]) b++;
+    if (colors[a]) out += openTag(colors[a]);
+    for (let k = a; k < b; k++) rawIdx[k] = out.length + (k - a);
+    out += plain.slice(a, b);
+    if (colors[a]) out += CLOSE;
+    a = b;
+  }
+  return {
+    text: out,
+    selectionStart: rawIdx[ps],
+    selectionEnd: rawIdx[pe - 1] + 1,
+  };
 };
