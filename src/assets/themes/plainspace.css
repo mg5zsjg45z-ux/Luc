@@ -81,7 +81,7 @@ body {
   --ink: #1f1c17; /* plainspace --color-text */
   /* Plainspace's --color-text-secondary is #8a8275, but at ~3:1 on the cream
      surfaces it misses WCAG AA for normal text; nudged a touch darker. */
-  --ink-muted: #746d5f;
+  --ink-muted: #6a6254;
   /* Warm near-black triplet, so hover/focus overlays read warm not grey. */
   --ink-on-channel: 31, 28, 23;
 

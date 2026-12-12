@@ -533,7 +533,14 @@ test('right panel .side stays out of stacking contexts so its edge handles take 
 });
 
 test('deep task hover and running indicators do not override stronger states', () => {
-  for (const file of ['rainbow.css', 'rainbow-oceano.css', 'rainbow-por-do-sol.css', 'rainbow-floresta.css', 'rainbow-sakura.css', 'velvet.css']) {
+  for (const file of [
+    'rainbow.css',
+    'rainbow-oceano.css',
+    'rainbow-por-do-sol.css',
+    'rainbow-floresta.css',
+    'rainbow-sakura.css',
+    'velvet.css',
+  ]) {
     const css = withoutComments(readTheme(file));
     assert.match(
       css,
@@ -590,4 +597,39 @@ test('Velvet task hosts use their component focus border without a second outlin
     css,
     /task-detail-item\s+\.(?:input-item|mat-expansion-panel):focus-visible/,
   );
+});
+
+test('text and status colors stay readable on the page background in every theme', () => {
+  const checks = [
+    ['--text-color', '--bg', 4.5],
+    ['--text-color-muted', '--bg', 4.5],
+    ['--text-color-muted', '--task-c-bg', 4.5],
+    ['--text-color-less-intense', '--bg', 4.5],
+    ['--text-color-less-intense', '--task-c-bg', 4.5],
+    ['--c-error', '--bg', 3],
+    ['--c-success', '--bg', 3],
+    ['--c-warning', '--bg', 3],
+  ];
+  for (const file of themeFiles) {
+    const css = withoutComments(readTheme(file));
+    for (const block of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/\bbody\b/.test(block[1])) continue;
+      const declarations = new Map(
+        [...block[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((match) => [
+          match[1],
+          match[2].trim(),
+        ]),
+      );
+      for (const [foregroundName, backgroundName, minimum] of checks) {
+        const foreground = resolveColor(foregroundName, declarations);
+        const background = resolveColor(backgroundName, declarations);
+        if (!foreground || !background) continue;
+        const ratio = contrastRatio(foreground, background);
+        assert.ok(
+          ratio >= minimum,
+          `${file} ${block[1].trim()} ${foregroundName} on ${backgroundName} is ${ratio.toFixed(2)}:1 (needs ${minimum}:1)`,
+        );
+      }
+    }
+  }
 });

@@ -85,7 +85,7 @@ body:not(.isDarkTheme) {
 
   --text-color: var(--nord1);
   --text-color-less-intense: rgba(59, 66, 82, 0.87);
-  --text-color-muted: rgba(59, 66, 82, 0.76);
+  --text-color-muted: rgba(59, 66, 82, 0.84);
   --text-color-more-intense: var(--nord0);
   --text-color-most-intense: var(--nord0);
 
@@ -127,8 +127,8 @@ body:not(.isDarkTheme) {
   --nord-blue: var(--nord10);
 
   /* Secondary colors */
-  --c-success: var(--nord14);
-  --c-warning: var(--nord12);
+  --c-success: #5c7a45;
+  --c-warning: #b0583c;
   --c-error: var(--nord11);
   --c-info: var(--nord8);
 
