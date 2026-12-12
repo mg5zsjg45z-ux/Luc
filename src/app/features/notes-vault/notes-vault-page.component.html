@@ -92,6 +92,14 @@
           />
         }
       } @else {
+        @if (favoriteItems().length) {
+          <h4 class="favorites-title">★ {{ T.NOTES_VAULT.FAVORITES | translate }}</h4>
+          @for (item of favoriteItems(); track item.note.id) {
+            <ng-container
+              *ngTemplateOutlet="noteItem; context: { $implicit: item, showFolder: false }"
+            />
+          }
+        }
         <ng-container
           *ngTemplateOutlet="folderItems; context: { $implicit: folderTree() }"
         />
@@ -306,6 +314,20 @@
           }
         </datalist>
         <span class="spacer"></span>
+        <button
+          mat-icon-button
+          type="button"
+          [matTooltip]="
+            (isFavorite() ? T.NOTES_VAULT.UNFAVORITE : T.NOTES_VAULT.FAVORITE) | translate
+          "
+          [attr.aria-label]="
+            (isFavorite() ? T.NOTES_VAULT.UNFAVORITE : T.NOTES_VAULT.FAVORITE) | translate
+          "
+          [attr.aria-pressed]="isFavorite()"
+          (click)="toggleFavorite()"
+        >
+          <mat-icon>{{ isFavorite() ? 'star' : 'star_border' }}</mat-icon>
+        </button>
         <span
           class="save-state"
           [class.is-bad]="saveState() === 'error' || saveState() === 'conflict'"

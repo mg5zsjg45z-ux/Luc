@@ -237,7 +237,13 @@ const foldText = (s: string): string =>
  * ties broken by most recent.
  */
 export const rankNotes = (
-  items: { id: string; title: string; folder: string; modified: number }[],
+  items: {
+    id: string;
+    title: string;
+    folder: string;
+    modified: number;
+    isFavorite?: boolean;
+  }[],
   query: string,
   limit = 20,
 ): string[] => {
@@ -256,7 +262,9 @@ export const rankNotes = (
     .filter((r) => r.isMatch)
     .sort(
       (a, b) =>
-        Number(b.isPrefix) - Number(a.isPrefix) || b.item.modified - a.item.modified,
+        Number(b.isPrefix) - Number(a.isPrefix) ||
+        Number(!!b.item.isFavorite) - Number(!!a.item.isFavorite) ||
+        b.item.modified - a.item.modified,
     )
     .slice(0, limit)
     .map((r) => r.item.id);
