@@ -11,8 +11,6 @@ export interface NoteStyle {
   fontSize: number;
   lineHeight: number;
   align: NoteAlign;
-  /** '' = the theme's text colour. */
-  color: string;
 }
 
 export const NOTE_STYLE_KEY = 'caderno.estilo';
@@ -33,10 +31,7 @@ export const DEFAULT_NOTE_STYLE: NoteStyle = {
   fontSize: 16,
   lineHeight: 1.5,
   align: 'left',
-  color: '',
 };
-
-const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
 /** Accepts anything stored on disk; invalid parts fall back to the defaults. */
 export const sanitizeNoteStyle = (raw: unknown): NoteStyle => {
@@ -52,7 +47,6 @@ export const sanitizeNoteStyle = (raw: unknown): NoteStyle => {
     align: NOTE_ALIGNS.includes(r['align'] as NoteAlign)
       ? (r['align'] as NoteAlign)
       : DEFAULT_NOTE_STYLE.align,
-    color: typeof r['color'] === 'string' && COLOR_RE.test(r['color']) ? r['color'] : '',
   };
 };
 
@@ -79,7 +73,6 @@ export const noteStyleVars = (s: NoteStyle): string =>
     `--note-font-size:${s.fontSize}px`,
     `--note-line-height:${s.lineHeight}`,
     `--note-align:${s.align}`,
-    `--note-color:${s.color || 'inherit'}`,
   ].join(';');
 
 /** Next size in NOTE_FONT_SIZES (or clamped step when not on the list). */
@@ -96,7 +89,7 @@ const escapeHtml = (s: string): string =>
 export const buildPrintHtml = (title: string, bodyHtml: string, s: NoteStyle): string =>
   `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
 <style>
-body{margin:24px;font-family:${s.fontFamily || 'system-ui, sans-serif'};font-size:${s.fontSize}px;line-height:${s.lineHeight};text-align:${s.align};color:${s.color || '#000'};}
+body{margin:24px;font-family:${s.fontFamily || 'system-ui, sans-serif'};font-size:${s.fontSize}px;line-height:${s.lineHeight};text-align:${s.align};color:#000;}
 img{max-width:100%}pre,code{font-family:monospace;white-space:pre-wrap}
 table{border-collapse:collapse}td,th{border:1px solid #888;padding:4px 8px}
 blockquote{border-left:3px solid #888;margin-left:0;padding-left:12px}
@@ -125,3 +118,76 @@ export const markdownToPlainText = (md: string): string =>
     .replace(/(\*\*|__|~~)(.+?)\1/g, '$2')
     .replace(/(\*|_)(.+?)\1/g, '$2')
     .replace(/`([^`\n]+)`/g, '$1');
+
+// ---------------------------------------------------------------------------
+// Text colour of a selection. Stored in the note as `<font color="#rrggbb">`:
+// plain HTML that Angular's sanitizer keeps, so the preview, printing and the
+// editor all show it without any new syntax.
+// ---------------------------------------------------------------------------
+
+export const FONT_COLOR_RE = /<font color="(#[0-9a-fA-F]{6})">([\s\S]*?)<\/font>/g;
+const OPEN_RE = /<font color="#[0-9a-fA-F]{6}">$/;
+const CLOSE = '</font>';
+const COLOR_VALUE_RE = /^#[0-9a-fA-F]{6}$/;
+
+interface TextTransformResult {
+  text: string;
+  selectionStart: number;
+  selectionEnd: number;
+}
+
+/**
+ * Colours the selected text. A selection that already sits inside a colour
+ * tag only swaps the colour; no selection changes nothing.
+ */
+export const applyTextColor = (
+  text: string,
+  start: number,
+  end: number,
+  color: string,
+): TextTransformResult => {
+  const unchanged = { text, selectionStart: start, selectionEnd: end };
+  if (!COLOR_VALUE_RE.test(color) || start === end) return unchanged;
+  const open = `<font color="${color.toLowerCase()}">`;
+  const before = text.slice(0, start);
+  const m = before.match(OPEN_RE);
+  if (m && text.slice(end, end + CLOSE.length) === CLOSE) {
+    const from = start - m[0].length;
+    return {
+      text: text.slice(0, from) + open + text.slice(start),
+      selectionStart: from + open.length,
+      selectionEnd: from + open.length + (end - start),
+    };
+  }
+  return {
+    text: before + open + text.slice(start, end) + CLOSE + text.slice(end),
+    selectionStart: start + open.length,
+    selectionEnd: end + open.length,
+  };
+};
+
+/** Removes colour tags that touch the selection (all of them when none). */
+export const clearTextColor = (
+  text: string,
+  start: number,
+  end: number,
+): TextTransformResult => {
+  let out = '';
+  let last = 0;
+  let selStart = start;
+  let selEnd = end;
+  for (const m of text.matchAll(FONT_COLOR_RE)) {
+    const from = m.index;
+    const to = from + m[0].length;
+    if (to < start || from > end) continue;
+    const openLen = m[0].length - m[2].length - CLOSE.length;
+    out += text.slice(last, from) + m[2];
+    last = to;
+    if (start > from) selStart -= Math.min(start, from + openLen) - from;
+    if (end > from) selEnd -= Math.min(end, from + openLen) - from;
+    if (start >= to) selStart -= CLOSE.length;
+    if (end >= to) selEnd -= CLOSE.length;
+  }
+  out += text.slice(last);
+  return { text: out, selectionStart: selStart, selectionEnd: selEnd };
+};

@@ -11,6 +11,7 @@ const isRunningInSnap = (): boolean => {
 export const download = async (
   filename: string,
   stringData: string,
+  options?: { askWhere?: boolean },
 ): Promise<{ isSnap?: boolean; path?: string; wasCanceled?: boolean }> => {
   // Use Capacitor Filesystem + Share for native mobile platforms (Android and iOS)
   if (IS_NATIVE_PLATFORM) {
@@ -53,7 +54,7 @@ export const download = async (
       return { wasCanceled: false, path: fallback.uri };
     }
     return { wasCanceled: false };
-  } else if (isRunningInSnap() && window.ea?.saveFileDialog) {
+  } else if ((isRunningInSnap() || options?.askWhere) && window.ea?.saveFileDialog) {
     // Use native dialog for snap to avoid AppArmor permission issues
     const result = await window.ea.saveFileDialog(filename, stringData);
     if (result.success && result.path) {
@@ -61,9 +62,9 @@ export const download = async (
         isSnap: true,
         hasPath: true,
       });
-      return { isSnap: true, path: result.path };
+      return { isSnap: isRunningInSnap(), path: result.path };
     }
-    return { isSnap: true };
+    return { isSnap: isRunningInSnap(), wasCanceled: true };
   } else {
     const blob = new Blob([stringData], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);

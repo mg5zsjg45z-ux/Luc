@@ -9,14 +9,14 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { EditorState } from '@codemirror/state';
+import { EditorState, type Extension } from '@codemirror/state';
 import {
   EditorView,
   KeyBinding,
   keymap,
   placeholder as cmPlaceholder,
 } from '@codemirror/view';
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, redo, undo } from '@codemirror/commands';
 import { liveMarkdown, type ResolveImageSrc } from './live-markdown-extension';
 import { liveMarkdownTheme } from './live-markdown-theme';
 import {
@@ -57,6 +57,9 @@ export class LiveMarkdownEditorComponent {
    * resolver the src is used as-is.
    */
   readonly resolveImageSrc = input<ResolveImageSrc | undefined>(undefined);
+
+  /** Extra CodeMirror extensions (e.g. the Caderno's text colours). */
+  readonly extraExtensions = input<readonly Extension[]>([]);
 
   /** Every document change, for consumers that auto-save while typing. */
   readonly docChanged = output<string>();
@@ -144,6 +147,18 @@ export class LiveMarkdownEditorComponent {
     this._view?.focus();
   }
 
+  undo(): void {
+    if (!this._view) return;
+    this._view.focus();
+    undo(this._view);
+  }
+
+  redo(): void {
+    if (!this._view) return;
+    this._view.focus();
+    redo(this._view);
+  }
+
   /** Apply one of the shared pure markdown transforms at the current selection. */
   applyTransform(transform: TextTransform): void {
     const view = this._view;
@@ -178,6 +193,7 @@ export class LiveMarkdownEditorComponent {
           cmPlaceholder(this.placeholderTxt()),
           liveMarkdown(this.resolveImageSrc()),
           liveMarkdownTheme,
+          ...this.extraExtensions(),
           EditorView.contentAttributes.of(this._contentAttributes()),
           // Ours first: the markdown bindings must win over the defaults for
           // Enter (list continuation) and Tab (indent).

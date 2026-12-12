@@ -304,6 +304,7 @@
         [style]="style()"
         [title]="selected()?.title || ''"
         [content]="body()"
+        [editor]="editorTarget()"
         (styleChange)="onStyleChange($event)"
       />
 
@@ -320,6 +321,7 @@
               [model]="body()"
               [placeholderTxt]="T.NOTES_VAULT.EDITOR_HINT | translate"
               [extraKeymap]="formatKeymap"
+              [extraExtensions]="colorExtensions"
               (docChanged)="onBodyChange($event)"
             />
           </div>

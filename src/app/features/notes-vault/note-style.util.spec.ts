@@ -1,4 +1,9 @@
+import { SecurityContext } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { DomSanitizer } from '@angular/platform-browser';
 import {
+  applyTextColor,
+  clearTextColor,
   buildPrintHtml,
   DEFAULT_NOTE_STYLE,
   markdownToPlainText,
@@ -11,9 +16,9 @@ import {
 describe('note-style.util', () => {
   it('falls back to defaults for junk', () => {
     expect(sanitizeNoteStyle(null)).toEqual(DEFAULT_NOTE_STYLE);
-    expect(
-      sanitizeNoteStyle({ fontSize: 999, align: 'x', color: 'red', fontFamily: 'evil' }),
-    ).toEqual(DEFAULT_NOTE_STYLE);
+    expect(sanitizeNoteStyle({ fontSize: 999, align: 'x', fontFamily: 'evil' })).toEqual(
+      DEFAULT_NOTE_STYLE,
+    );
   });
 
   it('keeps valid values', () => {
@@ -21,18 +26,15 @@ describe('note-style.util', () => {
       fontSize: 20,
       lineHeight: 2,
       align: 'center',
-      color: '#ff0000',
     });
     expect(s.fontSize).toBe(20);
     expect(s.align).toBe('center');
-    expect(s.color).toBe('#ff0000');
   });
 
   it('builds css vars', () => {
     const v = noteStyleVars({ ...DEFAULT_NOTE_STYLE, align: 'right' });
     expect(v).toContain('--note-align:right');
     expect(v).toContain('--note-font-size:16px');
-    expect(v).toContain('--note-color:inherit');
   });
 
   it('steps the font size', () => {
@@ -57,5 +59,44 @@ describe('note-style.util', () => {
     expect(buildPrintHtml('<b>', '<p>x</p>', DEFAULT_NOTE_STYLE)).toContain(
       '<title>&lt;b&gt;</title>',
     );
+  });
+
+  describe('text color', () => {
+    it('colors only the selection', () => {
+      const r = applyTextColor('um dois três', 3, 7, '#FF0000');
+      expect(r.text).toBe('um <font color="#ff0000">dois</font> três');
+      expect(r.text.slice(r.selectionStart, r.selectionEnd)).toBe('dois');
+    });
+
+    it('does nothing without a selection or with a bad color', () => {
+      expect(applyTextColor('abc', 1, 1, '#ff0000').text).toBe('abc');
+      expect(applyTextColor('abc', 0, 2, 'red').text).toBe('abc');
+    });
+
+    it('swaps the color of an already colored selection', () => {
+      const once = applyTextColor('um dois', 3, 7, '#ff0000');
+      const twice = applyTextColor(
+        once.text,
+        once.selectionStart,
+        once.selectionEnd,
+        '#00ff00',
+      );
+      expect(twice.text).toBe('um <font color="#00ff00">dois</font>');
+    });
+
+    it('clears colors touching the selection', () => {
+      const once = applyTextColor('um dois', 3, 7, '#ff0000');
+      const r = clearTextColor(once.text, once.selectionStart, once.selectionEnd);
+      expect(r.text).toBe('um dois');
+      expect(r.text.slice(r.selectionStart, r.selectionEnd)).toBe('dois');
+    });
+
+    it('survives the markdown sanitizer', () => {
+      const html = TestBed.inject(DomSanitizer).sanitize(
+        SecurityContext.HTML,
+        '<font color="#ff0000">x</font>',
+      );
+      expect(html).toContain('color="#ff0000"');
+    });
   });
 });

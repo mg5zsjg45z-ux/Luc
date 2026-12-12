@@ -30,6 +30,7 @@ import { selectAllProjects } from '../project/store/project.selectors';
 import { NotesGraphComponent } from './notes-graph.component';
 import { BoardNoteRef, NotesBoardComponent } from './notes-board.component';
 import { isBoardNote, newBoardContent } from './notes-board.util';
+import { noteColorExtension } from './note-color.extension';
 import { NoteStyleBarComponent } from './note-style-bar.component';
 import {
   NoteStyle,
@@ -132,6 +133,9 @@ export class NotesVaultPageComponent {
   isEditing = signal(false);
   private readonly _editor = viewChild<LiveMarkdownEditorComponent>('editor');
   /** Ctrl+B, Ctrl+I… like the note dialog. */
+  /** The editor only exists while editing; the style bar acts on it. */
+  readonly editorTarget = computed(() => (this.isEditing() ? this._editor() : null));
+  readonly colorExtensions = [noteColorExtension];
   readonly formatKeymap = buildFormatKeymap(() => this._editor());
   /** Font, size, spacing, alignment and colour of the note text (per device). */
   readonly style = signal<NoteStyle>(readNoteStyle());

@@ -38,7 +38,16 @@ export const initSystemIpc = (): void => {
     const result = await dialog.showSaveDialog(getWin(), {
       defaultPath: filename,
       filters: [
-        { name: 'JSON Files', extensions: ['json'] },
+        // The file's own type first (json for backups, md/txt for notes).
+        ...(/^[a-z0-9]{1,8}$/i.test(filename.split('.').pop() || '') &&
+        filename.includes('.')
+          ? [
+              {
+                name: `${filename.split('.').pop()!.toUpperCase()} Files`,
+                extensions: [filename.split('.').pop()!.toLowerCase()],
+              },
+            ]
+          : [{ name: 'JSON Files', extensions: ['json'] }]),
         { name: 'All Files', extensions: ['*'] },
       ],
     });
