@@ -28,6 +28,15 @@
       <button
         mat-icon-button
         type="button"
+        [matTooltip]="T.NOTES_VAULT.NEW_FROM_TEMPLATE | translate"
+        [attr.aria-label]="T.NOTES_VAULT.NEW_FROM_TEMPLATE | translate"
+        (click)="openTemplates()"
+      >
+        <mat-icon>note_add</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        type="button"
         [matTooltip]="T.NOTES_VAULT.EXPORT_ALL | translate"
         [attr.aria-label]="T.NOTES_VAULT.EXPORT_ALL | translate"
         (click)="exportAll()"

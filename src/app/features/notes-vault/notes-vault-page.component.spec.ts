@@ -491,4 +491,22 @@ describe('NotesVaultPageComponent', () => {
     expect(page.studyDeck()).toBeNull();
     tick(SAVE_DELAY_MS);
   }));
+
+  it('Modelos: sem modelos cria os de estudo; escolher um cria nota nova com a data', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.openTemplates();
+    expect(add).toHaveBeenCalledTimes(2);
+    expect(add.calls.argsFor(0)[0].content).toContain('pasta: Modelos');
+    expect(add.calls.argsFor(0)[0].content).toContain('# Aula {{data}}');
+    expect(page.isTemplatePick()).toBe(true);
+    const tpl = makeNote('tpl', 'pasta: Modelos\n# Aula {{data}}');
+    notes$.next([...notes, tpl]);
+    TestBed.tick();
+    page.onSwitcherPick('tpl');
+    expect(add).toHaveBeenCalledTimes(3);
+    expect(add.calls.mostRecent().args[0].content).toBe('# Aula 2026-12-12');
+    expect(page.isTemplatePick()).toBe(false);
+  });
 });

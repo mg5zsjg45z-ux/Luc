@@ -67,6 +67,9 @@ import {
   DAILY_FOLDER,
   DAILY_TEMPLATE_TITLE,
   dailyNoteContent,
+  noteFromTemplate,
+  STARTER_TEMPLATES,
+  TEMPLATE_FOLDER,
   cleanFolderName,
   FolderNode,
   getNoteBody,
@@ -196,6 +199,8 @@ export class NotesVaultPageComponent {
   readonly folderEdit = signal<{ mode: 'new' | 'rename'; path: string } | null>(null);
   readonly favorites = signal<Set<string>>(readFavorites());
   readonly isSwitcherOpen = signal(false);
+  /** The switcher is choosing a template for a new note. */
+  readonly isTemplatePick = signal(false);
   /** Set when a link matches several notes: the switcher then lists only these. */
   readonly switcherCandidates = signal<string[] | null>(null);
   /** Tela cheia: the Caderno covers the whole window and the note list is hidden. */
@@ -487,17 +492,61 @@ export class NotesVaultPageComponent {
     this.draft.set('');
   }
 
+  /** Lists the notes in the Modelos folder; with none yet, study templates are created first. */
+  openTemplates(): void {
+    this._flush();
+    let ids = this.items()
+      .filter((i) => isInFolder(i.folder, TEMPLATE_FOLDER))
+      .map((i) => i.note.id);
+    if (!ids.length) {
+      ids = STARTER_TEMPLATES.map((t) => {
+        const id = nanoid();
+        const content = setNoteFolder(t, TEMPLATE_FOLDER);
+        this._noteService.add(
+          { id, content, projectId: null, isPinnedToToday: false },
+          true,
+        );
+        return id;
+      });
+    }
+    this.switcherCandidates.set(ids);
+    this.isTemplatePick.set(true);
+    this.isSwitcherOpen.set(true);
+  }
+
+  newFromTemplate(templateId: string): void {
+    const tpl = this._notes().find((n) => n.id === templateId);
+    if (!tpl) return;
+    this._flush();
+    this.isGraph.set(false);
+    const id = nanoid();
+    const content = setNoteFolder(
+      noteFromTemplate(tpl.content, this._dateService.todayStr()),
+      this._creationFolder(),
+    );
+    this._noteService.add({ id, content, projectId: null, isPinnedToToday: false }, true);
+    this.selectedId.set(id);
+    this._startDraft(content);
+    this.isEditing.set(true);
+  }
+
   openSwitcher(): void {
     this.switcherCandidates.set(null);
     this.isSwitcherOpen.set(true);
   }
 
   closeSwitcher(): void {
+    this.isTemplatePick.set(false);
     this.isSwitcherOpen.set(false);
   }
 
   onSwitcherPick(id: string): void {
     this.isSwitcherOpen.set(false);
+    if (this.isTemplatePick()) {
+      this.isTemplatePick.set(false);
+      this.newFromTemplate(id);
+      return;
+    }
     this.select(id);
   }
 

@@ -283,3 +283,15 @@ export const dailyNoteContent = (date: string, templateBody: string | null): str
     : `# ${date}\n\n`;
   return setNoteFolder(body, DAILY_FOLDER);
 };
+
+export const TEMPLATE_FOLDER = 'Modelos';
+
+/** Body of a new note made from a template: `{{data}}` becomes the date, the folder line is dropped. */
+export const noteFromTemplate = (templateContent: string, date: string): string =>
+  getNoteBody(templateContent).replace(/\{\{\s*data\s*\}\}/gi, date);
+
+/** Starter templates for studying (created only when the user has none). */
+export const STARTER_TEMPLATES: readonly string[] = [
+  '# Aula {{data}}\n\n## Resumo\n\n## Dúvidas\n- [ ] \n\n## Cartões\nPergunta :: Resposta\n',
+  '# Erro {{data}}\n\n**Questão:**\n\n**O que errei:**\n\n**Resposta certa e por quê:**\n\n**Como não errar de novo:**\n- [ ] Refazer a questão\n',
+];

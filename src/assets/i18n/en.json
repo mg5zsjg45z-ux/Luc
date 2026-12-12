@@ -4105,6 +4105,7 @@
     "BOARD_AUTO": "Arrange automatically…",
     "BOARD_CONFIRM_AUTO": "Replace this board with the notes of the chosen folder?",
     "BOARD_CENTER": "Back to the start of the board",
+    "NEW_FROM_TEMPLATE": "New note from a template (folder Modelos)",
     "STUDY_CARDS": "Study cards (question :: answer)",
     "STUDY_SHOW": "Show answer",
     "STUDY_RIGHT": "I knew it",
