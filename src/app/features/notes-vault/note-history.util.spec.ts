@@ -3,6 +3,7 @@ import {
   getTrash,
   getVersions,
   MAX_TRASH,
+  MAX_VERSION_CHARS,
   MAX_VERSIONS_PER_NOTE,
   MIN_VERSION_GAP_MS,
   recordVersion,
@@ -57,5 +58,30 @@ describe('note-history.util', () => {
     localStorage.setItem('luc.notes-trash', '[1,');
     expect(getVersions('a')).toEqual([]);
     expect(getTrash()).toEqual([]);
+  });
+
+  it('drops the oldest versions of any note when the size limit is passed', () => {
+    const big = 'x'.repeat(Math.floor(MAX_VERSION_CHARS / 3));
+    recordVersion('a', `a${big}`, 1_000_000);
+    recordVersion('b', `b${big}`, 2_000_000);
+    recordVersion('c', `c${big}`, 3_000_000);
+    recordVersion('d', `d${big}`, 4_000_000);
+    expect(getVersions('a')).toEqual([]);
+    expect(getVersions('d').length).toBe(1);
+    const total = ['a', 'b', 'c', 'd']
+      .flatMap((id) => getVersions(id))
+      .reduce((n, v) => n + v.content.length, 0);
+    expect(total).toBeLessThanOrEqual(MAX_VERSION_CHARS);
+  });
+
+  it('ignores a store with the wrong shape', () => {
+    localStorage.setItem(
+      'luc.notes-versions',
+      JSON.stringify({ a: 'x', b: [{ nope: 1 }] }),
+    );
+    expect(getVersions('a')).toEqual([]);
+    expect(getVersions('b')).toEqual([]);
+    localStorage.setItem('luc.notes-versions', '5');
+    expect(getVersions('a')).toEqual([]);
   });
 });
