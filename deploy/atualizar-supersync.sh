@@ -45,6 +45,7 @@ cat "$PASTA/Caddyfile_$DATA.bak" > Caddyfile
 # Confere que o .env continua com o CORS.
 grep -q '^CORS_ORIGINS=.*luc-rko.pages.dev' .env || { echo "ERRO: CORS sumiu do .env; restaure $PASTA/env_$DATA.bak" >&2; exit 1; }
 
+touch "$SRV/.luc-servidor"  # faz o scripts/deploy.sh original se recusar a rodar
 FILES="-f docker-compose.yml"
 [ -f docker-compose.monitoring.yml ] && FILES="$FILES -f docker-compose.monitoring.yml"
 FILES="$FILES -f docker-compose.build.yml"

@@ -24,6 +24,14 @@ for cmd in docker curl git; do
     fi
 done
 
+# Luc: this server runs the Luc build (deploy/atualizar-supersync.sh). This script would
+# pull the upstream image and drop the Luc changes (e.g. two-factor login), so refuse.
+if [ -f "$(dirname "$(dirname "${BASH_SOURCE[0]}")")/.luc-servidor" ]; then
+    echo "Este servidor usa a versao do Luc. Para atualizar, rode:"
+    echo "  curl -sL raw.githubusercontent.com/mg5zsjg45z-ux/Luc/main/deploy/atualizar-supersync.sh|bash"
+    exit 1
+fi
+
 # Configuration
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER_DIR="$(dirname "$SCRIPT_DIR")"
