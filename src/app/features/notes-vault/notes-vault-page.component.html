@@ -19,6 +19,7 @@
         type="button"
         [class.is-active]="isGraph()"
         [matTooltip]="T.NOTES_VAULT.GRAPH | translate"
+        [attr.aria-label]="T.NOTES_VAULT.GRAPH | translate"
         (click)="toggleGraph()"
       >
         <mat-icon>hub</mat-icon>
@@ -27,6 +28,7 @@
         mat-icon-button
         type="button"
         [matTooltip]="T.NOTES_VAULT.NEW_BOARD | translate"
+        [attr.aria-label]="T.NOTES_VAULT.NEW_BOARD | translate"
         (click)="newBoard()"
       >
         <mat-icon>dashboard_customize</mat-icon>
@@ -35,6 +37,7 @@
         mat-icon-button
         type="button"
         [matTooltip]="T.NOTES_VAULT.NEW | translate"
+        [attr.aria-label]="T.NOTES_VAULT.NEW | translate"
         (click)="newNote()"
       >
         <mat-icon>add</mat-icon>
@@ -223,6 +226,10 @@
             (isFull() ? T.NOTES_VAULT.EXIT_FULLSCREEN : T.NOTES_VAULT.FULLSCREEN)
               | translate
           "
+          [attr.aria-label]="
+            (isFull() ? T.NOTES_VAULT.EXIT_FULLSCREEN : T.NOTES_VAULT.FULLSCREEN)
+              | translate
+          "
           (click)="toggleFull()"
         >
           <mat-icon>{{ isFull() ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>
@@ -231,6 +238,7 @@
           mat-icon-button
           type="button"
           [matTooltip]="T.NOTES_VAULT.DELETE | translate"
+          [attr.aria-label]="T.NOTES_VAULT.DELETE | translate"
           (click)="remove()"
         >
           <mat-icon>delete</mat-icon>
