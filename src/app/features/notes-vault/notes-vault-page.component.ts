@@ -228,6 +228,9 @@ export class NotesVaultPageComponent {
       .map((i) => ({ id: i.note.id, title: i.title, folder: i.folder })),
   );
 
+  /** A note, board or graph is open (on a phone it replaces the note list). */
+  readonly hasOpen = computed(() => this.isGraph() || !!this.selected());
+
   readonly isBoard = computed(() => !!this.selected() && isBoardNote(this.draft()));
 
   selected = computed<VaultItem | null>(
@@ -256,6 +259,14 @@ export class NotesVaultPageComponent {
   });
 
   constructor() {
+    // Focus the inline folder name field when it appears (the `autofocus`
+    // attribute is ignored for fields added later, notably on iPhone).
+    effect(() => {
+      if (!this.folderEdit()) return;
+      setTimeout(() =>
+        document.querySelector<HTMLInputElement>('.folder-name')?.select(),
+      );
+    });
     inject(DestroyRef).onDestroy(() => {
       this._flush();
       if (this._enteredFullscreen) void this._windowFullscreen.exit();
@@ -319,6 +330,14 @@ export class NotesVaultPageComponent {
       ev.preventDefault();
       this.openSwitcher();
     }
+  }
+
+  /** Phone: back from the open note to the list of notes. */
+  backToList(): void {
+    this._flush();
+    this.isGraph.set(false);
+    this.selectedId.set(null);
+    this.draft.set('');
   }
 
   openSwitcher(): void {

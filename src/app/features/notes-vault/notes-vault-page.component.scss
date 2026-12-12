@@ -339,21 +339,33 @@
   background: var(--bg);
 }
 
-// Celular: lista em cima, nota embaixo (em vez de duas colunas espremidas).
+.main > .back-to-list {
+  display: none;
+  align-self: flex-start;
+}
+
+// Celular: uma coisa de cada vez. Sem nota aberta aparece a lista; com nota
+// aberta aparece só a nota, com o botão "Todas as notas" para voltar.
 @media (max-width: 700px) {
   .page {
     flex-direction: column;
-    overflow-y: auto;
   }
 
   .side {
     width: 100%;
-    max-height: 45vh;
+    flex: 1;
   }
 
   .main {
-    flex: none;
-    min-height: 50vh;
-    overflow-y: visible;
+    flex: 1;
+  }
+
+  .page:not(.has-open) .main,
+  .page.has-open .side {
+    display: none;
+  }
+
+  .main > .back-to-list {
+    display: inline-flex;
   }
 }
