@@ -392,3 +392,24 @@ export const edgePath = (
   fromSide: BoardSide,
   toSide: BoardSide,
 ): string => curveBetween(sidePoint(a, fromSide), fromSide, sidePoint(b, toSide), toSide);
+
+/** Moves the cards of `group` to their starting spot plus (dx, dy); other cards stay. */
+export const moveGroup = (
+  nodes: readonly BoardNode[],
+  group: readonly { id: string; nx: number; ny: number }[],
+  dx: number,
+  dy: number,
+): BoardNode[] => {
+  const start = new Map(group.map((g) => [g.id, g]));
+  return nodes.map((n) => {
+    const g = start.get(n.id);
+    return g ? { ...n, x: g.nx + dx, y: g.ny + dy } : n;
+  });
+};
+
+/** Removes cards and every arrow that touches them. */
+export const removeNodes = (board: Board, ids: ReadonlySet<string>): Board => ({
+  ...board,
+  nodes: board.nodes.filter((n) => !ids.has(n.id)),
+  edges: board.edges.filter((e) => !ids.has(e.fromNode) && !ids.has(e.toNode)),
+});
