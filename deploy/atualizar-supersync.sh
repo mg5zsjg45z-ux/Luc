@@ -31,6 +31,8 @@ chmod 600 "$PASTA/env_$DATA.bak"
 docker tag "$(docker inspect -f '{{.Image}}' supersync-server)" supersync:antes-"$DATA" 2>/dev/null || true
 
 echo "==> 3/6 Baixando a versao nova do Luc..."
+# Os caminhos abaixo sao a partir da raiz do repositorio.
+cd "$REPO"
 git fetch --depth 1 https://github.com/mg5zsjg45z-ux/Luc.git main
 git checkout FETCH_HEAD -- \
   packages/super-sync-server \
@@ -38,6 +40,7 @@ git checkout FETCH_HEAD -- \
   packages/sync-core \
   package.json package-lock.json .dockerignore
 # O Caddyfile do servidor tem o calendario: devolve o seu (mesmo arquivo, para o Caddy enxergar).
+cd "$SRV"
 cat "$PASTA/Caddyfile_$DATA.bak" > Caddyfile
 # Confere que o .env continua com o CORS.
 grep -q '^CORS_ORIGINS=.*luc-rko.pages.dev' .env || { echo "ERRO: CORS sumiu do .env; restaure $PASTA/env_$DATA.bak" >&2; exit 1; }
