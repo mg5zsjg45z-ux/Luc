@@ -82,3 +82,30 @@ export const dashboardView = (
   });
   return { order, show };
 };
+
+/** Visão da aba: painel completo (A) ou lista do mês em primeiro lugar (B). */
+export type FinanceViewMode = 'panel' | 'list';
+
+/** Blocos que a visão Lista mostra, na ordem. */
+const LIST_VIEW_ORDER = ['quick', 'list', 'accounts', 'agenda'] as const;
+
+/**
+ * Na visão Lista só aparecem lançamento rápido, lista, contas e agenda, nessa
+ * ordem; o layout salvo do painel não é alterado.
+ */
+export const dashboardViewFor = (
+  layout: FinanceDashboardItem[],
+  mode: FinanceViewMode,
+): { order: Record<string, number>; show: Record<string, boolean> } => {
+  if (mode !== 'list') {
+    return dashboardView(layout);
+  }
+  const order: Record<string, number> = {};
+  const show: Record<string, boolean> = {};
+  layout.forEach((it) => {
+    const i = (LIST_VIEW_ORDER as readonly string[]).indexOf(it.id);
+    show[it.id] = i >= 0;
+    order[it.id] = i >= 0 ? i : 99;
+  });
+  return { order, show };
+};

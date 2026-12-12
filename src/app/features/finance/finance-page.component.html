@@ -86,6 +86,17 @@
         />
         <button
           mat-icon-button
+          (click)="toggleViewMode()"
+          [matTooltip]="
+            viewMode() === 'panel'
+              ? 'Trocar para a visão em lista'
+              : 'Trocar para o painel'
+          "
+        >
+          <mat-icon>{{ viewMode() === 'panel' ? 'view_list' : 'dashboard' }}</mat-icon>
+        </button>
+        <button
+          mat-icon-button
           (click)="customizing.set(!customizing())"
           matTooltip="Personalizar painel: escolher, ordenar e esconder blocos"
         >

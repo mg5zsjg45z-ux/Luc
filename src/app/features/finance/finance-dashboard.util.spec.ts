@@ -2,6 +2,7 @@ import {
   DASHBOARD_BLOCKS,
   dashboardLayout,
   dashboardView,
+  dashboardViewFor,
   moveBlock,
   toggleBlock,
 } from './finance-dashboard.util';
@@ -47,5 +48,22 @@ describe('finance-dashboard.util', () => {
   it('gera a ordem para o CSS', () => {
     const v = dashboardView(moveBlock(dashboardLayout(undefined), 'list', -1));
     expect(v.order['list']).toBe(DASHBOARD_BLOCKS.length - 2);
+  });
+});
+
+describe('dashboardViewFor', () => {
+  const layout = dashboardLayout(undefined);
+
+  it('visão painel respeita o layout salvo', () => {
+    expect(dashboardViewFor(layout, 'panel')).toEqual(dashboardView(layout));
+  });
+
+  it('visão lista mostra só rápido, lista, contas e agenda, nessa ordem', () => {
+    const v = dashboardViewFor(layout, 'list');
+    const shown = Object.keys(v.show)
+      .filter((id) => v.show[id])
+      .sort((a, b) => v.order[a] - v.order[b]);
+    expect(shown).toEqual(['quick', 'list', 'accounts', 'agenda']);
+    expect(v.show.budget).toBe(false);
   });
 });
