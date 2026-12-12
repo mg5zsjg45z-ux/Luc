@@ -23,6 +23,7 @@ import { DialogConfirmComponent } from '../../ui/dialog-confirm/dialog-confirm.c
 import { buildFolderColors } from './notes-graph.util';
 import {
   autoLayoutFolder,
+  emptyBoard,
   Board,
   BoardNode,
   BoardSide,
@@ -44,6 +45,7 @@ import {
   TEXT_CARD_WIDTH,
   times,
 } from './notes-board.util';
+import { BoardHistory } from './notes-board-history.util';
 import { buildNoteRefIndex, resolveUniqueNoteId } from './notes-resolver.util';
 import { getNoteTitle, normalizeTitle } from './notes-vault.util';
 
@@ -209,6 +211,7 @@ export class NotesBoardComponent implements OnInit {
     this.title.set(getNoteTitle(this._content));
     const parsed = parseBoardResult(this._content);
     this.board.set(parsed.board);
+    this._committed = parsed.board;
     this.invalid.set(parsed.status === 'invalid');
     this.invalidRaw.set(parsed.status === 'invalid' ? parsed.raw : '');
     this._fitTopLeft();
@@ -216,8 +219,42 @@ export class NotesBoardComponent implements OnInit {
 
   // --- Changes -------------------------------------------------------------
 
+  private readonly _history = new BoardHistory();
+  /** The board as last saved: the "before" of the next change. */
+  private _committed: Board = emptyBoard();
+  readonly canUndo = signal(false);
+  readonly canRedo = signal(false);
+
+  private _syncHistory(): void {
+    this.canUndo.set(this._history.canUndo);
+    this.canRedo.set(this._history.canRedo);
+  }
+
+  undo(): void {
+    this._step(this._history.undo(this._committed));
+  }
+
+  redo(): void {
+    this._step(this._history.redo(this._committed));
+  }
+
+  private _step(board: Board | null): void {
+    if (!board || this.invalid()) return;
+    this.selection.set(null);
+    this._committed = board;
+    this.board.set(board);
+    this._content = serializeBoard(this._content, board);
+    this.changed.emit(this._content);
+    this._syncHistory();
+  }
+
   private _commit(board: Board): void {
     if (this.invalid()) return;
+    if (board !== this._committed) {
+      this._history.record(this._committed);
+      this._committed = board;
+      this._syncHistory();
+    }
     this.board.set(board);
     this._content = serializeBoard(this._content, board);
     this.changed.emit(this._content);
@@ -503,9 +540,16 @@ export class NotesBoardComponent implements OnInit {
 
   @HostListener('document:keydown', ['$event'])
   onKeydown(ev: KeyboardEvent): void {
-    if (ev.key !== 'Delete' && ev.key !== 'Backspace') return;
     const target = ev.target as HTMLElement | null;
     if (target?.closest('input, textarea, [contenteditable="true"]')) return;
+    const key = ev.key.toLowerCase();
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (key === 'z' || key === 'y')) {
+      ev.preventDefault();
+      if (key === 'y' || ev.shiftKey) this.redo();
+      else this.undo();
+      return;
+    }
+    if (ev.key !== 'Delete' && ev.key !== 'Backspace') return;
     if (!this.selection()) return;
     ev.preventDefault();
     this.deleteSelection();
