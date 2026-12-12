@@ -159,4 +159,47 @@ describe('notes-vault.util', () => {
       expect(isInFolder('', 'Estudo Médico')).toBe(false);
     });
   });
+
+  describe('folder line vs body (P0.3)', () => {
+    it('keeps a body whose first line is "pasta: x" as body, not as a folder', () => {
+      const body = 'pasta: receita\nResto';
+      const content = withNoteBody('', body);
+      expect(getNoteFolder(content)).toBe('');
+      expect(getNoteBody(content)).toBe(body);
+    });
+
+    it('round-trips such a body when the folder changes', () => {
+      const body = 'pasta: receita\nResto';
+      const inFolder = setNoteFolder(withNoteBody('', body), 'A/B');
+      expect(getNoteFolder(inFolder)).toBe('A/B');
+      expect(getNoteBody(inFolder)).toBe(body);
+      const back = setNoteFolder(inFolder, '');
+      expect(getNoteFolder(back)).toBe('');
+      expect(getNoteBody(back)).toBe(body);
+    });
+
+    it('reads CRLF notes', () => {
+      const content = 'pasta: A/B\r\n# Título\r\ncorpo';
+      expect(getNoteFolder(content)).toBe('A/B');
+      expect(getNoteBody(content)).toBe('# Título\r\ncorpo');
+    });
+
+    it('keeps old notes and empty bodies unchanged', () => {
+      expect(withNoteBody('pasta: A\nx', 'novo')).toBe('pasta: A\nnovo');
+      expect(withNoteBody('x', '')).toBe('');
+      expect(setNoteFolder('', 'A')).toBe('pasta: A\n');
+      expect(getNoteBody('sem pasta')).toBe('sem pasta');
+    });
+  });
+
+  describe('renderWikiLinks and code', () => {
+    it('does not rewrite links inside code', () => {
+      const text = 'a [[Nota]] `[[Código]]`\n```\n[[Cerca]]\n```\n[[Fim|ok]]';
+      const out = renderWikiLinks(text);
+      expect(out).toContain('[Nota](#nota:Nota)');
+      expect(out).toContain('`[[Código]]`');
+      expect(out).toContain('[[Cerca]]');
+      expect(out).toContain('[ok](#nota:Fim)');
+    });
+  });
 });

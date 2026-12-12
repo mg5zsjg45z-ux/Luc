@@ -61,6 +61,23 @@
     <mat-icon>delete</mat-icon>
   </button>
 </div>
+@if (invalid()) {
+  <div class="board-invalid">
+    <p>{{ T.NOTES_VAULT.BOARD_INVALID | translate }}</p>
+    <textarea
+      readonly
+      rows="8"
+      [value]="invalidRaw()"
+    ></textarea>
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="startNewKeepingCopy()"
+    >
+      {{ T.NOTES_VAULT.BOARD_INVALID_NEW | translate }}
+    </button>
+  </div>
+} @else {
 <p class="board-hint">{{ T.NOTES_VAULT.BOARD_HINT | translate }}</p>
 
 <div
@@ -192,3 +209,4 @@
     }
   </div>
 </div>
+}

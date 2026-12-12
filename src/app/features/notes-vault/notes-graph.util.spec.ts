@@ -104,4 +104,14 @@ describe('isGraphLabelShown (Luc)', () => {
     expect(isGraphLabelShown(30, 378, false)).toBeTrue();
     expect(isGraphLabelShown(2, 378, true)).toBeTrue();
   });
+
+  it('draws no arrow to a title shared by several notes, but follows a path', () => {
+    const notes = [
+      { id: 'a', content: 'pasta: X\n# Resumo' },
+      { id: 'b', content: 'pasta: Y\n# Resumo' },
+      { id: 'c', content: '# Origem\n[[Resumo]] [[Y/Resumo]]' },
+    ];
+    const g = buildNotesGraph(notes);
+    expect(g.edges).toEqual([{ source: 'c', target: 'b' }]);
+  });
 });

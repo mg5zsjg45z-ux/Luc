@@ -9,6 +9,8 @@ import {
   newBoardContent,
   nodeTitle,
   parseBoard,
+  parseBoardResult,
+  recoverInvalidBoard,
   pickSides,
   serializeBoard,
   setBoardTitle,
@@ -181,6 +183,63 @@ describe('notes-board.util (Luc quadros)', () => {
 
     it('desloca o cartão novo para não cair em cima de outro', () => {
       expect(freeSpot([node(0, 0), node(32, 32)], 0, 0, 32)).toEqual({ x: 64, y: 64 });
+    });
+  });
+
+  describe('unreadable and unknown data (P0.4)', () => {
+    const wrap = (json: string): string => `# Q\n\n\`\`\`json-canvas\n${json}\n\`\`\`\n`;
+
+    it('tells an empty valid board from broken JSON', () => {
+      expect(parseBoardResult(wrap('{"nodes":[],"edges":[]}')).status).toBe('ok');
+      expect(parseBoardResult('# Só texto').status).toBe('none');
+      const bad = parseBoardResult(wrap('{"nodes":[{"id":'));
+      expect(bad.status).toBe('invalid');
+      expect(bad.raw).toBe('{"nodes":[{"id":');
+    });
+
+    it('treats JSON with the wrong shape as invalid', () => {
+      expect(parseBoardResult(wrap('[1,2]')).status).toBe('invalid');
+      expect(parseBoardResult(wrap('{"nodes":"x"}')).status).toBe('invalid');
+    });
+
+    it('keeps unknown fields, unreadable entries and dangling arrows when saving', () => {
+      const json = JSON.stringify({
+        version: 2,
+        nodes: [
+          {
+            id: 'a',
+            type: 'text',
+            text: 'oi',
+            x: 0,
+            y: 0,
+            width: 10,
+            height: 10,
+            color: '3',
+          },
+          { id: 'g', type: 'group', label: 'Grupo', x: 0, y: 0, width: 5, height: 5 },
+        ],
+        edges: [
+          { id: 'e1', fromNode: 'a', toNode: 'g', color: '1' },
+          { id: 'e2', fromNode: 'a', toNode: 'a', label: 'x' },
+        ],
+      });
+      const content = wrap(json);
+      const parsed = parseBoardResult(content);
+      expect(parsed.status).toBe('ok');
+      const saved = parseBoardResult(serializeBoard(content, parsed.board)).board;
+      expect(saved.extra).toEqual({ version: 2 });
+      expect(saved.nodes[0]['color']).toBe('3');
+      expect(saved.skippedNodes?.length).toBe(1);
+      expect(saved.skippedEdges?.length).toBe(1);
+      expect(saved.edges.map((e) => e.id)).toEqual(['e2']);
+    });
+
+    it('starts a new board and keeps the unreadable text as a copy', () => {
+      const content = wrap('{"nodes":[{"id":');
+      const fixed = recoverInvalidBoard(content);
+      expect(parseBoardResult(fixed).status).toBe('ok');
+      expect(fixed).toContain('json-canvas-invalido');
+      expect(fixed).toContain('{"nodes":[{"id":');
     });
   });
 });

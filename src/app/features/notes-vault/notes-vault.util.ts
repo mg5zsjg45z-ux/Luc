@@ -27,7 +27,10 @@ const normalizeFolder = (folder: string): string =>
 const splitFirstLine = (content: string): [string, string | null] => {
   const text = content || '';
   const i = text.indexOf('\n');
-  return i === -1 ? [text, null] : [text.slice(0, i), text.slice(i + 1)];
+  if (i === -1) return [text, null];
+  // CRLF: the \r belongs to the line break, not to the line.
+  const end = i > 0 && text[i - 1] === '\r' ? i - 1 : i;
+  return [text.slice(0, end), text.slice(i + 1)];
 };
 
 /** Folder path from a leading `pasta:` line, normalized; '' when absent. */
@@ -46,16 +49,25 @@ export const getNoteBody = (content: string): string => {
   return FOLDER_LINE_RE.test(first) ? (rest ?? '') : content || '';
 };
 
-/** Adds, replaces or (for an empty folder) removes the `pasta:` line. */
-export const setNoteFolder = (content: string, folder: string): string => {
-  const body = getNoteBody(content);
+/**
+ * Joins a folder and a body. A body whose own first line looks like
+ * `pasta: x` must not be read back as a folder, so with no folder it gets an
+ * empty `pasta:` line in front (which reads as "no folder" and is stripped
+ * again by `getNoteBody`; old clients just show it as a first line).
+ */
+const composeNote = (folder: string, body: string): string => {
   const path = normalizeFolder(folder);
-  return path ? `pasta: ${path}\n${body}` : body;
+  if (path) return `pasta: ${path}\n${body}`;
+  return FOLDER_LINE_RE.test(splitFirstLine(body)[0]) ? `pasta:\n${body}` : body;
 };
 
-/** Replaces the body while keeping the note's folder line. */
+/** Adds, replaces or (for an empty folder) removes the `pasta:` line. */
+export const setNoteFolder = (content: string, folder: string): string =>
+  composeNote(folder, getNoteBody(content));
+
+/** Replaces the body while keeping the note's folder line. The body is taken as is. */
 export const withNoteBody = (content: string, body: string): string =>
-  setNoteFolder(body, getNoteFolder(content));
+  composeNote(getNoteFolder(content), body);
 
 /**
  * New path of a note's `folder` when the folder `from` is renamed or moved to
@@ -157,11 +169,21 @@ export const getNoteTags = (content: string): string[] => {
 };
 
 /** Turns [[Title|label]] into markdown links handled by the notes page. */
-export const renderWikiLinks = (content: string): string =>
-  (content || '').replace(WIKI_LINK_RE, (_all, title: string, label?: string) => {
-    const text = (label || title).trim().replace(/[\[\]]/g, '');
-    return `[${text}](${NOTE_LINK_HREF_PREFIX}${encodeURIComponent(title.trim())})`;
-  });
+export const renderWikiLinks = (content: string): string => {
+  const render = (text: string): string =>
+    text.replace(WIKI_LINK_RE, (_all, title: string, label?: string) => {
+      const shown = (label || title).trim().replace(/[\[\]]/g, '');
+      return `[${shown}](${NOTE_LINK_HREF_PREFIX}${encodeURIComponent(title.trim())})`;
+    });
+  // Code stays exactly as written, the same parts `getNoteLinks` ignores.
+  let out = '';
+  let last = 0;
+  for (const m of (content || '').matchAll(CODE_RE)) {
+    out += render(content.slice(last, m.index)) + m[0];
+    last = m.index + m[0].length;
+  }
+  return out + render((content || '').slice(last));
+};
 
 export const titleFromLinkHref = (href: string): string | null => {
   const i = href.indexOf(NOTE_LINK_HREF_PREFIX);
@@ -178,7 +200,7 @@ export interface VaultNoteLike {
   content: string;
 }
 
-/** Ids of notes whose content links to `title`. */
+/** Ids of notes whose content links to `title` (by title only; `getResolvedBacklinkIds` in notes-resolver.util uses the shared resolver). */
 export const getBacklinkIds = (
   notes: VaultNoteLike[],
   title: string,
