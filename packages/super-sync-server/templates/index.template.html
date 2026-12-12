@@ -496,6 +496,51 @@
 
           <hr />
 
+          <section
+            class="settings-section"
+            id="muse-section"
+          >
+            <h3>Integração com o Muse (WhatsApp)</h3>
+            <p id="muse-status">Carregando...</p>
+            <p>
+              O Muse só lê: tarefas de hoje, atrasadas e lembretes (título e horário).
+              Notas e finanças nunca são enviadas. O app Luc manda esse resumo ao servidor
+              enquanto a integração estiver ligada.
+            </p>
+            <div class="action-buttons">
+              <button
+                id="muse-create-btn"
+                class="btn primary"
+              >
+                Gerar token
+              </button>
+              <button
+                id="muse-revoke-btn"
+                class="btn secondary hidden"
+              >
+                Desligar e revogar
+              </button>
+            </div>
+            <div
+              id="muse-token-box"
+              class="hidden"
+            >
+              <p>
+                Copie agora. Ele não aparece de novo. Entregue só pelo link seguro do
+                Muse, nunca no chat.
+              </p>
+              <pre id="muse-token"></pre>
+              <button
+                id="muse-copy-btn"
+                class="btn secondary"
+              >
+                Copiar token
+              </button>
+            </div>
+          </section>
+
+          <hr />
+
           <section class="settings-section">
             <h3>Reset Account</h3>
             <p>
@@ -551,6 +596,7 @@
 
     <script src="connect.js"></script>
     <script src="two-factor.js"></script>
+    <script src="muse.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

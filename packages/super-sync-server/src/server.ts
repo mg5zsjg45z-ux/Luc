@@ -29,6 +29,7 @@ import {
 } from './sync';
 import { wsRoutes } from './sync/websocket.routes';
 import { connectRoutes } from './connect/connect.routes';
+import { museRoutes } from './muse/muse.routes';
 import { RETENTION_DAYS } from './sync/sync.types';
 import {
   getWsConnectionService,
@@ -522,6 +523,9 @@ export const createServer = (
 
       // Browser sign-in of new devices; the app falls back to token paste without it
       await fastifyServer.register(connectRoutes, { prefix: '/api/connect' });
+
+      // Read-only integration for the Muse assistant
+      await fastifyServer.register(museRoutes, { prefix: '/api/muse' });
 
       // Agent task capture: public /mcp for assistants, /api/capture for the app
       if (fullConfig.captureConnectorEnabled) {

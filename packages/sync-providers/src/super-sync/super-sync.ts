@@ -681,6 +681,38 @@ export class SuperSyncProvider
     );
   }
 
+  /**
+   * Whether the Muse integration (read-only task digest for the WhatsApp
+   * assistant) is switched on for this account. A server without it (404) counts as off.
+   */
+  async getMuseEnabled(): Promise<boolean> {
+    const cfg = await this._cfgOrError();
+    const response = await this._ignoreNotFound(
+      this._fetchApi<{ enabled?: unknown }>(cfg, '/api/muse/status', { method: 'GET' }),
+    );
+    return response?.enabled === true;
+  }
+
+  /** Sends the digest. The server answers 409 when the integration is off. */
+  async putMuseDigest(digest: unknown): Promise<boolean> {
+    const cfg = await this._cfgOrError();
+    try {
+      await this._fetchApi<unknown>(cfg, '/api/muse/digest', {
+        method: 'PUT',
+        body: JSON.stringify(digest),
+      });
+      return true;
+    } catch (error) {
+      if (
+        error instanceof SuperSyncHttpStatusError &&
+        (error.status === 404 || error.status === 409)
+      ) {
+        return false;
+      }
+      throw error;
+    }
+  }
+
   /** Resolves undefined on a 404; capture routes 404 only for "nothing there". */
   private async _ignoreNotFound<R>(request: Promise<R>): Promise<R | undefined> {
     try {
