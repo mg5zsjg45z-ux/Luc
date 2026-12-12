@@ -25,8 +25,17 @@
 
 .side-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-half);
+}
+
+// The 280px side list is too narrow for the search field and five buttons on
+// one row (it showed "Buscar not"): the field gets its own row on desktop.
+@media (min-width: 701px) {
+  .side-head .search {
+    flex: 1 1 100%;
+  }
 }
 
 .search {

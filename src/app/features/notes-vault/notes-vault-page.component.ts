@@ -201,7 +201,7 @@ export class NotesVaultPageComponent {
   allTags = computed(() => {
     const s = new Set<string>();
     this.items().forEach((i) => i.tags.forEach((t) => s.add(t)));
-    return [...s].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    return [...s].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
   });
 
   filtered = computed(() => {

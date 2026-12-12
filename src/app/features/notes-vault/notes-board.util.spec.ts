@@ -1,8 +1,10 @@
 import {
   autoLayoutFolder,
   BOARD_FOLDER,
+  BoardNode,
   edgePath,
   emptyBoard,
+  freeSpot,
   isBoardNote,
   newBoardContent,
   nodeTitle,
@@ -160,6 +162,25 @@ describe('notes-board.util (Luc quadros)', () => {
 
     it('draws a curve from side to side', () => {
       expect(edgePath(a, b, 'right', 'left')).toMatch(/^M 100 25 C .+ 300 25$/);
+    });
+  });
+
+  describe('freeSpot', () => {
+    const node = (x: number, y: number): BoardNode => ({
+      id: `${x}-${y}`,
+      type: 'text',
+      x,
+      y,
+      width: 10,
+      height: 10,
+    });
+
+    it('mantém o lugar quando está livre', () => {
+      expect(freeSpot([node(0, 0)], 50, 50)).toEqual({ x: 50, y: 50 });
+    });
+
+    it('desloca o cartão novo para não cair em cima de outro', () => {
+      expect(freeSpot([node(0, 0), node(32, 32)], 0, 0, 32)).toEqual({ x: 64, y: 64 });
     });
   });
 });

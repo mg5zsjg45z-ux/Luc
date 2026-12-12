@@ -100,9 +100,13 @@ export const buildFolderTree = (
     node.noteIds.push(n.id);
   }
   const sortNode = (node: FolderNode): void => {
-    node.children.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    node.children.sort((a, b) =>
+      a.name.localeCompare(b.name, 'pt-BR', { numeric: true }),
+    );
     node.noteIds.sort((a, b) =>
-      (titles.get(a) || '').localeCompare(titles.get(b) || '', 'pt-BR'),
+      (titles.get(a) || '').localeCompare(titles.get(b) || '', 'pt-BR', {
+        numeric: true,
+      }),
     );
     node.children.forEach(sortNode);
   };

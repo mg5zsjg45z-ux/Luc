@@ -59,6 +59,20 @@ export const TEXT_CARD_HEIGHT = 100;
 export const half = (v: number): number => v / 2;
 export const times = (a: number, b: number): number => a * b;
 
+/** Moves a new card down-right until it no longer sits exactly on another one. */
+export const freeSpot = (
+  nodes: readonly BoardNode[],
+  x: number,
+  y: number,
+  step = 72,
+): { x: number; y: number } => {
+  let spot = { x, y };
+  while (nodes.some((n) => n.x === spot.x && n.y === spot.y)) {
+    spot = { x: spot.x + step, y: spot.y + step };
+  }
+  return spot;
+};
+
 export const emptyBoard = (): Board => ({ nodes: [], edges: [] });
 
 export const isBoardNote = (content: string): boolean =>

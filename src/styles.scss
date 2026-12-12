@@ -43,6 +43,7 @@ pre,
 // Caderno em tela cheia: only the notebook is shown (notes-vault-page).
 body.isCadernoFull {
   magic-side-nav,
+  mobile-bottom-nav,
   .header-wrapper {
     display: none !important;
   }
