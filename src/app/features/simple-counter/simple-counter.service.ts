@@ -30,8 +30,7 @@ import {
   SimpleCounterType,
 } from './simple-counter.model';
 import { nanoid } from 'nanoid';
-import { distinctUntilChanged, withLatestFrom } from 'rxjs/operators';
-import { isEqualSimpleCounterCfg } from './is-equal-simple-counter-cfg.util';
+import { withLatestFrom } from 'rxjs/operators';
 import { DateService } from 'src/app/core/date/date.service';
 import { GlobalTrackingIntervalService } from '../../core/global-tracking-interval/global-tracking-interval.service';
 import { ImexViewService } from '../../imex/imex-meta/imex-view.service';
@@ -65,11 +64,6 @@ export class SimpleCounterService implements OnDestroy {
   simpleCounters$: Observable<SimpleCounter[]> = this._store$.pipe(
     select(selectAllSimpleCounters),
   );
-  simpleCountersUpdatedOnCfgChange$: Observable<SimpleCounter[]> =
-    this.simpleCounters$.pipe(
-      distinctUntilChanged((a, b) => isEqualSimpleCounterCfg(a, b)),
-    );
-
   enabledSimpleCounters$: Observable<SimpleCounter[]> = this._store$.select(
     selectEnabledSimpleCounters,
   );
