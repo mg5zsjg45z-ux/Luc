@@ -190,7 +190,10 @@ export const cardBill = (
       (t) =>
         t.kind === 'transfer' &&
         t.toAccountId === card.id &&
-        monthOf(t.date) === monthOf(dueDate),
+        // Pagamento novo diz qual fatura quitou; os antigos valem no mês do vencimento.
+        (t.payBillMonth
+          ? t.payBillMonth === month
+          : monthOf(t.date) === monthOf(dueDate)),
     )
     .reduce((s, t) => s + t.amountCents, 0);
   return {

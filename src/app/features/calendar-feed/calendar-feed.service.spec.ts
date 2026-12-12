@@ -1,3 +1,4 @@
+import { EnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { selectAllTasksInActiveProjects } from '../tasks/store/task.selectors';
@@ -27,7 +28,14 @@ describe('CalendarFeedService', () => {
     fetchSpy = spyOn(window, 'fetch').and.resolveTo(new Response('', { status: 200 }));
   });
 
-  afterEach(() => localStorage.removeItem(CALENDAR_FEED_CODE_KEY));
+  // The test setup does not destroy the injector after each test, so a service from an
+  // earlier test would keep listening to window events; destroy it like the app would.
+  const destroyInjector = (): void => TestBed.inject(EnvironmentInjector).destroy();
+
+  afterEach(() => {
+    localStorage.removeItem(CALENDAR_FEED_CODE_KEY);
+    destroyInjector();
+  });
 
   it('o endereço do feed é estável, só com letras e números e não mostra o código', async () => {
     const url = await feedUrlForCode('meu-codigo');
@@ -93,6 +101,29 @@ describe('CalendarFeedService', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(svc.lastStatus()).toContain('Enviado');
     // já enviado: outro "online" não reenvia
+    window.dispatchEvent(new Event('online'));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('instância destruída não reenvia ao voltar a rede (sem envio duplo)', async () => {
+    const old = create();
+    old.setCode('abc');
+    fetchSpy.and.rejectWith(new TypeError('offline'));
+    expect(await old.publishNow()).toBe(false);
+
+    // a primeira instância é destruída; a segunda nasce com o mesmo código
+    destroyInjector();
+    TestBed.resetTestingModule();
+    const fresh = create();
+    fresh.setCode('abc');
+    fetchSpy.calls.reset();
+    fetchSpy.and.resolveTo(new Response('', { status: 200 }));
+    expect(await fresh.publishNow()).toBe(true);
+    fetchSpy.calls.reset();
+
+    // só a instância viva pode reagir; a antiga já não escuta
+    (fresh as unknown as { _hasUnsent: boolean })._hasUnsent = true;
     window.dispatchEvent(new Event('online'));
     await new Promise((r) => setTimeout(r, 0));
     expect(fetchSpy).toHaveBeenCalledTimes(1);

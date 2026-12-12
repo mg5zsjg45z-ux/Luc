@@ -223,7 +223,7 @@ export class FinancePageComponent implements OnDestroy {
 
   /** Paga a fatura por transferência (não vira despesa de novo). */
   payBill(cardId: string, amountCents: number): void {
-    const res = this._fin.payCardBill(cardId, amountCents, this.today);
+    const res = this._fin.payCardBill(cardId, amountCents, this.today, this.month());
     this.accountMsg.set(
       res.ok
         ? `Fatura paga com "${res.from}". Não conta como novo gasto.`
