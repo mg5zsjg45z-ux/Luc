@@ -349,6 +349,17 @@
           }
         </datalist>
         <span class="spacer"></span>
+        @if (canScheduleReviews()) {
+          <button
+            mat-icon-button
+            type="button"
+            [matTooltip]="T.NOTES_VAULT.SCHEDULE_REVIEWS | translate"
+            [attr.aria-label]="T.NOTES_VAULT.SCHEDULE_REVIEWS | translate"
+            (click)="scheduleReviews()"
+          >
+            <mat-icon>event_repeat</mat-icon>
+          </button>
+        }
         @if (convertibleItems().length) {
           <button
             mat-icon-button
