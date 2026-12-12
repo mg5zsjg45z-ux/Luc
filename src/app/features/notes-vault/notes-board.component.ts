@@ -518,7 +518,7 @@ export class NotesBoardComponent implements OnInit {
     if (ev.pointerType !== 'touch') return this._pinching;
     if (!this._touchPoints.size && !ev.isPrimary) return true;
     this._touchPoints.set(ev.pointerId, this._localPoint(ev));
-    if (this._touchPoints.size >= 2 && !this._pinching) {
+    if (this._touchPoints.size >= 2 && !this._pinchStart) {
       this._cancelDrag();
       this._pinching = true;
       this._rebasePinch();
