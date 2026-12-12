@@ -33,6 +33,7 @@
   <select
     #autoSelect
     class="board-auto"
+    [attr.aria-label]="T.NOTES_VAULT.BOARD_AUTO | translate"
     (change)="autoLayout(autoSelect.value); autoSelect.value = ''"
   >
     <option value="">{{ T.NOTES_VAULT.BOARD_AUTO | translate }}</option>
@@ -172,6 +173,7 @@
           <textarea
             #textArea
             class="card-edit"
+            [attr.aria-label]="T.NOTES_VAULT.BOARD_ADD_TEXT | translate"
             [value]="n.text || ''"
             (pointerdown)="$event.stopPropagation()"
             (blur)="setText(n.id, textArea.value)"
