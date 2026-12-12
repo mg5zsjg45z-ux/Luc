@@ -4106,6 +4106,7 @@
     "BOARD_AUTO": "Montar automaticamente…",
     "BOARD_CONFIRM_AUTO": "Trocar o que está no quadro pelas notas da pasta escolhida?",
     "BOARD_CENTER": "Voltar ao início do quadro",
+    "CLOSE_TAB": "Fechar aba",
     "NEW_FROM_TEMPLATE": "Nova nota a partir de um modelo (pasta Modelos)",
     "STUDY_CARDS": "Estudar cartões (pergunta :: resposta)",
     "STUDY_SHOW": "Mostrar resposta",
