@@ -1,0 +1,19 @@
+# Cabeçalhos do Cloudflare Pages (copiado para o site pelo workflow luc-web.yml).
+# Só os cabeçalhos seguros: não bloqueiam SuperSync, calendário nem plugins.
+# A CSP completa continua na <meta> do index.html.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'
+
+# O service worker e a lista de arquivos precisam ser sempre revalidados.
+/ngsw-worker.js
+  Cache-Control: no-cache
+/ngsw.json
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
