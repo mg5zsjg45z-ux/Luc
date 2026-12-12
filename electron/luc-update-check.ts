@@ -82,3 +82,9 @@ export const isAllowedDownloadUrl = (url: unknown): boolean => {
     return false;
   }
 };
+
+export type LucUpdateStatus =
+  | { state: 'unsupported' }
+  | { state: 'uptodate' }
+  | { state: 'available'; build: number }
+  | { state: 'error' };

@@ -1,5 +1,6 @@
 import { ipcRenderer, webFrame, contextBridge, webUtils } from 'electron';
 import { ElectronAPI } from './electronAPI.d';
+import { LucUpdateStatus } from './luc-update-check';
 import { IS_GNOME_DESKTOP, IS_GNOME_WAYLAND } from './common.const';
 import { IPC, IPCEventValue } from './shared-with-frontend/ipc-events.const';
 import {
@@ -63,6 +64,8 @@ const ea: ElectronAPI = {
   // ------
   getUserDataPath: () => _invoke('GET_PATH', 'userData') as Promise<string>,
   getBackupPath: () => _invoke('GET_BACKUP_PATH') as Promise<string>,
+  lucUpdateCheck: () => _invoke('LUC_UPDATE_CHECK') as Promise<LucUpdateStatus>,
+  lucUpdateInstall: () => _invoke('LUC_UPDATE_INSTALL') as Promise<boolean>,
   voiceStatus: (modelId) => _invoke('VOICE_STATUS', modelId) as Promise<VoiceStatus>,
   voiceDownload: (modelId) => _invoke('VOICE_DOWNLOAD', modelId) as Promise<void>,
   voiceTranscribe: (req) =>

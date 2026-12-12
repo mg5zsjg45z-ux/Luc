@@ -42,6 +42,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ProjectCfgFormKey } from '../../features/project/project.model';
 import { T } from '../../t.const';
 import { versions } from '../../../environments/versions';
+import { LucUpdateSettingsComponent } from '../../features/luc-update/luc-update-settings.component';
 import { IS_ELECTRON } from '../../app.constants';
 import { IS_ANDROID_WEB_VIEW_TOKEN } from '../../util/is-android-web-view';
 import { getAutomaticBackUpFormCfg } from '../../features/config/form-cfgs/automatic-backups-form.const';
@@ -87,7 +88,7 @@ import { MatOption } from '@angular/material/core';
 import {
   searchSettings,
   SETTINGS_PLUGINS_TAB_INDEX,
-  SETTINGS_SYNC_BACKUP_TAB_INDEX,
+  SETTINGS_UPDATES_TAB_INDEX,
   SettingsSearchTarget,
 } from '../../features/config/settings-search.util';
 import { openSyncSettingsDialog } from '../../imex/sync/open-sync-settings-dialog';
@@ -112,6 +113,7 @@ const LINKED_SECTION_HIGHLIGHT_MS = 4000;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ThemeSelectorComponent,
+    LucUpdateSettingsComponent,
     LucDefaultColorsButtonComponent,
     AppLockSettingsComponent,
     CalendarFeedSettingsComponent,
@@ -321,7 +323,7 @@ export class ConfigPageComponent implements OnInit {
           if (
             !isNaN(tabIndex) &&
             tabIndex >= 0 &&
-            tabIndex <= SETTINGS_SYNC_BACKUP_TAB_INDEX
+            tabIndex <= SETTINGS_UPDATES_TAB_INDEX
           ) {
             this.selectedTabIndex = tabIndex;
             this._cd.detectChanges();

@@ -23,8 +23,11 @@ export const SETTINGS_TIME_TRACKING_TAB_INDEX = 2;
 /** Index of the Plugins tab in the config page's `mat-tab-group`. */
 export const SETTINGS_PLUGINS_TAB_INDEX = 4;
 
-/** Index of the Sync & Backup tab, the last one in the config page's `mat-tab-group`. */
+/** Index of the Sync & Backup tab, followed only by Updates, in the config page's `mat-tab-group`. */
 export const SETTINGS_SYNC_BACKUP_TAB_INDEX = 5;
+
+/** Luc: Updates tab, right after Sync & Backup (it has no searchable sections). */
+export const SETTINGS_UPDATES_TAB_INDEX = 6;
 
 /** Tab order must mirror the `mat-tab-group` in `config-page.component.html`. */
 export interface SettingsSearchTab {

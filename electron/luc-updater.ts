@@ -13,6 +13,7 @@ import {
   isAllowedDownloadUrl,
   LUC_RELEASES_API,
   LucReleaseInfo,
+  LucUpdateStatus,
   parseLatestRelease,
 } from './luc-update-check';
 
@@ -21,6 +22,7 @@ const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 let isBusy = false;
 let declinedBuild = 0;
+let availableUpdate: LucReleaseInfo | null = null;
 
 const getCurrentBuild = (): number | null => {
   try {
@@ -125,6 +127,46 @@ export const installOnQuit = (installer: string): void => {
       startInstaller(pendingInstaller);
     }
   });
+};
+
+/** Settings page button: look for a newer build right now. */
+export const checkForUpdateNow = async (): Promise<LucUpdateStatus> => {
+  const currentBuild = getCurrentBuild();
+  if (!app.isPackaged || process.platform !== 'win32' || currentBuild === null) {
+    return { state: 'unsupported' };
+  }
+  try {
+    const latest = await fetchLatest();
+    if (latest && isNewerBuild(currentBuild, latest.build)) {
+      availableUpdate = latest;
+      return { state: 'available', build: latest.build };
+    }
+    availableUpdate = null;
+    return latest ? { state: 'uptodate' } : { state: 'error' };
+  } catch (e) {
+    error('Luc update check failed', e);
+    return { state: 'error' };
+  }
+};
+
+/** Settings page button: download the update found above and restart Luc. */
+export const installUpdateNow = async (): Promise<boolean> => {
+  const update = availableUpdate;
+  if (!update || isBusy) {
+    return false;
+  }
+  isBusy = true;
+  try {
+    const installer = await downloadInstaller(update.downloadUrl, update.sha256);
+    installOnQuit(installer);
+    app.quit();
+    return true;
+  } catch (e) {
+    error('Luc update download failed', e);
+    return false;
+  } finally {
+    isBusy = false;
+  }
 };
 
 const checkOnce = async (): Promise<void> => {

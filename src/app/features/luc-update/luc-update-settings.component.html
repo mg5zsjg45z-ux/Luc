@@ -1,0 +1,48 @@
+<p class="intro">{{ T.LUC_UPDATE.INTRO | translate }}</p>
+
+@switch (state()) {
+  @case ('uptodate') {
+    <p>{{ T.LUC_UPDATE.UP_TO_DATE | translate }}</p>
+  }
+  @case ('available') {
+    <p>{{ T.LUC_UPDATE.AVAILABLE | translate }}</p>
+  }
+  @case ('installing') {
+    <p>{{ T.LUC_UPDATE.INSTALLING | translate }}</p>
+  }
+  @case ('unsupported') {
+    <p>{{ T.LUC_UPDATE.UNSUPPORTED | translate }}</p>
+  }
+  @case ('error') {
+    <p>{{ T.LUC_UPDATE.ERROR | translate }}</p>
+  }
+}
+
+<div class="actions">
+  @if (state() === 'available' || state() === 'installing') {
+    <button
+      (click)="install()"
+      [disabled]="state() === 'installing'"
+      color="primary"
+      mat-flat-button
+      type="button"
+    >
+      <mat-icon>system_update_alt</mat-icon>
+      {{ T.LUC_UPDATE.INSTALL | translate }}
+    </button>
+  } @else {
+    <button
+      (click)="check()"
+      [disabled]="state() === 'checking'"
+      color="primary"
+      mat-flat-button
+      type="button"
+    >
+      <mat-icon>refresh</mat-icon>
+      {{
+        (state() === 'checking' ? T.LUC_UPDATE.CHECKING : T.LUC_UPDATE.CHECK)
+          | translate
+      }}
+    </button>
+  }
+</div>
