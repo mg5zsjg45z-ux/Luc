@@ -136,3 +136,63 @@ export const payDebt = (
     ],
   };
 };
+
+export type PrepayMode = 'term' | 'payment';
+
+export interface PrepayResult {
+  /** Meses até quitar depois da antecipação; null se nunca quita. */
+  months: number | null;
+  /** Parcela mensal depois da antecipação (centavos). */
+  paymentCents: number;
+  totalInterestCents: number;
+  /** Juros economizados em relação a não antecipar (pode ser negativo só se a dívida original nunca quita). */
+  savedInterestCents: number;
+  /** Meses a menos em relação a não antecipar. */
+  savedMonths: number | null;
+}
+
+/**
+ * Antecipação (amortização extra) de uma dívida: abate `lumpCents` do saldo agora.
+ * `term`: mantém a parcela e encurta o prazo. `payment`: mantém o prazo restante e
+ * reduz a parcela. Juros em centavos inteiros, como em `payoff`.
+ */
+export const prepay = (
+  debt: FinanceDebt,
+  lumpCents: number,
+  mode: PrepayMode,
+): PrepayResult => {
+  const base = payoff(debt.balanceCents, debt.monthlyRatePct, debt.paymentCents);
+  const lump = Math.max(0, Math.min(Math.round(lumpCents), debt.balanceCents));
+  const newBalance = debt.balanceCents - lump;
+  if (newBalance === 0) {
+    return {
+      months: 0,
+      paymentCents: 0,
+      totalInterestCents: 0,
+      savedInterestCents: base.totalInterestCents,
+      savedMonths: base.months,
+    };
+  }
+  let paymentCents = debt.paymentCents;
+  if (mode === 'payment' && base.months !== null) {
+    // menor parcela que ainda quita no mesmo prazo restante (busca binária, sempre inteira)
+    let lo = 1;
+    let hi = debt.paymentCents;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      const r = payoff(newBalance, debt.monthlyRatePct, mid);
+      if (r.months !== null && r.months <= base.months) hi = mid;
+      else lo = mid + 1;
+    }
+    paymentCents = lo;
+  }
+  const after = payoff(newBalance, debt.monthlyRatePct, paymentCents);
+  return {
+    months: after.months,
+    paymentCents,
+    totalInterestCents: after.totalInterestCents,
+    savedInterestCents: base.totalInterestCents - after.totalInterestCents,
+    savedMonths:
+      base.months !== null && after.months !== null ? base.months - after.months : null,
+  };
+};

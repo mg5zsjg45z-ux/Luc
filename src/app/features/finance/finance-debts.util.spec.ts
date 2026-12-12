@@ -1,4 +1,10 @@
-import { payDebt, payoff, simulateStrategy, validDebts } from './finance-debts.util';
+import {
+  payDebt,
+  payoff,
+  prepay,
+  simulateStrategy,
+  validDebts,
+} from './finance-debts.util';
 import { FinanceDebt } from './finance.model';
 
 const debt = (o: Partial<FinanceDebt>): FinanceDebt => ({
@@ -77,5 +83,44 @@ describe('finance-debts.util', () => {
     expect(p.balanceCents).toBe(0);
     expect(p.payments).toEqual([{ date: '2026-12-04', amountCents: 5000 }]);
     expect(payDebt(p, '2026-12-05', 100)).toBe(p);
+  });
+});
+
+describe('prepay', () => {
+  const car: FinanceDebt = {
+    id: 'd',
+    name: 'Carro',
+    balanceCents: 1_000_000,
+    monthlyRatePct: 2,
+    paymentCents: 100_000,
+  };
+
+  it('antecipar mantendo a parcela encurta o prazo e economiza juros', () => {
+    const base = payoff(car.balanceCents, car.monthlyRatePct, car.paymentCents);
+    const r = prepay(car, 300_000, 'term');
+    expect(r.paymentCents).toBe(100_000);
+    expect(r.months as number).toBeLessThan(base.months as number);
+    expect(r.savedInterestCents).toBeGreaterThan(0);
+    expect(r.savedMonths).toBe((base.months as number) - (r.months as number));
+  });
+
+  it('antecipar mantendo o prazo reduz a parcela sem alongar', () => {
+    const base = payoff(car.balanceCents, car.monthlyRatePct, car.paymentCents);
+    const r = prepay(car, 300_000, 'payment');
+    expect(r.paymentCents).toBeLessThan(100_000);
+    expect(r.months as number).toBeLessThanOrEqual(base.months as number);
+    expect(r.savedInterestCents).toBeGreaterThan(0);
+  });
+
+  it('valor maior que o saldo quita tudo', () => {
+    const r = prepay(car, 9_999_999, 'term');
+    expect(r.months).toBe(0);
+    expect(r.totalInterestCents).toBe(0);
+  });
+
+  it('antecipação zero não muda nada', () => {
+    const r = prepay(car, 0, 'term');
+    expect(r.savedInterestCents).toBe(0);
+    expect(r.savedMonths).toBe(0);
   });
 });
