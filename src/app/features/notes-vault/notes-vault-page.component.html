@@ -28,6 +28,32 @@
       <button
         mat-icon-button
         type="button"
+        [matTooltip]="T.NOTES_VAULT.EXPORT_ALL | translate"
+        [attr.aria-label]="T.NOTES_VAULT.EXPORT_ALL | translate"
+        (click)="exportAll()"
+      >
+        <mat-icon>download</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        type="button"
+        [matTooltip]="T.NOTES_VAULT.IMPORT | translate"
+        [attr.aria-label]="T.NOTES_VAULT.IMPORT | translate"
+        (click)="importInput.click()"
+      >
+        <mat-icon>upload</mat-icon>
+      </button>
+      <input
+        #importInput
+        type="file"
+        multiple
+        hidden
+        accept=".md,.txt,text/markdown,text/plain"
+        (change)="importFiles(importInput.files); importInput.value = ''"
+      />
+      <button
+        mat-icon-button
+        type="button"
         [matTooltip]="T.NOTES_VAULT.TODAY_NOTE | translate"
         [attr.aria-label]="T.NOTES_VAULT.TODAY_NOTE | translate"
         (click)="openToday()"
