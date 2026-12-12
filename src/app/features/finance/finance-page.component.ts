@@ -16,6 +16,8 @@ import { FinanceAgendaComponent } from './finance-agenda.component';
 import { FinanceGoalsComponent } from './finance-goals.component';
 import { FinanceDebtsComponent } from './finance-debts.component';
 import { FinanceSplitComponent } from './finance-split.component';
+import { FinanceFavoritesComponent } from './finance-favorites.component';
+import { FinanceSavedFiltersComponent } from './finance-saved-filters.component';
 import { validSplits } from './finance-splits.util';
 import { FinanceInvestComponent } from './finance-invest.component';
 import { FinanceSettingsComponent } from './finance-settings.component';
@@ -90,6 +92,8 @@ const pct = (v: number, total: number): number =>
     FinanceGoalsComponent,
     FinanceDebtsComponent,
     FinanceSplitComponent,
+    FinanceFavoritesComponent,
+    FinanceSavedFiltersComponent,
     FinanceInvestComponent,
     FormsModule,
     MatButtonModule,
@@ -567,6 +571,10 @@ export class FinancePageComponent implements OnDestroy {
   }
 
   // ---- auxiliares de exibição ----
+  favorite(t: FinanceTx): void {
+    this._fin.addFavoriteFromTx(t);
+  }
+
   splitsOf(t: FinanceTx): { name: string; cents: number }[] {
     return (validSplits(t) ?? []).map((p) => ({
       name: this.catOf(p.categoryId).name,

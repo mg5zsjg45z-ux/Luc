@@ -182,6 +182,8 @@ export interface FinanceGoal {
   moves: { date: string; amountCents: number }[];
   /** Data em que foi marcada como concluída. */
   doneOn?: string;
+  /** Conta (ex.: poupança) cujo saldo é o valor guardado; ausente = depósitos manuais. */
+  accountId?: string;
 }
 
 /** Dívida ou financiamento: saldo informado pelo usuário, juros ao mês e parcela. */
@@ -195,6 +197,31 @@ export interface FinanceDebt {
   paymentCents: number;
   /** Pagamentos registrados (abatem o saldo). */
   payments?: { date: string; amountCents: number }[];
+}
+
+/** Lançamento favorito: um toque cria o lançamento de hoje com estes dados. */
+export interface FinanceFavorite {
+  id: string;
+  desc: string;
+  amountCents: number;
+  kind: FinanceKind;
+  categoryId: string;
+  accountId: string;
+  personId?: string;
+}
+
+/** Filtro da lista salvo com nome (campos iguais aos do filtro da tela). */
+export interface FinanceSavedFilter {
+  id: string;
+  name: string;
+  text?: string;
+  kind?: FinanceTxKind | '';
+  categoryId?: string;
+  accountId?: string;
+  personId?: string;
+  tagId?: string;
+  minCents?: number | null;
+  maxCents?: number | null;
 }
 
 export interface FinanceDashboardItem {
@@ -215,6 +242,10 @@ export interface FinanceCfg {
   goals?: FinanceGoal[];
   /** Dívidas e financiamentos. */
   debts?: FinanceDebt[];
+  /** Lançamentos favoritos (um toque). */
+  favorites?: FinanceFavorite[];
+  /** Filtros da lista salvos com nome. */
+  savedFilters?: FinanceSavedFilter[];
   accounts: FinanceAccount[];
   categories: FinanceCategory[];
   people: FinanceLabel[];

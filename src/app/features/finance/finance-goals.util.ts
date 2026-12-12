@@ -46,8 +46,13 @@ const monthsBetween = (from: string, to: string): number => {
   return years + (tm - fm);
 };
 
-export const goalView = (g: FinanceGoal, today: string): GoalView => {
-  const savedCents = goalSaved(g);
+export const goalView = (
+  g: FinanceGoal,
+  today: string,
+  /** Saldo da conta ligada à meta; quando informado, vale no lugar dos depósitos. */
+  linkedCents?: number,
+): GoalView => {
+  const savedCents = linkedCents === undefined ? goalSaved(g) : Math.max(0, linkedCents);
   const remainingCents = Math.max(0, g.targetCents - savedCents);
   const pct = Math.min(100, Math.floor((savedCents * 100) / g.targetCents));
   const cur = monthOf(today);

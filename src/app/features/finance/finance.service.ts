@@ -1,5 +1,6 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { categoryParts, validSplits } from './finance-splits.util';
+import { addFavorite, favoriteFromTx } from './finance-shortcuts.util';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import { PluginUserPersistenceService } from '../../plugins/plugin-user-persistence.service';
@@ -171,6 +172,15 @@ export class FinanceService {
       next.categoryId = biggest.categoryId;
     }
     this.updateTx(next);
+    return true;
+  }
+
+  /** Guarda o lançamento como favorito (um toque lança de novo). false se não dá. */
+  addFavoriteFromTx(tx: FinanceTx): boolean {
+    const fav = favoriteFromTx(tx, newFinanceId());
+    if (!fav) return false;
+    const cfg = this._cfg();
+    this.saveCfg({ ...cfg, favorites: addFavorite(cfg.favorites ?? [], fav) });
     return true;
   }
 
