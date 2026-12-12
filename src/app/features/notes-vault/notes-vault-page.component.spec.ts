@@ -167,16 +167,16 @@ describe('NotesVaultPageComponent', () => {
       });
     });
 
-    const create = (): NotesVaultPageComponent => {
+    const create = async (): Promise<NotesVaultPageComponent> => {
       const fixture = TestBed.createComponent(NotesVaultPageComponent);
       fixture.detectChanges();
+      await fixture.whenStable();
+      TestBed.tick();
       return fixture.componentInstance;
     };
 
-    it('põe a janela inteira em tela cheia, para menus e diálogos continuarem visíveis', async () => {
-      const page = create();
-      await page.toggleFull();
-      TestBed.tick();
+    it('abre já em tela cheia, com a janela inteira (menus e diálogos continuam visíveis)', async () => {
+      const page = await create();
       expect(fakeFullscreen.enter).toHaveBeenCalledWith();
       expect(page.isFull()).toBe(true);
       expect(document.body.classList).toContain(BODY_FULL_CLASS);
@@ -189,14 +189,12 @@ describe('NotesVaultPageComponent', () => {
 
     it('se o Windows recusar, mantém a lista de notas à vista', async () => {
       allowed = false;
-      const page = create();
-      await page.toggleFull();
+      const page = await create();
       expect(page.isFull()).toBe(false);
     });
 
     it('volta ao normal quando a tela cheia acaba pelo Esc', async () => {
-      const page = create();
-      await page.toggleFull();
+      const page = await create();
       isFullscreen.set(false);
       TestBed.tick();
       expect(page.isFull()).toBe(false);
@@ -204,8 +202,7 @@ describe('NotesVaultPageComponent', () => {
 
     it('não desliga o F11 que já estava ligado antes', async () => {
       isFullscreen.set(true);
-      const page = create();
-      await page.toggleFull();
+      const page = await create();
       expect(page.isFull()).toBe(true);
       await page.toggleFull();
       expect(page.isFull()).toBe(false);
