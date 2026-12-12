@@ -43,6 +43,7 @@ import {
   moveBlock,
   toggleBlock,
 } from './finance-dashboard.util';
+import { compareCategories, netWorthSeries } from './finance-compare.util';
 import { accountBalance, cardAvailableLimit, netWorthCents } from './finance-ledger.util';
 import {
   budgetLines,
@@ -335,6 +336,36 @@ export class FinancePageComponent implements OnDestroy {
     });
     const max = Math.max(1, ...rows.map((r) => Math.max(r.out, r.in)));
     return rows.map((r) => ({ ...r, outPct: pct(r.out, max), inPct: pct(r.in, max) }));
+  });
+
+  /** Este mês × mês anterior, por categoria (até 8 linhas). */
+  readonly compareRows = computed(() => {
+    const rows = compareCategories(this._fin.allTxs(), this.month()).slice(0, 8);
+    const max = Math.max(1, ...rows.map((r) => Math.max(r.current, r.previous)));
+    return rows.map((r) => ({
+      ...r,
+      cat: this.catOf(r.categoryId),
+      curPct: pct(r.current, max),
+      prevPct: pct(r.previous, max),
+    }));
+  });
+
+  /** Patrimônio no fim de cada um dos últimos 6 meses, já em pontos de um SVG 300x80. */
+  readonly netWorthLine = computed(() => {
+    const series = netWorthSeries(this.cfg().accounts, this._fin.allTxs(), this.month());
+    const min = Math.min(...series.map((p) => p.cents));
+    const span = Math.max(1, Math.max(...series.map((p) => p.cents)) - min);
+    const points = series
+      .map((p, i) => {
+        const x = (i / Math.max(1, series.length - 1)) * 300;
+        const drop = ((p.cents - min) / span) * 60;
+        const y = 70 - drop;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      })
+      .join(' ');
+    const first = series[0]?.cents ?? 0;
+    const last = series[series.length - 1]?.cents ?? 0;
+    return { series, points, change: last - first };
   });
 
   // ---- filtros, seleção e desfazer ----
