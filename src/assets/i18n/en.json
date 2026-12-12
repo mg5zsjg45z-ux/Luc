@@ -4105,6 +4105,8 @@
     "BOARD_AUTO": "Arrange automatically…",
     "BOARD_CONFIRM_AUTO": "Replace this board with the notes of the chosen folder?",
     "BOARD_CENTER": "Back to the start of the board",
+    "MAKE_TASKS": "Make tasks from open [ ] lines",
+    "TASKS_CREATED": "{{count}} tasks created",
     "EXPORT_ALL": "Save all notes (.md)",
     "IMPORT": "Import .md files",
     "IMPORTED": "{{count}} notes added",

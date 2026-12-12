@@ -4106,6 +4106,8 @@
     "BOARD_AUTO": "Montar automaticamente…",
     "BOARD_CONFIRM_AUTO": "Trocar o que está no quadro pelas notas da pasta escolhida?",
     "BOARD_CENTER": "Voltar ao início do quadro",
+    "MAKE_TASKS": "Criar tarefas das linhas [ ] abertas",
+    "TASKS_CREATED": "{{count}} tarefas criadas",
     "EXPORT_ALL": "Salvar todas as notas (.md)",
     "IMPORT": "Importar arquivos .md",
     "IMPORTED": "{{count}} notas adicionadas",

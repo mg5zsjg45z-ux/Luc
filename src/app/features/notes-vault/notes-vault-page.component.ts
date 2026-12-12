@@ -37,6 +37,8 @@ import { colorAt } from './note-style.util';
 import { noteColorExtension } from './note-color.extension';
 import { bundleNotes, newContents, parseBundle } from './notes-bundle.util';
 import { download } from '../../util/download';
+import { findConvertibleItems, markConverted } from './notes-tasks.util';
+import { TaskService } from '../tasks/task.service';
 import { NoteSearchIndex } from './notes-search.util';
 import { NoteStyleBarComponent } from './note-style-bar.component';
 import {
@@ -147,6 +149,7 @@ export class NotesVaultPageComponent {
   private _translate = inject(TranslateService);
   private _snack = inject(SnackService);
   private _dateService = inject(DateService);
+  private _taskService = inject(TaskService);
   private _windowFullscreen = inject(WindowFullscreenService);
   private _enteredFullscreen = false;
   /** True when the browser's real fullscreen is active for this Caderno. */
@@ -575,6 +578,24 @@ export class NotesVaultPageComponent {
       type: 'SUCCESS',
       msg: T.NOTES_VAULT.IMPORTED,
       translateParams: { count: fresh.length },
+    });
+  }
+
+  /** Open `- [ ]` lines of the open note that are not tasks yet. */
+  readonly convertibleItems = computed(() => findConvertibleItems(this.body()));
+
+  /** Makes a task for each open checklist line, then marks the line so it is never made twice. */
+  convertChecklist(): void {
+    const items = this.convertibleItems();
+    if (!items.length) return;
+    const ids = items.map((item) =>
+      this._taskService.add(item.text, false, {}, true, true),
+    );
+    this.onBodyChange(markConverted(this.body(), items, ids));
+    this._snack.open({
+      type: 'SUCCESS',
+      msg: T.NOTES_VAULT.TASKS_CREATED,
+      translateParams: { count: items.length },
     });
   }
 
