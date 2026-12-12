@@ -14,6 +14,7 @@ import { IS_ELECTRON } from '../../../app.constants';
 import { IS_MAC } from '../../../util/is-mac';
 import { toRenderableHref } from '../../link-href.util';
 import { markdownLanguage } from './markdown-language';
+import { renderFormula } from '../../markdown-math';
 import {
   buildLiveMarkdownRanges,
   revealedLinesFor,
@@ -261,6 +262,27 @@ class ImageWidget extends WidgetType {
   }
 }
 
+class MathWidget extends WidgetType {
+  constructor(readonly formula: string) {
+    super();
+  }
+
+  override eq(other: MathWidget): boolean {
+    return other.formula === this.formula;
+  }
+
+  override toDOM(): HTMLElement {
+    const el = document.createElement('span');
+    el.className = 'cm-md-math';
+    renderFormula(el, this.formula);
+    return el;
+  }
+
+  override ignoreEvent(): boolean {
+    return false;
+  }
+}
+
 const markFor = (cls: string): Decoration => {
   let dec = markCache.get(cls);
   if (!dec) {
@@ -292,8 +314,14 @@ const buildDecorations = (
   });
   // `Decoration.set(_, true)` sorts for us; the tree yields parents before
   // children, which a RangeSetBuilder would reject.
+  let mathCount = 0;
   return Decoration.set(
-    ranges.flatMap(({ from, to, type, cls, isChecked, image }) => {
+    ranges.flatMap(({ from, to, type, cls, isChecked, image, formula }) => {
+      if (type === 'math') {
+        if (formula === undefined || mathCount >= 200) return [];
+        mathCount++;
+        return [Decoration.replace({ widget: new MathWidget(formula) }).range(from, to)];
+      }
       if (type === 'image') {
         // An unsafe src is left as plain `![alt](src)` source rather than
         // rendered or silently dropped, so the user can still see and fix it.
