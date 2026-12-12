@@ -15,9 +15,11 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { nanoid } from 'nanoid';
 import { T } from '../../t.const';
+import { MatDialog } from '@angular/material/dialog';
+import { DialogConfirmComponent } from '../../ui/dialog-confirm/dialog-confirm.component';
 import { buildFolderColors } from './notes-graph.util';
 import {
   autoLayoutFolder,
@@ -80,7 +82,7 @@ const VIEW_MARGIN = 40;
   imports: [MatIconModule, MatButtonModule, MatTooltipModule, TranslateModule],
 })
 export class NotesBoardComponent implements OnInit {
-  private _translate = inject(TranslateService);
+  private _matDialog = inject(MatDialog);
   readonly T = T;
   readonly SIDES = SIDES;
 
@@ -283,12 +285,22 @@ export class NotesBoardComponent implements OnInit {
 
   autoLayout(folder: string): void {
     if (!folder) return;
-    if (
-      this.board().nodes.length &&
-      !window.confirm(this._translate.instant(T.NOTES_VAULT.BOARD_CONFIRM_AUTO))
-    ) {
+    if (!this.board().nodes.length) {
+      this._doAutoLayout(folder);
       return;
     }
+    this._matDialog
+      .open(DialogConfirmComponent, {
+        restoreFocus: true,
+        data: { message: T.NOTES_VAULT.BOARD_CONFIRM_AUTO },
+      })
+      .afterClosed()
+      .subscribe((ok: boolean) => {
+        if (ok) this._doAutoLayout(folder);
+      });
+  }
+
+  private _doAutoLayout(folder: string): void {
     this.selection.set(null);
     this._commit(autoLayoutFolder(this.notes(), folder));
     this._fitTopLeft();

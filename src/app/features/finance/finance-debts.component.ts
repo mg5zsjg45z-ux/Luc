@@ -7,6 +7,10 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
+import { T } from '../../t.const';
+import { escapeHtml } from '../../util/escape-html';
+import { DialogConfirmComponent } from '../../ui/dialog-confirm/dialog-confirm.component';
 import { FinanceService, newFinanceId } from './finance.service';
 import { FinanceDebt } from './finance.model';
 import { addMonths, formatBRL, monthOf, parseMoneyToCents } from './finance-calc.util';
@@ -299,6 +303,7 @@ const MONTHS = [
 })
 export class FinanceDebtsComponent {
   private _fin = inject(FinanceService);
+  private _matDialog = inject(MatDialog);
 
   readonly open = signal(false);
   readonly msg = signal<string | null>(null);
@@ -449,8 +454,15 @@ export class FinanceDebtsComponent {
   }
 
   remove(d: FinanceDebt): void {
-    if (!confirm(`Apagar "${d.name}"?`)) return;
-    this._save(this.debts().filter((x) => x.id !== d.id));
+    this._matDialog
+      .open(DialogConfirmComponent, {
+        restoreFocus: true,
+        data: { message: `Apagar "${escapeHtml(d.name)}"?`, okTxt: T.G.DELETE },
+      })
+      .afterClosed()
+      .subscribe((ok: boolean) => {
+        if (ok) this._save(this.debts().filter((x) => x.id !== d.id));
+      });
   }
 
   private _replace(d: FinanceDebt): void {

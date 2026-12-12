@@ -7,6 +7,10 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
+import { T } from '../../t.const';
+import { escapeHtml } from '../../util/escape-html';
+import { DialogConfirmComponent } from '../../ui/dialog-confirm/dialog-confirm.component';
 import { FinanceService, newFinanceId } from './finance.service';
 import { FinanceGoal } from './finance.model';
 import { formatBRL, parseMoneyToCents } from './finance-calc.util';
@@ -238,6 +242,7 @@ const MONTHS = [
 })
 export class FinanceGoalsComponent {
   private _fin = inject(FinanceService);
+  private _matDialog = inject(MatDialog);
 
   readonly open = signal(false);
   readonly msg = signal<string | null>(null);
@@ -339,8 +344,18 @@ export class FinanceGoalsComponent {
   }
 
   remove(g: FinanceGoal): void {
-    if (!confirm(`Apagar a meta "${g.name}"? O histórico dela some.`)) return;
-    this._save(this.goals().filter((x) => x.id !== g.id));
+    this._matDialog
+      .open(DialogConfirmComponent, {
+        restoreFocus: true,
+        data: {
+          message: `Apagar a meta "${escapeHtml(g.name)}"? O histórico dela some.`,
+          okTxt: T.G.DELETE,
+        },
+      })
+      .afterClosed()
+      .subscribe((ok: boolean) => {
+        if (ok) this._save(this.goals().filter((x) => x.id !== g.id));
+      });
   }
 
   private _replace(g: FinanceGoal): void {
