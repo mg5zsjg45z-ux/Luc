@@ -18,6 +18,7 @@ export interface SwitcherItem {
   title: string;
   folder: string;
   modified: number;
+  isFavorite?: boolean;
 }
 
 /** Ctrl+O quick switcher: type part of a note's name, Enter opens it. */

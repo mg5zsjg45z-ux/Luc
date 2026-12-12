@@ -202,4 +202,13 @@ describe('notes-vault.util', () => {
       expect(out).toContain('[ok](#nota:Fim)');
     });
   });
+
+  it('ranks favourites before other notes with the same match', () => {
+    const items = [
+      { id: 'a', title: 'Aula 1', folder: '', modified: 9 },
+      { id: 'b', title: 'Aula 2', folder: '', modified: 1, isFavorite: true },
+    ];
+    expect(rankNotes(items, '')).toEqual(['b', 'a']);
+    expect(rankNotes(items, 'aula')).toEqual(['b', 'a']);
+  });
 });

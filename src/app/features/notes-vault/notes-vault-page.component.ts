@@ -87,6 +87,17 @@ interface VaultItem {
 export const SAVE_DELAY_MS = 600;
 // Folders the user opened; everything else (new folders too) starts closed.
 const EXPANDED_KEY = 'caderno.expanded';
+// Favourite notes are kept per device, so the synced note data stays unchanged.
+const FAVORITES_KEY = 'caderno.favorites';
+
+const readFavorites = (): Set<string> => {
+  try {
+    const ids: unknown = JSON.parse(localStorage.getItem(FAVORITES_KEY) ?? '[]');
+    return new Set(Array.isArray(ids) ? ids.filter((id) => typeof id === 'string') : []);
+  } catch {
+    return new Set();
+  }
+};
 
 const readExpanded = (): Set<string> => {
   try {
@@ -170,6 +181,7 @@ export class NotesVaultPageComponent {
   private _creationFolder = signal('');
   /** Inline name field: a new folder (path = where) or renaming `path`. */
   readonly folderEdit = signal<{ mode: 'new' | 'rename'; path: string } | null>(null);
+  readonly favorites = signal<Set<string>>(readFavorites());
   readonly isSwitcherOpen = signal(false);
   /** Set when a link matches several notes: the switcher then lists only these. */
   readonly switcherCandidates = signal<string[] | null>(null);
@@ -214,6 +226,24 @@ export class NotesVaultPageComponent {
   readonly itemById = computed(
     () => new Map(this.items().map((item) => [item.note.id, item])),
   );
+  /** Favourite notes that still exist, most recently changed first. */
+  readonly favoriteItems = computed(() =>
+    this.items().filter((i) => this.favorites().has(i.note.id)),
+  );
+  readonly isFavorite = computed(() => this.favorites().has(this.selectedId() ?? ''));
+
+  toggleFavorite(id: string | null = this.selectedId()): void {
+    if (!id) return;
+    const next = new Set(this.favorites());
+    if (!next.delete(id)) next.add(id);
+    this.favorites.set(next);
+    try {
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify([...next]));
+    } catch {
+      // Keep the favourites for this session when storage is unavailable.
+    }
+  }
+
   readonly folderTree = computed<FolderNode>(() =>
     buildFolderTree(
       this.items().map(({ note, title, folder }) => ({ id: note.id, title, folder })),
@@ -239,6 +269,7 @@ export class NotesVaultPageComponent {
         title,
         folder,
         modified: note.modified || 0,
+        isFavorite: this.favorites().has(note.id),
       }));
   });
   readonly draftFolder = computed(() => getNoteFolder(this.draft()));
@@ -405,7 +436,7 @@ export class NotesVaultPageComponent {
     this.isFull.set(true);
   }
 
-  /** Ctrl+O (Cmd+O on Mac) opens the quick switcher while the Caderno is open. */
+  /** Ctrl+O or Ctrl+P (Cmd on Mac) opens the quick switcher while the Caderno is open. */
   @HostListener('document:keydown', ['$event'])
   onDocumentKeydown(ev: KeyboardEvent): void {
     if (ev.key === 'F11') {
@@ -417,7 +448,7 @@ export class NotesVaultPageComponent {
       (ev.ctrlKey || ev.metaKey) &&
       !ev.altKey &&
       !ev.shiftKey &&
-      ev.key.toLowerCase() === 'o'
+      (ev.key.toLowerCase() === 'o' || ev.key.toLowerCase() === 'p')
     ) {
       ev.preventDefault();
       this.openSwitcher();

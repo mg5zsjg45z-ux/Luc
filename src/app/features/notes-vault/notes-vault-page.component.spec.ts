@@ -378,4 +378,28 @@ describe('NotesVaultPageComponent', () => {
       expect(add.calls.mostRecent().args[0].content).toContain('texto');
     });
   });
+
+  it('guarda favoritas só neste aparelho e mostra no topo da lista', () => {
+    localStorage.removeItem('caderno.favorites');
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.toggleFavorite('diario');
+    fixture.detectChanges();
+    expect(page.favoriteItems().map((i) => i.note.id)).toEqual(['diario']);
+    expect(JSON.parse(localStorage.getItem('caderno.favorites')!)).toEqual(['diario']);
+    expect(fixture.nativeElement.querySelector('.favorites-title')).not.toBeNull();
+    page.toggleFavorite('diario');
+    expect(page.favoriteItems()).toEqual([]);
+    localStorage.removeItem('caderno.favorites');
+  });
+
+  it('Ctrl+P abre o seletor de notas', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.onDocumentKeydown(
+      new KeyboardEvent('keydown', { key: 'p', ctrlKey: true }),
+    );
+    expect(fixture.componentInstance.isSwitcherOpen()).toBe(true);
+  });
 });
