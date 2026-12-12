@@ -309,6 +309,13 @@
               <div
                 class="card tile clickable"
                 (click)="filter.set(filter() === b.card.id ? null : b.card.id)"
+                role="button"
+                tabindex="0"
+                (keydown.enter)="filter.set(filter() === b.card.id ? null : b.card.id)"
+                (keydown.space)="
+                  $event.preventDefault();
+                  filter.set(filter() === b.card.id ? null : b.card.id)
+                "
               >
                 <span class="muted">Fatura {{ b.card.name }}</span>
                 <strong class="luc-big">{{ brl(b.totalCents) }}</strong>
@@ -679,6 +686,13 @@
                 class="row clickable"
                 [class.sel]="filter() === r.cat.id"
                 (click)="filter.set(filter() === r.cat.id ? null : r.cat.id)"
+                role="button"
+                tabindex="0"
+                (keydown.enter)="filter.set(filter() === r.cat.id ? null : r.cat.id)"
+                (keydown.space)="
+                  $event.preventDefault();
+                  filter.set(filter() === r.cat.id ? null : r.cat.id)
+                "
               >
                 <span
                   ><mat-icon inline>{{ catIcon(r.cat) }}</mat-icon> {{ r.cat.name }}</span
@@ -709,6 +723,13 @@
                 class="row clickable"
                 [class.sel]="filter() === r.label.id"
                 (click)="filter.set(filter() === r.label.id ? null : r.label.id)"
+                role="button"
+                tabindex="0"
+                (keydown.enter)="filter.set(filter() === r.label.id ? null : r.label.id)"
+                (keydown.space)="
+                  $event.preventDefault();
+                  filter.set(filter() === r.label.id ? null : r.label.id)
+                "
               >
                 <span>
                   <span
@@ -731,6 +752,10 @@
                 <div
                   class="hist-col clickable"
                   (click)="month.set(h.month)"
+                  role="button"
+                  tabindex="0"
+                  (keydown.enter)="month.set(h.month)"
+                  (keydown.space)="$event.preventDefault(); month.set(h.month)"
                   [matTooltip]="
                     monthLabel(h.month) + ': saiu ' + brl(h.out) + ', entrou ' + brl(h.in)
                   "
