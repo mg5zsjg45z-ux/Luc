@@ -8,7 +8,6 @@ import {
   createEnvironmentInjector,
   importProvidersFrom,
   provideZonelessChangeDetection,
-  SecurityContext,
 } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 
@@ -57,6 +56,7 @@ import { provideFormlyConfig } from '@ngx-formly/core';
 import { PRIORITY_ICON_PRESET_SELECT_FORMLY_CONFIG } from './app/features/config/priority-icon-preset-select/priority-icon-preset-select.component';
 import { AGENT_CAPTURE_SETTINGS_FORMLY_CONFIG } from './app/features/tasks/agent-capture/agent-capture-settings/agent-capture-settings.component';
 import { markedOptionsFactory } from './app/ui/marked-options-factory';
+import { markdownMathSanitizerFactory } from './app/ui/markdown-math';
 import { MaterialCssVarsModule } from 'angular-material-css-vars';
 import { DEFAULT_TODAY_TAG_COLOR } from './app/features/work-context/work-context.const';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -177,7 +177,7 @@ bootstrapApplication(AppComponent, {
           provide: MARKED_OPTIONS,
           useFactory: markedOptionsFactory,
         },
-        sanitize: { provide: SANITIZE, useValue: SecurityContext.HTML },
+        sanitize: { provide: SANITIZE, useFactory: markdownMathSanitizerFactory },
       }),
       MaterialCssVarsModule.forRoot({
         primary: DEFAULT_TODAY_TAG_COLOR,
