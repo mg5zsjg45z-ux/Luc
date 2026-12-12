@@ -898,6 +898,7 @@
                 [checked]="selected().size > 0 && selected().size >= list().length"
                 (change)="toggleSelectAll()"
                 matTooltip="Selecionar todos da lista"
+                aria-label="Selecionar todos da lista"
               />
               @if (selected().size) {
                 <span class="small">{{ selected().size }} selecionado(s)</span>
@@ -967,6 +968,7 @@
               <input
                 type="checkbox"
                 [checked]="selected().has(t.id)"
+                [attr.aria-label]="'Selecionar: ' + t.desc"
                 (click)="$event.stopPropagation()"
                 (change)="toggleSelect(t.id)"
               />
