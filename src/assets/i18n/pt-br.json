@@ -4106,6 +4106,8 @@
     "BOARD_AUTO": "Montar automaticamente…",
     "BOARD_CONFIRM_AUTO": "Trocar o que está no quadro pelas notas da pasta escolhida?",
     "BOARD_CENTER": "Voltar ao início do quadro",
+    "OPEN_SIDE": "Mostrar outra nota ao lado",
+    "CLOSE_SPLIT": "Fechar a nota ao lado",
     "TRASH": "Lixeira (notas apagadas neste aparelho)",
     "TRASH_EMPTY": "Nada apagado recentemente.",
     "RESTORE": "Restaurar",

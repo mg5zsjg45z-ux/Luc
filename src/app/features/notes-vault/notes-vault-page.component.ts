@@ -209,6 +209,27 @@ export class NotesVaultPageComponent {
       .filter((i): i is VaultItem => !!i),
   );
   readonly isSwitcherOpen = signal(false);
+  /** The switcher is choosing a note to show beside the open one. */
+  readonly isSplitPick = signal(false);
+  /** Note shown (read only) beside the open one: tela dividida. */
+  readonly splitId = signal<string | null>(null);
+  readonly splitItem = computed(() => {
+    const id = this.splitId();
+    return id && id !== this.selectedId() ? (this.itemById().get(id) ?? null) : null;
+  });
+  readonly splitRendered = computed(() =>
+    renderWikiLinks(getNoteBody(this.splitItem()?.note.content ?? '')),
+  );
+
+  pickSplit(): void {
+    if (this.splitItem()) {
+      this.splitId.set(null);
+      return;
+    }
+    this.switcherCandidates.set(null);
+    this.isSplitPick.set(true);
+    this.isSwitcherOpen.set(true);
+  }
   /** The switcher is choosing a template for a new note. */
   readonly isTemplatePick = signal(false);
   /** Set when a link matches several notes: the switcher then lists only these. */
@@ -620,12 +641,18 @@ export class NotesVaultPageComponent {
   }
 
   closeSwitcher(): void {
+    this.isSplitPick.set(false);
     this.isTemplatePick.set(false);
     this.isSwitcherOpen.set(false);
   }
 
   onSwitcherPick(id: string): void {
     this.isSwitcherOpen.set(false);
+    if (this.isSplitPick()) {
+      this.isSplitPick.set(false);
+      this.splitId.set(id);
+      return;
+    }
     if (this.isTemplatePick()) {
       this.isTemplatePick.set(false);
       this.newFromTemplate(id);

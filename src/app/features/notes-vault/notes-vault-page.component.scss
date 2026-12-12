@@ -543,3 +543,39 @@
     --callout-color: #7a5ad9;
   }
 }
+
+.panes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s);
+  flex: 1;
+  min-height: 0;
+
+  .pane-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pane-side {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    border-left: 1px solid var(--divider-color);
+    padding-left: var(--s);
+  }
+
+  .pane-side-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  // Wide windows: side by side.
+  @media (min-width: 900px) {
+    &.is-split {
+      flex-direction: row;
+    }
+  }
+}
