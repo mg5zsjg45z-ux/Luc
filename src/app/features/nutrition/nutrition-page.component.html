@@ -346,37 +346,49 @@
       </div>
     </div>
 
-    @if (chartPoints().length >= 2) {
-      <nutrition-weight-chart [points]="chartPoints()" />
-    } @else {
-      <p class="hint">{{ T.NUTRITION.WEIGHT_EMPTY | translate }}</p>
-    }
-    <div
-      class="ranges"
-      role="group"
+    <button
+      mat-button
+      type="button"
+      class="chart-toggle"
+      [attr.aria-expanded]="isChartOpen()"
+      (click)="toggleChart()"
     >
-      <button
-        type="button"
-        [class.is-active]="chartRange() === 30"
-        (click)="chartRange.set(30)"
+      <mat-icon>{{ isChartOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+      {{ (isChartOpen() ? T.NUTRITION.CHART_HIDE : T.NUTRITION.CHART_SHOW) | translate }}
+    </button>
+    @if (isChartOpen()) {
+      @if (chartPoints().length >= 2) {
+        <nutrition-weight-chart [points]="chartPoints()" />
+      } @else {
+        <p class="hint">{{ T.NUTRITION.WEIGHT_EMPTY | translate }}</p>
+      }
+      <div
+        class="ranges"
+        role="group"
       >
-        {{ T.NUTRITION.RANGE_30 | translate }}
-      </button>
-      <button
-        type="button"
-        [class.is-active]="chartRange() === 90"
-        (click)="chartRange.set(90)"
-      >
-        {{ T.NUTRITION.RANGE_90 | translate }}
-      </button>
-      <button
-        type="button"
-        [class.is-active]="chartRange() === 0"
-        (click)="chartRange.set(0)"
-      >
-        {{ T.NUTRITION.RANGE_ALL | translate }}
-      </button>
-    </div>
+        <button
+          type="button"
+          [class.is-active]="chartRange() === 30"
+          (click)="chartRange.set(30)"
+        >
+          {{ T.NUTRITION.RANGE_30 | translate }}
+        </button>
+        <button
+          type="button"
+          [class.is-active]="chartRange() === 90"
+          (click)="chartRange.set(90)"
+        >
+          {{ T.NUTRITION.RANGE_90 | translate }}
+        </button>
+        <button
+          type="button"
+          [class.is-active]="chartRange() === 0"
+          (click)="chartRange.set(0)"
+        >
+          {{ T.NUTRITION.RANGE_ALL | translate }}
+        </button>
+      </div>
+    }
   </section>
 
   @for (meal of meals; track meal) {

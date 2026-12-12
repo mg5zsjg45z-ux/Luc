@@ -14,6 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
 import { T } from '../../t.const';
+import { LS } from '../../core/persistence/storage-keys.const';
 import { LocaleDatePipe } from '../../ui/pipes/locale-date.pipe';
 import { NutritionService } from './nutrition.service';
 import {
@@ -120,6 +121,16 @@ export class NutritionPageComponent {
 
   // ---- peso ----------------------------------------------------------
   readonly chartRange = signal<30 | 90 | 0>(90);
+  /** Gráfico recolhido por padrão: a página fica mais curta; a escolha é lembrada. */
+  readonly isChartOpen = signal(
+    localStorage.getItem(LS.LUC_NUTRITION_CHART_OPEN) === 'true',
+  );
+
+  toggleChart(): void {
+    const next = !this.isChartOpen();
+    this.isChartOpen.set(next);
+    localStorage.setItem(LS.LUC_NUTRITION_CHART_OPEN, String(next));
+  }
   readonly series = this._nutrition.weightSeries;
   readonly chartPoints = computed(() => {
     const all = this.series();
