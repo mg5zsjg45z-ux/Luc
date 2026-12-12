@@ -52,7 +52,13 @@ describe('NotesVaultPageComponent', () => {
         { provide: SnackService, useValue: { open: jasmine.createSpy('open') } },
         provideMockStore({ selectors: [{ selector: selectAllProjects, value: [] }] }),
         { provide: TaskService, useValue: { add: addTask } },
-        { provide: DateService, useValue: { todayStr: () => '2026-12-12' } },
+        {
+          provide: DateService,
+          useValue: {
+            todayStr: () => '2026-12-12',
+            getLogicalTodayDate: () => new Date(2026, 11, 12),
+          },
+        },
         { provide: NoteService, useValue: { notes$, update, add } },
         // Dictation only exists in the Windows desktop app: hide the mic here.
         { provide: VoiceDictationService, useValue: { isAvailable: false } },
@@ -436,6 +442,22 @@ describe('NotesVaultPageComponent', () => {
     expect(page.body()).toContain('- [ ] Ler <!-- tarefa:t1 -->');
     page.convertChecklist();
     expect(addTask).toHaveBeenCalledTimes(2);
+    tick(SAVE_DELAY_MS);
+  }));
+
+  it('agenda 5 revisões como tarefas uma só vez', fakeAsync(() => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.select('diario');
+    expect(page.canScheduleReviews()).toBe(true);
+    page.scheduleReviews();
+    expect(addTask).toHaveBeenCalledTimes(5);
+    expect(addTask.calls.argsFor(0)[0]).toBe('Revisar: Diário');
+    expect(addTask.calls.argsFor(0)[2]).toEqual({ dueDay: '2026-12-13' });
+    expect(page.canScheduleReviews()).toBe(false);
+    page.scheduleReviews();
+    expect(addTask).toHaveBeenCalledTimes(5);
     tick(SAVE_DELAY_MS);
   }));
 });

@@ -39,6 +39,7 @@ import { bundleNotes, newContents, parseBundle } from './notes-bundle.util';
 import { download } from '../../util/download';
 import { findConvertibleItems, markConverted } from './notes-tasks.util';
 import { TaskService } from '../tasks/task.service';
+import { hasReviewMarker, reviewDays, withReviewMarker } from './notes-review.util';
 import { NoteSearchIndex } from './notes-search.util';
 import { NoteStyleBarComponent } from './note-style-bar.component';
 import {
@@ -579,6 +580,22 @@ export class NotesVaultPageComponent {
       msg: T.NOTES_VAULT.IMPORTED,
       translateParams: { count: fresh.length },
     });
+  }
+
+  readonly canScheduleReviews = computed(
+    () => !!this.selected()?.title && !hasReviewMarker(this.body()),
+  );
+
+  /** One task per review day (1, 3, 7, 14 and 30 days from today) for the open note. */
+  scheduleReviews(): void {
+    const title = this.selected()?.title;
+    if (!title || !this.canScheduleReviews()) return;
+    const today = this._dateService.getLogicalTodayDate();
+    for (const dueDay of reviewDays(today)) {
+      this._taskService.add(`Revisar: ${title}`, false, { dueDay }, true, true);
+    }
+    this.onBodyChange(withReviewMarker(this.body(), this._dateService.todayStr()));
+    this._snack.open({ type: 'SUCCESS', msg: T.NOTES_VAULT.REVIEWS_SCHEDULED });
   }
 
   /** Open `- [ ]` lines of the open note that are not tasks yet. */
