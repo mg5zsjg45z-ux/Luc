@@ -38,7 +38,8 @@ import { BulkPatch, isFilterEmpty, matchesFilter, TxFilter } from './finance-fil
 import {
   DASHBOARD_BLOCKS,
   dashboardLayout,
-  dashboardView,
+  dashboardViewFor,
+  FinanceViewMode,
   moveBlock,
   toggleBlock,
 } from './finance-dashboard.util';
@@ -112,7 +113,17 @@ export class FinancePageComponent implements OnDestroy {
   // ---- Painel configurável ----
   readonly customizing = signal(false);
   readonly layout = computed(() => dashboardLayout(this.cfg().dashboard));
-  readonly view = computed(() => dashboardView(this.layout()));
+  /** Painel (A) ou lista (B); preferência só deste computador. */
+  readonly viewMode = signal<FinanceViewMode>(
+    localStorage.getItem('luc-finance:view') === 'list' ? 'list' : 'panel',
+  );
+  readonly view = computed(() => dashboardViewFor(this.layout(), this.viewMode()));
+
+  toggleViewMode(): void {
+    const next: FinanceViewMode = this.viewMode() === 'panel' ? 'list' : 'panel';
+    this.viewMode.set(next);
+    localStorage.setItem('luc-finance:view', next);
+  }
   readonly blockInfo = Object.fromEntries(DASHBOARD_BLOCKS.map((b) => [b.id, b]));
 
   moveBlock(id: string, dir: -1 | 1): void {
