@@ -377,7 +377,7 @@ test('upcoming items are validated before they reach the widget and re-sent on l
   const { webContents } = createdWindows[0];
 
   mod.updateTaskWidgetUpcoming([
-    { title: 'Estratégia MED', dueWithTime: 1000 },
+    { title: 'Estudar', dueWithTime: 1000 },
     { title: 'bad', dueWithTime: 'x' },
     null,
   ]);
@@ -389,7 +389,7 @@ test('upcoming items are validated before they reach the widget and re-sent on l
     [
       {
         channel: 'update-upcoming',
-        payload: [{ title: 'Estratégia MED', dueWithTime: 1000 }],
+        payload: [{ title: 'Estudar', dueWithTime: 1000 }],
       },
     ],
   );

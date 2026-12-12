@@ -61,7 +61,7 @@ export const DRAG_DELAY_FOR_TOUCH = 500;
 // query params (utm, version, locale): they would turn a help link into telemetry.
 export const DOCS_URL = 'https://super-productivity.com/docs/';
 
-// Luc: where a new Luc installer can be downloaded (Jonathan's own releases).
+// Luc: where a new Luc installer can be downloaded (Luc's own releases).
 export const LUC_DOWNLOAD_URL = 'https://github.com/mg5zsjg45z-ux/Luc/releases/latest';
 
 // Maximum wall-clock gap credited on iOS resume when the WebView was suspended

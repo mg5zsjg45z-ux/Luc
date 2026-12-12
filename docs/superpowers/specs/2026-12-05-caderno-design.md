@@ -1,10 +1,10 @@
 # Caderno — projeto (design)
 
-Data: 2026-12-05 · Para: Jonathan (uso pessoal) · Base: aba "Notas" existente (`src/app/features/notes-vault/`)
+Data: 2026-12-05 · Para: uso pessoal · Base: aba "Notas" existente (`src/app/features/notes-vault/`)
 
 ## Intenção
 
-O Jonathan quer um caderno de notas completo dentro do Luc, que "não fique em desvantagem" em relação a um app de notas em Markdown com links (estilo Obsidian) e que seja **melhor** num ponto que só o Luc pode oferecer: a ligação com as tarefas, os estudos (Estratégia MED) e a leitura bíblica que já vivem no Luc.
+O dono do Luc quer um caderno de notas completo dentro do Luc, que "não fique em desvantagem" em relação a um app de notas em Markdown com links (estilo Obsidian) e que seja **melhor** num ponto que só o Luc pode oferecer: a ligação com as tarefas, os estudos e as leituras que já vivem no Luc.
 
 É uma implementação **original**: nada de código, ícones, textos ou visual copiados de outro app. Recursos genéricos de apps de notas (Markdown, links `[[ ]]`, backlinks, gráfico, busca rápida) são fáceis de reconhecer, mas a cara é do Luc, com azul brilhante como cor de destaque.
 
@@ -39,7 +39,7 @@ O Jonathan quer um caderno de notas completo dentro do Luc, que "não fique em d
   - Imagens: anexos já suportados pelo Luc / links de imagem no Markdown. Sem novo armazenamento binário na primeira etapa.
 - Abas abertas, divisão de tela e largura dos painéis: preferências locais (localStorage), não sincronizadas.
 - Textos novos com chave em `T` e tradução em `pt-br.json` (padrão) e `en.json`.
-- Não reativar nada que o Jonathan desligou (SuperSync, doações, plugins da comunidade etc.).
+- Não reativar nada que o dono desligou (SuperSync, doações, plugins da comunidade etc.).
 - Sem dependências novas: CodeMirror 6, `marked`/`ngx-markdown` e o gráfico atual já estão no projeto.
 
 ## Abordagens consideradas
@@ -69,7 +69,7 @@ Três colunas: árvore à esquerda (pastas, notas, etiquetas), editor com abas n
 
 ## Gráfico
 
-- **Cor padrão por pasta** (decisão do Jonathan). Notas sem pasta: cinza neutro.
+- **Cor padrão por pasta** (decisão do dono). Notas sem pasta: cinza neutro.
 - **Grupos de cor personalizados:** regras "pasta / #etiqueta / projeto → cor", em ordem de prioridade; paleta pronta de cores vivas + seletor livre.
 - **Legenda** clicável (mostra/esconde grupo).
 - Tamanho da bolinha proporcional ao número de ligações; ao passar o mouse, a nota e as vizinhas acendem e o resto esmaece; linhas na cor da origem; nomes aparecem conforme o zoom.
@@ -94,7 +94,7 @@ Cada etapa vira um pull request próprio, com captura de tela para ele aprovar.
 - Atalhos de teclado além de `Ctrl+O`/`Ctrl+P`, sem conflitar com os atalhos atuais do Luc.
 - O tom exato do azul, desde que passe no teste de contraste dos temas.
 
-## Decisões tomadas por mim (Claude), para o Jonathan conferir
+## Decisões tomadas por mim (Claude), para o dono conferir
 
 - Pastas definidas por uma linha `pasta:` no topo da nota, para não mudar o formato sincronizado.
 - Notas de projeto também aparecem no Caderno (como hoje), com o nome do projeto como etiqueta.
