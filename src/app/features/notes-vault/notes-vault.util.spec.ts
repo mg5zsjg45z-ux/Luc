@@ -1,6 +1,8 @@
 import {
   buildFolderTree,
   dailyNoteContent,
+  noteFromTemplate,
+  STARTER_TEMPLATES,
   getBacklinkIds,
   getNoteBody,
   getNoteFolder,
@@ -224,6 +226,20 @@ describe('notes-vault.util', () => {
       const c = dailyNoteContent('2026-12-12', '# {{data}}\n- [ ] Revisar');
       expect(getNoteTitle(c)).toBe('2026-12-12');
       expect(c).toContain('- [ ] Revisar');
+    });
+  });
+
+  describe('modelos', () => {
+    it('a nota nova usa o corpo do modelo, sem a pasta Modelos, e troca {{data}}', () => {
+      const out = noteFromTemplate(
+        'pasta: Modelos\n# Aula {{data}}\ntexto',
+        '2026-12-12',
+      );
+      expect(out).toBe('# Aula 2026-12-12\ntexto');
+    });
+
+    it('os modelos de estudo trazem título', () => {
+      for (const t of STARTER_TEMPLATES) expect(t.split('\n')[0]).toContain('{{data}}');
     });
   });
 });
