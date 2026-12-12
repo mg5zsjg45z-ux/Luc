@@ -218,6 +218,19 @@ describe('HabitTrackerComponent', () => {
       );
     });
 
+    it('Enter e Espaço marcam o hábito como o clique e evitam rolar a página', () => {
+      const ev = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+
+      component.onCellKey(ev, mockCounter, monday, mondayDow);
+
+      expect(ev.defaultPrevented).toBe(true);
+      expect(simpleCounterService.setCounterForDate).toHaveBeenCalledWith(
+        'c1',
+        monday,
+        1,
+      );
+    });
+
     it('checks a simple completion habit that is unchecked', () => {
       component.onCellClick(mockCounter, monday, mondayDow);
 

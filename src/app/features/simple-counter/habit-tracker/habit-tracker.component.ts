@@ -140,6 +140,12 @@ export class HabitTrackerComponent {
   private _isLongPress = false;
   private _pendingLongPressAction?: { counter: SimpleCounter; date: string };
 
+  /** Teclado: Enter ou Espaço fazem o mesmo que o clique na célula. */
+  onCellKey(ev: Event, counter: SimpleCounter, date: string, dow: number): void {
+    ev.preventDefault();
+    this.onCellClick(counter, date, dow);
+  }
+
   onCellClick(counter: SimpleCounter, date: string, dow: number): void {
     if (!this.isDayEnabled(counter, dow)) {
       return;
