@@ -6,6 +6,7 @@ import {
   effect,
   HostListener,
   inject,
+  OnInit,
   signal,
   viewChild,
 } from '@angular/core';
@@ -96,7 +97,7 @@ export const BODY_FULL_CLASS = 'isCadernoFull';
     NoteFormatToolbarComponent,
   ],
 })
-export class NotesVaultPageComponent {
+export class NotesVaultPageComponent implements OnInit {
   private _noteService = inject(NoteService);
   private _store = inject(Store);
   private _translate = inject(TranslateService);
@@ -247,6 +248,11 @@ export class NotesVaultPageComponent {
         this.isFull.set(false);
       }
     });
+  }
+
+  /** The Caderno opens in tela cheia; the button, F11 or Esc leave it. */
+  ngOnInit(): void {
+    if (!this.isFull()) void this.toggleFull();
   }
 
   async toggleFull(): Promise<void> {
