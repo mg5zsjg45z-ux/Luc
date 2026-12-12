@@ -18,7 +18,7 @@ import {
 import { GlobalConfigService } from '../config/global-config.service';
 
 /** Luc (web version): idle time after which this browser's data is erased. */
-export const WEB_AUTO_WIPE_IDLE_MINUTES = 5;
+export const WEB_AUTO_WIPE_IDLE_MINUTES = 1;
 const ACTIVITY_EVENTS = [
   'mousedown',
   'keydown',
@@ -45,7 +45,7 @@ export const shouldAutoWipe = (
 ): boolean => isSyncEnabled && idleMs > idleMinutes * 60 * 1000;
 
 /**
- * Luc (web version only, always on): after 5 idle minutes the app syncs,
+ * Luc (web version only, always on): after 1 idle minute the app syncs,
  * erases everything this browser stored and signs out. Nothing is erased when
  * sync is off or the sync fails, so no data is lost.
  */
