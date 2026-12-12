@@ -460,4 +460,16 @@ describe('NotesVaultPageComponent', () => {
     expect(addTask).toHaveBeenCalledTimes(5);
     tick(SAVE_DELAY_MS);
   }));
+
+  it('legenda do gráfico lista as pastas e filtra ao clicar', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    expect(page.graphLegend().map((l) => l.path)).toEqual(['Medicina']);
+    expect(page.graphLegend()[0].color).toContain('hsl');
+    page.toggleGraphFolder('Medicina');
+    expect(page.graphFolder()).toBe('Medicina');
+    page.toggleGraphFolder('Medicina');
+    expect(page.graphFolder()).toBe('');
+  });
 });

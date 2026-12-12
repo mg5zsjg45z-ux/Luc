@@ -59,6 +59,8 @@ export class NotesGraphComponent {
   private _zone = inject(NgZone);
 
   notes = input.required<{ id: string; content: string }[]>();
+  /** Folders that fix the colours (so a filtered graph keeps the legend's colours). */
+  colorFolders = input<string[] | null>(null);
   selectedId = input<string | null>(null);
   openNote = output<string>();
 
@@ -160,10 +162,13 @@ export class NotesGraphComponent {
   constructor() {
     effect(() => {
       const notes = this.notes();
+      const colorFolders = this.colorFolders();
       untracked(() => {
         const prev = new Map(this._graph.nodes.map((n) => [n.id, { x: n.x, y: n.y }]));
         this._graph = buildNotesGraph(notes, prev);
-        this._folderColors = buildFolderColors(this._graph.nodes.map((n) => n.folder));
+        this._folderColors = buildFolderColors(
+          colorFolders ?? this._graph.nodes.map((n) => n.folder),
+        );
         this._restart();
       });
     });
