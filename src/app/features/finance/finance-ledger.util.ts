@@ -1,5 +1,6 @@
 import { FinanceAccount, FinanceCategory, FinanceTx } from './finance.model';
 import { monthOf } from './finance-calc.util';
+import { categoryParts } from './finance-splits.util';
 
 /**
  * Livro-razão: saldos, patrimônio e conciliação. Tudo em centavos inteiros.
@@ -85,7 +86,7 @@ export const categoryUsage = (
   txs: FinanceTx[],
   recurring: { categoryId: string }[],
 ): number =>
-  txs.filter((t) => t.categoryId === categoryId).length +
+  txs.filter((t) => categoryParts(t).some((p) => p.categoryId === categoryId)).length +
   recurring.filter((r) => r.categoryId === categoryId).length;
 
 export const canDeleteCategory = (

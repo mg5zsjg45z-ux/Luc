@@ -1,4 +1,5 @@
 import { normalizeWord } from './finance-calc.util';
+import { categoryParts } from './finance-splits.util';
 import { FinanceTx, FinanceTxKind } from './finance.model';
 
 /** Filtros da lista de lançamentos; campo vazio = não filtra. */
@@ -30,7 +31,9 @@ export const matchesFilter = (
   categoryName: (id: string) => string = () => '',
 ): boolean => {
   if (f.kind && tx.kind !== f.kind) return false;
-  if (f.categoryId && tx.categoryId !== f.categoryId) return false;
+  if (f.categoryId && !categoryParts(tx).some((p) => p.categoryId === f.categoryId)) {
+    return false;
+  }
   if (f.accountId && tx.accountId !== f.accountId && tx.toAccountId !== f.accountId) {
     return false;
   }
@@ -42,7 +45,10 @@ export const matchesFilter = (
     .split(' ')
     .filter(Boolean);
   if (words.length) {
-    const hay = normalizeWord(`${tx.desc} ${categoryName(tx.categoryId)}`);
+    const cats = categoryParts(tx)
+      .map((p) => categoryName(p.categoryId))
+      .join(' ');
+    const hay = normalizeWord(`${tx.desc} ${cats}`);
     if (!words.every((w) => hay.includes(w))) return false;
   }
   return true;
@@ -72,7 +78,10 @@ export const applyBulk = (
     if (!ids.has(t.id)) continue;
     const n: FinanceTx = { ...t };
     const isTransfer = t.kind === 'transfer';
-    if (p.categoryId && !isTransfer) n.categoryId = p.categoryId;
+    if (p.categoryId && !isTransfer) {
+      n.categoryId = p.categoryId;
+      delete n.splits;
+    }
     if (p.accountId && !(isTransfer && t.toAccountId === p.accountId)) {
       n.accountId = p.accountId;
     }
