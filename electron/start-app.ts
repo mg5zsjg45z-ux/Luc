@@ -179,6 +179,12 @@ export const startApp = (): void => {
   // this is safe for the window identity because of the pin above.
   applyAppDisplayName(app, process.platform, APP_DISPLAY_NAME);
 
+  // Luc: same id as `appId` in electron-builder.yaml, so Windows notifications
+  // are grouped under "Luc" (not the Electron default) in every install type.
+  if (process.platform === 'win32') {
+    app.setAppUserModelId('com.jonathan.luc');
+  }
+
   // Defense-in-depth against GPU init failures on confined Linux packages
   // (Snap Mesa ABI drift, missing DRI nodes under Flatpak, etc.) where the
   // main process stays alive but the GPU process crashes at init and the

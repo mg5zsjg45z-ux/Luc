@@ -44,7 +44,19 @@ const fetchLatest = async (): Promise<LucReleaseInfo | null> => {
   const res = await net.fetch(LUC_RELEASES_API, {
     headers: REQUEST_HEADERS,
   });
-  return res.ok ? parseLatestRelease(await res.json()) : null;
+  if (!res.ok) {
+    error(`Luc update check: GitHub answered ${res.status}`);
+    return null;
+  }
+  const info = parseLatestRelease(await res.json());
+  if (!info) {
+    // A usable release needs its SHA-256 digest published by GitHub; without
+    // it updates are refused on purpose. Say so instead of failing silently.
+    error(
+      'Luc update check: latest release has no usable installer or SHA-256 digest; update skipped',
+    );
+  }
+  return info;
 };
 
 /**
