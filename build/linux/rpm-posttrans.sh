@@ -6,7 +6,7 @@
 # script removes that link unconditionally. %posttrans runs last, so re-create
 # it here, mirroring electron-builder's after-install.tpl. It does not run on
 # erase, so uninstalling still removes the link.
-APP_BIN='/opt/Super Productivity/superproductivity'
+APP_BIN='/opt/Luc/superproductivity'
 
 if type update-alternatives >/dev/null 2>&1; then
     update-alternatives --install '/usr/bin/superproductivity' 'superproductivity' "$APP_BIN" 100 || ln -sf "$APP_BIN" '/usr/bin/superproductivity'

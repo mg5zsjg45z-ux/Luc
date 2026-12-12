@@ -24,6 +24,17 @@ const ROOT = join(__dirname, '..');
 const readRoot = (...pathParts) =>
   readFileSync(join(ROOT, ...pathParts), 'utf8').replace(/\r\n/g, '\n');
 
+// Luc builds its Windows installer with its own workflow and has no upstream
+// release workflow to check, so there is nothing for this contract to verify.
+if (!existsSync(join(ROOT, '.github', 'workflows', 'build.yml'))) {
+  test(
+    'Windows artifact contract (skipped: no upstream release workflow)',
+    { skip: true },
+    () => {},
+  );
+  return;
+}
+
 const BUILDER_YAML = readRoot('electron-builder.yaml');
 const RELEASE_WORKFLOW = readRoot('.github', 'workflows', 'build.yml');
 
