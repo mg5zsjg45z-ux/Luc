@@ -253,6 +253,28 @@
         ></notes-board>
       }
     } @else if (selected()) {
+      @if (conflictRemote() !== null) {
+        <div
+          class="conflict"
+          role="alert"
+        >
+          <span>{{ T.NOTES_VAULT.CONFLICT_TEXT | translate }}</span>
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="keepMine()"
+          >
+            {{ T.NOTES_VAULT.CONFLICT_KEEP_MINE | translate }}
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="useTheirs()"
+          >
+            {{ T.NOTES_VAULT.CONFLICT_USE_THEIRS | translate }}
+          </button>
+        </div>
+      }
       <div class="toolbar">
         <button
           mat-stroked-button
@@ -284,6 +306,12 @@
           }
         </datalist>
         <span class="spacer"></span>
+        <span
+          class="save-state"
+          [class.is-bad]="saveState() === 'error' || saveState() === 'conflict'"
+          role="status"
+          >{{ saveLabel() | translate }}</span
+        >
         <button
           mat-icon-button
           type="button"

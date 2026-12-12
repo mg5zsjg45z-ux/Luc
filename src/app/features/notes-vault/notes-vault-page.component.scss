@@ -378,3 +378,23 @@
     display: inline-flex;
   }
 }
+
+.save-state {
+  font-size: 12px;
+  opacity: 0.7;
+
+  &.is-bad {
+    opacity: 1;
+    color: var(--c-warn);
+  }
+}
+
+.conflict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--c-warn);
+  border-radius: 8px;
+}
