@@ -472,4 +472,23 @@ describe('NotesVaultPageComponent', () => {
     page.toggleGraphFolder('Medicina');
     expect(page.graphFolder()).toBe('');
   });
+
+  it('estuda cartões "pergunta :: resposta" e repete os errados', fakeAsync(() => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.select('diario');
+    page.onBodyChange('# D\nA :: 1\nB :: 2');
+    expect(page.cards().length).toBe(2);
+    page.startStudy();
+    page.answerCard(true);
+    page.answerCard(false);
+    expect(page.studyCard()).toBeNull();
+    expect(page.studyMissed().length).toBe(1);
+    page.studyMissedCards();
+    expect(page.studyDeck()!.length).toBe(1);
+    page.endStudy();
+    expect(page.studyDeck()).toBeNull();
+    tick(SAVE_DELAY_MS);
+  }));
 });

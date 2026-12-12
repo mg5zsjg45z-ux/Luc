@@ -435,3 +435,21 @@
     border-radius: 50%;
   }
 }
+
+.study {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+
+  .study-q {
+    font-size: 1.25em;
+    font-weight: 600;
+  }
+
+  .study-actions {
+    display: flex;
+    gap: 8px;
+  }
+}

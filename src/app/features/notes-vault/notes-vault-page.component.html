@@ -369,6 +369,17 @@
           }
         </datalist>
         <span class="spacer"></span>
+        @if (cards().length) {
+          <button
+            mat-icon-button
+            type="button"
+            [matTooltip]="T.NOTES_VAULT.STUDY_CARDS | translate"
+            [attr.aria-label]="T.NOTES_VAULT.STUDY_CARDS | translate"
+            (click)="startStudy()"
+          >
+            <mat-icon>style</mat-icon>
+          </button>
+        }
         @if (canScheduleReviews()) {
           <button
             mat-icon-button
@@ -445,6 +456,77 @@
         [caretColor]="caretColor()"
         (styleChange)="onStyleChange($event)"
       />
+
+      @if (studyDeck()) {
+        <section
+          class="study"
+          aria-live="polite"
+        >
+          @if (studyCard(); as card) {
+            <p class="muted">{{ studyIndex() + 1 }} / {{ studyDeck()!.length }}</p>
+            <p class="study-q">{{ card.question }}</p>
+            @if (studyRevealed()) {
+              <p class="study-a">{{ card.answer }}</p>
+              <div class="study-actions">
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="answerCard(false)"
+                >
+                  {{ T.NOTES_VAULT.STUDY_WRONG | translate }}
+                </button>
+                <button
+                  mat-flat-button
+                  type="button"
+                  (click)="answerCard(true)"
+                >
+                  {{ T.NOTES_VAULT.STUDY_RIGHT | translate }}
+                </button>
+              </div>
+            } @else {
+              <button
+                mat-stroked-button
+                type="button"
+                (click)="studyRevealed.set(true)"
+              >
+                {{ T.NOTES_VAULT.STUDY_SHOW | translate }}
+              </button>
+            }
+          } @else {
+            <p>
+              {{ T.NOTES_VAULT.STUDY_DONE | translate }}
+              {{ studyDeck()!.length - studyMissed().length }} / {{ studyDeck()!.length }}
+            </p>
+            <div class="study-actions">
+              @if (studyMissed().length) {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="studyMissedCards()"
+                >
+                  {{ T.NOTES_VAULT.STUDY_REPEAT_MISSED | translate }}
+                </button>
+              }
+              <button
+                mat-flat-button
+                type="button"
+                (click)="endStudy()"
+              >
+                {{ T.NOTES_VAULT.STUDY_END | translate }}
+              </button>
+            </div>
+          }
+          @if (studyCard()) {
+            <button
+              mat-button
+              type="button"
+              (click)="endStudy()"
+            >
+              {{ T.NOTES_VAULT.STUDY_END | translate }}
+            </button>
+          }
+        </section>
+      }
 
       @if (isEditing()) {
         @for (id of [selectedId()]; track id) {

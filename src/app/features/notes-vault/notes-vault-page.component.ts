@@ -41,6 +41,7 @@ import { findConvertibleItems, markConverted } from './notes-tasks.util';
 import { TaskService } from '../tasks/task.service';
 import { hasReviewMarker, reviewDays, withReviewMarker } from './notes-review.util';
 import { buildFolderColors } from './notes-graph.util';
+import { Flashcard, parseFlashcards, shuffleCards } from './notes-flashcards.util';
 import { NoteSearchIndex } from './notes-search.util';
 import { NoteStyleBarComponent } from './note-style-bar.component';
 import {
@@ -610,6 +611,41 @@ export class NotesVaultPageComponent {
     this._snack.open({ type: 'SUCCESS', msg: T.NOTES_VAULT.REVIEWS_SCHEDULED });
   }
 
+  // --- Flashcards: `pergunta :: resposta` lines of the open note --------------
+  readonly cards = computed(() => parseFlashcards(this.body()));
+  /** Cards of the running study round (shuffled), or null when not studying. */
+  readonly studyDeck = signal<Flashcard[] | null>(null);
+  readonly studyIndex = signal(0);
+  readonly studyRevealed = signal(false);
+  readonly studyMissed = signal<Flashcard[]>([]);
+  readonly studyCard = computed(() => this.studyDeck()?.[this.studyIndex()] ?? null);
+
+  startStudy(deck: Flashcard[] = this.cards()): void {
+    if (!deck.length) return;
+    this.studyDeck.set(shuffleCards(deck));
+    this.studyIndex.set(0);
+    this.studyRevealed.set(false);
+    this.studyMissed.set([]);
+  }
+
+  /** Marks the shown card right or wrong and moves on. */
+  answerCard(isRight: boolean): void {
+    const card = this.studyCard();
+    if (!card) return;
+    if (!isRight) this.studyMissed.update((m) => [...m, card]);
+    this.studyRevealed.set(false);
+    this.studyIndex.update((i) => i + 1);
+  }
+
+  /** Repeats only the cards that were missed. */
+  studyMissedCards(): void {
+    this.startStudy(this.studyMissed());
+  }
+
+  endStudy(): void {
+    this.studyDeck.set(null);
+  }
+
   /** Open `- [ ]` lines of the open note that are not tasks yet. */
   readonly convertibleItems = computed(() => findConvertibleItems(this.body()));
 
@@ -868,6 +904,7 @@ export class NotesVaultPageComponent {
   }
 
   private _startDraft(content: string): void {
+    this.studyDeck.set(null);
     this.draft.set(content);
     this._base = content;
     this.conflictRemote.set(null);
