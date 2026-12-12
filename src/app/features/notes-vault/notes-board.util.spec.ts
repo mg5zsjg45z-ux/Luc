@@ -5,6 +5,7 @@ import {
   edgePath,
   emptyBoard,
   freeSpot,
+  isWebUrl,
   alignNodes,
   buildMinimap,
   moveGroup,
@@ -321,6 +322,52 @@ describe('notes-board.util (Luc quadros)', () => {
       expect(Math.round(back.x)).toBe(900);
       expect(Math.round(back.y)).toBe(450);
       expect(buildMinimap([], 160, 110).rects).toEqual([]);
+    });
+  });
+
+  describe('image cards (links)', () => {
+    const wrap = (json: string): string => `# Q\n\n\`\`\`json-canvas\n${json}\n\`\`\`\n`;
+
+    it('accepts only http(s) addresses', () => {
+      expect(isWebUrl('https://exemplo.com/a.png')).toBe(true);
+      expect(isWebUrl('http://exemplo.com/a.png')).toBe(true);
+      expect(isWebUrl('javascript:alert(1)')).toBe(false);
+      expect(isWebUrl('data:image/png;base64,AAAA')).toBe(false);
+      expect(isWebUrl('não é endereço')).toBe(false);
+    });
+
+    it('reads link cards, keeps unsafe ones untouched but unread, and writes them back', () => {
+      const json = JSON.stringify({
+        nodes: [
+          {
+            id: 'i',
+            type: 'link',
+            url: 'https://exemplo.com/a.png',
+            x: 0,
+            y: 0,
+            width: 5,
+            height: 5,
+          },
+          {
+            id: 'x',
+            type: 'link',
+            url: 'javascript:alert(1)',
+            x: 0,
+            y: 0,
+            width: 5,
+            height: 5,
+          },
+        ],
+        edges: [],
+      });
+      const content = wrap(json);
+      const parsed = parseBoardResult(content);
+      expect(parsed.board.nodes.map((n) => n.id)).toEqual(['i']);
+      expect(parsed.board.nodes[0].url).toBe('https://exemplo.com/a.png');
+      expect(parsed.board.skippedNodes?.length).toBe(1);
+      const again = parseBoardResult(serializeBoard(content, parsed.board));
+      expect(again.board.nodes.length).toBe(1);
+      expect(again.board.skippedNodes?.length).toBe(1);
     });
   });
 });

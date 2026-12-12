@@ -17,6 +17,14 @@
     (keydown.enter)="addNote(noteInput.value) && (noteInput.value = '')"
     (change)="addNote(noteInput.value) && (noteInput.value = '')"
   />
+  <input
+    #imageInput
+    class="board-add"
+    type="url"
+    [placeholder]="T.NOTES_VAULT.BOARD_ADD_IMAGE | translate"
+    [attr.aria-label]="T.NOTES_VAULT.BOARD_ADD_IMAGE | translate"
+    (keydown.enter)="addImage(imageInput.value) && (imageInput.value = '')"
+  />
   <datalist id="board-note-titles">
     @for (t of noteTitles(); track t) {
       <option [value]="t"></option>
@@ -246,6 +254,15 @@
           <span class="card-meta">{{
             n.isMissing ? (T.NOTES_VAULT.BOARD_MISSING | translate) : n.folder
           }}</span>
+        } @else if (n.type === 'link') {
+          <img
+            class="card-image"
+            [src]="n.url"
+            alt=""
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            draggable="false"
+          />
         } @else if (editingText() === n.id) {
           <textarea
             #textArea

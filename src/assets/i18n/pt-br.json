@@ -4106,6 +4106,7 @@
     "BOARD_AUTO": "Montar automaticamente…",
     "BOARD_CONFIRM_AUTO": "Trocar o que está no quadro pelas notas da pasta escolhida?",
     "BOARD_CENTER": "Voltar ao início do quadro",
+    "BOARD_ADD_IMAGE": "Link da imagem (https://…)",
     "ALIGN_LEFT": "Alinhar pela esquerda",
     "ALIGN_TOP": "Alinhar pelo topo",
     "MINIMAP": "Visão geral do quadro: clique para ir até lá",
