@@ -1,5 +1,6 @@
 import {
   buildFolderTree,
+  dailyNoteContent,
   getBacklinkIds,
   getNoteBody,
   getNoteFolder,
@@ -210,5 +211,19 @@ describe('notes-vault.util', () => {
     ];
     expect(rankNotes(items, '')).toEqual(['b', 'a']);
     expect(rankNotes(items, 'aula')).toEqual(['b', 'a']);
+  });
+
+  describe('nota diária', () => {
+    it('cria título com a data na pasta Diário', () => {
+      const c = dailyNoteContent('2026-12-12', null);
+      expect(getNoteFolder(c)).toBe('Diário');
+      expect(getNoteTitle(c)).toBe('2026-12-12');
+    });
+
+    it('usa o Modelo diário trocando {{data}}', () => {
+      const c = dailyNoteContent('2026-12-12', '# {{data}}\n- [ ] Revisar');
+      expect(getNoteTitle(c)).toBe('2026-12-12');
+      expect(c).toContain('- [ ] Revisar');
+    });
   });
 });

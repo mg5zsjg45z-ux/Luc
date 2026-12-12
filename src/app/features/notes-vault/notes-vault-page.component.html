@@ -28,6 +28,15 @@
       <button
         mat-icon-button
         type="button"
+        [matTooltip]="T.NOTES_VAULT.TODAY_NOTE | translate"
+        [attr.aria-label]="T.NOTES_VAULT.TODAY_NOTE | translate"
+        (click)="openToday()"
+      >
+        <mat-icon>today</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        type="button"
         [matTooltip]="T.NOTES_VAULT.NEW_BOARD | translate"
         [attr.aria-label]="T.NOTES_VAULT.NEW_BOARD | translate"
         (click)="newBoard()"

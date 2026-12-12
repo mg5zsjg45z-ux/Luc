@@ -5,6 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { SnackService } from '../../core/snack/snack.service';
 import { provideMarkdown } from 'ngx-markdown';
 import { BehaviorSubject } from 'rxjs';
+import { DateService } from '../../core/date/date.service';
 import { Note } from '../note/note.model';
 import { NoteService } from '../note/note.service';
 import { selectAllProjects } from '../project/store/project.selectors';
@@ -46,6 +47,7 @@ describe('NotesVaultPageComponent', () => {
         provideMarkdown(),
         { provide: SnackService, useValue: { open: jasmine.createSpy('open') } },
         provideMockStore({ selectors: [{ selector: selectAllProjects, value: [] }] }),
+        { provide: DateService, useValue: { todayStr: () => '2026-12-12' } },
         { provide: NoteService, useValue: { notes$, update, add } },
         // Dictation only exists in the Windows desktop app: hide the mic here.
         { provide: VoiceDictationService, useValue: { isAvailable: false } },
@@ -401,5 +403,19 @@ describe('NotesVaultPageComponent', () => {
       new KeyboardEvent('keydown', { key: 'p', ctrlKey: true }),
     );
     expect(fixture.componentInstance.isSwitcherOpen()).toBe(true);
+  });
+
+  it('Nota de hoje cria a nota da data uma vez e depois só abre', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.openToday();
+    expect(add).toHaveBeenCalledTimes(1);
+    const created = add.calls.mostRecent().args[0];
+    expect(created.content).toBe('pasta: Diário\n# 2026-12-12\n\n');
+    notes$.next([...notes, makeNote(created.id, created.content)]);
+    TestBed.tick();
+    fixture.componentInstance.openToday();
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(fixture.componentInstance.selectedId()).toBe(created.id);
   });
 });

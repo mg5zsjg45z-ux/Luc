@@ -26,6 +26,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { DialogConfirmComponent } from '../../ui/dialog-confirm/dialog-confirm.component';
 import { WindowFullscreenService } from '../../ui/fullscreen/window-fullscreen.service';
 import { NoteService } from '../note/note.service';
+import { DateService } from '../../core/date/date.service';
 import { SnackService } from '../../core/snack/snack.service';
 import { Note } from '../note/note.model';
 import { selectAllProjects } from '../project/store/project.selectors';
@@ -56,6 +57,9 @@ import {
 } from './note-format-toolbar.component';
 import {
   buildFolderTree,
+  DAILY_FOLDER,
+  DAILY_TEMPLATE_TITLE,
+  dailyNoteContent,
   cleanFolderName,
   FolderNode,
   getNoteBody,
@@ -140,6 +144,7 @@ export class NotesVaultPageComponent {
   private _matDialog = inject(MatDialog);
   private _translate = inject(TranslateService);
   private _snack = inject(SnackService);
+  private _dateService = inject(DateService);
   private _windowFullscreen = inject(WindowFullscreenService);
   private _enteredFullscreen = false;
   /** True when the browser's real fullscreen is active for this Caderno. */
@@ -512,6 +517,26 @@ export class NotesVaultPageComponent {
     const id = nanoid();
     const content = setNoteFolder(title ? `# ${title}\n\n` : '', this._creationFolder());
     this._noteService.add({ id, content, projectId: null, isPinnedToToday: false }, true);
+    this.selectedId.set(id);
+    this._startDraft(content);
+    this.isEditing.set(true);
+  }
+
+  /** Opens today's note in the Diário folder, creating it (from "Modelo diário" if present). */
+  openToday(): void {
+    this._flush();
+    const date = this._dateService.todayStr();
+    const r = resolveNoteRef(this._refIndex(), `${DAILY_FOLDER}/${date}`);
+    if (r.kind === 'found') {
+      this.select(r.id);
+      return;
+    }
+    const tpl = this.items().find((i) => i.title === DAILY_TEMPLATE_TITLE);
+    const content = dailyNoteContent(date, tpl ? getNoteBody(tpl.note.content) : null);
+    this.isGraph.set(false);
+    const id = nanoid();
+    this._noteService.add({ id, content, projectId: null, isPinnedToToday: false }, true);
+    this._creationFolder.set(DAILY_FOLDER);
     this.selectedId.set(id);
     this._startDraft(content);
     this.isEditing.set(true);

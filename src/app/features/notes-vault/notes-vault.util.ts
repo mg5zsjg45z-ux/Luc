@@ -269,3 +269,17 @@ export const rankNotes = (
     .slice(0, limit)
     .map((r) => r.item.id);
 };
+
+export const DAILY_FOLDER = 'Diário';
+export const DAILY_TEMPLATE_TITLE = 'Modelo diário';
+
+/**
+ * Content of a new daily note. If the user has a note called "Modelo diário",
+ * its body is the template (`{{data}}` becomes the date); otherwise a plain title.
+ */
+export const dailyNoteContent = (date: string, templateBody: string | null): string => {
+  const body = templateBody?.trim()
+    ? templateBody.replace(/\{\{\s*data\s*\}\}/gi, date)
+    : `# ${date}\n\n`;
+  return setNoteFolder(body, DAILY_FOLDER);
+};
