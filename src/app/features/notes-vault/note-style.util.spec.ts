@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { DomSanitizer } from '@angular/platform-browser';
 import {
   applyTextColor,
-  clearTextColor,
+  colorAt,
   buildPrintHtml,
   DEFAULT_NOTE_STYLE,
   markdownToPlainText,
@@ -62,33 +62,71 @@ describe('note-style.util', () => {
   });
 
   describe('text color', () => {
+    const red = '#ff0000';
+    const green = '#00ff00';
+    const sel = (r: {
+      text: string;
+      selectionStart: number;
+      selectionEnd: number;
+    }): string => r.text.slice(r.selectionStart, r.selectionEnd);
+
     it('colors only the selection', () => {
       const r = applyTextColor('um dois três', 3, 7, '#FF0000');
       expect(r.text).toBe('um <font color="#ff0000">dois</font> três');
-      expect(r.text.slice(r.selectionStart, r.selectionEnd)).toBe('dois');
+      expect(sel(r)).toBe('dois');
     });
 
-    it('does nothing without a selection or with a bad color', () => {
-      expect(applyTextColor('abc', 1, 1, '#ff0000').text).toBe('abc');
+    it('rejects a bad color', () => {
       expect(applyTextColor('abc', 0, 2, 'red').text).toBe('abc');
     });
 
-    it('swaps the color of an already colored selection', () => {
-      const once = applyTextColor('um dois', 3, 7, '#ff0000');
-      const twice = applyTextColor(
-        once.text,
-        once.selectionStart,
-        once.selectionEnd,
-        '#00ff00',
+    it('recolors part of a span, splitting it', () => {
+      const once = applyTextColor('abcdef', 0, 6, red);
+      const r = applyTextColor(once.text, 22 + 2, 22 + 4, green);
+      expect(r.text).toBe(
+        '<font color="#ff0000">ab</font><font color="#00ff00">cd</font><font color="#ff0000">ef</font>',
       );
-      expect(twice.text).toBe('um <font color="#00ff00">dois</font>');
+      expect(sel(r)).toBe('cd');
     });
 
-    it('clears colors touching the selection', () => {
-      const once = applyTextColor('um dois', 3, 7, '#ff0000');
-      const r = clearTextColor(once.text, once.selectionStart, once.selectionEnd);
-      expect(r.text).toBe('um dois');
-      expect(r.text.slice(r.selectionStart, r.selectionEnd)).toBe('dois');
+    it('merges neighbours of the same color', () => {
+      const a = applyTextColor('abcd', 0, 2, red);
+      const b = applyTextColor(a.text, a.text.length - 2, a.text.length, red);
+      expect(b.text).toBe('<font color="#ff0000">abcd</font>');
+    });
+
+    it('automatic color removes it from the selection only', () => {
+      const once = applyTextColor('abcd', 0, 4, red);
+      const r = applyTextColor(once.text, 22 + 1, 22 + 3, '');
+      expect(r.text).toBe(
+        '<font color="#ff0000">a</font>bc<font color="#ff0000">d</font>',
+      );
+      expect(sel(r)).toBe('bc');
+    });
+
+    it('with no selection opens a span for what is typed next', () => {
+      const r = applyTextColor('ab', 1, 1, red);
+      expect(r.text).toBe('a<font color="#ff0000"></font>b');
+      expect(r.selectionStart).toBe(r.selectionEnd);
+      expect(r.text.slice(0, r.selectionStart)).toBe('a<font color="#ff0000">');
+    });
+
+    it('with the caret inside a span, splits it', () => {
+      const once = applyTextColor('abcd', 0, 4, red);
+      const caret = 22 + 2;
+      const r = applyTextColor(once.text, caret, caret, green);
+      expect(r.text).toBe(
+        '<font color="#ff0000">ab</font><font color="#00ff00"></font><font color="#ff0000">cd</font>',
+      );
+      expect(
+        r.text.slice(0, r.selectionStart).endsWith('<font color="#00ff00">'),
+      ).toBeTrue();
+    });
+
+    it('reports the color at the caret', () => {
+      const once = applyTextColor('ab cd', 0, 2, red);
+      expect(colorAt(once.text, 22 + 1)).toBe(red);
+      expect(colorAt(once.text, once.text.length)).toBe('');
     });
 
     it('survives the markdown sanitizer', () => {

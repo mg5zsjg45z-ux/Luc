@@ -315,6 +315,7 @@
         [title]="selected()?.title || ''"
         [content]="body()"
         [editor]="editorTarget()"
+        [caretColor]="caretColor()"
         (styleChange)="onStyleChange($event)"
       />
 
@@ -333,6 +334,7 @@
               [extraKeymap]="formatKeymap"
               [extraExtensions]="colorExtensions"
               (docChanged)="onBodyChange($event)"
+              (caretMoved)="onCaretMoved($event)"
             />
           </div>
         }

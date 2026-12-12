@@ -30,6 +30,7 @@ import { selectAllProjects } from '../project/store/project.selectors';
 import { NotesGraphComponent } from './notes-graph.component';
 import { BoardNoteRef, NotesBoardComponent } from './notes-board.component';
 import { isBoardNote, newBoardContent } from './notes-board.util';
+import { colorAt } from './note-style.util';
 import { noteColorExtension } from './note-color.extension';
 import { NoteStyleBarComponent } from './note-style-bar.component';
 import {
@@ -136,6 +137,13 @@ export class NotesVaultPageComponent {
   /** The editor only exists while editing; the style bar acts on it. */
   readonly editorTarget = computed(() => (this.isEditing() ? this._editor() : null));
   readonly colorExtensions = [noteColorExtension];
+  private readonly _caret = signal(0);
+  /** Colour of the text under the caret, shown on the style bar. */
+  readonly caretColor = computed(() => colorAt(this.body(), this._caret()));
+
+  onCaretMoved(pos: number): void {
+    this._caret.set(pos);
+  }
   readonly formatKeymap = buildFormatKeymap(() => this._editor());
   /** Font, size, spacing, alignment and colour of the note text (per device). */
   readonly style = signal<NoteStyle>(readNoteStyle());

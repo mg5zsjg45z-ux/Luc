@@ -2,7 +2,7 @@ import type { Extension, Range } from '@codemirror/state';
 import {
   Decoration,
   type DecorationSet,
-  type EditorView,
+  EditorView,
   ViewPlugin,
   type ViewUpdate,
 } from '@codemirror/view';
@@ -12,18 +12,15 @@ const HIDE = Decoration.replace({});
 
 const build = (view: EditorView): DecorationSet => {
   const text = view.state.doc.toString();
-  const sel = view.state.selection.main;
   const out: Range<Decoration>[] = [];
   for (const m of text.matchAll(FONT_COLOR_RE)) {
     const from = m.index;
     const to = from + m[0].length;
     const innerFrom = to - '</font>'.length - m[2].length;
     const innerTo = to - '</font>'.length;
-    // The tags show up only while the caret or selection touches the text.
-    const isTouched = sel.from <= to && sel.to >= from && view.hasFocus;
-    if (!isTouched) {
-      out.push(HIDE.range(from, innerFrom), HIDE.range(innerTo, to));
-    }
+    // Like Word, the tags are never shown; the caret skips over them.
+    if (innerFrom > from) out.push(HIDE.range(from, innerFrom));
+    if (to > innerTo) out.push(HIDE.range(innerTo, to));
     if (m[2]) {
       out.push(
         Decoration.mark({ attributes: { style: `color:${m[1]}` } }).range(
@@ -44,10 +41,16 @@ export const noteColorExtension: Extension = ViewPlugin.fromClass(
       this.decorations = build(view);
     }
     update(u: ViewUpdate): void {
-      if (u.docChanged || u.selectionSet || u.focusChanged) {
+      if (u.docChanged) {
         this.decorations = build(u.view);
       }
     }
   },
-  { decorations: (p) => p.decorations },
+  {
+    decorations: (p) => p.decorations,
+    provide: (plugin) =>
+      EditorView.atomicRanges.of(
+        (view) => view.plugin(plugin)?.decorations ?? Decoration.none,
+      ),
+  },
 );

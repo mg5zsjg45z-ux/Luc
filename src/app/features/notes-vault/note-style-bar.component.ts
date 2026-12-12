@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
@@ -21,7 +29,6 @@ import {
   NoteAlign,
   NoteStyle,
   applyTextColor,
-  clearTextColor,
   stepFontSize,
 } from './note-style.util';
 
@@ -30,6 +37,28 @@ export interface EditorHistory {
   undo(): void;
   redo(): void;
 }
+
+const LAST_COLOR_KEY = 'caderno.ultimaCor';
+const COLOR_PALETTE = [
+  '#000000',
+  '#7f7f7f',
+  '#c00000',
+  '#ff0000',
+  '#ff9900',
+  '#ffd700',
+  '#00b050',
+  '#00b0f0',
+  '#0070c0',
+  '#7030a0',
+];
+const readLastColor = (): string => {
+  try {
+    const c = localStorage.getItem(LAST_COLOR_KEY) ?? '';
+    return /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#ff0000';
+  } catch {
+    return '#ff0000';
+  }
+};
 
 const ALIGN_ICONS: Record<NoteAlign, string> = {
   left: 'format_align_left',
@@ -76,6 +105,13 @@ export class NoteStyleBarComponent {
   /** The editor, while editing: colours, undo and redo act on it. */
   readonly editor = input<(FormatTarget & EditorHistory) | null | undefined>(null);
 
+  /** Colour of the text at the caret, '' for the theme's colour. */
+  readonly caretColor = input<string>('');
+  readonly palette = COLOR_PALETTE;
+  readonly lastColor = signal(readLastColor());
+  /** The bar under the "A": the caret's colour, else the last one used. */
+  readonly shownColor = computed(() => this.caretColor() || this.lastColor());
+
   private readonly _md = inject(MarkdownService);
   private readonly _snack = inject(SnackService);
 
@@ -88,14 +124,20 @@ export class NoteStyleBarComponent {
     this.patch(key === 'fontFamily' ? { fontFamily: v } : { [key]: Number(v) });
   }
 
-  /** Colours the selected text only (the picker's `change` = a colour was chosen). */
-  setColor(ev: Event): void {
-    const color = (ev.target as HTMLInputElement).value;
+  /**
+   * Word-like colour: the selection gets it; with no selection it applies to
+   * what is typed next. '' = automatic (the theme's colour).
+   */
+  applyColor(color: string): void {
+    if (color) {
+      this.lastColor.set(color);
+      try {
+        localStorage.setItem(LAST_COLOR_KEY, color);
+      } catch {
+        // Keep it for this session when storage is unavailable.
+      }
+    }
     this.editor()?.applyTransform((t, a, b) => applyTextColor(t, a, b, color));
-  }
-
-  clearColor(): void {
-    this.editor()?.applyTransform(clearTextColor);
   }
 
   step(dir: 1 | -1): void {
