@@ -54,6 +54,10 @@ import { CalendarFeedService, feedUrlForCode } from './calendar-feed.service';
     }
   `,
   styles: `
+    :host {
+      display: block;
+      padding-bottom: 16px;
+    }
     .row {
       display: flex;
       flex-wrap: wrap;

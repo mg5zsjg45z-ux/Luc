@@ -71,6 +71,10 @@ const MIN_PIN_LENGTH = 4;
     </form>
   `,
   styles: `
+    :host {
+      display: block;
+      padding-bottom: 16px;
+    }
     .row {
       display: flex;
       flex-wrap: wrap;

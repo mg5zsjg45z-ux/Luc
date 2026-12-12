@@ -90,7 +90,6 @@ import { DataInitStateService } from './core/data-init/data-init-state.service';
 import { AppUriTaskActionsService } from './features/tasks/app-uri-actions/app-uri-task-actions.service';
 import { IosShareService } from './features/tasks/ios-share/ios-share.service';
 import { AgentCaptureService } from './features/tasks/agent-capture/agent-capture.service';
-import { ExampleTasksService } from './core/example-tasks/example-tasks.service';
 import { KeyboardLayoutService } from './core/keyboard-layout/keyboard-layout.service';
 import { setKeyboardLayoutService } from './util/check-key-combo';
 import { TaskMultiSelectBarComponent } from './features/tasks/task-multi-select-bar/task-multi-select-bar.component';
@@ -178,8 +177,7 @@ export class AppComponent implements OnDestroy, AfterViewInit {
   private _document = inject(DOCUMENT, { optional: true });
   private _startupService = inject(StartupService);
   private _certTrustService = inject(CertTrustService);
-  // Injected for side-effect: creates example tasks on first run
-  private _exampleTasksService = inject(ExampleTasksService);
+  // Luc: ExampleTasksService (the "tips" task on first run) is intentionally not injected.
   // Injected for side-effect: loads per-instance task widget settings from
   // localStorage and pushes them to the Electron main process at app boot,
   // before the user opens the (lazy-loaded) Settings page.
