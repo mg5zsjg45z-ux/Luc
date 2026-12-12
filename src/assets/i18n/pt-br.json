@@ -1917,16 +1917,16 @@
         "TOMORROW": "Amanhã",
         "TOOLTIP_ADD_TASK": "Adicionar tarefa",
         "TOOLTIP_ADD_TO_BACKLOG": "Adicionar ao backlog",
-        "TOOLTIP_ADD_TO_BOTTOM": "Adicionar ao final (Ctrl+1)",
+        "TOOLTIP_ADD_TO_BOTTOM": "Adicionar ao final (Ctrl+3)",
         "TOOLTIP_ADD_TO_TODAY": "Adicionar a hoje",
-        "TOOLTIP_ADD_TO_TOP": "Adicionar ao topo (Ctrl+1)",
+        "TOOLTIP_ADD_TO_TOP": "Adicionar ao topo (Ctrl+3)",
         "TOOLTIP_CLEAR_DATE": "Limpar data",
         "TOOLTIP_CLEAR_DEADLINE": "Limpar prazo",
         "TOOLTIP_CLEAR_ESTIMATE": "Limpar estimativa",
         "TOOLTIP_CLEAR_REPEAT": "Limpar configuração de repetição",
         "TOOLTIP_CLEAR_TAGS": "Limpar etiquetas",
-        "TOOLTIP_DISABLE_SEARCH": "Desativar pesquisa de issues (Ctrl+2)",
-        "TOOLTIP_ENABLE_SEARCH": "Ativar pesquisa de issues (Ctrl+2)",
+        "TOOLTIP_DISABLE_SEARCH": "Desativar pesquisa de issues (Ctrl+1)",
+        "TOOLTIP_ENABLE_SEARCH": "Ativar pesquisa de issues (Ctrl+1)",
         "TOOLTIP_NOTE": "Nota (Ctrl+2)"
       },
       "ADDITIONAL_INFO": {
@@ -2774,6 +2774,7 @@
         "DELETE_ALL": "Apagar todos os backups",
         "DELETE_ALL_CONFIRM": "Apagar todos os backups deste PC (arquivos automáticos e pontos de recuperação)? Isso não pode ser desfeito. Seus dados atuais e os do servidor não são afetados.",
         "DELETE_ALL_DONE": "Todos os backups deste PC foram apagados.",
+        "DELETE_ALL_INCOMPLETE": "Não foi possível apagar {{count}} arquivo(s) de backup (talvez em uso por outro programa). Eles continuam na lista. Feche o que estiver usando e tente de novo.",
         "CONFIRM_MSG": "Restaurar o backup de <strong>{{timestamp}}</strong> ({{tasks}} tarefas)?<br><br>Isso <strong>substitui todos os seus dados atuais</strong> neste dispositivo e, se a sincronização estiver ativa, também nos seus outros dispositivos. Os dados atuais são guardados antes como ponto de recuperação.",
         "CONFIRM_TITLE": "Confirmar restauração",
         "DATE_UNKNOWN": "Data desconhecida",
@@ -4092,7 +4093,13 @@
     "INSTALL": "Instalar e reiniciar",
     "INSTALLING": "Baixando a atualização… o Luc vai fechar sozinho.",
     "INTRO": "O Luc também procura atualizações sozinho de tempos em tempos.",
+    "READY": "Pronta para instalar ao sair. Feche o Luc quando quiser, ou toque em instalar de novo.",
     "UNSUPPORTED": "A atualização automática só funciona no Luc instalado no Windows.",
     "UP_TO_DATE": "Você já está com a versão mais recente."
+  },
+  "MAGIC_NAV": {
+    "RESIZE": "Redimensionar o menu lateral",
+    "SWITCH_TO_COMPACT": "Mudar para o modo compacto",
+    "SWITCH_TO_FULL": "Mudar para o modo completo"
   }
 }

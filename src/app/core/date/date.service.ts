@@ -73,6 +73,14 @@ export class DateService {
     return getDbDateStr(date);
   }
 
+  /**
+   * Logical day (YYYY-MM-DD) of a timestamp, WITH the "day starts at" offset
+   * applied. Use this to compare a moment (e.g. doneOn) with `todayStr()`.
+   */
+  logicalDayStr(ts: number): string {
+    return getDbDateStrWithOffset(ts, this.startOfNextDayDiff);
+  }
+
   isToday(date: number | Date): boolean {
     const ts = typeof date === 'number' ? date : date.getTime();
     return getDbDateStrWithOffset(ts, this.startOfNextDayDiff) === this.todayStr();

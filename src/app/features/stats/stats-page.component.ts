@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   OnInit,
   signal,
@@ -104,12 +105,24 @@ export class StatsPageComponent implements OnInit {
     [365, T.STATS.RANGE_365],
   ]) as Record<Range, string>;
   readonly range = signal<Range>(30);
-  readonly today = this._dateService.todayStr();
+  private _destroyRef = inject(DestroyRef);
+  private _todaySig = signal(this._dateService.todayStr());
+  /** Reactive: follows the day change (and the "day starts at" setting) while the page is open. */
+  get today(): string {
+    return this._todaySig();
+  }
   readonly from = computed(() => addDays(this.today, -(this.range() - 1)));
   readonly dates = computed(() => dateRange(this.from(), this.today));
   readonly labels = computed(() => this.dates().map(shortDate));
 
   ngOnInit(): void {
+    const refreshToday = (): void => this._todaySig.set(this._dateService.todayStr());
+    const intervalId = setInterval(refreshToday, 60_000);
+    const sub = this._dateService.startOfNextDayDiffChange$.subscribe(refreshToday);
+    this._destroyRef.onDestroy(() => {
+      clearInterval(intervalId);
+      sub.unsubscribe();
+    });
     void this._data.loadArchive();
   }
 
@@ -350,7 +363,7 @@ export class StatsPageComponent implements OnInit {
     return scheduleProgress(
       this.tasks().filter((t) => t.projectId === id),
       this.today,
-      (ms) => this._dateService.todayStr(ms),
+      (ms) => this._dateService.logicalDayStr(ms),
     );
   });
 
@@ -409,7 +422,7 @@ export class StatsPageComponent implements OnInit {
           t.isDone &&
           !t.subTaskIds.length &&
           t.doneOn &&
-          this._dateService.todayStr(t.doneOn) === this.today,
+          this._dateService.logicalDayStr(t.doneOn) === this.today,
       ).length,
   );
   readonly todayStudy = computed(() => {

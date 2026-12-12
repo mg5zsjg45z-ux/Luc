@@ -2774,6 +2774,7 @@
         "DELETE_ALL": "Delete all backups",
         "DELETE_ALL_CONFIRM": "Delete all backups on this PC (automatic files and recovery points)? This cannot be undone. Your current data and the server copy are not affected.",
         "DELETE_ALL_DONE": "All backups on this PC were deleted.",
+        "DELETE_ALL_INCOMPLETE": "Could not delete {{count}} backup file(s) (maybe in use by another program). They are still listed. Close what is using them and try again.",
         "CONFIRM_MSG": "Restore the backup from <strong>{{timestamp}}</strong> ({{tasks}} tasks)?<br><br>This <strong>replaces all your current data</strong> on this device and, if sync is enabled, on your other devices. The current data is kept as a recovery point first.",
         "CONFIRM_TITLE": "Confirm Restore",
         "DATE_UNKNOWN": "Date unknown",
@@ -4091,7 +4092,13 @@
     "INSTALL": "Install and restart",
     "INSTALLING": "Downloading the update… Luc will close by itself.",
     "INTRO": "Luc also checks for updates by itself from time to time.",
+    "READY": "Ready to install on exit. Close Luc whenever you like, or press install again.",
     "UNSUPPORTED": "Automatic updates only work in the installed Luc on Windows.",
     "UP_TO_DATE": "You are on the latest version."
+  },
+  "MAGIC_NAV": {
+    "RESIZE": "Resize sidenav",
+    "SWITCH_TO_COMPACT": "Switch to compact mode",
+    "SWITCH_TO_FULL": "Switch to full mode"
   }
 }

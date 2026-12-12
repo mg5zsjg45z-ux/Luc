@@ -11,6 +11,7 @@ type UpdateUiState =
   | 'uptodate'
   | 'available'
   | 'installing'
+  | 'ready'
   | 'unsupported'
   | 'error';
 
@@ -47,6 +48,9 @@ export class LucUpdateSettingsComponent {
       // On success Luc closes by itself; only a failure comes back here.
       if (!(await window.ea.lucUpdateInstall())) {
         this.state.set('error');
+      } else {
+        // Still here = the person cancelled the close: keep "ready" and allow another try.
+        this.state.set('ready');
       }
     } catch {
       this.state.set('error');

@@ -3,15 +3,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { ExecBeforeCloseService } from '../../core/electron/exec-before-close.service';
 import { SnackService } from '../../core/snack/snack.service';
-import { SyncWrapperService } from '../../imex/sync/sync-wrapper.service';
-import { SyncStatus } from '../../op-log/sync-providers/provider.const';
+import { SyncConfirmedUploadService } from '../../imex/sync/sync-confirmed-upload.service';
 import { GlobalConfigService } from '../config/global-config.service';
 import { UiHelperService } from '../ui-helper/ui-helper.service';
-import {
-  isSyncResultOk,
-  LUC_CLOSE_PROMPT_ID,
-  LucClosePromptService,
-} from './luc-close-prompt.service';
+import { LUC_CLOSE_PROMPT_ID, LucClosePromptService } from './luc-close-prompt.service';
 
 describe('LucClosePromptService', () => {
   let service: LucClosePromptService;
@@ -26,7 +21,7 @@ describe('LucClosePromptService', () => {
 
   beforeEach(() => {
     setDone = jasmine.createSpy('setDone');
-    sync = jasmine.createSpy('sync').and.resolveTo(SyncStatus.InSync);
+    sync = jasmine.createSpy('sync').and.resolveTo(true);
     snackOpen = jasmine.createSpy('open');
     wipe = jasmine.createSpy('wipeLocalDataAndQuit');
     dialogResults = [];
@@ -40,7 +35,10 @@ describe('LucClosePromptService', () => {
           provide: GlobalConfigService,
           useValue: { cfg: () => ({ sync: { isEnabled: true } }) },
         },
-        { provide: SyncWrapperService, useValue: { sync } },
+        {
+          provide: SyncConfirmedUploadService,
+          useValue: { syncAndConfirmEverythingUploaded: sync },
+        },
         { provide: SnackService, useValue: { open: snackOpen } },
         { provide: UiHelperService, useValue: { focusApp: (): void => undefined } },
         {
@@ -56,26 +54,6 @@ describe('LucClosePromptService', () => {
     (window as unknown as { ea: unknown }).ea = originalEa;
   });
 
-  it('isSyncResultOk aceita só resultados de sincronização concluída', () => {
-    for (const ok of [
-      SyncStatus.InSync,
-      SyncStatus.UpdateRemote,
-      SyncStatus.UpdateRemoteAll,
-      SyncStatus.UpdateLocal,
-      SyncStatus.UpdateLocalAll,
-    ]) {
-      expect(isSyncResultOk(ok)).toBe(true);
-    }
-    for (const bad of [
-      SyncStatus.Conflict,
-      SyncStatus.IncompleteRemoteData,
-      SyncStatus.NotConfigured,
-      'HANDLED_ERROR' as const,
-    ]) {
-      expect(isSyncResultOk(bad)).toBe(false);
-    }
-  });
-
   it('sair: libera o fechamento sem sincronizar nem apagar', async () => {
     dialogResults = ['quit'];
     await close();
@@ -87,12 +65,12 @@ describe('LucClosePromptService', () => {
   it('sincronizar e sair: só libera depois de sincronizar com sucesso', async () => {
     dialogResults = ['sync-quit'];
     await close();
-    expect(sync).toHaveBeenCalledWith(true);
+    expect(sync).toHaveBeenCalled();
     expect(setDone).toHaveBeenCalledWith(LUC_CLOSE_PROMPT_ID);
   });
 
   it('sincronizar e sair: se a sincronização falha, avisa e continua aberto', async () => {
-    sync.and.resolveTo(SyncStatus.Conflict);
+    sync.and.resolveTo(false);
     dialogResults = ['sync-quit'];
     await close();
     expect(snackOpen).toHaveBeenCalledWith(jasmine.objectContaining({ type: 'ERROR' }));
@@ -107,7 +85,7 @@ describe('LucClosePromptService', () => {
   });
 
   it('apagar dados: NÃO apaga se a sincronização falhar', async () => {
-    sync.and.resolveTo('HANDLED_ERROR');
+    sync.and.resolveTo(false);
     dialogResults = ['wipe-quit'];
     await close();
     expect(wipe).not.toHaveBeenCalled();

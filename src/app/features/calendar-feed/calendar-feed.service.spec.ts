@@ -78,4 +78,23 @@ describe('CalendarFeedService', () => {
     expect(await svc.publishNow()).toBe(false);
     expect(svc.lastStatus()).toBe('Sem conexão com o servidor');
   });
+
+  it('reenvia sozinho quando a conexão volta, sem nova edição', async () => {
+    const svc = create();
+    svc.setCode('abc');
+    fetchSpy.and.rejectWith(new TypeError('offline'));
+    expect(await svc.publishNow()).toBe(false);
+    fetchSpy.calls.reset();
+    fetchSpy.and.resolveTo(new Response('', { status: 200 }));
+
+    window.dispatchEvent(new Event('online'));
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(svc.lastStatus()).toContain('Enviado');
+    // já enviado: outro "online" não reenvia
+    window.dispatchEvent(new Event('online'));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
 });

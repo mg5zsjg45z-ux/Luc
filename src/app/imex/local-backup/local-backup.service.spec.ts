@@ -951,6 +951,30 @@ describe('LocalBackupService', () => {
         expect(window.confirm).not.toHaveBeenCalled();
       });
 
+      it('offers the next readable backup when the newest one cannot be read', async () => {
+        const OLDER = { ...META, name: 'older.json', path: '/backups/older.json' };
+        const win = window as unknown as { ea?: unknown };
+        const originalEa = win.ea;
+        win.ea = { listBackups: () => Promise.resolve([META, OLDER]) };
+        try {
+          spyOn(service, 'checkBackupAvailable').and.resolveTo(META);
+          spyOn(service, 'loadBackupElectron').and.callFake(async (p: string) => {
+            if (p === META.path) {
+              throw new Error('EACCES');
+            }
+            return BACKUP_STR;
+          });
+          (window.confirm as jasmine.Spy).and.returnValue(true);
+
+          await restore();
+
+          expect(window.confirm).toHaveBeenCalledTimes(1);
+          expect(backupServiceSpy.importCompleteBackup).toHaveBeenCalled();
+        } finally {
+          win.ea = originalEa;
+        }
+      });
+
       it('stays silent when the newest backup cannot be read', async () => {
         spyOn(service, 'checkBackupAvailable').and.resolveTo(META);
         spyOn(service, 'loadBackupElectron').and.rejectWith(new Error('EACCES'));

@@ -6,8 +6,8 @@ import { exhaustMap, filter } from 'rxjs/operators';
 import { IS_ELECTRON } from '../../app.constants';
 import { ExecBeforeCloseService } from '../../core/electron/exec-before-close.service';
 import { SnackService } from '../../core/snack/snack.service';
-import { SyncWrapperService } from '../../imex/sync/sync-wrapper.service';
-import { SyncStatus } from '../../op-log/sync-providers/provider.const';
+import { SyncConfirmedUploadService } from '../../imex/sync/sync-confirmed-upload.service';
+
 import { T } from '../../t.const';
 import { GlobalConfigService } from '../config/global-config.service';
 import { UiHelperService } from '../ui-helper/ui-helper.service';
@@ -20,13 +20,6 @@ import {
 
 export const LUC_CLOSE_PROMPT_ID = 'LUC_CLOSE_PROMPT';
 
-export const isSyncResultOk = (result: SyncStatus | 'HANDLED_ERROR'): boolean =>
-  result === SyncStatus.InSync ||
-  result === SyncStatus.UpdateRemote ||
-  result === SyncStatus.UpdateRemoteAll ||
-  result === SyncStatus.UpdateLocal ||
-  result === SyncStatus.UpdateLocalAll;
-
 /**
  * Luc: every quit asks whether to just quit, sync and quit, or sync, erase
  * this PC's data and quit (shared PCs). Erasing only happens after a
@@ -36,7 +29,7 @@ export const isSyncResultOk = (result: SyncStatus | 'HANDLED_ERROR'): boolean =>
 export class LucClosePromptService {
   private _execBeforeCloseService = inject(ExecBeforeCloseService);
   private _globalConfigService = inject(GlobalConfigService);
-  private _syncWrapperService = inject(SyncWrapperService);
+  private _confirmedUpload = inject(SyncConfirmedUploadService);
   private _snackService = inject(SnackService);
   private _uiHelperService = inject(UiHelperService);
   private _matDialog = inject(MatDialog);
@@ -117,7 +110,7 @@ export class LucClosePromptService {
   }
 
   private async _syncOrWarn(): Promise<boolean> {
-    const isOk = isSyncResultOk(await this._syncWrapperService.sync(true));
+    const isOk = await this._confirmedUpload.syncAndConfirmEverythingUploaded();
     if (!isOk) {
       this._snackService.open({ type: 'ERROR', msg: T.F.LUC_CLOSE.SYNC_FAILED });
     }

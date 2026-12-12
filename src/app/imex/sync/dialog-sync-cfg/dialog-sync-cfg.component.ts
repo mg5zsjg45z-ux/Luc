@@ -21,7 +21,6 @@ import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../../t.const';
 import { IS_ELECTRON } from '../../../app.constants';
-import { SyncStatus } from '../../../op-log/sync-providers/provider.const';
 import { DialogConfirmComponent } from '../../../ui/dialog-confirm/dialog-confirm.component';
 import {
   SYNC_FORM,
@@ -36,6 +35,7 @@ import {
 } from '../../../op-log/sync-providers/provider.const';
 import { SyncConfigService } from '../sync-config.service';
 import { SyncWrapperService } from '../sync-wrapper.service';
+import { SyncConfirmedUploadService } from '../sync-confirmed-upload.service';
 import { firstValueFrom } from 'rxjs';
 import { first } from 'rxjs/operators';
 import { toSyncProviderId } from '../../../op-log/sync-exports';
@@ -92,6 +92,7 @@ type SyncFormModel = SyncConfig & {
 export class DialogSyncCfgComponent implements AfterViewInit {
   syncConfigService = inject(SyncConfigService);
   syncWrapperService = inject(SyncWrapperService);
+  private _confirmedUpload = inject(SyncConfirmedUploadService);
   private _providerManager = inject(SyncProviderManager);
   private _globalConfigService = inject(GlobalConfigService);
   private _matDialog = inject(MatDialog);
@@ -618,13 +619,7 @@ export class DialogSyncCfgComponent implements AfterViewInit {
       return;
     }
 
-    const result = await this.syncWrapperService.sync(true);
-    const isSynced =
-      result === SyncStatus.InSync ||
-      result === SyncStatus.UpdateRemote ||
-      result === SyncStatus.UpdateRemoteAll ||
-      result === SyncStatus.UpdateLocal ||
-      result === SyncStatus.UpdateLocalAll;
+    const isSynced = await this._confirmedUpload.syncAndConfirmEverythingUploaded();
     if (!isSynced) {
       this._snackService.open({
         type: 'ERROR',

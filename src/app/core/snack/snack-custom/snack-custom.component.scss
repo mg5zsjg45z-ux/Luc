@@ -34,6 +34,12 @@
 }
 
 .action {
+  // Same color as the message text (always readable on this snack bar's own
+  // surface, in light and dark themes); the accent color measured only 3.3:1.
+  --mdc-text-button-label-text-color: currentColor;
+  --mat-button-text-label-text-color: currentColor;
+  font-weight: 600;
+  text-decoration: underline;
   margin: 0;
   margin-left: calc(1.5 * var(--s));
 }

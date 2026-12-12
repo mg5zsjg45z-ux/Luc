@@ -172,7 +172,7 @@ body {
   --task-c-multi-selected-bg: #d3e3fd;
   --task-c-drag-drop-bg: var(--surface-3);
   --task-c-bg-done: #f1f3f4;
-  --task-is-done-dim-opacity: 0.45;
+  --task-is-done-dim-opacity: 0.6;
   --task-border: 1px solid var(--md-sys-color-outline-variant);
   --task-separator: none;
   --task-list-row-gap: 8px;
@@ -345,7 +345,7 @@ body.isDarkTheme {
   --task-c-multi-selected-bg: #1d3d6e;
   --task-c-drag-drop-bg: var(--surface-3);
   --task-c-bg-done: #17191e;
-  --task-is-done-dim-opacity: 0.45;
+  --task-is-done-dim-opacity: 0.6;
   --task-border: 1px solid var(--md-sys-color-outline-variant);
   --task-separator: none;
   --task-list-row-gap: 8px;

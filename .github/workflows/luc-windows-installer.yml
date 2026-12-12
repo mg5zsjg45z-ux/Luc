@@ -80,6 +80,9 @@ jobs:
 
   publish:
     needs: windows-installer
+    # Só a main vira versão estável. Rodadas manuais de outras branches ficam só
+    # como artefato (o atualizador compara números de execução e pegaria a errada).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

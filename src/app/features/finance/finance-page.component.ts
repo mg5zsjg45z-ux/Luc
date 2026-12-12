@@ -210,25 +210,26 @@ export class FinancePageComponent implements OnDestroy {
       .accounts.filter((a) => !a.archived)
       .map((a) => ({
         acc: a,
-        balance: accountBalance(a, all),
+        balance: accountBalance(a, all, this.today),
         available: a.type === 'card' ? cardAvailableLimit(a, all) : null,
-        bill: this.bills().find((b) => b.card.id === a.id)?.totalCents ?? 0,
+        bill: this.bills().find((b) => b.card.id === a.id)?.pendingCents ?? 0,
       }));
   });
   readonly netWorth = computed(() =>
-    netWorthCents(this.cfg().accounts, this._fin.allTxs()),
+    netWorthCents(this.cfg().accounts, this._fin.allTxs(), this.today),
   );
   readonly accountsOpen = signal(false);
   readonly accountMsg = signal('');
 
   /** Paga a fatura por transferência (não vira despesa de novo). */
   payBill(cardId: string, amountCents: number): void {
-    const from =
-      amountCents > 0 ? this._fin.payCardBill(cardId, amountCents, this.today) : null;
+    const res = this._fin.payCardBill(cardId, amountCents, this.today);
     this.accountMsg.set(
-      from
-        ? `Fatura paga com "${from}". Não conta como novo gasto.`
-        : 'Cadastre uma conta (Pix, dinheiro) para pagar a fatura.',
+      res.ok
+        ? `Fatura paga com "${res.from}". Não conta como novo gasto.`
+        : res.reason === 'nothing-owed'
+          ? 'Este cartão não tem nada a pagar; nada foi registrado.'
+          : 'Cadastre uma conta (Pix, dinheiro) para pagar a fatura.',
     );
   }
 

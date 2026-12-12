@@ -1,4 +1,4 @@
-import { app, ipcMain, ProgressBarOptions } from 'electron';
+import { app, dialog, ipcMain, ProgressBarOptions } from 'electron';
 import { existsSync } from 'fs';
 import { dirname, join } from 'path';
 import { IPC } from '../shared-with-frontend/ipc-events.const';
@@ -32,6 +32,24 @@ const getRelaunchExecPath = (): string | undefined => {
   return existsSync(wrapperPath) ? wrapperPath : undefined;
 };
 
+// Luc: erasing this PC must also remove the automatic backups. If a backup file
+// could not be removed (e.g. locked by another program), stop BEFORE erasing
+// anything so the person can retry, instead of leaving a copy they think is gone.
+const deleteBackupsOrWarn = async (): Promise<boolean> => {
+  const { remaining } = deleteAllBackupFiles();
+  if (remaining === 0) {
+    return true;
+  }
+  await dialog.showMessageBox({
+    type: 'error',
+    message: 'Não foi possível apagar todos os backups deste computador.',
+    detail:
+      `${remaining} arquivo(s) de backup continuam na pasta (talvez em uso por outro programa). ` +
+      'Nada foi apagado. Feche o que estiver usando os arquivos e tente de novo.',
+  });
+  return false;
+};
+
 export const initAppControlIpc = (): void => {
   ipcMain.on(IPC.SET_DUE_TASK_BADGE, (_ev, count: unknown, iconDataUrl: unknown) => {
     if (typeof count === 'number' && Number.isSafeInteger(count) && count >= 0) {
@@ -57,14 +75,14 @@ export const initAppControlIpc = (): void => {
   // automatic backups go too: left behind, the newest one is offered back on
   // the next start and brings all the data back.
   ipcMain.on(IPC.WIPE_LOCAL_DATA_AND_RELOAD, async () => {
-    deleteAllBackupFiles();
+    if (!(await deleteBackupsOrWarn())) return;
     const win = getWin();
     await win.webContents.session.clearStorageData();
     win.reload();
   });
   // Luc: quit prompt "sync, erase this PC and quit" — already synced.
   ipcMain.on(IPC.WIPE_LOCAL_DATA_AND_QUIT, async () => {
-    deleteAllBackupFiles();
+    if (!(await deleteBackupsOrWarn())) return;
     await getWin().webContents.session.clearStorageData();
     // app.exit skips before-quit: clean up tray and widget so nothing lingers.
     destroyTaskWidget();
