@@ -288,11 +288,20 @@ describe('NoteComponent draft lifecycle', () => {
   });
 
   describe('removeNote', () => {
-    it('clears the draft along with the note', () => {
+    it('clears the draft along with the note once confirmed', () => {
+      confirmClosed$ = of(true);
       component.removeNote();
 
       expect(noteService.remove).toHaveBeenCalled();
       expect(localDraftService.clearDraft).toHaveBeenCalledWith('NOTE', NOTE.id);
+    });
+
+    it('keeps the note when the Luc dialog is cancelled', () => {
+      confirmClosed$ = of(false);
+      component.removeNote();
+
+      expect(noteService.remove).not.toHaveBeenCalled();
+      expect(localDraftService.clearDraft).not.toHaveBeenCalledWith('NOTE', NOTE.id);
     });
   });
 });

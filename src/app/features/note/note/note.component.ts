@@ -170,10 +170,21 @@ export class NoteComponent implements OnChanges {
     if (!this.note) {
       throw new Error('No note');
     }
-    this._noteService.remove(this.note);
-    // The note is gone, so no draft under this key can ever be recovered onto
-    // anything again; leaving full note content behind would be worse.
-    this._localDraftService.clearDraft('NOTE', this.note.id);
+    const note = this.note;
+    // Luc's own dialog (same as the Caderno), not the browser's confirm().
+    this._matDialog
+      .open(DialogConfirmComponent, {
+        restoreFocus: true,
+        data: { message: T.NOTES_VAULT.CONFIRM_DELETE, okTxt: T.G.DELETE },
+      })
+      .afterClosed()
+      .subscribe((ok: boolean) => {
+        if (!ok) return;
+        this._noteService.remove(note);
+        // The note is gone, so no draft under this key can ever be recovered onto
+        // anything again; leaving full note content behind would be worse.
+        this._localDraftService.clearDraft('NOTE', note.id);
+      });
   }
 
   togglePinToToday(): void {

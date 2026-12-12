@@ -207,15 +207,38 @@ export class DialogFullscreenMarkdownComponent implements OnInit, AfterViewInit 
    */
   isDiscardConfirmOpen = false;
 
+  /**
+   * iPhone Safari has no Fullscreen API for ordinary elements: the button then
+   * switches a CSS-only full mode (app chrome hidden, notch and home bar
+   * respected) instead of doing nothing. Same idea as the Caderno.
+   */
+  readonly isCssFull = signal(false);
+
   /** Real window "tela cheia" (like F11); left again when the dialog closes. */
   async toggleWindowFullscreen(): Promise<void> {
-    this._enteredWindowFullscreen = !this.windowFullscreen.isFullscreen();
-    await this.windowFullscreen.toggle();
+    if (this.isCssFull()) {
+      this._setCssFull(false);
+      return;
+    }
+    if (this.windowFullscreen.isFullscreen()) {
+      this._enteredWindowFullscreen = false;
+      await this.windowFullscreen.exit();
+      return;
+    }
+    await this.windowFullscreen.enter();
+    this._enteredWindowFullscreen = this.windowFullscreen.isFullscreen();
+    if (!this._enteredWindowFullscreen) this._setCssFull(true);
+  }
+
+  private _setCssFull(on: boolean): void {
+    this.isCssFull.set(on);
+    document.body.classList.toggle('isCadernoFull', on);
   }
 
   constructor() {
     this._destroyRef.onDestroy(() => {
       if (this._enteredWindowFullscreen) void this.windowFullscreen.exit();
+      document.body.classList.remove('isCadernoFull');
     });
     // Set initial content synchronously for immediate rendering
     this.resolvedContentData = this.data.content || '';

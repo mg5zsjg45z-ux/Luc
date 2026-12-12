@@ -295,14 +295,14 @@
     type="button"
     (click)="toggleWindowFullscreen()"
     [matTooltip]="
-      (windowFullscreen.isFullscreen()
+      (windowFullscreen.isFullscreen() || isCssFull()
         ? T.NOTES_VAULT.EXIT_FULLSCREEN
         : T.NOTES_VAULT.FULLSCREEN
       ) | translate
     "
   >
     <mat-icon>{{
-      windowFullscreen.isFullscreen() ? 'fullscreen_exit' : 'fullscreen'
+      windowFullscreen.isFullscreen() || isCssFull() ? 'fullscreen_exit' : 'fullscreen'
     }}</mat-icon>
   </button>
 
