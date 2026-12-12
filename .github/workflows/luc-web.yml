@@ -49,7 +49,7 @@ jobs:
           include-hidden-files: true
 
   deploy-cloudflare:
-    # Só roda depois que o Jonathan criar os dois segredos no GitHub
+    # Só roda depois que o dono criar os dois segredos no GitHub
     # (CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID).
     needs: build
     runs-on: ubuntu-latest

@@ -111,7 +111,7 @@ async function getPlugins() {
           continue;
         }
 
-        // Luc: integrations Jonathan doesn't use are left out of the installer
+        // Luc: integrations the owner doesn't use are left out of the installer
         // (see BUNDLED_PLUGIN_PATHS in src/app/plugins/bundled-plugins.const.ts).
         if (LUC_EXCLUDED_PLUGINS.has(entry.name)) {
           continue;

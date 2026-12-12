@@ -24,7 +24,7 @@ const SELF_UPDATING_CHANNELS: readonly DistChannel[] = [
 /** Whether this build has no update channel of its own and should check for updates. */
 export const isUpdateCheckPossible = (): boolean => {
   // Luc: never ask the upstream project's GitHub releases for updates. Luc
-  // updates come from Jonathan's own installer, so the check is off everywhere.
+  // updates come from Luc's own installer, so the check is off everywhere.
   if (IS_LUC_BUILD) {
     return false;
   }

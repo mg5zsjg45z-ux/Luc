@@ -11,7 +11,7 @@
 #
 name: 'CodeQL Advanced'
 
-# Pausado a pedido do Jonathan (2026-12-09): roda só manualmente (aba Actions > Run workflow).
+# Pausado a pedido do dono (2026-12-09): roda só manualmente (aba Actions > Run workflow).
 # Para reativar, restaure os gatilhos abaixo:
 #   push: { branches: ['main'] }
 #   pull_request: { branches: ['main'] }
