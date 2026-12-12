@@ -71,3 +71,16 @@
     stroke: GrayText;
   }
 }
+
+// Settings > Appearance > "Reduce animations" (AppearancePrefsService)
+html.sp-reduce-motion {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

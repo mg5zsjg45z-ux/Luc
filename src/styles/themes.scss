@@ -5,7 +5,8 @@
 // Material's m2-define-typography-config only accepts a literal string here,
 // so the stack is imported from styles/_fonts.scss instead of duplicated.
 $custom-typography: mat.m2-define-typography-config(
-  $font-family: fonts.$primary-stack-material,
+  // Resolved at runtime so the font chosen in Settings also reaches Material.
+  $font-family: 'var(--font-primary-stack)'
 );
 @include mat-css-vars.init-material-css-vars($typography-config: $custom-typography);
 

@@ -13,6 +13,7 @@ import {
 } from '@angular/material/button-toggle';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton, MatButton } from '@angular/material/button';
+import { MatSlideToggle, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MatSelect, MatSelectChange } from '@angular/material/select';
 import { MatOption } from '@angular/material/core';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
@@ -31,6 +32,13 @@ import { SnackService } from '../../snack/snack.service';
 import { T } from '../../../t.const';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Log } from '../../log';
+import { AppearancePrefs, AppearancePrefsService } from '../appearance-prefs.service';
+
+interface AppearanceRow {
+  key: 'font' | 'textSize' | 'density' | 'corners';
+  label: string;
+  options: { value: string; label: string }[];
+}
 
 const refToValue = (ref: CustomThemeRef): string => `${ref.kind}:${ref.id}`;
 
@@ -55,6 +63,7 @@ const valueToRef = (value: string): CustomThemeRef => {
     MatButton,
     MatSelect,
     MatOption,
+    MatSlideToggle,
     MatFormField,
     MatLabel,
     MatTooltip,
@@ -181,6 +190,46 @@ const valueToRef = (value: string): CustomThemeRef => {
           {{ T.GCF.MISC.WALLPAPER_BUTTON | translate }}
         </button>
       </div>
+
+      @for (row of appearanceRows; track row.key) {
+        <div class="appearance-row">
+          <span class="setting-label">{{ row.label | translate }}</span>
+          <mat-button-toggle-group
+            class="dark-mode-toggle"
+            [attr.aria-label]="row.label | translate"
+            [value]="prefs()[row.key]"
+            [hideSingleSelectionIndicator]="true"
+            (change)="setPref(row.key, $event.value)"
+          >
+            @for (opt of row.options; track opt.value) {
+              <mat-button-toggle
+                [value]="opt.value"
+                [class.is-selected]="prefs()[row.key] === opt.value"
+              >
+                <span class="dark-mode-toggle__content">
+                  <span class="dark-mode-toggle__label">{{ opt.label | translate }}</span>
+                </span>
+              </mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+        </div>
+      }
+      <div class="appearance-row">
+        <span class="setting-label">{{ T.GCF.MISC.REDUCE_MOTION | translate }}</span>
+        <div class="appearance-row__end">
+          <mat-slide-toggle
+            [checked]="prefs().reduceMotion"
+            (change)="setReduceMotion($event)"
+          ></mat-slide-toggle>
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="appearancePrefs.reset()"
+          >
+            {{ T.GCF.MISC.APPEARANCE_RESET | translate }}
+          </button>
+        </div>
+      </div>
     </div>
   `,
   styles: [
@@ -195,10 +244,18 @@ const valueToRef = (value: string): CustomThemeRef => {
 
       .dark-mode-select,
       .theme-select,
-      .wallpaper-select {
+      .wallpaper-select,
+      .appearance-row {
         display: grid;
         grid-template-columns: minmax(120px, 1fr) minmax(0, 3fr);
         align-items: center;
+        gap: var(--s2);
+      }
+
+      .appearance-row__end {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         gap: var(--s2);
       }
 
@@ -357,7 +414,8 @@ const valueToRef = (value: string): CustomThemeRef => {
       @container (max-width: 400px) {
         .dark-mode-select,
         .theme-select,
-        .wallpaper-select {
+        .wallpaper-select,
+        .appearance-row {
           display: flex;
           flex-direction: column;
           align-items: flex-start;
@@ -384,7 +442,60 @@ export class ThemeSelectorComponent {
   private readonly _themeStorage = inject(ThemeStorageService);
   private readonly _snackService = inject(SnackService);
   private readonly _matDialog = inject(MatDialog);
+  readonly appearancePrefs = inject(AppearancePrefsService);
+  readonly prefs = this.appearancePrefs.prefs;
   readonly T = T;
+
+  readonly appearanceRows: AppearanceRow[] = [
+    {
+      key: 'font',
+      label: T.GCF.MISC.FONT,
+      options: [
+        { value: 'sefira', label: T.GCF.MISC.FONT_SEFIRA },
+        { value: 'system', label: T.GCF.MISC.FONT_SYSTEM },
+        { value: 'serif', label: T.GCF.MISC.FONT_SERIF },
+        { value: 'mono', label: T.GCF.MISC.FONT_MONO },
+      ],
+    },
+    {
+      key: 'textSize',
+      label: T.GCF.MISC.TEXT_SIZE,
+      options: [
+        { value: 'sm', label: T.GCF.MISC.TEXT_SIZE_SM },
+        { value: 'md', label: T.GCF.MISC.TEXT_SIZE_MD },
+        { value: 'lg', label: T.GCF.MISC.TEXT_SIZE_LG },
+        { value: 'xl', label: T.GCF.MISC.TEXT_SIZE_XL },
+      ],
+    },
+    {
+      key: 'density',
+      label: T.GCF.MISC.DENSITY,
+      options: [
+        { value: 'compact', label: T.GCF.MISC.DENSITY_COMPACT },
+        { value: 'normal', label: T.GCF.MISC.DENSITY_NORMAL },
+        { value: 'roomy', label: T.GCF.MISC.DENSITY_ROOMY },
+      ],
+    },
+    {
+      key: 'corners',
+      label: T.GCF.MISC.CORNERS,
+      options: [
+        { value: 'square', label: T.GCF.MISC.CORNERS_SQUARE },
+        { value: 'normal', label: T.GCF.MISC.CORNERS_NORMAL },
+        { value: 'round', label: T.GCF.MISC.CORNERS_ROUND },
+      ],
+    },
+  ];
+
+  setPref(key: AppearanceRow['key'], value: string | null): void {
+    if (value) {
+      this.appearancePrefs.update({ [key]: value } as Partial<AppearancePrefs>);
+    }
+  }
+
+  setReduceMotion(ev: MatSlideToggleChange): void {
+    this.appearancePrefs.update({ reduceMotion: ev.checked });
+  }
 
   readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
