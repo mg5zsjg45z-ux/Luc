@@ -57,6 +57,21 @@ export const setNoteFolder = (content: string, folder: string): string => {
 export const withNoteBody = (content: string, body: string): string =>
   setNoteFolder(body, getNoteFolder(content));
 
+/**
+ * New path of a note's `folder` when the folder `from` is renamed or moved to
+ * `to` (subfolders follow). `to` '' moves it to the top. Other folders are
+ * returned unchanged.
+ */
+export const moveFolderPath = (folder: string, from: string, to: string): string => {
+  const source = normalizeFolder(from);
+  if (!source || !isInFolder(folder, source)) return folder;
+  return normalizeFolder(`${normalizeFolder(to)}/${folder.slice(source.length)}`);
+};
+
+/** Folder name made safe for a single path segment. */
+export const cleanFolderName = (name: string): string =>
+  (name || '').replace(/\//g, ' ').trim().replace(/\s+/g, ' ');
+
 export interface FolderNode {
   name: string;
   path: string;

@@ -44,6 +44,7 @@ import {
 } from './note-format-toolbar.component';
 import {
   buildFolderTree,
+  cleanFolderName,
   FolderNode,
   getBacklinkIds,
   getNoteBody,
@@ -53,6 +54,7 @@ import {
   getNoteTitle,
   isInFolder,
   matchesQuery,
+  moveFolderPath,
   normalizeTitle,
   renderWikiLinks,
   setNoteFolder,
@@ -141,6 +143,8 @@ export class NotesVaultPageComponent {
   draft = signal('');
   readonly expanded = signal<Set<string>>(readExpanded());
   private _creationFolder = signal('');
+  /** Inline name field: a new folder (path = where) or renaming `path`. */
+  readonly folderEdit = signal<{ mode: 'new' | 'rename'; path: string } | null>(null);
   readonly isSwitcherOpen = signal(false);
   /** Tela cheia: the Caderno covers the whole window and the note list is hidden. */
   readonly isFull = signal(false);
@@ -392,6 +396,85 @@ export class NotesVaultPageComponent {
         this._creationFolder.set(path.split('/').slice(0, -1).join('/'));
       }
     }
+    this.expanded.set(expanded);
+    try {
+      localStorage.setItem(EXPANDED_KEY, JSON.stringify([...expanded]));
+    } catch {
+      // Keep the folder state for this session when storage is unavailable.
+    }
+  }
+
+  startNewFolder(): void {
+    this.folderEdit.set({ mode: 'new', path: '' });
+  }
+
+  startRenameFolder(path: string): void {
+    this.folderEdit.set({ mode: 'rename', path });
+  }
+
+  cancelFolderEdit(): void {
+    this.folderEdit.set(null);
+  }
+
+  /** Creates the folder (with its first note, so it syncs) or renames it. */
+  commitFolderEdit(value: string): void {
+    const edit = this.folderEdit();
+    if (!edit) return;
+    this.folderEdit.set(null);
+    if (edit.mode === 'new') {
+      const path = value.split('/').map(cleanFolderName).filter(Boolean).join('/');
+      if (!path) return;
+      this._creationFolder.set(path);
+      this._expandAll(path);
+      this.newNote();
+      return;
+    }
+    const name = cleanFolderName(value);
+    if (!name) return;
+    const parent = edit.path.split('/').slice(0, -1).join('/');
+    const target = parent ? `${parent}/${name}` : name;
+    if (target === edit.path) return;
+    this._moveFolder(edit.path, target);
+    this._expandAll(target);
+  }
+
+  /** Deleting a folder never deletes notes: they move up to the parent folder. */
+  deleteFolder(path: string): void {
+    const parent = path.split('/').slice(0, -1).join('/');
+    this._moveFolder(path, parent);
+    const expanded = new Set(this.expanded());
+    for (const p of expanded)
+      if (p === path || p.startsWith(`${path}/`)) expanded.delete(p);
+    this._saveExpanded(expanded);
+  }
+
+  private _moveFolder(from: string, to: string): void {
+    this._flush();
+    for (const item of this.items()) {
+      if (!isInFolder(item.folder, from)) continue;
+      const content = setNoteFolder(
+        item.note.content,
+        moveFolderPath(item.folder, from, to),
+      );
+      this._noteService.update(item.note.id, { content, modified: Date.now() });
+      if (item.note.id === this.selectedId()) this.draft.set(content);
+    }
+    if (isInFolder(this.graphFolder(), from)) {
+      this.graphFolder.set(moveFolderPath(this.graphFolder(), from, to));
+    }
+    if (isInFolder(this._creationFolder(), from)) {
+      this._creationFolder.set(moveFolderPath(this._creationFolder(), from, to));
+    }
+  }
+
+  private _expandAll(path: string): void {
+    const expanded = new Set(this.expanded());
+    const parts = path.split('/');
+    for (let i = 1; i <= parts.length; i++) expanded.add(parts.slice(0, i).join('/'));
+    this._saveExpanded(expanded);
+  }
+
+  private _saveExpanded(expanded: Set<string>): void {
     this.expanded.set(expanded);
     try {
       localStorage.setItem(EXPANDED_KEY, JSON.stringify([...expanded]));

@@ -192,8 +192,20 @@
   }
 }
 
-.folder-row:hover .folder-graph {
+.folder-row:hover .folder-graph,
+.folder-row:focus-within .folder-graph {
   opacity: 1;
+}
+
+// Phones have no hover: keep the folder buttons visible there.
+@media (hover: none) {
+  .folder-graph {
+    opacity: 1;
+  }
+}
+
+.folder-name {
+  width: 100%;
 }
 
 .graph-bar {
