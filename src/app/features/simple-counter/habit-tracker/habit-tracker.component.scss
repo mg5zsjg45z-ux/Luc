@@ -127,11 +127,11 @@
 
 .day-header {
   text-align: center;
-  font-size: 11px;
-  opacity: 0.7;
+  font-size: 12px;
+  opacity: 0.8;
 
   @include mq(xs, max) {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .day-name {
@@ -141,10 +141,10 @@
   }
 
   .day-date {
-    font-size: 10px;
+    font-size: 11px;
 
     @include mq(xs, max) {
-      font-size: 9px;
+      font-size: 10px;
     }
   }
 }
@@ -412,12 +412,12 @@
   }
 
   .value-text {
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 600;
     line-height: 1;
 
     @include mq(xs, max) {
-      font-size: 9px;
+      font-size: 10px;
     }
   }
 
