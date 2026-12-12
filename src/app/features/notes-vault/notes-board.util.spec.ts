@@ -5,6 +5,8 @@ import {
   edgePath,
   emptyBoard,
   freeSpot,
+  alignNodes,
+  buildMinimap,
   moveGroup,
   removeNodes,
   isBoardNote,
@@ -284,6 +286,41 @@ describe('notes-board.util (Luc quadros)', () => {
       const out = removeNodes(board, new Set(['a', 'c']));
       expect(out.nodes.map((n) => n.id)).toEqual(['b']);
       expect(out.edges).toEqual([]);
+    });
+  });
+
+  describe('align and minimap', () => {
+    const card = (id: string, x: number, y: number, w = 10, h = 10): BoardNode => ({
+      id,
+      type: 'text',
+      text: id,
+      x,
+      y,
+      width: w,
+      height: h,
+    });
+
+    it('aligns picked cards by the left or top edge, others stay', () => {
+      const nodes = [card('a', 40, 5), card('b', 10, 50), card('c', 99, 99)];
+      const ids = new Set(['a', 'b']);
+      expect(alignNodes(nodes, ids, 'left').map((n) => n.x)).toEqual([10, 10, 99]);
+      expect(alignNodes(nodes, ids, 'top').map((n) => n.y)).toEqual([5, 5, 99]);
+      expect(alignNodes(nodes, new Set(['a']), 'left')).toEqual(nodes);
+    });
+
+    it('fits every card in the box and maps clicks back to the board', () => {
+      const nodes = [card('a', 0, 0, 100, 50), card('b', 900, 450, 100, 50)];
+      const m = buildMinimap(nodes, 160, 110, 6);
+      for (const r of m.rects) {
+        expect(r.x).toBeGreaterThanOrEqual(0);
+        expect(r.y).toBeGreaterThanOrEqual(0);
+        expect(r.x + r.w).toBeLessThanOrEqual(160);
+        expect(r.y + r.h).toBeLessThanOrEqual(110);
+      }
+      const back = m.toBoard(m.rects[1].x, m.rects[1].y);
+      expect(Math.round(back.x)).toBe(900);
+      expect(Math.round(back.y)).toBe(450);
+      expect(buildMinimap([], 160, 110).rects).toEqual([]);
     });
   });
 });

@@ -413,3 +413,56 @@ export const removeNodes = (board: Board, ids: ReadonlySet<string>): Board => ({
   nodes: board.nodes.filter((n) => !ids.has(n.id)),
   edges: board.edges.filter((e) => !ids.has(e.fromNode) && !ids.has(e.toNode)),
 });
+
+/** Lines up the picked cards by their left edge or their top edge. */
+export const alignNodes = (
+  nodes: readonly BoardNode[],
+  ids: ReadonlySet<string>,
+  edge: 'left' | 'top',
+): BoardNode[] => {
+  const picked = nodes.filter((n) => ids.has(n.id));
+  if (picked.length < 2) return [...nodes];
+  const target = Math.min(...picked.map((n) => (edge === 'left' ? n.x : n.y)));
+  return nodes.map((n) =>
+    ids.has(n.id) ? (edge === 'left' ? { ...n, x: target } : { ...n, y: target }) : n,
+  );
+};
+
+export interface Minimap {
+  rects: { id: string; x: number; y: number; w: number; h: number }[];
+  /** Board point under a minimap point (for click to go there). */
+  toBoard: (px: number, py: number) => { x: number; y: number };
+}
+
+/** Small overview of every card inside a `width` x `height` box. */
+export const buildMinimap = (
+  nodes: readonly BoardNode[],
+  width: number,
+  height: number,
+  pad = 6,
+): Minimap => {
+  if (!nodes.length) {
+    return { rects: [], toBoard: () => ({ x: 0, y: 0 }) };
+  }
+  const minX = Math.min(...nodes.map((n) => n.x));
+  const minY = Math.min(...nodes.map((n) => n.y));
+  const maxX = Math.max(...nodes.map((n) => n.x + n.width));
+  const maxY = Math.max(...nodes.map((n) => n.y + n.height));
+  const room = (size: number): number => size - times(pad, 2);
+  const scale = Math.min(
+    room(width) / Math.max(1, maxX - minX),
+    room(height) / Math.max(1, maxY - minY),
+  );
+  const ox = pad - times(minX, scale);
+  const oy = pad - times(minY, scale);
+  return {
+    rects: nodes.map((n) => ({
+      id: n.id,
+      x: times(n.x, scale) + ox,
+      y: times(n.y, scale) + oy,
+      w: Math.max(2, times(n.width, scale)),
+      h: Math.max(2, times(n.height, scale)),
+    })),
+    toBoard: (px, py) => ({ x: (px - ox) / scale, y: (py - oy) / scale }),
+  };
+};

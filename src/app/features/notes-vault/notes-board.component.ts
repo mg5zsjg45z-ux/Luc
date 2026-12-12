@@ -24,6 +24,8 @@ import { buildFolderColors } from './notes-graph.util';
 import {
   autoLayoutFolder,
   emptyBoard,
+  alignNodes,
+  buildMinimap,
   moveGroup,
   removeNodes,
   Board,
@@ -56,6 +58,9 @@ export interface BoardNoteRef {
   title: string;
   folder: string;
 }
+
+/** The overview shows up from this many cards. */
+const MINIMAP_FROM = 8;
 
 type Selection = { kind: 'node' | 'edge'; id: string } | null;
 
@@ -417,6 +422,36 @@ export class NotesBoardComponent implements OnInit {
     const minX = Math.min(...nodes.map((n) => n.x));
     const minY = Math.min(...nodes.map((n) => n.y));
     this.pan.set({ x: VIEW_MARGIN - minX, y: VIEW_MARGIN - minY });
+  }
+
+  /** Lines up the picked cards (left edges or top edges). */
+  align(edge: 'left' | 'top'): void {
+    const picked = new Set(this.multi());
+    if (picked.size < 2) return;
+    const b = this.board();
+    this._commit({ ...b, nodes: alignNodes(b.nodes, picked, edge) });
+  }
+
+  /** A small overview, only for boards with many cards. */
+  readonly minimap = computed(() =>
+    this.board().nodes.length >= MINIMAP_FROM
+      ? buildMinimap(this.board().nodes, 160, 110)
+      : null,
+  );
+
+  /** Click on the overview: bring that spot of the board to the middle of the view. */
+  goToMinimap(ev: MouseEvent): void {
+    const m = this.minimap();
+    if (!m) return;
+    ev.stopPropagation();
+    const box = (ev.currentTarget as Element).getBoundingClientRect();
+    const at = m.toBoard(ev.clientX - box.left, ev.clientY - box.top);
+    const r = this._viewport().nativeElement.getBoundingClientRect();
+    const z = this.zoom();
+    this.pan.set({
+      x: half(r.width) - times(at.x, z),
+      y: half(r.height) - times(at.y, z),
+    });
   }
 
   resetView(): void {

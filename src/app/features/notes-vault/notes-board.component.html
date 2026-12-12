@@ -42,6 +42,26 @@
     }
   </select>
   <span class="spacer"></span>
+  @if (multi().length > 1) {
+    <button
+      mat-icon-button
+      type="button"
+      [matTooltip]="T.NOTES_VAULT.ALIGN_LEFT | translate"
+      [attr.aria-label]="T.NOTES_VAULT.ALIGN_LEFT | translate"
+      (click)="align('left')"
+    >
+      <mat-icon>align_horizontal_left</mat-icon>
+    </button>
+    <button
+      mat-icon-button
+      type="button"
+      [matTooltip]="T.NOTES_VAULT.ALIGN_TOP | translate"
+      [attr.aria-label]="T.NOTES_VAULT.ALIGN_TOP | translate"
+      (click)="align('top')"
+    >
+      <mat-icon>align_vertical_top</mat-icon>
+    </button>
+  }
   <button
     mat-icon-button
     type="button"
@@ -108,6 +128,26 @@
   (dblclick)="onBackgroundDblClick($event)"
   (wheel)="onWheel($event)"
 >
+  @if (minimap(); as mm) {
+    <svg
+      class="minimap"
+      width="160"
+      height="110"
+      role="img"
+      [attr.aria-label]="T.NOTES_VAULT.MINIMAP | translate"
+      (pointerdown)="$event.stopPropagation()"
+      (click)="goToMinimap($event)"
+    >
+      @for (r of mm.rects; track r.id) {
+        <rect
+          [attr.x]="r.x"
+          [attr.y]="r.y"
+          [attr.width]="r.w"
+          [attr.height]="r.h"
+        ></rect>
+      }
+    </svg>
+  }
   <div
     class="stage"
     [style.transform]="stageTransform()"
