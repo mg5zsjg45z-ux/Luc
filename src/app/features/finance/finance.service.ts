@@ -1,4 +1,5 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import { categoryParts, validSplits } from './finance-splits.util';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import { PluginUserPersistenceService } from '../../plugins/plugin-user-persistence.service';
@@ -153,6 +154,24 @@ export class FinanceService {
     if (opts.learn && old && old.categoryId !== tx.categoryId && tx.desc) {
       this.learn(tx.desc, tx.categoryId);
     }
+  }
+
+  /** Divide (ou, com `undefined`, desfaz a divisão de) um lançamento entre categorias. */
+  setSplits(
+    tx: FinanceTx,
+    splits: { categoryId: string; amountCents: number }[] | undefined,
+  ): boolean {
+    const next: FinanceTx = { ...tx };
+    if (!splits) {
+      delete next.splits;
+    } else {
+      next.splits = splits;
+      if (!validSplits(next)) return false;
+      const biggest = [...splits].sort((a, b) => b.amountCents - a.amountCents)[0];
+      next.categoryId = biggest.categoryId;
+    }
+    this.updateTx(next);
+    return true;
   }
 
   removeTx(id: string, withAllInstallments = false): void {
@@ -370,8 +389,18 @@ export class FinanceService {
     const cfg = this._cfg();
     if (moveTo && moveTo !== id && cfg.categories.some((c) => c.id === moveTo)) {
       const moved = this.allTxs()
-        .filter((t) => t.categoryId === id)
-        .map((t) => ({ ...t, categoryId: moveTo }));
+        .filter((t) => categoryParts(t).some((p) => p.categoryId === id))
+        .map((t) => {
+          const parts = validSplits(t);
+          if (!parts) return { ...t, categoryId: moveTo };
+          return {
+            ...t,
+            categoryId: t.categoryId === id ? moveTo : t.categoryId,
+            splits: parts.map((p) =>
+              p.categoryId === id ? { ...p, categoryId: moveTo } : p,
+            ),
+          };
+        });
       if (moved.length) this._upsertTxs(moved);
       this.saveCfg({
         ...cfg,

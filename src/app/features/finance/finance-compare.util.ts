@@ -1,6 +1,7 @@
 import { FinanceAccount, FinanceTx } from './finance.model';
 import { addMonths, daysInMonth, monthOf } from './finance-calc.util';
 import { netWorthCents, realTxsOfMonth } from './finance-ledger.util';
+import { categoryParts } from './finance-splits.util';
 
 export interface CategoryCompareRow {
   categoryId: string;
@@ -19,7 +20,9 @@ export const compareCategories = (
     const out = new Map<string, number>();
     for (const t of realTxsOfMonth(txs, m)) {
       if (t.kind !== 'out' || t.isAdjustment) continue;
-      out.set(t.categoryId, (out.get(t.categoryId) ?? 0) + t.amountCents);
+      for (const part of categoryParts(t)) {
+        out.set(part.categoryId, (out.get(part.categoryId) ?? 0) + part.amountCents);
+      }
     }
     return out;
   };

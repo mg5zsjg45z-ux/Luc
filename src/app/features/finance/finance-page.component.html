@@ -1050,6 +1050,9 @@
                     >({{ t.installment.n }}/{{ t.installment.total }})</span
                   >
                 }
+                @for (sp of splitsOf(t); track $index) {
+                  <span class="muted small">{{ sp.name }} {{ brl(sp.cents) }}</span>
+                }
                 @if (t.note) {
                   <mat-icon
                     inline
@@ -1107,6 +1110,9 @@
                     save(t, { note: $any($event.target).value.trim() || undefined })
                   "
                 />
+                @if (t.kind !== 'transfer') {
+                  <finance-split [tx]="t"></finance-split>
+                }
                 <input
                   type="number"
                   step="0.01"

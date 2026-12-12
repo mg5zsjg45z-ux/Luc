@@ -7,6 +7,7 @@ import {
   FinanceRecurring,
   FinanceTx,
 } from './finance.model';
+import { categoryParts } from './finance-splits.util';
 import { monthOccurrences } from './finance-recurring.util';
 
 // ---- datas ---------------------------------------------------------------
@@ -219,7 +220,9 @@ export const byCategory = (txs: FinanceTx[]): Record<string, number> => {
   const out: Record<string, number> = {};
   for (const t of txs) {
     if (t.kind !== 'out' || t.isAdjustment) continue;
-    out[t.categoryId] = (out[t.categoryId] ?? 0) + t.amountCents;
+    for (const part of categoryParts(t)) {
+      out[part.categoryId] = (out[part.categoryId] ?? 0) + part.amountCents;
+    }
   }
   return out;
 };

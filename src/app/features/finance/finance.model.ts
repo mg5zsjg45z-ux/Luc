@@ -132,6 +132,11 @@ export interface FinanceTx {
   toAccountId?: string;
   /** Só pagamento de fatura: mês (AAAA-MM) da fatura que esta transferência quita. */
   payBillMonth?: string;
+  /**
+   * Divisão entre categorias (2 ou mais partes que somam `amountCents`). `categoryId`
+   * guarda a categoria da maior parte, para clientes que não conhecem a divisão.
+   */
+  splits?: { categoryId: string; amountCents: number }[];
   /** Nota livre do lançamento (opcional). */
   note?: string;
   /** Ajuste de conciliação: acerta o saldo da conta sem contar como receita/despesa. */

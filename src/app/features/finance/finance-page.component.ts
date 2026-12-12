@@ -15,6 +15,8 @@ import { FinanceLockService } from './finance-lock.service';
 import { FinanceAgendaComponent } from './finance-agenda.component';
 import { FinanceGoalsComponent } from './finance-goals.component';
 import { FinanceDebtsComponent } from './finance-debts.component';
+import { FinanceSplitComponent } from './finance-split.component';
+import { validSplits } from './finance-splits.util';
 import { FinanceInvestComponent } from './finance-invest.component';
 import { FinanceSettingsComponent } from './finance-settings.component';
 import { FinanceTx } from './finance.model';
@@ -87,6 +89,7 @@ const pct = (v: number, total: number): number =>
     FinanceAgendaComponent,
     FinanceGoalsComponent,
     FinanceDebtsComponent,
+    FinanceSplitComponent,
     FinanceInvestComponent,
     FormsModule,
     MatButtonModule,
@@ -435,6 +438,7 @@ export class FinancePageComponent implements OnDestroy {
         (t) =>
           !f ||
           t.categoryId === f ||
+          (t.splits ?? []).some((p) => p.categoryId === f) ||
           t.personId === f ||
           (t.tagIds ?? []).includes(f) ||
           t.accountId === f,
@@ -536,7 +540,12 @@ export class FinancePageComponent implements OnDestroy {
 
   // ---- editar ----
   save(tx: FinanceTx, patch: Partial<FinanceTx>, learn = false): void {
-    this._fin.updateTx({ ...tx, ...patch }, { learn });
+    const next = { ...tx, ...patch };
+    // mudar valor ou categoria à mão desfaz a divisão (ela não valeria mais)
+    if (patch.categoryId !== undefined || patch.amountCents !== undefined) {
+      delete next.splits;
+    }
+    this._fin.updateTx(next, { learn });
   }
 
   saveAmount(tx: FinanceTx, raw: string): void {
@@ -558,6 +567,13 @@ export class FinancePageComponent implements OnDestroy {
   }
 
   // ---- auxiliares de exibição ----
+  splitsOf(t: FinanceTx): { name: string; cents: number }[] {
+    return (validSplits(t) ?? []).map((p) => ({
+      name: this.catOf(p.categoryId).name,
+      cents: p.amountCents,
+    }));
+  }
+
   catOf(id: string): { icon: string; name: string } {
     const c = this.cfg().categories.find((x) => x.id === id);
     return c ? { icon: categoryIcon(c), name: c.name } : { icon: 'category', name: '?' };
