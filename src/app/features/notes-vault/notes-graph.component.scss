@@ -47,8 +47,13 @@
     pointer-events: none;
   }
 
+  &:focus-visible {
+    outline: none;
+  }
+
   &.is-selected circle,
-  &:hover circle {
+  &:hover circle,
+  &:focus-visible circle {
     fill: var(--c-primary);
     // A folder color (inline fill) wins over the fill above, so the ring
     // marks the note instead.

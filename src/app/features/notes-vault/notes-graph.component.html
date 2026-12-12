@@ -24,12 +24,19 @@
   @for (n of nodes(); track n.id) {
     <g
       class="node"
+      role="button"
+      tabindex="0"
+      [attr.aria-label]="n.title || '…'"
       [class.is-lit]="n.isLit"
       [class.is-selected]="n.isSelected"
       [attr.transform]="'translate(' + n.x + ',' + n.y + ')'"
       (pointerdown)="onPointerDown($event, n.id)"
       (pointerenter)="hoverId.set(n.id)"
       (pointerleave)="hoverId.set(null)"
+      (focus)="hoverId.set(n.id)"
+      (blur)="hoverId.set(null)"
+      (keydown.enter)="onNodeKey($event, n.id)"
+      (keydown.space)="onNodeKey($event, n.id)"
     >
       <circle
         [attr.r]="n.r"

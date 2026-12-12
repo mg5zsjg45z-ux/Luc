@@ -217,6 +217,12 @@ export class NotesGraphComponent {
     }
   }
 
+  /** Teclado: Enter ou Espaço abre a nota focada. */
+  onNodeKey(ev: Event, id: string): void {
+    ev.preventDefault();
+    this.openNote.emit(id);
+  }
+
   onPointerUp(ev: PointerEvent): void {
     const d = this._drag;
     this._drag = null;
