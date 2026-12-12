@@ -78,6 +78,7 @@ export class PlannerCalendarNavComponent {
    */
   private _availableForRows = signal(Number.POSITIVE_INFINITY);
   private _anchorWeekStart = signal<string | null>(null);
+  private _anchorFirstDay: number | null = null;
   private _displayedRow = signal<number | null>(null);
   private _weeksEl = viewChild<ElementRef<HTMLElement>>('weeksContainer');
 
@@ -265,8 +266,13 @@ export class PlannerCalendarNavComponent {
       const firstDayOfWeek = this._firstDayOfWeek();
       const visibleDate = parseDbDateStr(visibleDay);
       const anchor = untracked(() => this._anchorWeekStart());
+      // The anchor is aligned to the first day of the week, so a changed setting
+      // (e.g. the config loading after the first render) must realign it, or the
+      // day labels no longer match the dates below them.
+      const firstDayChanged = this._anchorFirstDay !== firstDayOfWeek;
+      this._anchorFirstDay = firstDayOfWeek;
 
-      if (anchor) {
+      if (anchor && !firstDayChanged) {
         const anchorDate = parseDbDateStr(anchor);
         const anchorEnd = new Date(anchorDate);
         anchorEnd.setDate(anchorEnd.getDate() + DAYS_IN_VIEW - 1);
