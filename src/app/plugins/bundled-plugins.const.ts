@@ -4,21 +4,14 @@
 // the op-log, and on the sync wire. Once a plugin ships, renaming its id
 // orphans every user's stored data: there is no automatic re-keying. Treat
 // pluginIds as permanent for any plugin that has ever been published.
+// Luc leaves out the integrations it doesn't use (GitHub, GitLab, Gitea, Trello,
+// Linear, ClickUp, Azure DevOps, Redmine, Nextcloud Deck); their ids stay reserved below.
 export const BUNDLED_PLUGIN_PATHS = [
   'assets/bundled-plugins/yesterday-tasks-plugin',
   'assets/bundled-plugins/sync-md',
   'assets/bundled-plugins/api-test-plugin',
   'assets/bundled-plugins/procrastination-buster',
   'assets/bundled-plugins/automations',
-  'assets/bundled-plugins/github-issue-provider',
-  'assets/bundled-plugins/clickup-issue-provider',
-  'assets/bundled-plugins/gitea-issue-provider',
-  'assets/bundled-plugins/linear-issue-provider',
-  'assets/bundled-plugins/trello-issue-provider',
-  'assets/bundled-plugins/azure-devops-issue-provider',
-  'assets/bundled-plugins/redmine-issue-provider',
-  'assets/bundled-plugins/nextcloud-deck-issue-provider',
-  'assets/bundled-plugins/gitlab-issue-provider',
   'assets/bundled-plugins/brain-dump',
   'assets/bundled-plugins/voice-reminder',
   'assets/bundled-plugins/google-calendar-provider',
