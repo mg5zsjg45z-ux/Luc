@@ -21,6 +21,8 @@ import { MarkdownComponent } from 'ngx-markdown';
 import { nanoid } from 'nanoid';
 import { LiveMarkdownEditorComponent } from '../../ui/inline-markdown/live-markdown/live-markdown-editor.component';
 import { T } from '../../t.const';
+import { MatDialog } from '@angular/material/dialog';
+import { DialogConfirmComponent } from '../../ui/dialog-confirm/dialog-confirm.component';
 import { WindowFullscreenService } from '../../ui/fullscreen/window-fullscreen.service';
 import { NoteService } from '../note/note.service';
 import { Note } from '../note/note.model';
@@ -108,6 +110,7 @@ export const BODY_FULL_CLASS = 'isCadernoFull';
 export class NotesVaultPageComponent {
   private _noteService = inject(NoteService);
   private _store = inject(Store);
+  private _matDialog = inject(MatDialog);
   private _translate = inject(TranslateService);
   private _windowFullscreen = inject(WindowFullscreenService);
   private _enteredFullscreen = false;
@@ -431,13 +434,20 @@ export class NotesVaultPageComponent {
   remove(): void {
     const sel = this.selected();
     if (!sel) return;
-    const ok = window.confirm(this._translate.instant(T.NOTES_VAULT.CONFIRM_DELETE));
-    if (!ok) return;
-    if (this._saveTimer) clearTimeout(this._saveTimer);
-    this._saveTimer = null;
-    this._noteService.remove(sel.note);
-    this.selectedId.set(null);
-    this.draft.set('');
+    this._matDialog
+      .open(DialogConfirmComponent, {
+        restoreFocus: true,
+        data: { message: T.NOTES_VAULT.CONFIRM_DELETE, okTxt: T.G.DELETE },
+      })
+      .afterClosed()
+      .subscribe((ok: boolean) => {
+        if (!ok) return;
+        if (this._saveTimer) clearTimeout(this._saveTimer);
+        this._saveTimer = null;
+        this._noteService.remove(sel.note);
+        this.selectedId.set(null);
+        this.draft.set('');
+      });
   }
 
   openByTitle(title: string): void {
