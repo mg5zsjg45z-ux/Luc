@@ -37,6 +37,7 @@ import { LS } from './core/persistence/storage-keys.const';
 import { BannerId } from './core/banner/banner.model';
 import { T } from './t.const';
 import { GlobalThemeService } from './core/theme/global-theme.service';
+import { AppearancePrefsService } from './core/theme/appearance-prefs.service';
 import { IosKeyboardService } from './core/theme/ios-keyboard.service';
 import { resolveBgImageToDataUrl } from './core/theme/resolve-bg-image-to-data-url.util';
 import { LanguageService } from './core/language/language.service';
@@ -154,6 +155,7 @@ export class AppComponent implements OnDestroy, AfterViewInit {
   private _bannerService = inject(BannerService);
   private _snackService = inject(SnackService);
   private _globalThemeService = inject(GlobalThemeService);
+  private _appearancePrefsService = inject(AppearancePrefsService);
   private _iosKeyboardService = inject(IosKeyboardService);
   /** Sized above the iOS keyboard; null everywhere else. See IosKeyboardService. */
   readonly iosShellHeight = this._iosKeyboardService.shellHeight;
@@ -323,6 +325,7 @@ export class AppComponent implements OnDestroy, AfterViewInit {
 
     // init theme and body class handlers
     this._globalThemeService.init();
+    this._appearancePrefsService.init();
 
     let bgResolveRequestId = 0;
     effect(() => {
