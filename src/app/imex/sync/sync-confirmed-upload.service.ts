@@ -40,4 +40,19 @@ export class SyncConfirmedUploadService {
     }
     return (await this._opLogStore.getUnsynced()).length === 0;
   }
+
+  /**
+   * Last check right before erasing, without starting a sync: the server has
+   * everything (IN_SYNC), no sync is running and no operation is unsent.
+   */
+  async isEverythingUploadedNow(): Promise<boolean> {
+    if (await firstValueFrom(this._syncWrapper.isSyncInProgress$)) {
+      return false;
+    }
+    const status = await firstValueFrom(this._providerManager.syncStatus$);
+    if (status !== 'IN_SYNC') {
+      return false;
+    }
+    return (await this._opLogStore.getUnsynced()).length === 0;
+  }
 }
