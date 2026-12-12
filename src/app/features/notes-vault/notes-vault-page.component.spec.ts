@@ -562,4 +562,20 @@ describe('NotesVaultPageComponent', () => {
     expect(add.calls.mostRecent().args[0].content).toBe('# Apagada');
     expect(page.trash()).toEqual([]);
   });
+
+  it('prévia: citação com [!dica] vira caixa colorida, citação comum não muda', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const holder = document.createElement('div');
+    holder.className = 'markdown-parsed';
+    holder.innerHTML =
+      '<blockquote><p>[!dica] Beba água</p></blockquote><blockquote><p>citação</p></blockquote>';
+    root.appendChild(holder);
+    fixture.componentInstance.onPreviewReady();
+    const [a, b] = Array.from(holder.querySelectorAll('blockquote'));
+    expect(a.dataset['callout']).toBe('dica');
+    expect(a.textContent).toBe('Beba água');
+    expect(b.dataset['callout']).toBeUndefined();
+  });
 });
