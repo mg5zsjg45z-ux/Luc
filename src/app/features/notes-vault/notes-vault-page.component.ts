@@ -4,6 +4,7 @@ import {
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   HostListener,
   inject,
   signal,
@@ -52,6 +53,7 @@ import {
   removeFromTrash,
   TrashedNote,
 } from './note-history.util';
+import { parseCallout } from './notes-callout.util';
 import { NoteSearchIndex } from './notes-search.util';
 import { NoteStyleBarComponent } from './note-style-bar.component';
 import {
@@ -153,6 +155,7 @@ export class NotesVaultPageComponent {
   private _matDialog = inject(MatDialog);
   private _translate = inject(TranslateService);
   private _snack = inject(SnackService);
+  private _host = inject(ElementRef);
   private _dateService = inject(DateService);
   private _taskService = inject(TaskService);
   private _windowFullscreen = inject(WindowFullscreenService);
@@ -537,6 +540,19 @@ export class NotesVaultPageComponent {
     );
     removeFromTrash(item.id);
     this.trash.set(getTrash());
+  }
+
+  /** Preview: a quote starting with `[!dica]` (nota, aviso, perigo, exemplo) becomes a coloured box. */
+  onPreviewReady(): void {
+    const root = this._host.nativeElement as HTMLElement;
+    root.querySelectorAll<HTMLElement>('.markdown-parsed blockquote').forEach((q) => {
+      if (q.dataset['callout']) return;
+      const first = q.querySelector('p');
+      const callout = first ? parseCallout(first.textContent ?? '') : null;
+      if (!first || !callout) return;
+      q.dataset['callout'] = callout.type;
+      first.textContent = callout.rest;
+    });
   }
 
   /** Closes a tab; closing the open one moves to its neighbour (the note itself stays). */

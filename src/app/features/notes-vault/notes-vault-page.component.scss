@@ -519,3 +519,27 @@
     white-space: nowrap;
   }
 }
+
+// Callouts: a quote starting with [!dica] etc. (see notes-callout.util.ts)
+.markdown-parsed blockquote[data-callout] {
+  border-left: 4px solid var(--callout-color, var(--c-primary));
+  border-radius: 6px;
+  padding: 4px 12px;
+  background: color-mix(in srgb, var(--callout-color, var(--c-primary)) 12%, transparent);
+
+  &[data-callout='dica'] {
+    --callout-color: #2e9e5b;
+  }
+
+  &[data-callout='aviso'] {
+    --callout-color: #d98a00;
+  }
+
+  &[data-callout='perigo'] {
+    --callout-color: #d93a3a;
+  }
+
+  &[data-callout='exemplo'] {
+    --callout-color: #7a5ad9;
+  }
+}
