@@ -45,6 +45,26 @@
   <button
     mat-icon-button
     type="button"
+    [disabled]="!canUndo()"
+    [matTooltip]="T.NOTES_VAULT.STYLE.UNDO | translate"
+    [attr.aria-label]="T.NOTES_VAULT.STYLE.UNDO | translate"
+    (click)="undo()"
+  >
+    <mat-icon>undo</mat-icon>
+  </button>
+  <button
+    mat-icon-button
+    type="button"
+    [disabled]="!canRedo()"
+    [matTooltip]="T.NOTES_VAULT.STYLE.REDO | translate"
+    [attr.aria-label]="T.NOTES_VAULT.STYLE.REDO | translate"
+    (click)="redo()"
+  >
+    <mat-icon>redo</mat-icon>
+  </button>
+  <button
+    mat-icon-button
+    type="button"
     [matTooltip]="T.NOTES_VAULT.BOARD_CENTER | translate"
     [attr.aria-label]="T.NOTES_VAULT.BOARD_CENTER | translate"
     (click)="resetView()"
