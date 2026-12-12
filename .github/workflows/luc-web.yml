@@ -1,3 +1,4 @@
+# Publica o site novo (Cloudflare Pages) e o antigo (GitHub Pages) a cada push na main.
 # Publishes the Luc web version (browser/PWA) to GitHub Pages on every push to
 # main, so it can be used on computers where installing the desktop app is not
 # possible. Site: https://mg5zsjg45z-ux.github.io/Luc/
