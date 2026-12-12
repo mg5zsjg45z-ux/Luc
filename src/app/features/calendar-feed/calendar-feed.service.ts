@@ -1,4 +1,5 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import {
   auditTime,
@@ -6,6 +7,7 @@ import {
   distinctUntilChanged,
   filter,
   firstValueFrom,
+  fromEvent,
   map,
 } from 'rxjs';
 import { selectAllTasksInActiveProjects } from '../tasks/store/task.selectors';
@@ -41,6 +43,7 @@ const readCode = (): string => {
 @Injectable({ providedIn: 'root' })
 export class CalendarFeedService {
   private _store = inject(Store);
+  private _destroyRef = inject(DestroyRef);
   readonly code = signal(readCode());
   readonly lastStatus = signal('');
   private _lastSent = '';
@@ -61,12 +64,16 @@ export class CalendarFeedService {
       .subscribe(() => {
         void this.publishNow();
       });
-    // Sem editar de novo: ao voltar a rede, reenvia o que ficou pendente.
-    window.addEventListener('online', () => {
-      if (this._hasUnsent && this.code()) {
-        void this.publishNow();
-      }
-    });
+    // Sem editar de novo: ao voltar a rede, reenvia o que ficou pendente. Ouvinte
+    // removido junto com o serviço (senão cada instância criada deixa um ouvinte
+    // vivo e a reconexão dispara vários envios).
+    fromEvent(window, 'online')
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe(() => {
+        if (this._hasUnsent && this.code()) {
+          void this.publishNow();
+        }
+      });
   }
 
   setCode(code: string): void {

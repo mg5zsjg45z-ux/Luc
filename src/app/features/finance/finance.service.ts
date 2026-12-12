@@ -16,6 +16,7 @@ import {
   FinanceTx,
 } from './finance.model';
 import {
+  cardBill,
   guessCategory,
   monthOf,
   normalizeWord,
@@ -321,6 +322,7 @@ export class FinanceService {
     fromId: string;
     toId: string;
     desc?: string;
+    payBillMonth?: string;
   }): FinanceTx | null {
     if (input.fromId === input.toId || input.amountCents <= 0) return null;
     const tx: FinanceTx = {
@@ -332,6 +334,7 @@ export class FinanceService {
       categoryId: '',
       accountId: input.fromId,
       toAccountId: input.toId,
+      ...(input.payBillMonth ? { payBillMonth: input.payBillMonth } : {}),
     };
     this._upsertTxs([tx]);
     return tx;
@@ -429,13 +432,22 @@ export class FinanceService {
    * Confere o saldo antes: se o cartão não deve nada (ex.: clique repetido), não
    * registra nada; o valor nunca passa do que o cartão realmente deve.
    */
-  payCardBill(cardId: string, amountCents: number, date: string): PayCardBillResult {
+  payCardBill(
+    cardId: string,
+    amountCents: number,
+    date: string,
+    billMonth: string,
+  ): PayCardBillResult {
     const cfg = this._cfg();
     const card = cfg.accounts.find((a) => a.id === cardId);
     const from = cfg.accounts.find((a) => a.type !== 'card' && !a.archived);
     if (!card || !from) return { ok: false, reason: 'no-account' };
-    const owedCents = -accountBalance(card, this.allTxs());
-    const payCents = Math.min(amountCents, owedCents);
+    const all = this.allTxs();
+    // O pagamento vai para a fatura escolhida (ex.: novembro pago em dezembro) e não
+    // passa do que falta nela nem do que o cartão deve.
+    const pendingCents = cardBill(card, billMonth, all, date).pendingCents;
+    const owedCents = -accountBalance(card, all);
+    const payCents = Math.min(amountCents, pendingCents, owedCents);
     if (payCents <= 0) return { ok: false, reason: 'nothing-owed' };
     this.addTransfer({
       date,
@@ -443,6 +455,7 @@ export class FinanceService {
       fromId: from.id,
       toId: cardId,
       desc: 'Pagamento de fatura',
+      payBillMonth: billMonth,
     });
     return { ok: true, from: from.name, paidCents: payCents };
   }

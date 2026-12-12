@@ -130,6 +130,8 @@ export interface FinanceTx {
   kind: FinanceTxKind;
   /** Só transferência: conta de destino (accountId é a de origem). */
   toAccountId?: string;
+  /** Só pagamento de fatura: mês (AAAA-MM) da fatura que esta transferência quita. */
+  payBillMonth?: string;
   /** Ajuste de conciliação: acerta o saldo da conta sem contar como receita/despesa. */
   isAdjustment?: boolean;
   categoryId: string;

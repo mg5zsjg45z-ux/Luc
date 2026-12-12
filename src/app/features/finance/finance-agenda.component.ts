@@ -41,6 +41,8 @@ interface AgendaItem {
   overdue: boolean;
   recurringId?: string;
   cardId?: string;
+  /** Mês (AAAA-MM) da fatura deste item. */
+  billMonth?: string;
 }
 
 /** Assinaturas/recorrências e calendário financeiro do mês. */
@@ -373,6 +375,7 @@ export class FinanceAgendaComponent {
         paid,
         overdue: !paid && bill.dueDate < this.today,
         cardId: card.id,
+        billMonth: month,
       });
     }
     return out.sort((a, b) => a.date.localeCompare(b.date));
@@ -413,7 +416,12 @@ export class FinanceAgendaComponent {
     if (it.recurringId) {
       this._fin.postOccurrence(it.recurringId, it.date);
     } else if (it.cardId) {
-      const res = this._fin.payCardBill(it.cardId, it.amountCents, this.today);
+      const res = this._fin.payCardBill(
+        it.cardId,
+        it.amountCents,
+        this.today,
+        it.billMonth ?? this.month(),
+      );
       this.msg.set(
         res.ok
           ? `Fatura paga com "${res.from}".`

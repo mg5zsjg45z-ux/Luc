@@ -3,6 +3,7 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { PluginUserPersistenceService } from '../../plugins/plugin-user-persistence.service';
 import { DateService } from '../../core/date/date.service';
+import { cardBill } from './finance-calc.util';
 import { FinanceService } from './finance.service';
 
 describe('FinanceService (lote e desfazer)', () => {
@@ -157,7 +158,7 @@ describe('FinanceService (lote e desfazer)', () => {
         ...svc.cfg(),
         accounts: [
           { id: 'pix', name: 'Pix', type: 'pix', initialBalanceCents: 100000 },
-          { id: 'card', name: 'Cartão', type: 'card', closingDay: 31, dueDay: 31 },
+          { id: 'card', name: 'Cartão', type: 'card', closingDay: 5, dueDay: 25 },
         ],
       });
     };
@@ -189,9 +190,29 @@ describe('FinanceService (lote e desfazer)', () => {
     it('fatura quitada não gera segundo pagamento (clique repetido)', () => {
       withCard();
       spend('card', '2026-12-02', 20000);
-      const first = svc.payCardBill('card', 20000, '2026-12-04');
+      const first = svc.payCardBill('card', 20000, '2026-12-04', '2026-12');
       expect(first.ok).toBeTrue();
-      const second = svc.payCardBill('card', 20000, '2026-12-04');
+      const second = svc.payCardBill('card', 20000, '2026-12-04', '2026-12');
+      expect(second).toEqual({ ok: false, reason: 'nothing-owed' });
+      expect(svc.allTxs().filter((t) => t.kind === 'transfer').length).toBe(1);
+    });
+
+    it('pagar novembro em dezembro quita novembro e não mexe em dezembro; segundo clique não duplica', () => {
+      withCard();
+      spend('card', '2026-11-03', 30000); // fatura de novembro (vence 25/11)
+      spend('card', '2026-12-02', 20000); // fatura de dezembro (vence 25/12)
+      const card = svc.cfg().accounts.find((a) => a.id === 'card')!;
+      const bill = (m: string): ReturnType<typeof cardBill> =>
+        cardBill(card, m, svc.allTxs(), '2026-12-04');
+      expect(bill('2026-11').pendingCents).toBe(30000);
+      expect(bill('2026-12').pendingCents).toBe(20000);
+
+      const first = svc.payCardBill('card', 30000, '2026-12-04', '2026-11');
+      expect(first).toEqual({ ok: true, from: 'Pix', paidCents: 30000 });
+      expect(bill('2026-11').pendingCents).toBe(0);
+      expect(bill('2026-12').pendingCents).toBe(20000);
+
+      const second = svc.payCardBill('card', 30000, '2026-12-04', '2026-11');
       expect(second).toEqual({ ok: false, reason: 'nothing-owed' });
       expect(svc.allTxs().filter((t) => t.kind === 'transfer').length).toBe(1);
     });
@@ -199,7 +220,7 @@ describe('FinanceService (lote e desfazer)', () => {
     it('pagamento nunca passa do que o cartão deve', () => {
       withCard();
       spend('card', '2026-12-02', 20000);
-      const res = svc.payCardBill('card', 50000, '2026-12-04');
+      const res = svc.payCardBill('card', 50000, '2026-12-04', '2026-12');
       expect(res).toEqual({ ok: true, from: 'Pix', paidCents: 20000 });
     });
   });
