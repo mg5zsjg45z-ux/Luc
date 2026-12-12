@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TranslateModule } from '@ngx-translate/core';
+import { SnackService } from '../../core/snack/snack.service';
 import { provideMarkdown } from 'ngx-markdown';
 import { of } from 'rxjs';
 import { Note } from '../note/note.model';
@@ -38,6 +39,7 @@ describe('NotesVaultPageComponent', () => {
       imports: [NotesVaultPageComponent, TranslateModule.forRoot()],
       providers: [
         provideMarkdown(),
+        { provide: SnackService, useValue: { open: jasmine.createSpy('open') } },
         provideMockStore({ selectors: [{ selector: selectAllProjects, value: [] }] }),
         { provide: NoteService, useValue: { notes$: of(notes), update } },
         // Dictation only exists in the Windows desktop app: hide the mic here.

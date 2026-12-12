@@ -1,19 +1,14 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MarkdownService } from 'ngx-markdown';
+import { SnackService } from '../../core/snack/snack.service';
 import { T } from '../../t.const';
 import { download } from '../../util/download';
+import type { FormatTarget } from './note-format-toolbar.component';
 import { Log } from '../../core/log';
 import {
   buildPrintHtml,
@@ -25,8 +20,16 @@ import {
   noteFileName,
   NoteAlign,
   NoteStyle,
+  applyTextColor,
+  clearTextColor,
   stepFontSize,
 } from './note-style.util';
+
+/** What the bar needs from the editor besides FormatTarget. */
+export interface EditorHistory {
+  undo(): void;
+  redo(): void;
+}
 
 const ALIGN_ICONS: Record<NoteAlign, string> = {
   left: 'format_align_left',
@@ -70,10 +73,11 @@ export class NoteStyleBarComponent {
   readonly title = input<string>('');
   readonly content = input<string>('');
   readonly styleChange = output<NoteStyle>();
-
-  readonly colorValue = computed(() => this.style().color || '#000000');
+  /** The editor, while editing: colours, undo and redo act on it. */
+  readonly editor = input<(FormatTarget & EditorHistory) | null | undefined>(null);
 
   private readonly _md = inject(MarkdownService);
+  private readonly _snack = inject(SnackService);
 
   patch(partial: Partial<NoteStyle>): void {
     this.styleChange.emit({ ...this.style(), ...partial });
@@ -82,6 +86,16 @@ export class NoteStyleBarComponent {
   onSelect(key: 'fontFamily' | 'lineHeight' | 'fontSize', ev: Event): void {
     const v = (ev.target as HTMLSelectElement).value;
     this.patch(key === 'fontFamily' ? { fontFamily: v } : { [key]: Number(v) });
+  }
+
+  /** Colours the selected text only (the picker's `change` = a colour was chosen). */
+  setColor(ev: Event): void {
+    const color = (ev.target as HTMLInputElement).value;
+    this.editor()?.applyTransform((t, a, b) => applyTextColor(t, a, b, color));
+  }
+
+  clearColor(): void {
+    this.editor()?.applyTransform(clearTextColor);
   }
 
   step(dir: 1 | -1): void {
@@ -106,7 +120,19 @@ export class NoteStyleBarComponent {
 
   async save(kind: 'md' | 'txt'): Promise<void> {
     const text = kind === 'md' ? this.content() : markdownToPlainText(this.content());
-    await download(noteFileName(this.title(), kind), text);
+    const result = await download(noteFileName(this.title(), kind), text, {
+      askWhere: true,
+    });
+    if (result.path) {
+      const path = result.path;
+      this._snack.open({
+        msg: T.NOTES_VAULT.STYLE.SAVED,
+        translateParams: { path },
+        actionStr: T.NOTES_VAULT.STYLE.OPEN_FOLDER,
+        actionFn: () => window.ea?.openPath(path.replace(/[\\/][^\\/]*$/, '')),
+        config: { duration: 8000 },
+      });
+    }
   }
 
   async share(): Promise<void> {

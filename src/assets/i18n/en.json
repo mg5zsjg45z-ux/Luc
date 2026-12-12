@@ -4096,14 +4096,17 @@
       "ALIGN_LEFT": "Align left",
       "ALIGN_CENTER": "Center",
       "ALIGN_RIGHT": "Align right",
-      "COLOR": "Text color",
+      "COLOR": "Text color (select text first)",
       "COLOR_RESET": "Default color",
-      "PRINT": "Print",
       "SAVE": "Save",
       "SHARE": "Share",
       "SAVE_PDF": "PDF (print)",
       "SAVE_MD": "Markdown file (.md)",
-      "SAVE_TXT": "Text file (.txt)"
+      "SAVE_TXT": "Text file (.txt)",
+      "UNDO": "Undo",
+      "REDO": "Redo",
+      "SAVED": "Saved to {{path}}",
+      "OPEN_FOLDER": "Open folder"
     }
   },
   "LUC_UPDATE": {

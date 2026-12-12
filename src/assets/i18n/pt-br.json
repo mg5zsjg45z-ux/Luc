@@ -4097,14 +4097,17 @@
       "ALIGN_LEFT": "Alinhar à esquerda",
       "ALIGN_CENTER": "Centralizar",
       "ALIGN_RIGHT": "Alinhar à direita",
-      "COLOR": "Cor do texto",
+      "COLOR": "Cor do texto (selecione o texto antes)",
       "COLOR_RESET": "Cor padrão",
-      "PRINT": "Imprimir",
       "SAVE": "Salvar",
       "SHARE": "Compartilhar",
       "SAVE_PDF": "PDF (imprimir)",
       "SAVE_MD": "Arquivo Markdown (.md)",
-      "SAVE_TXT": "Arquivo de texto (.txt)"
+      "SAVE_TXT": "Arquivo de texto (.txt)",
+      "UNDO": "Desfazer",
+      "REDO": "Refazer",
+      "SAVED": "Salvo em {{path}}",
+      "OPEN_FOLDER": "Abrir pasta"
     }
   },
   "LUC_UPDATE": {

@@ -79,39 +79,52 @@
     </button>
   }
   <span class="divider"></span>
-  <label
-    class="color"
-    [title]="T.NOTES_VAULT.STYLE.COLOR | translate"
-  >
-    <mat-icon>format_color_text</mat-icon>
-    <input
-      type="color"
-      [value]="colorValue()"
-      [attr.aria-label]="T.NOTES_VAULT.STYLE.COLOR | translate"
-      (input)="patch({ color: $any($event.target).value })"
-    />
-  </label>
-  @if (style().color) {
+  @if (editor(); as ed) {
+    <label
+      class="color"
+      [title]="T.NOTES_VAULT.STYLE.COLOR | translate"
+    >
+      <mat-icon>format_color_text</mat-icon>
+      <input
+        type="color"
+        value="#c0392b"
+        [attr.aria-label]="T.NOTES_VAULT.STYLE.COLOR | translate"
+        (change)="setColor($event)"
+      />
+    </label>
     <button
       mat-icon-button
       type="button"
       [attr.aria-label]="T.NOTES_VAULT.STYLE.COLOR_RESET | translate"
       [matTooltip]="T.NOTES_VAULT.STYLE.COLOR_RESET | translate"
-      (click)="patch({ color: '' })"
+      (mousedown)="$event.preventDefault()"
+      (click)="clearColor()"
     >
       <mat-icon>format_color_reset</mat-icon>
     </button>
+    <span class="divider"></span>
+    <button
+      mat-icon-button
+      type="button"
+      [attr.aria-label]="T.NOTES_VAULT.STYLE.UNDO | translate"
+      [matTooltip]="T.NOTES_VAULT.STYLE.UNDO | translate"
+      (mousedown)="$event.preventDefault()"
+      (click)="ed.undo()"
+    >
+      <mat-icon>undo</mat-icon>
+    </button>
+    <button
+      mat-icon-button
+      type="button"
+      [attr.aria-label]="T.NOTES_VAULT.STYLE.REDO | translate"
+      [matTooltip]="T.NOTES_VAULT.STYLE.REDO | translate"
+      (mousedown)="$event.preventDefault()"
+      (click)="ed.redo()"
+    >
+      <mat-icon>redo</mat-icon>
+    </button>
+    <span class="divider"></span>
   }
-  <span class="divider"></span>
-  <button
-    mat-icon-button
-    type="button"
-    [attr.aria-label]="T.NOTES_VAULT.STYLE.PRINT | translate"
-    [matTooltip]="T.NOTES_VAULT.STYLE.PRINT | translate"
-    (click)="print()"
-  >
-    <mat-icon>print</mat-icon>
-  </button>
   <button
     mat-icon-button
     type="button"
