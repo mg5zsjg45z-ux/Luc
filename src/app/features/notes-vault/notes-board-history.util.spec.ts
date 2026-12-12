@@ -35,4 +35,16 @@ describe('BoardHistory', () => {
     while (h.undo(b(0))) n++;
     expect(n).toBe(100);
   });
+
+  it('reports what can be undone or redone and can be cleared', () => {
+    const h = new BoardHistory();
+    expect(h.canUndo).toBe(false);
+    h.record(b(1));
+    expect(h.canUndo).toBe(true);
+    h.undo(b(2));
+    expect(h.canRedo).toBe(true);
+    h.clear();
+    expect(h.canUndo).toBe(false);
+    expect(h.canRedo).toBe(false);
+  });
 });
