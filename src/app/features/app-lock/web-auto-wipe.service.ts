@@ -1,6 +1,8 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DestroyRef, inject, Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { pairwise } from 'rxjs/operators';
+import { SyncProviderManager } from '../../op-log/sync-providers/provider-manager.service';
 import { IS_ELECTRON } from '../../app.constants';
 import { LS } from '../../core/persistence/storage-keys.const';
 import { SnackService } from '../../core/snack/snack.service';
@@ -45,6 +47,7 @@ export const shouldAutoWipe = (
 export class WebAutoWipeService {
   private _syncWrapperService = inject(SyncWrapperService);
   private _confirmedUpload = inject(SyncConfirmedUploadService);
+  private _providerManager = inject(SyncProviderManager);
   private _globalConfigService = inject(GlobalConfigService);
   private _snackService = inject(SnackService);
   private _destroyRef = inject(DestroyRef);
@@ -123,21 +126,33 @@ export class WebAutoWipeService {
     } catch {
       return;
     }
-    this._snackService.open({
-      type: 'CUSTOM',
-      ico: 'info',
-      msg: T.F.LUC_CLOSE.WEB_FRESH_COPY,
-      config: { duration: 20000 },
-    });
+    // Only ask to wait when a sync provider is connected: a purely local first use
+    // has nothing to wait for (the sync is off by default), and the "create your
+    // first task" hint must not be contradicted by a "wait" notice.
+    if (this._globalConfigService.cfg()?.sync?.isEnabled) {
+      this._snackService.open({
+        type: 'CUSTOM',
+        ico: 'info',
+        msg: T.F.LUC_CLOSE.WEB_FRESH_COPY,
+        config: { duration: 8000 },
+      });
+    }
     this._syncWrapperService.isSyncInProgress$
       .pipe(pairwise(), takeUntilDestroyed(this._destroyRef))
-      .subscribe(([was, now]) => {
-        if (was && !now && this._globalConfigService.cfg()?.sync?.isEnabled) {
-          try {
-            localStorage.setItem(FIRST_SYNC_FLAG, '1');
-          } catch {
-            // ignore
-          }
+      .subscribe(async ([was, now]) => {
+        if (!was || now || !this._globalConfigService.cfg()?.sync?.isEnabled) {
+          return;
+        }
+        // The first sync only counts when it actually finished well (IN_SYNC),
+        // not merely when the activity stopped (e.g. after an error).
+        const status = await firstValueFrom(this._providerManager.syncStatus$);
+        if (status !== 'IN_SYNC') {
+          return;
+        }
+        try {
+          localStorage.setItem(FIRST_SYNC_FLAG, '1');
+        } catch {
+          // ignore
         }
       });
   }

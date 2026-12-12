@@ -3,6 +3,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { LS } from '../../core/persistence/storage-keys.const';
 import { SnackService } from '../../core/snack/snack.service';
 import { SyncConfirmedUploadService } from '../../imex/sync/sync-confirmed-upload.service';
+import { SyncProviderManager } from '../../op-log/sync-providers/provider-manager.service';
 import { SyncWrapperService } from '../../imex/sync/sync-wrapper.service';
 import { GlobalConfigService } from '../config/global-config.service';
 import {
@@ -30,9 +31,12 @@ describe('shouldAutoWipe', () => {
 describe('WebAutoWipeService', () => {
   const HOUR_MS = 60 * 60 * 1000;
   let syncSpy: jasmine.Spy;
+  let snackSpy: jasmine.Spy;
+  let isSyncEnabled = true;
   let service: WebAutoWipeService;
 
   const setup = (): void => {
+    snackSpy = jasmine.createSpy('open');
     syncSpy = jasmine.createSpy('sync').and.resolveTo(true);
     TestBed.configureTestingModule({
       providers: [
@@ -41,17 +45,36 @@ describe('WebAutoWipeService', () => {
           useValue: { syncAndConfirmEverythingUploaded: syncSpy },
         },
         { provide: SyncWrapperService, useValue: { isSyncInProgress$: of(false) } },
+        { provide: SyncProviderManager, useValue: { syncStatus$: of('IN_SYNC') } },
         {
           provide: GlobalConfigService,
-          useValue: { cfg: () => ({ sync: { isEnabled: true } }) },
+          useValue: { cfg: () => ({ sync: { isEnabled: isSyncEnabled } }) },
         },
-        { provide: SnackService, useValue: { open: jasmine.createSpy('open') } },
+        { provide: SnackService, useValue: { open: snackSpy } },
       ],
     });
     service = TestBed.inject(WebAutoWipeService);
   };
 
-  afterEach(() => localStorage.removeItem(LS.LUC_WEB_LAST_ACTIVITY));
+  afterEach(() => {
+    localStorage.removeItem(LS.LUC_WEB_LAST_ACTIVITY);
+    isSyncEnabled = true;
+  });
+
+  it('first use without sync: no "wait for the first sync" notice', () => {
+    localStorage.removeItem('LUC_WEB_FIRST_SYNC_DONE');
+    isSyncEnabled = false;
+    setup();
+    (service as any)._warnUntilFirstSync();
+    expect(snackSpy).not.toHaveBeenCalled();
+  });
+
+  it('fresh copy with sync on: asks to wait for the first sync', () => {
+    localStorage.removeItem('LUC_WEB_FIRST_SYNC_DONE');
+    setup();
+    (service as any)._warnUntilFirstSync();
+    expect(snackSpy).toHaveBeenCalledTimes(1);
+  });
 
   it('does not sync/erase right after the computer wakes from sleep', fakeAsync(() => {
     setup();
