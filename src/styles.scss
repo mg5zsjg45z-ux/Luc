@@ -50,6 +50,18 @@ body.isCadernoFull {
   }
 }
 
+// iPhone (Safari and the installed PWA): focusing a field under 16px zooms the
+// whole page and leaves it zoomed and panned, so the page looks shifted left and
+// the bottom bar is out of reach (Finanças has many 14px inputs/selects).
+// 16px is the WebKit threshold (see mixins/_ios-focus-zoom.scss).
+body.isIOSWebKit {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 body.isTouchPrimary {
   --transition-duration-s: 120ms;
   --transition-duration-m: 175ms;
