@@ -5,6 +5,8 @@ import {
   edgePath,
   emptyBoard,
   freeSpot,
+  moveGroup,
+  removeNodes,
   isBoardNote,
   newBoardContent,
   nodeTitle,
@@ -240,6 +242,48 @@ describe('notes-board.util (Luc quadros)', () => {
       expect(parseBoardResult(fixed).status).toBe('ok');
       expect(fixed).toContain('json-canvas-invalido');
       expect(fixed).toContain('{"nodes":[{"id":');
+    });
+  });
+
+  describe('several cards at once', () => {
+    const card = (id: string, x: number): BoardNode => ({
+      id,
+      type: 'text',
+      text: id,
+      x,
+      y: 0,
+      width: 10,
+      height: 10,
+    });
+    const board = {
+      nodes: [card('a', 0), card('b', 100), card('c', 200)],
+      edges: [
+        { id: 'e1', fromNode: 'a', toNode: 'b' },
+        { id: 'e2', fromNode: 'b', toNode: 'c' },
+      ],
+    };
+
+    it('moves only the picked cards, together', () => {
+      const out = moveGroup(
+        board.nodes,
+        [
+          { id: 'a', nx: 0, ny: 0 },
+          { id: 'b', nx: 100, ny: 0 },
+        ],
+        5,
+        7,
+      );
+      expect(out.map((n) => [n.x, n.y])).toEqual([
+        [5, 7],
+        [105, 7],
+        [200, 0],
+      ]);
+    });
+
+    it('removes picked cards and the arrows touching them', () => {
+      const out = removeNodes(board, new Set(['a', 'c']));
+      expect(out.nodes.map((n) => n.id)).toEqual(['b']);
+      expect(out.edges).toEqual([]);
     });
   });
 });

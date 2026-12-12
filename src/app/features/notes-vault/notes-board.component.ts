@@ -24,6 +24,8 @@ import { buildFolderColors } from './notes-graph.util';
 import {
   autoLayoutFolder,
   emptyBoard,
+  moveGroup,
+  removeNodes,
   Board,
   BoardNode,
   BoardSide,
@@ -66,6 +68,8 @@ type Drag =
       sy: number;
       nx: number;
       ny: number;
+      /** Every selected card with its starting spot; they move together. */
+      group: { id: string; nx: number; ny: number }[];
       moved: boolean;
     }
   | { kind: 'connect'; from: string; side: BoardSide; x: number; y: number };
@@ -107,6 +111,8 @@ export class NotesBoardComponent implements OnInit {
   readonly zoom = signal(1);
   readonly pan = signal({ x: VIEW_MARGIN, y: VIEW_MARGIN });
   readonly selection = signal<Selection>(null);
+  /** Cards picked together with Shift (or Ctrl/Cmd) + click; empty with a single pick. */
+  readonly multi = signal<string[]>([]);
   readonly editingText = signal<string | null>(null);
   readonly editingEdge = signal<string | null>(null);
   readonly drag = signal<Drag | null>(null);
@@ -163,7 +169,8 @@ export class NotesBoardComponent implements OnInit {
         folder: ref?.folder ?? '',
         color: ref ? (this._colors().get(ref.folder) ?? null) : null,
         isMissing: n.type === 'file' && !ref,
-        isSelected: sel?.kind === 'node' && sel.id === n.id,
+        isSelected:
+          (sel?.kind === 'node' && sel.id === n.id) || this.multi().includes(n.id),
       };
     });
   });
@@ -241,6 +248,7 @@ export class NotesBoardComponent implements OnInit {
   private _step(board: Board | null): void {
     if (!board || this.invalid()) return;
     this.selection.set(null);
+    this.multi.set([]);
     this._committed = board;
     this.board.set(board);
     this._content = serializeBoard(this._content, board);
@@ -349,10 +357,20 @@ export class NotesBoardComponent implements OnInit {
   }
 
   deleteSelection(): void {
+    const picked = this.multi();
+    if (picked.length > 1) {
+      const b = this.board();
+      const gone = new Set(picked);
+      this.selection.set(null);
+      this.multi.set([]);
+      this._commit(removeNodes(b, gone));
+      return;
+    }
     const sel = this.selection();
     if (!sel) return;
     const b = this.board();
     this.selection.set(null);
+    this.multi.set([]);
     if (sel.kind === 'edge') {
       this._commit({ ...b, edges: b.edges.filter((e) => e.id !== sel.id) });
     } else {
@@ -434,6 +452,7 @@ export class NotesBoardComponent implements OnInit {
   onBackgroundDown(ev: PointerEvent): void {
     if (ev.button !== 0) return;
     this.selection.set(null);
+    this.multi.set([]);
     const p = this.pan();
     this.drag.set({ kind: 'pan', sx: ev.clientX, sy: ev.clientY, px: p.x, py: p.y });
   }
@@ -443,12 +462,32 @@ export class NotesBoardComponent implements OnInit {
     this.addText(this._toBoard(ev.clientX, ev.clientY));
   }
 
+  private _single(): string[] {
+    const sel = this.selection();
+    return sel?.kind === 'node' ? [sel.id] : [];
+  }
+
   onCardDown(ev: PointerEvent, id: string): void {
     ev.stopPropagation();
     if (ev.button !== 0 || this.editingText() === id) return;
     const node = this.board().nodes.find((n) => n.id === id);
     if (!node) return;
-    this.selection.set({ kind: 'node', id });
+    if (ev.shiftKey || ev.ctrlKey || ev.metaKey) {
+      // Add or remove this card from the group; no drag starts.
+      const current = new Set(this.multi().length ? this.multi() : this._single());
+      if (!current.delete(id)) current.add(id);
+      this.multi.set([...current]);
+      this.selection.set(
+        current.size === 1 ? { kind: 'node', id: [...current][0] } : null,
+      );
+      return;
+    }
+    const inGroup = this.multi().length > 1 && this.multi().includes(id);
+    if (!inGroup) {
+      this.multi.set([]);
+      this.selection.set({ kind: 'node', id });
+    }
+    const movingIds = inGroup ? this.multi() : [id];
     this.drag.set({
       kind: 'node',
       id,
@@ -456,6 +495,9 @@ export class NotesBoardComponent implements OnInit {
       sy: ev.clientY,
       nx: node.x,
       ny: node.y,
+      group: this.board()
+        .nodes.filter((n) => movingIds.includes(n.id))
+        .map((n) => ({ id: n.id, nx: n.x, ny: n.y })),
       moved: false,
     });
   }
@@ -498,13 +540,10 @@ export class NotesBoardComponent implements OnInit {
       this.pan.set({ x: d.px + ev.clientX - d.sx, y: d.py + ev.clientY - d.sy });
     } else if (d.kind === 'node') {
       const z = this.zoom();
-      const x = Math.round(d.nx + times(ev.clientX - d.sx, 1 / z));
-      const y = Math.round(d.ny + times(ev.clientY - d.sy, 1 / z));
+      const dx = Math.round(times(ev.clientX - d.sx, 1 / z));
+      const dy = Math.round(times(ev.clientY - d.sy, 1 / z));
       this.drag.set({ ...d, moved: true });
-      this.board.update((b) => ({
-        ...b,
-        nodes: b.nodes.map((n) => (n.id === d.id ? { ...n, x, y } : n)),
-      }));
+      this.board.update((b) => ({ ...b, nodes: moveGroup(b.nodes, d.group, dx, dy) }));
     } else {
       const at = this._toBoard(ev.clientX, ev.clientY);
       this.drag.set({ ...d, x: at.x, y: at.y });
@@ -550,7 +589,7 @@ export class NotesBoardComponent implements OnInit {
       return;
     }
     if (ev.key !== 'Delete' && ev.key !== 'Backspace') return;
-    if (!this.selection()) return;
+    if (!this.selection() && this.multi().length < 2) return;
     ev.preventDefault();
     this.deleteSelection();
   }
