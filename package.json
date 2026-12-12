@@ -1,14 +1,8 @@
 {
   "name": "superProductivity",
   "version": "20.2.0",
-  "description": "Luc - tarefas, tempo e planejamento do dia",
-  "keywords": [
-    "ToDo",
-    "Task Management",
-    "Jira",
-    "GitHub",
-    "Time Tracking"
-  ],
+  "description": "",
+  "keywords": [],
   "license": "MIT",
   "author": "Luc",
   "main": "./electron/main.js",
