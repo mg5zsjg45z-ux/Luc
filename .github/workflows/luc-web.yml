@@ -1,8 +1,5 @@
-# Publica o site novo (Cloudflare Pages) e o antigo (GitHub Pages) a cada push na main.
-# Publishes the Luc web version (browser/PWA) to GitHub Pages on every push to
-# main, so it can be used on computers where installing the desktop app is not
-# possible. Site: https://mg5zsjg45z-ux.github.io/Luc/
-# Data stays in each browser (IndexedDB); nothing is stored on GitHub.
+# Publica o site (Cloudflare Pages: https://luc-rko.pages.dev) a cada push na main.
+# Data stays in each browser (IndexedDB); nothing is stored on GitHub or Cloudflare.
 name: Luc - site (versão web)
 
 on:
@@ -41,17 +38,8 @@ jobs:
       - name: Build frontend for web
         run: npm run buildFrontend:prodWeb
 
-      # GitHub Pages runs Jekyll by default, which drops files starting with "_".
-      - name: Disable Jekyll processing
-        run: touch dist/browser/.nojekyll
-
       - name: Add Cloudflare Pages headers
         run: cp src/_headers dist/browser/_headers
-
-      - name: Upload site
-        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
-        with:
-          path: dist/browser
 
       - name: Upload site for Cloudflare
         uses: actions/upload-artifact@v4
@@ -91,18 +79,3 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/cf" && cd "$RUNNER_TEMP/cf"
           npx --yes wrangler@4 pages deploy "$GITHUB_WORKSPACE/site" --project-name=luc --branch=main
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
