@@ -355,6 +355,10 @@
     cursor: default;
     opacity: 0.3;
   }
+
+  &:focus-visible {
+    border-radius: var(--card-border-radius, 8px);
+  }
 }
 
 .check-circle {
