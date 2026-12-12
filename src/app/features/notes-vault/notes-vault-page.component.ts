@@ -103,6 +103,8 @@ export class NotesVaultPageComponent {
   private _translate = inject(TranslateService);
   private _windowFullscreen = inject(WindowFullscreenService);
   private _enteredFullscreen = false;
+  /** True when the browser's real fullscreen is active for this Caderno. */
+  private _usesWindowFullscreen = false;
 
   readonly T = T;
 
@@ -243,7 +245,12 @@ export class NotesVaultPageComponent {
     });
     // Esc (handled by the browser) leaves the window fullscreen: follow it.
     effect(() => {
-      if (!this._windowFullscreen.isFullscreen() && this.isFull()) {
+      if (
+        this._usesWindowFullscreen &&
+        !this._windowFullscreen.isFullscreen() &&
+        this.isFull()
+      ) {
+        this._usesWindowFullscreen = false;
         this._enteredFullscreen = false;
         this.isFull.set(false);
       }
@@ -253,6 +260,7 @@ export class NotesVaultPageComponent {
   async toggleFull(): Promise<void> {
     if (this.isFull()) {
       this.isFull.set(false);
+      this._usesWindowFullscreen = false;
       // Leave a fullscreen the user had already turned on (F11) alone.
       if (this._enteredFullscreen) {
         this._enteredFullscreen = false;
@@ -265,11 +273,10 @@ export class NotesVaultPageComponent {
     // visible. The page then covers the app chrome via `.page.is-full`.
     const wasFullscreen = this._windowFullscreen.isFullscreen();
     await this._windowFullscreen.enter();
-    if (!this._windowFullscreen.isFullscreen()) {
-      // Refused by the browser: keep the normal layout, note list included.
-      return;
-    }
-    this._enteredFullscreen = !wasFullscreen;
+    // iPhone Safari has no Fullscreen API for ordinary elements: fall back to
+    // the CSS-only full mode (the page covers the app chrome, the button exits).
+    this._usesWindowFullscreen = this._windowFullscreen.isFullscreen();
+    this._enteredFullscreen = this._usesWindowFullscreen && !wasFullscreen;
     this.isFull.set(true);
   }
 
