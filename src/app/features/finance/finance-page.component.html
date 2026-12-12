@@ -540,6 +540,15 @@
       </div>
     }
 
+    @if (view().show.invest) {
+      <div
+        class="blk"
+        [style.order]="view().order.invest"
+      >
+        <finance-invest></finance-invest>
+      </div>
+    }
+
     @if (view().show.debts) {
       <div
         class="blk"

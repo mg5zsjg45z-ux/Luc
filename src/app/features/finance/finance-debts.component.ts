@@ -14,6 +14,7 @@ import {
   DebtStrategy,
   payDebt,
   payoff,
+  prepay,
   simulateStrategy,
   validDebts,
 } from './finance-debts.util';
@@ -150,6 +151,58 @@ const MONTHS = [
           </div>
         }
 
+        @if (prepayDebt()) {
+          <div class="plan">
+            <div class="row actions">
+              <span class="small">Simular antecipação (pagar um valor agora)</span>
+              <select
+                aria-label="Dívida a antecipar"
+                (change)="prepayId.set($any($event.target).value)"
+              >
+                @for (d of activeDebts(); track d.id) {
+                  <option
+                    [value]="d.id"
+                    [selected]="d.id === prepayDebt()?.id"
+                  >
+                    {{ d.name }}
+                  </option>
+                }
+              </select>
+              <input
+                class="num"
+                placeholder="R$ a antecipar"
+                aria-label="Valor a antecipar"
+                [value]="prepayRaw()"
+                (input)="prepayRaw.set($any($event.target).value)"
+              />
+            </div>
+            @for (o of prepayOptions(); track o.key) {
+              <div class="row">
+                <span>
+                  <strong>{{ o.label }}</strong>
+                  <span class="muted small">· {{ o.explain }}</span>
+                </span>
+                <span class="small">
+                  @if (o.r.months === null) {
+                    <span class="warn">não quita com esse valor</span>
+                  } @else if (o.r.months === 0) {
+                    quita tudo agora · economiza {{ brl(o.r.savedInterestCents) }} de
+                    juros
+                  } @else {
+                    parcela {{ brl(o.r.paymentCents) }} · quita em
+                    {{ monthLabel(o.r.months) }} · economiza
+                    {{ brl(o.r.savedInterestCents) }} de juros
+                  }
+                </span>
+              </div>
+            }
+            <p class="muted small">
+              Estimativa com os juros ao mês cadastrados; confira com o banco o desconto
+              real de juros da antecipação.
+            </p>
+          </div>
+        }
+
         <div class="row new">
           <input
             #nm
@@ -250,6 +303,34 @@ export class FinanceDebtsComponent {
   readonly open = signal(false);
   readonly msg = signal<string | null>(null);
   readonly extraRaw = signal('');
+  readonly prepayId = signal('');
+  readonly prepayRaw = signal('');
+  readonly activeDebts = computed(() => this.debts().filter((d) => d.balanceCents > 0));
+  readonly prepayDebt = computed(
+    () =>
+      this.activeDebts().find((d) => d.id === this.prepayId()) ??
+      this.activeDebts()[0] ??
+      null,
+  );
+  readonly prepayOptions = computed(() => {
+    const d = this.prepayDebt();
+    if (!d) return [];
+    const lump = Math.max(0, parseMoneyToCents(this.prepayRaw()) ?? 0);
+    return [
+      {
+        key: 'term',
+        label: 'Encurtar o prazo',
+        explain: 'mantém a parcela',
+        r: prepay(d, lump, 'term'),
+      },
+      {
+        key: 'payment',
+        label: 'Reduzir a parcela',
+        explain: 'mantém o prazo',
+        r: prepay(d, lump, 'payment'),
+      },
+    ];
+  });
   readonly debts = computed(() => validDebts(this._fin.cfg().debts));
   readonly activeCount = computed(
     () => this.debts().filter((d) => d.balanceCents).length,
