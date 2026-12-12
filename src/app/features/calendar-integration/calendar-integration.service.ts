@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import {
   catchError,
+  retry,
   distinctUntilChanged,
   first,
   map,
@@ -20,6 +21,7 @@ import {
   Observable,
   of,
   Subject,
+  throwError,
   timer,
 } from 'rxjs';
 import { T } from '../../t.const';
@@ -518,6 +520,12 @@ export class CalendarIntegrationService {
         },
       })
       .pipe(
+        // One quick retry for transient gateway/network errors before giving up.
+        retry({
+          count: 2,
+          delay: (err) =>
+            isTransientHttpError(err) ? timer(2000) : throwError(() => err),
+        }),
         switchMap((icalStrData) =>
           getRelevantEventsForCalendarIntegrationFromIcal(
             icalStrData,
@@ -536,6 +544,16 @@ export class CalendarIntegrationService {
         ),
         tap(() => this._clearFailure(calProvider.id)),
         catchError((err) => {
+          // Transient network/gateway failures (status 0, 5xx) are common for
+          // remote calendars in the browser. They are not worth a toast: the
+          // next poll retries on its own.
+          if (IS_WEB_BROWSER && isTransientHttpError(err) && !isForwardError) {
+            Log.err('CAL_PROVIDER_REQUEST_TRANSIENT_ERROR', {
+              icalHost: sanitizeIcalUrlForDisplay(calProvider.icalUrl),
+              status: (err as { status?: number })?.status,
+            });
+            return of([]);
+          }
           // iCal feed URLs frequently embed a secret token (Google/Outlook
           // private feeds). HttpErrorResponse puts the full URL in `.url` and
           // `.message`, and the log history is exportable — so log only the
@@ -681,3 +699,8 @@ export class CalendarIntegrationService {
     return mapByProvider;
   }
 }
+
+const isTransientHttpError = (err: unknown): boolean => {
+  const status = (err as { status?: number } | null)?.status;
+  return typeof status === 'number' && (status === 0 || status >= 500);
+};
