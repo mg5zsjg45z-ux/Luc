@@ -7,12 +7,15 @@
  *   by Ctrl/Cmd+C on a focused task (markdown checklist) and the worklog
  *   export. Without it every such write rejects with NotAllowedError. It only
  *   allows writing sanitized data; reading the clipboard stays denied.
+ * - `fullscreen`: the "tela cheia" button of the Caderno and notes
+ *   (`element.requestFullscreen()`); denied, it fails silently.
  * - `media` (audio only, top-level page only): voice dictation. Webcam and
  *   screen capture stay denied. See `isAllowedMediaRequest`.
  */
 const ALLOWED_PERMISSIONS: ReadonlySet<string> = new Set([
   'notifications',
   'clipboard-sanitized-write',
+  'fullscreen',
 ]);
 
 export const isAllowedSessionPermission = (permission: string): boolean =>

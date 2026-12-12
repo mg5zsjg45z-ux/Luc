@@ -16,6 +16,10 @@ test('allows clipboard writes so navigator.clipboard.writeText() works', () => {
   assert.equal(isAllowedSessionPermission('clipboard-sanitized-write'), true);
 });
 
+test('allows fullscreen so the tela cheia button works', () => {
+  assert.equal(isAllowedSessionPermission('fullscreen'), true);
+});
+
 test('keeps clipboard reads and device access denied', () => {
   for (const permission of [
     'clipboard-read',
