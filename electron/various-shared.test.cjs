@@ -309,9 +309,10 @@ test('showOrFocus does not restore a visible full-screen window out of full scre
 
   showOrFocus(win);
 
-  // No restore() (it would leave full screen) and no maximize() (it leaves
-  // full screen on X11).
-  assert.deepEqual(win.calls, ['show']);
+  // No restore() (it would leave full screen), no maximize() (it leaves full
+  // screen on X11) and no show() (Windows pops the taskbar over the window):
+  // a visible full-screen window only gets focus.
+  assert.deepEqual(win.calls, ['focus']);
   assert.equal(win.isFullScreen(), true);
 });
 
