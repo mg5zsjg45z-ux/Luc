@@ -114,4 +114,18 @@ describe('isGraphLabelShown (Luc)', () => {
     const g = buildNotesGraph(notes);
     expect(g.edges).toEqual([{ source: 'c', target: 'b' }]);
   });
+
+  it('stays fast and keeps nodes finite with 2000 notes (grid repulsion)', () => {
+    const notes = Array.from({ length: 2000 }, (_, i) => ({
+      id: `n${i}`,
+      content: `# Nota ${i}\n[[Nota ${(i + 1) % 2000}]]`,
+    }));
+    const g = buildNotesGraph(notes);
+    const t0 = performance.now();
+    for (let k = 0; k < 5; k++) stepNotesGraph(g);
+    const ms = (performance.now() - t0) / 5;
+    console.log(`passo do gráfico com 2000 notas: ${ms.toFixed(1)} ms`);
+    expect(g.nodes.every((n) => Number.isFinite(n.x) && Number.isFinite(n.y))).toBe(true);
+    expect(ms).toBeLessThan(250);
+  });
 });

@@ -34,6 +34,7 @@ import { BoardNoteRef, NotesBoardComponent } from './notes-board.component';
 import { isBoardNote, newBoardContent } from './notes-board.util';
 import { colorAt } from './note-style.util';
 import { noteColorExtension } from './note-color.extension';
+import { NoteSearchIndex } from './notes-search.util';
 import { NoteStyleBarComponent } from './note-style-bar.component';
 import {
   asCopyContent,
@@ -63,7 +64,6 @@ import {
   getNoteTags,
   getNoteTitle,
   isInFolder,
-  matchesQuery,
   moveFolderPath,
   renderWikiLinks,
   setNoteFolder,
@@ -250,12 +250,33 @@ export class NotesVaultPageComponent {
     return [...s].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
   });
 
+  private readonly _searchIndex = new NoteSearchIndex();
+  /** Folded text is cached per note; typing only folds the query. */
+  private readonly _indexed = computed(() => {
+    this._searchIndex.update(
+      this.items().map((i) => ({
+        id: i.note.id,
+        content: i.note.content,
+        title: i.title,
+      })),
+    );
+    return this._searchIndex;
+  });
+
   filtered = computed(() => {
     const q = this.query().trim();
     const tag = this.activeTag();
-    return this.items().filter(
-      (i) => (!tag || i.tags.includes(tag)) && (!q || matchesQuery(i.note.content, q)),
+    const tagged = this.items().filter((i) => !tag || i.tags.includes(tag));
+    if (!q) return tagged;
+    // Best matches first (title before body).
+    const rank = new Map(
+      this._indexed()
+        .search(q)
+        .map((id, n) => [id, n]),
     );
+    return tagged
+      .filter((i) => rank.has(i.note.id))
+      .sort((a, b) => (rank.get(a.note.id) || 0) - (rank.get(b.note.id) || 0));
   });
 
   /** Boards are drawn on their own, not as dots of the graph. */
