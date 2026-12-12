@@ -143,6 +143,9 @@ export const isGraphLabelShown = (
   degree >= GRAPH_LABEL_MIN_DEGREE;
 
 const REPULSION = 5000;
+/** Above this many nodes repulsion is computed per grid cell. */
+const GRID_FROM = 400;
+const GRID_CELL = 300;
 const SPRING_LEN = 80;
 const SPRING_K = 0.08;
 const CENTER_K = 0.012;
@@ -158,26 +161,50 @@ export const stepNotesGraph = (graph: NotesGraph): number => {
   const { nodes, edges } = graph;
   const index = new Map(nodes.map((n) => [n.id, n]));
 
-  for (let i = 0; i < nodes.length; i++) {
-    const a = nodes[i];
-    for (let j = i + 1; j < nodes.length; j++) {
-      const b = nodes[j];
-      let dx = a.x - b.x;
-      let dy = a.y - b.y;
-      let d2 = Math.hypot(dx, dy) ** 2;
-      if (d2 < 0.01) {
-        dx = (i - j) * 0.1;
-        dy = 0.1;
-        d2 = Math.hypot(dx, dy) ** 2;
+  const repel = (a: GraphNode, b: GraphNode, i: number, j: number): void => {
+    let dx = a.x - b.x;
+    let dy = a.y - b.y;
+    let d2 = Math.hypot(dx, dy) ** 2;
+    if (d2 < 0.01) {
+      dx = (i - j) * 0.1;
+      dy = 0.1;
+      d2 = Math.hypot(dx, dy) ** 2;
+    }
+    const f = REPULSION / d2;
+    const d = Math.sqrt(d2);
+    const fx = (dx / d) * f;
+    const fy = (dy / d) * f;
+    a.vx += fx;
+    a.vy += fy;
+    b.vx -= fx;
+    b.vy -= fy;
+  };
+
+  if (nodes.length <= GRID_FROM) {
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) repel(nodes[i], nodes[j], i, j);
+    }
+  } else {
+    // Big graphs: only nodes in the same or a neighbouring cell push each
+    // other (far pairs add almost nothing), so the cost grows with n, not n².
+    const cells = new Map<string, number[]>();
+    const keyOf = (cx: number, cy: number): string => `${cx},${cy}`;
+    nodes.forEach((n, i) => {
+      const key = keyOf(Math.floor(n.x / GRID_CELL), Math.floor(n.y / GRID_CELL));
+      const list = cells.get(key);
+      if (list) list.push(i);
+      else cells.set(key, [i]);
+    });
+    for (let i = 0; i < nodes.length; i++) {
+      const cx = Math.floor(nodes[i].x / GRID_CELL);
+      const cy = Math.floor(nodes[i].y / GRID_CELL);
+      for (let ox = -1; ox <= 1; ox++) {
+        for (let oy = -1; oy <= 1; oy++) {
+          for (const j of cells.get(keyOf(cx + ox, cy + oy)) || []) {
+            if (j > i) repel(nodes[i], nodes[j], i, j);
+          }
+        }
       }
-      const f = REPULSION / d2;
-      const d = Math.sqrt(d2);
-      const fx = (dx / d) * f;
-      const fy = (dy / d) * f;
-      a.vx += fx;
-      a.vy += fy;
-      b.vx -= fx;
-      b.vy -= fy;
     }
   }
 
