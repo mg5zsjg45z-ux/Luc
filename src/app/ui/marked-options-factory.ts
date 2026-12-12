@@ -304,20 +304,20 @@ export const markedOptionsFactory = (): MarkedOptions => {
       renderers: { lucMathInline: renderMathToken, lucMathBlock: renderMathToken },
       childTokens: {},
       block: [tokenizeBlockMath],
-      startBlock: [(src) => { const i = src.search(/^\$\$/m); return i < 0 ? undefined : i; }],
+      startBlock: [
+        (src) => {
+          const i = src.search(/^\$\$/m);
+          return i < 0 ? undefined : i;
+        },
+      ],
       inline: [tokenizeInlineMath, tokenizeWebexTeamsAutoLink],
-      startInline: [(src) => { const i = src.indexOf('
-    },
-  };
-
-  // Add preprocessing hook to handle image sizing syntax
-  const hooks = new Hooks();
-  hooks.preprocess = preprocessMarkdown;
-  options.hooks = hooks;
-
-  return options;
-};
-); return i < 0 ? undefined : i; }, startWebexTeamsAutoLink],
+      startInline: [
+        (src) => {
+          const i = src.indexOf('$');
+          return i < 0 ? undefined : i;
+        },
+        startWebexTeamsAutoLink,
+      ],
     },
   };
 
