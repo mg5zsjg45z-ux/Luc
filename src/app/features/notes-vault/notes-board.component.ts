@@ -53,6 +53,7 @@ import {
   times,
 } from './notes-board.util';
 import { BoardHistory } from './notes-board-history.util';
+import { boardPinch, BoardPinch, BoardPoint, pinchView } from './notes-board-pinch.util';
 import { buildNoteRefIndex, resolveUniqueNoteId } from './notes-resolver.util';
 import { getNoteTitle, normalizeTitle } from './notes-vault.util';
 
@@ -125,6 +126,9 @@ export class NotesBoardComponent implements OnInit {
   readonly editingEdge = signal<string | null>(null);
   readonly drag = signal<Drag | null>(null);
   private _content = '';
+  private readonly _touchPoints = new Map<number, BoardPoint>();
+  private _pinching = false;
+  private _pinchStart: { gesture: BoardPinch; zoom: number; pan: BoardPoint } | null = null;
   /** The note holds a board block that cannot be read: nothing may overwrite it. */
   readonly invalid = signal(false);
   readonly invalidRaw = signal('');
@@ -509,8 +513,52 @@ export class NotesBoardComponent implements OnInit {
 
   // --- Pointer -------------------------------------------------------------
 
+  /** Only touches that began on the board participate in its gesture. */
+  private _touchDown(ev: PointerEvent): boolean {
+    if (ev.pointerType !== 'touch') return this._pinching;
+    if (!this._touchPoints.size && !ev.isPrimary) return true;
+    this._touchPoints.set(ev.pointerId, this._localPoint(ev));
+    if (this._touchPoints.size >= 2 && !this._pinchStart) {
+      this._cancelDrag();
+      this._pinching = true;
+      this._rebasePinch();
+    }
+    return this._pinching;
+  }
+
+  private _localPoint(ev: PointerEvent): BoardPoint {
+    const r = this._viewport().nativeElement.getBoundingClientRect();
+    return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+  }
+
+  private _gesture(): BoardPinch | null {
+    const [a, b] = this._touchPoints.values();
+    return a && b ? boardPinch(a, b) : null;
+  }
+
+  private _rebasePinch(): void {
+    const gesture = this._gesture();
+    this._pinchStart = gesture ? { gesture, zoom: this.zoom(), pan: this.pan() } : null;
+  }
+
+  /** A pinch never saves a partially dragged card or creates a connection. */
+  private _cancelDrag(): void {
+    const d = this.drag();
+    if (d?.kind === 'node' && d.moved) this.board.set(this._committed);
+    this.drag.set(null);
+  }
+
+  private _endTouch(ev: PointerEvent): boolean {
+    if (!this._touchPoints.delete(ev.pointerId)) return true;
+    if (!this._pinching) return false;
+    this._rebasePinch();
+    // The last finger must lift before a fresh single-finger drag can begin.
+    if (!this._touchPoints.size) this._pinching = false;
+    return true;
+  }
+
   onBackgroundDown(ev: PointerEvent): void {
-    if (ev.button !== 0) return;
+    if (ev.button !== 0 || this._touchDown(ev)) return;
     this.selection.set(null);
     this.multi.set([]);
     const p = this.pan();
@@ -529,7 +577,7 @@ export class NotesBoardComponent implements OnInit {
 
   onCardDown(ev: PointerEvent, id: string): void {
     ev.stopPropagation();
-    if (ev.button !== 0 || this.editingText() === id) return;
+    if (ev.button !== 0 || this.editingText() === id || this._touchDown(ev)) return;
     const node = this.board().nodes.find((n) => n.id === id);
     if (!node) return;
     if (ev.shiftKey || ev.ctrlKey || ev.metaKey) {
@@ -577,13 +625,14 @@ export class NotesBoardComponent implements OnInit {
 
   onHandleDown(ev: PointerEvent, id: string, side: BoardSide): void {
     ev.stopPropagation();
-    if (ev.button !== 0) return;
+    if (ev.button !== 0 || this._touchDown(ev)) return;
     const at = this._toBoard(ev.clientX, ev.clientY);
     this.drag.set({ kind: 'connect', from: id, side, x: at.x, y: at.y });
   }
 
   onEdgeDown(ev: PointerEvent, id: string): void {
     ev.stopPropagation();
+    if (ev.button !== 0 || this._touchDown(ev)) return;
     this.selection.set({ kind: 'edge', id });
   }
 
@@ -594,6 +643,22 @@ export class NotesBoardComponent implements OnInit {
 
   @HostListener('window:pointermove', ['$event'])
   onPointerMove(ev: PointerEvent): void {
+    if (ev.pointerType === 'touch') {
+      if (!this._touchPoints.has(ev.pointerId)) return;
+      this._touchPoints.set(ev.pointerId, this._localPoint(ev));
+      if (this._pinching) {
+        const gesture = this._gesture();
+        const start = this._pinchStart;
+        if (gesture && start) {
+          const view = pinchView(start.gesture, gesture, start.zoom, start.pan);
+          this.zoom.set(view.zoom);
+          this.pan.set(view.pan);
+        }
+        return;
+      }
+    } else if (this._pinching) {
+      return;
+    }
     const d = this.drag();
     if (!d) return;
     if (d.kind === 'pan') {
@@ -612,6 +677,7 @@ export class NotesBoardComponent implements OnInit {
 
   @HostListener('window:pointerup', ['$event'])
   onPointerUp(ev: PointerEvent): void {
+    if (ev.pointerType === 'touch' ? this._endTouch(ev) : this._pinching) return;
     const d = this.drag();
     this.drag.set(null);
     if (!d) return;
@@ -622,6 +688,20 @@ export class NotesBoardComponent implements OnInit {
       const toId = el?.closest('[data-node-id]')?.getAttribute('data-node-id');
       this._connect(d.from, d.side, toId ?? null);
     }
+  }
+
+  @HostListener('window:pointercancel', ['$event'])
+  onPointerCancel(ev: PointerEvent): void {
+    if (ev.pointerType === 'touch' ? this._endTouch(ev) : this._pinching) return;
+    this._cancelDrag();
+  }
+
+  @HostListener('window:blur')
+  onWindowBlur(): void {
+    this._touchPoints.clear();
+    this._pinching = false;
+    this._pinchStart = null;
+    this._cancelDrag();
   }
 
   private _connect(fromId: string, fromSide: BoardSide, toId: string | null): void {
