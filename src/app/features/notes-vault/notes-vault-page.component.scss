@@ -245,6 +245,24 @@
   padding: var(--s2);
 }
 
+.styled {
+  font-family: var(--note-font-family);
+  font-size: var(--note-font-size);
+  line-height: var(--note-line-height);
+  text-align: var(--note-align);
+  color: var(--note-color);
+
+  ::ng-deep .cm-content,
+  ::ng-deep .cm-line,
+  ::ng-deep .markdown-parsed {
+    font-family: var(--note-font-family);
+    font-size: var(--note-font-size);
+    line-height: var(--note-line-height);
+    text-align: var(--note-align);
+    color: var(--note-color);
+  }
+}
+
 .preview {
   flex: 1;
   min-height: 300px;

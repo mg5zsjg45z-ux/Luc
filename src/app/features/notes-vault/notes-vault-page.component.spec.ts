@@ -201,11 +201,14 @@ describe('NotesVaultPageComponent', () => {
       expect(document.body.classList).not.toContain(BODY_FULL_CLASS);
     });
 
-    it('se o Windows recusar, mantém a lista de notas à vista', async () => {
+    it('se a janela não puder ficar em tela cheia (iPhone), usa só o modo da página', async () => {
       allowed = false;
       const page = create();
       await page.toggleFull();
+      expect(page.isFull()).toBe(true);
+      await page.toggleFull();
       expect(page.isFull()).toBe(false);
+      expect(fakeFullscreen.exit).not.toHaveBeenCalled();
     });
 
     it('volta ao normal quando a tela cheia acaba pelo Esc', async () => {

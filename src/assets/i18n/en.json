@@ -4082,7 +4082,25 @@
     "BOARD_CENTER": "Back to the start of the board",
     "BOARD_HINT": "Drag cards and the background. Pull a dot onto another card to connect. Double-click: open the note, write in a text or arrow (on the background adds a text). Delete removes the selection.",
     "BOARD_MISSING": "Note not found",
-    "BOARD_LABEL_HINT": "Arrow text"
+    "BOARD_LABEL_HINT": "Arrow text",
+    "STYLE": {
+      "FONT": "Font",
+      "SIZE": "Font size",
+      "SMALLER": "Smaller text",
+      "BIGGER": "Bigger text",
+      "SPACING": "Line spacing",
+      "ALIGN_LEFT": "Align left",
+      "ALIGN_CENTER": "Center",
+      "ALIGN_RIGHT": "Align right",
+      "COLOR": "Text color",
+      "COLOR_RESET": "Default color",
+      "PRINT": "Print",
+      "SAVE": "Save",
+      "SHARE": "Share",
+      "SAVE_PDF": "PDF (print)",
+      "SAVE_MD": "Markdown file (.md)",
+      "SAVE_TXT": "Text file (.txt)"
+    }
   },
   "LUC_UPDATE": {
     "AVAILABLE": "A new version of Luc is available. Installing closes Luc, updates it and opens it again. Your data is kept.",
