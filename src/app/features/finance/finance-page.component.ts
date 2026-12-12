@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   OnDestroy,
+  OnInit,
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,6 +17,8 @@ import { FinanceAgendaComponent } from './finance-agenda.component';
 import { FinanceGoalsComponent } from './finance-goals.component';
 import { FinanceDebtsComponent } from './finance-debts.component';
 import { FinanceSplitComponent } from './finance-split.component';
+import { FinanceAttachmentComponent } from './finance-attachment.component';
+import { FinanceAttachmentService } from './finance-attachment.service';
 import { FinanceFavoritesComponent } from './finance-favorites.component';
 import { FinanceSavedFiltersComponent } from './finance-saved-filters.component';
 import { validSplits } from './finance-splits.util';
@@ -58,7 +61,8 @@ import {
   rule503020,
   unassignedCents,
 } from './finance-budget.util';
-import { csvToRows, txsToCsv } from './finance-csv.util';
+import { csvToRows, tableToRows, txsToCsv } from './finance-csv.util';
+import { XlsxError, xlsxToTable } from './finance-xlsx.util';
 
 const MONTHS = [
   'janeiro',
@@ -92,6 +96,7 @@ const pct = (v: number, total: number): number =>
     FinanceGoalsComponent,
     FinanceDebtsComponent,
     FinanceSplitComponent,
+    FinanceAttachmentComponent,
     FinanceFavoritesComponent,
     FinanceSavedFiltersComponent,
     FinanceInvestComponent,
@@ -104,9 +109,11 @@ const pct = (v: number, total: number): number =>
   templateUrl: './finance-page.component.html',
   styleUrl: './finance-page.component.scss',
 })
-export class FinancePageComponent implements OnDestroy {
+export class FinancePageComponent implements OnInit, OnDestroy {
   private _fin = inject(FinanceService);
   readonly lock = inject(FinanceLockService);
+  private _att = inject(FinanceAttachmentService);
+  readonly photoIds = this._att.ids;
 
   readonly brl = formatBRL;
   readonly pct = pct;
@@ -454,6 +461,10 @@ export class FinancePageComponent implements OnDestroy {
     this._fin.applyRecurring(this.today);
   }
 
+  ngOnInit(): void {
+    void this._att.load(new Set(this._fin.allTxs().map((t) => t.id)));
+  }
+
   ngOnDestroy(): void {
     this.lock.lock();
   }
@@ -667,6 +678,19 @@ export class FinancePageComponent implements OnDestroy {
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
+    if (/\.xlsx$/i.test(file.name)) {
+      try {
+        const { rows, skipped } = tableToRows(
+          await xlsxToTable(await file.arrayBuffer()),
+        );
+        this._reportImport(this._fin.importRows(rows), skipped);
+      } catch (e) {
+        this.importMsg.set(
+          e instanceof XlsxError ? e.message : 'não consegui ler essa planilha XLSX',
+        );
+      }
+      return;
+    }
     const text = await file.text();
     if (/\.(ofx|qif)$/i.test(file.name) || /<OFX>|OFXHEADER|^!Type:/im.test(text)) {
       const parsed = parseStatement(text);
@@ -687,7 +711,13 @@ export class FinancePageComponent implements OnDestroy {
       return;
     }
     const { rows, skipped } = csvToRows(text);
-    const r = this._fin.importRows(rows);
+    this._reportImport(this._fin.importRows(rows), skipped);
+  }
+
+  private _reportImport(
+    r: { added: number; updated: number; duplicates: number },
+    skipped: number,
+  ): void {
     this.importMsg.set(
       `${r.added} novos, ${r.updated} atualizados` +
         (r.duplicates ? `, ${r.duplicates} repetidos ignorados` : '') +
