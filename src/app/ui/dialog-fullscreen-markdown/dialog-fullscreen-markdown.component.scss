@@ -199,3 +199,18 @@
   margin: var(--s);
   margin-right: auto;
 }
+
+.note-styled {
+  font-family: var(--note-font-family);
+  font-size: var(--note-font-size);
+  line-height: var(--note-line-height);
+  text-align: var(--note-align);
+
+  ::ng-deep .cm-content,
+  ::ng-deep .cm-line {
+    font-family: var(--note-font-family);
+    font-size: var(--note-font-size);
+    line-height: var(--note-line-height);
+    text-align: var(--note-align);
+  }
+}

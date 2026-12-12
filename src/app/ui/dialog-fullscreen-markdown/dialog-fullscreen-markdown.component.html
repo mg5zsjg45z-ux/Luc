@@ -217,11 +217,22 @@
       </div>
 
       @if (isLiveMarkdown()) {
+        <note-style-bar
+          [style]="noteStyle()"
+          [title]="noteTitle()"
+          [content]="data.content"
+          [editor]="liveEditorEl()"
+          [caretColor]="caretColor()"
+          (styleChange)="onNoteStyleChange($event)"
+        />
         <!-- Lazy chunk on purpose: keeps CodeMirror out of the initial bundle. -->
         @defer (on immediate) {
           <live-markdown-editor
             #liveEditorEl
-            class="fill-height"
+            class="fill-height note-styled"
+            [style]="noteStyleVars()"
+            [extraExtensions]="colorExtensions"
+            (caretMoved)="onCaretMoved($event)"
             [model]="data.content"
             [autoFocus]="true"
             [extraKeymap]="liveEditorKeymap"
