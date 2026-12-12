@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NgTemplateOutlet } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -43,6 +43,15 @@ import { hasReviewMarker, reviewDays, withReviewMarker } from './notes-review.ut
 import { buildFolderColors } from './notes-graph.util';
 import { Flashcard, parseFlashcards, shuffleCards } from './notes-flashcards.util';
 import { NotesLocalStateService } from './notes-local-state.service';
+import {
+  addToTrash,
+  getTrash,
+  getVersions,
+  NoteVersion,
+  recordVersion,
+  removeFromTrash,
+  TrashedNote,
+} from './note-history.util';
 import { NoteSearchIndex } from './notes-search.util';
 import { NoteStyleBarComponent } from './note-style-bar.component';
 import {
@@ -124,6 +133,7 @@ export const BODY_FULL_CLASS = 'isCadernoFull';
   imports: [
     FormsModule,
     NgTemplateOutlet,
+    DatePipe,
     LiveMarkdownEditorComponent,
     MatIconModule,
     MatButtonModule,
@@ -393,7 +403,12 @@ export class NotesVaultPageComponent {
     // Every note that gets opened gets a tab.
     effect(() => {
       const id = this.selectedId();
-      if (id) untracked(() => this._local.addTab(id));
+      if (id) {
+        untracked(() => {
+          this._local.addTab(id);
+          this.isTrash.set(false);
+        });
+      }
     });
     // A local draft is deleted only once the saved note shows the same text.
     effect(() => {
@@ -476,6 +491,52 @@ export class NotesVaultPageComponent {
       ev.preventDefault();
       this.openSwitcher();
     }
+  }
+
+  // --- Version history and trash (this device only) ---------------------------
+  readonly isHistoryOpen = signal(false);
+  readonly versions = signal<NoteVersion[]>([]);
+  readonly isTrash = signal(false);
+  readonly trash = signal<TrashedNote[]>([]);
+
+  toggleHistory(): void {
+    this._flush();
+    const id = this.selectedId();
+    if (!id) return;
+    this.versions.set(getVersions(id));
+    this.isHistoryOpen.update((v) => !v);
+  }
+
+  /** Puts an older text back. The text being replaced becomes a version itself. */
+  restoreVersion(version: NoteVersion): void {
+    const id = this.selectedId();
+    if (!id) return;
+    recordVersion(id, this.draft(), Date.now(), true);
+    this._scheduleSave(version.content);
+    this._flush();
+    this.versions.set(getVersions(id));
+    this.isHistoryOpen.set(false);
+  }
+
+  openTrash(): void {
+    this._flush();
+    this.isGraph.set(false);
+    this.trash.set(getTrash());
+    this.isTrash.set(true);
+  }
+
+  closeTrash(): void {
+    this.isTrash.set(false);
+  }
+
+  /** Brings a deleted note back as a new note. */
+  restoreFromTrash(item: TrashedNote): void {
+    this._noteService.add(
+      { id: nanoid(), content: item.content, projectId: null, isPinnedToToday: false },
+      true,
+    );
+    removeFromTrash(item.id);
+    this.trash.set(getTrash());
   }
 
   /** Closes a tab; closing the open one moves to its neighbour (the note itself stays). */
@@ -889,6 +950,7 @@ export class NotesVaultPageComponent {
         if (!ok) return;
         if (this._saveTimer) clearTimeout(this._saveTimer);
         this._saveTimer = null;
+        addToTrash({ id: sel.note.id, content: sel.note.content });
         clearDraft(sel.note.id);
         this.conflictRemote.set(null);
         this.saveState.set('saved');
@@ -955,6 +1017,8 @@ export class NotesVaultPageComponent {
     }
     this._unconfirmed.set(sel.note.id, content);
     this._base = content;
+    // The text being replaced stays reachable in the version history.
+    recordVersion(sel.note.id, saved);
     this._noteService.update(sel.note.id, { content, modified: Date.now() });
     this.saveState.set('saved');
   }

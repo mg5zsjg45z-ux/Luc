@@ -28,6 +28,15 @@
       <button
         mat-icon-button
         type="button"
+        [matTooltip]="T.NOTES_VAULT.TRASH | translate"
+        [attr.aria-label]="T.NOTES_VAULT.TRASH | translate"
+        (click)="openTrash()"
+      >
+        <mat-icon>delete_sweep</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        type="button"
         [matTooltip]="T.NOTES_VAULT.NEW_FROM_TEMPLATE | translate"
         [attr.aria-label]="T.NOTES_VAULT.NEW_FROM_TEMPLATE | translate"
         (click)="openTemplates()"
@@ -296,7 +305,35 @@
         {{ T.NOTES_VAULT.BACK_TO_LIST | translate }}
       </button>
     }
-    @if (isGraph()) {
+    @if (isTrash()) {
+      <section class="trash">
+        <div class="trash-head">
+          <h3>{{ T.NOTES_VAULT.TRASH | translate }}</h3>
+          <button
+            mat-button
+            type="button"
+            (click)="closeTrash()"
+          >
+            {{ T.NOTES_VAULT.STUDY_END | translate }}
+          </button>
+        </div>
+        @for (t of trash(); track t.id) {
+          <div class="trash-item">
+            <span class="trash-text">{{ t.content.slice(0, 80) }}</span>
+            <span class="muted">{{ t.at | date: 'short' }}</span>
+            <button
+              mat-stroked-button
+              type="button"
+              (click)="restoreFromTrash(t)"
+            >
+              {{ T.NOTES_VAULT.RESTORE | translate }}
+            </button>
+          </div>
+        } @empty {
+          <p class="muted">{{ T.NOTES_VAULT.TRASH_EMPTY | translate }}</p>
+        }
+      </section>
+    } @else if (isGraph()) {
       <div class="graph-bar">
         <select
           class="graph-folder"
@@ -409,6 +446,16 @@
           }
         </datalist>
         <span class="spacer"></span>
+        <button
+          mat-icon-button
+          type="button"
+          [class.is-active]="isHistoryOpen()"
+          [matTooltip]="T.NOTES_VAULT.VERSIONS | translate"
+          [attr.aria-label]="T.NOTES_VAULT.VERSIONS | translate"
+          (click)="toggleHistory()"
+        >
+          <mat-icon>history</mat-icon>
+        </button>
         @if (cards().length) {
           <button
             mat-icon-button
@@ -496,6 +543,26 @@
         [caretColor]="caretColor()"
         (styleChange)="onStyleChange($event)"
       />
+
+      @if (isHistoryOpen()) {
+        <section class="versions">
+          @for (v of versions(); track v.at) {
+            <div class="trash-item">
+              <span class="trash-text">{{ v.content.slice(0, 80) }}</span>
+              <span class="muted">{{ v.at | date: 'short' }}</span>
+              <button
+                mat-stroked-button
+                type="button"
+                (click)="restoreVersion(v)"
+              >
+                {{ T.NOTES_VAULT.RESTORE | translate }}
+              </button>
+            </div>
+          } @empty {
+            <p class="muted">{{ T.NOTES_VAULT.VERSIONS_EMPTY | translate }}</p>
+          }
+        </section>
+      }
 
       @if (studyDeck()) {
         <section
