@@ -33,6 +33,18 @@ async function pathExists(p) {
   }
 }
 
+const LUC_EXCLUDED_PLUGINS = new Set([
+  'github-issue-provider',
+  'gitlab-issue-provider',
+  'gitea-issue-provider',
+  'trello-issue-provider',
+  'linear-issue-provider',
+  'clickup-issue-provider',
+  'azure-devops-issue-provider',
+  'redmine-issue-provider',
+  'nextcloud-deck-issue-provider',
+]);
+
 async function getPlugins() {
   const pluginDevDir = path.join(__dirname, 'plugin-dev');
   const entries = await fs.readdir(pluginDevDir, { withFileTypes: true });
@@ -96,6 +108,12 @@ async function getPlugins() {
           entry.name === 'boilerplate-solid-js' ||
           entry.name === 'issue-provider-kit'
         ) {
+          continue;
+        }
+
+        // Luc: integrations Jonathan doesn't use are left out of the installer
+        // (see BUNDLED_PLUGIN_PATHS in src/app/plugins/bundled-plugins.const.ts).
+        if (LUC_EXCLUDED_PLUGINS.has(entry.name)) {
           continue;
         }
 
