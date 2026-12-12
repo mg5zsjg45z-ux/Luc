@@ -27,6 +27,8 @@ export interface BoardNode {
   file?: string;
   /** For `text`: the card's text. */
   text?: string;
+  /** Other JSON Canvas fields (colour, …), kept as they are. */
+  [key: string]: unknown;
 }
 
 export interface BoardEdge {
@@ -36,11 +38,17 @@ export interface BoardEdge {
   fromSide?: BoardSide;
   toSide?: BoardSide;
   label?: string;
+  [key: string]: unknown;
 }
 
 export interface Board {
   nodes: BoardNode[];
   edges: BoardEdge[];
+  /** Top-level JSON Canvas fields this app does not know; written back as they were. */
+  extra?: Record<string, unknown>;
+  /** Entries that could not be read as cards/arrows; written back untouched. */
+  skippedNodes?: unknown[];
+  skippedEdges?: unknown[];
 }
 
 export interface BoardRect {
@@ -78,7 +86,16 @@ export const emptyBoard = (): Board => ({ nodes: [], edges: [] });
 export const isBoardNote = (content: string): boolean =>
   FENCE_RE.test(getNoteBody(content || ''));
 
-const toJson = (board: Board): string => JSON.stringify(board, null, 1);
+const toJson = (board: Board): string =>
+  JSON.stringify(
+    {
+      ...board.extra,
+      nodes: [...board.nodes, ...(board.skippedNodes || [])],
+      edges: [...board.edges, ...(board.skippedEdges || [])],
+    },
+    null,
+    1,
+  );
 
 export const newBoardContent = (title: string): string =>
   setNoteFolder(
@@ -89,12 +106,23 @@ export const newBoardContent = (title: string): string =>
 const isNum = (v: unknown): v is number => typeof v === 'number' && isFinite(v);
 const SIDES: readonly string[] = ['top', 'right', 'bottom', 'left'];
 
+/** Fields this app does not know are kept as they are and written back. */
+const KNOWN_NODE = ['id', 'type', 'x', 'y', 'width', 'height', 'file', 'text'];
+const KNOWN_EDGE = ['id', 'fromNode', 'toNode', 'fromSide', 'toSide', 'label'];
+
+const unknownFields = (
+  raw: Record<string, unknown>,
+  known: readonly string[],
+): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(raw).filter(([k]) => !known.includes(k)));
+
 const cleanNode = (raw: unknown): BoardNode | null => {
   if (!raw || typeof raw !== 'object') return null;
   const n = raw as Record<string, unknown>;
   if (typeof n.id !== 'string' || (n.type !== 'file' && n.type !== 'text')) return null;
   if (![n.x, n.y, n.width, n.height].every(isNum)) return null;
   const node: BoardNode = {
+    ...unknownFields(n, KNOWN_NODE),
     id: n.id,
     type: n.type,
     x: n.x as number,
@@ -117,7 +145,12 @@ const cleanEdge = (raw: unknown, ids: Set<string>): BoardEdge | null => {
   if (typeof e.id !== 'string' || typeof e.fromNode !== 'string') return null;
   if (typeof e.toNode !== 'string') return null;
   if (!ids.has(e.fromNode) || !ids.has(e.toNode)) return null;
-  const edge: BoardEdge = { id: e.id, fromNode: e.fromNode, toNode: e.toNode };
+  const edge: BoardEdge = {
+    ...unknownFields(e, KNOWN_EDGE),
+    id: e.id,
+    fromNode: e.fromNode,
+    toNode: e.toNode,
+  };
   if (typeof e.fromSide === 'string' && SIDES.includes(e.fromSide)) {
     edge.fromSide = e.fromSide as BoardSide;
   }
@@ -128,24 +161,82 @@ const cleanEdge = (raw: unknown, ids: Set<string>): BoardEdge | null => {
   return edge;
 };
 
-/** The board in a note; anything unreadable becomes an empty board. */
-export const parseBoard = (content: string): Board => {
+export type BoardParseStatus =
+  /** No board block in the note (a new, empty board). */
+  | 'none'
+  /** A readable board (it may still be empty). */
+  | 'ok'
+  /** A board block that cannot be read: it must not be overwritten. */
+  | 'invalid';
+
+export interface BoardParseResult {
+  board: Board;
+  status: BoardParseStatus;
+  /** The text between the fences, for recovery when `status` is 'invalid'. */
+  raw: string;
+}
+
+/**
+ * Reads the board in a note and says whether it could be read. Unreadable JSON
+ * is reported as 'invalid' (never silently turned into an empty board), and
+ * entries or fields this app does not understand are kept for writing back.
+ */
+export const parseBoardResult = (content: string): BoardParseResult => {
   const m = getNoteBody(content || '').match(FENCE_RE);
-  if (!m) return emptyBoard();
+  if (!m) return { board: emptyBoard(), status: 'none', raw: '' };
+  const invalid = (): BoardParseResult => ({
+    board: emptyBoard(),
+    status: 'invalid',
+    raw: m[1],
+  });
   let data: unknown;
   try {
     data = JSON.parse(m[1]);
   } catch {
-    return emptyBoard();
+    return invalid();
   }
-  const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
-  if (!Array.isArray(d.nodes)) return emptyBoard();
-  const nodes = d.nodes.map(cleanNode).filter((n): n is BoardNode => !!n);
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return invalid();
+  const d = data as Record<string, unknown>;
+  const rawNodes = d.nodes === undefined ? [] : d.nodes;
+  const rawEdges = d.edges === undefined ? [] : d.edges;
+  if (!Array.isArray(rawNodes) || !Array.isArray(rawEdges)) return invalid();
+  const nodes: BoardNode[] = [];
+  const keptNodes: unknown[] = [];
+  for (const r of rawNodes) {
+    const node = cleanNode(r);
+    if (node) nodes.push(node);
+    else keptNodes.push(r);
+  }
   const ids = new Set(nodes.map((n) => n.id));
-  const edges = (Array.isArray(d.edges) ? d.edges : [])
-    .map((e) => cleanEdge(e, ids))
-    .filter((e): e is BoardEdge => !!e);
-  return { nodes, edges };
+  const edges: BoardEdge[] = [];
+  const keptEdges: unknown[] = [];
+  for (const r of rawEdges) {
+    const edge = cleanEdge(r, ids);
+    if (edge) edges.push(edge);
+    else keptEdges.push(r);
+  }
+  const board: Board = { nodes, edges };
+  const extra = unknownFields(d, ['nodes', 'edges']);
+  if (Object.keys(extra).length) board.extra = extra;
+  if (keptNodes.length) board.skippedNodes = keptNodes;
+  if (keptEdges.length) board.skippedEdges = keptEdges;
+  return { board, status: 'ok', raw: m[1] };
+};
+
+/** The board in a note; anything unreadable becomes an empty board. */
+export const parseBoard = (content: string): Board => parseBoardResult(content).board;
+
+/**
+ * For a board block that cannot be read: puts a fresh empty board in its place
+ * and keeps the old text in the note as a `json-canvas-invalido` block, so
+ * nothing is lost.
+ */
+export const recoverInvalidBoard = (content: string): string => {
+  const m = content.match(FENCE_RE);
+  if (!m) return content;
+  const block = `${FENCE_OPEN}\n${toJson(emptyBoard())}\n\`\`\``;
+  const copy = `\`\`\`json-canvas-invalido\n${m[1]}\n\`\`\``;
+  return content.replace(FENCE_RE, () => `${block}\n\n${copy}`);
 };
 
 /** Renames a board: replaces its `# Title` line. */

@@ -1,9 +1,5 @@
-import {
-  getNoteFolder,
-  getNoteLinks,
-  getNoteTitle,
-  normalizeTitle,
-} from './notes-vault.util';
+import { buildNoteRefIndex, resolveUniqueNoteId } from './notes-resolver.util';
+import { getNoteFolder, getNoteLinks, getNoteTitle } from './notes-vault.util';
 
 export interface GraphNode {
   id: string;
@@ -39,17 +35,20 @@ export const buildNotesGraph = (
   notes: { id: string; content: string }[],
   prev: Map<string, { x: number; y: number }> = new Map(),
 ): NotesGraph => {
-  const byTitle = new Map<string, string>();
-  notes.forEach((n) => {
-    const key = normalizeTitle(getNoteTitle(n.content));
-    if (key && !byTitle.has(key)) byTitle.set(key, n.id);
-  });
+  const index = buildNoteRefIndex(
+    notes.map((n) => ({
+      id: n.id,
+      title: getNoteTitle(n.content),
+      folder: getNoteFolder(n.content),
+    })),
+  );
 
   const seen = new Set<string>();
   const edges: GraphEdge[] = [];
   notes.forEach((n) => {
     getNoteLinks(n.content).forEach((key) => {
-      const target = byTitle.get(key);
+      // Ambiguous or missing references draw no arrow: never pick a note by chance.
+      const target = resolveUniqueNoteId(index, key);
       if (!target || target === n.id) return;
       const pair = n.id < target ? `${n.id}|${target}` : `${target}|${n.id}`;
       if (seen.has(pair)) return;

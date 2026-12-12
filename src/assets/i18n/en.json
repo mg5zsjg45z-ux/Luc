@@ -4105,6 +4105,8 @@
     "BOARD_AUTO": "Arrange automatically…",
     "BOARD_CONFIRM_AUTO": "Replace this board with the notes of the chosen folder?",
     "BOARD_CENTER": "Back to the start of the board",
+    "BOARD_INVALID": "This board's data could not be read, so it is shown as text and left untouched. Copy it if you need it.",
+    "BOARD_INVALID_NEW": "Start a new board (keeps a copy of the old text in the note)",
     "BOARD_HINT": "Drag cards and the background. Pull a dot onto another card to connect. Double-click: open the note, write in a text or arrow (on the background adds a text). Delete removes the selection.",
     "BOARD_MISSING": "Note not found",
     "BOARD_LABEL_HINT": "Arrow text",

@@ -4106,6 +4106,8 @@
     "BOARD_AUTO": "Montar automaticamente…",
     "BOARD_CONFIRM_AUTO": "Trocar o que está no quadro pelas notas da pasta escolhida?",
     "BOARD_CENTER": "Voltar ao início do quadro",
+    "BOARD_INVALID": "Os dados deste quadro não puderam ser lidos. Ele está aparecendo como texto e não foi alterado. Copie se precisar.",
+    "BOARD_INVALID_NEW": "Começar um quadro novo (guarda uma cópia do texto antigo na nota)",
     "BOARD_HINT": "Arraste os cartões e o fundo. Puxe uma bolinha até outro cartão para ligar. Dois cliques: abrir a nota, escrever num texto ou numa seta (no fundo cria um texto). Delete apaga o que está selecionado.",
     "BOARD_MISSING": "Nota não encontrada",
     "BOARD_LABEL_HINT": "Texto da seta",

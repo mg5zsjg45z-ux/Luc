@@ -34,7 +34,8 @@ import {
   NOTE_CARD_WIDTH,
   noteFilePath,
   nodeTitle,
-  parseBoard,
+  parseBoardResult,
+  recoverInvalidBoard,
   pickSides,
   serializeBoard,
   setBoardTitle,
@@ -43,6 +44,7 @@ import {
   TEXT_CARD_WIDTH,
   times,
 } from './notes-board.util';
+import { buildNoteRefIndex, resolveUniqueNoteId } from './notes-resolver.util';
 import { getNoteTitle, normalizeTitle } from './notes-vault.util';
 
 export interface BoardNoteRef {
@@ -107,20 +109,37 @@ export class NotesBoardComponent implements OnInit {
   readonly editingEdge = signal<string | null>(null);
   readonly drag = signal<Drag | null>(null);
   private _content = '';
+  /** The note holds a board block that cannot be read: nothing may overwrite it. */
+  readonly invalid = signal(false);
+  readonly invalidRaw = signal('');
 
-  readonly noteTitles = computed(() =>
-    [
-      ...new Set(
-        this.notes()
-          .map((n) => n.title)
-          .filter(Boolean),
-      ),
-    ].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })),
+  /** Names offered when adding a card: the title, or the folder path when titles repeat. */
+  readonly noteTitles = computed(() => {
+    const count = new Map<string, number>();
+    for (const n of this.notes()) {
+      const key = normalizeTitle(n.title);
+      count.set(key, (count.get(key) || 0) + 1);
+    }
+    return this.notes()
+      .filter((n) => n.title)
+      .map((n) =>
+        (count.get(normalizeTitle(n.title)) || 0) > 1
+          ? noteFilePath(n.folder, n.title).replace(/\.md$/, '')
+          : n.title,
+      )
+      .sort((x, y) => x.localeCompare(y, 'pt-BR', { numeric: true }));
+  });
+
+  private readonly _refIndex = computed(() => buildNoteRefIndex(this.notes()));
+  private readonly _notesById = computed(
+    () => new Map(this.notes().map((n) => [n.id, n])),
   );
 
-  private readonly _byTitle = computed(
-    () => new Map(this.notes().map((n) => [normalizeTitle(n.title), n])),
-  );
+  /** The note a card or a typed name points at; null when missing or ambiguous. */
+  private _resolve(ref: string): BoardNoteRef | null {
+    const id = resolveUniqueNoteId(this._refIndex(), ref);
+    return id ? (this._notesById().get(id) ?? null) : null;
+  }
 
   private readonly _colors = computed(() =>
     buildFolderColors(this.notes().map((n) => n.folder)),
@@ -135,7 +154,7 @@ export class NotesBoardComponent implements OnInit {
     const sel = this.selection();
     return this.board().nodes.map((n) => {
       const title = nodeTitle(n);
-      const ref = n.type === 'file' ? this._byTitle().get(normalizeTitle(title)) : null;
+      const ref = n.type === 'file' ? this._resolve(n.file || title) : null;
       return {
         ...n,
         title,
@@ -188,15 +207,28 @@ export class NotesBoardComponent implements OnInit {
   ngOnInit(): void {
     this._content = this.content();
     this.title.set(getNoteTitle(this._content));
-    this.board.set(parseBoard(this._content));
+    const parsed = parseBoardResult(this._content);
+    this.board.set(parsed.board);
+    this.invalid.set(parsed.status === 'invalid');
+    this.invalidRaw.set(parsed.status === 'invalid' ? parsed.raw : '');
     this._fitTopLeft();
   }
 
   // --- Changes -------------------------------------------------------------
 
   private _commit(board: Board): void {
+    if (this.invalid()) return;
     this.board.set(board);
     this._content = serializeBoard(this._content, board);
+    this.changed.emit(this._content);
+  }
+
+  /** Starts an empty board; the unreadable text stays in the note as a copy. */
+  startNewKeepingCopy(): void {
+    this._content = recoverInvalidBoard(this._content);
+    this.invalid.set(false);
+    this.invalidRaw.set('');
+    this.board.set(parseBoardResult(this._content).board);
     this.changed.emit(this._content);
   }
 
@@ -209,7 +241,7 @@ export class NotesBoardComponent implements OnInit {
   }
 
   addNote(title: string): boolean {
-    const ref = this._byTitle().get(normalizeTitle(title));
+    const ref = this._resolve(title);
     if (!ref) return false;
     const c = this._viewCenter();
     const spot = freeSpot(
@@ -288,6 +320,7 @@ export class NotesBoardComponent implements OnInit {
       this._commit({ ...b, edges: b.edges.filter((e) => e.id !== sel.id) });
     } else {
       this._commit({
+        ...b,
         nodes: b.nodes.filter((n) => n.id !== sel.id),
         edges: b.edges.filter((e) => e.fromNode !== sel.id && e.toNode !== sel.id),
       });
@@ -313,7 +346,7 @@ export class NotesBoardComponent implements OnInit {
 
   private _doAutoLayout(folder: string): void {
     this.selection.set(null);
-    this._commit(autoLayoutFolder(this.notes(), folder));
+    this._commit({ ...this.board(), ...autoLayoutFolder(this.notes(), folder) });
     this._fitTopLeft();
   }
 
@@ -392,14 +425,14 @@ export class NotesBoardComponent implements OnInit {
 
   onCardDblClick(
     ev: MouseEvent,
-    node: { id: string; type: string; title: string },
+    node: { id: string; type: string; title: string; file?: string },
   ): void {
     ev.stopPropagation();
     if (node.type === 'text') {
       this.editingText.set(node.id);
       return;
     }
-    const ref = this._byTitle().get(normalizeTitle(node.title));
+    const ref = this._resolve(node.file || node.title);
     if (ref) this.openNote.emit(ref.id);
   }
 

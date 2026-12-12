@@ -48,7 +48,6 @@ import {
   buildFolderTree,
   cleanFolderName,
   FolderNode,
-  getBacklinkIds,
   getNoteBody,
   getNoteFolder,
   getNoteLinkTitles,
@@ -57,12 +56,16 @@ import {
   isInFolder,
   matchesQuery,
   moveFolderPath,
-  normalizeTitle,
   renderWikiLinks,
   setNoteFolder,
   titleFromLinkHref,
   withNoteBody,
 } from './notes-vault.util';
+import {
+  buildNoteRefIndex,
+  getResolvedBacklinkIds,
+  resolveNoteRef,
+} from './notes-resolver.util';
 
 interface VaultItem {
   note: Note;
@@ -158,6 +161,8 @@ export class NotesVaultPageComponent {
   /** Inline name field: a new folder (path = where) or renaming `path`. */
   readonly folderEdit = signal<{ mode: 'new' | 'rename'; path: string } | null>(null);
   readonly isSwitcherOpen = signal(false);
+  /** Set when a link matches several notes: the switcher then lists only these. */
+  readonly switcherCandidates = signal<string[] | null>(null);
   /** Tela cheia: the Caderno covers the whole window and the note list is hidden. */
   readonly isFull = signal(false);
 
@@ -195,14 +200,17 @@ export class NotesVaultPageComponent {
     visit(this.folderTree());
     return paths;
   });
-  readonly switcherItems = computed<SwitcherItem[]>(() =>
-    this.items().map(({ note, title, folder }) => ({
-      id: note.id,
-      title,
-      folder,
-      modified: note.modified || 0,
-    })),
-  );
+  readonly switcherItems = computed<SwitcherItem[]>(() => {
+    const only = this.switcherCandidates();
+    return this.items()
+      .filter(({ note }) => !only || only.includes(note.id))
+      .map(({ note, title, folder }) => ({
+        id: note.id,
+        title,
+        folder,
+        modified: note.modified || 0,
+      }));
+  });
   readonly draftFolder = computed(() => getNoteFolder(this.draft()));
   readonly body = computed(() => getNoteBody(this.draft()));
 
@@ -251,9 +259,9 @@ export class NotesVaultPageComponent {
     const sel = this.selected();
     if (!sel || !sel.title) return [];
     const ids = new Set(
-      getBacklinkIds(
+      getResolvedBacklinkIds(
         this.items().map((i) => i.note),
-        sel.title,
+        this._refIndex(),
         sel.note.id,
       ),
     );
@@ -261,10 +269,17 @@ export class NotesVaultPageComponent {
   });
 
   /** Linked titles that don't exist yet (shown so they can be created). */
-  missingLinks = computed<string[]>(() => {
-    const existing = new Set(this.items().map((i) => normalizeTitle(i.title)));
-    return getNoteLinkTitles(this.body()).filter((l) => !existing.has(normalizeTitle(l)));
-  });
+  missingLinks = computed<string[]>(() =>
+    getNoteLinkTitles(this.body()).filter(
+      (l) => resolveNoteRef(this._refIndex(), l).kind === 'missing',
+    ),
+  );
+
+  private readonly _refIndex = computed(() =>
+    buildNoteRefIndex(
+      this.items().map((i) => ({ id: i.note.id, title: i.title, folder: i.folder })),
+    ),
+  );
 
   constructor() {
     // Focus the inline folder name field when it appears (the `autofocus`
@@ -349,6 +364,7 @@ export class NotesVaultPageComponent {
   }
 
   openSwitcher(): void {
+    this.switcherCandidates.set(null);
     this.isSwitcherOpen.set(true);
   }
 
@@ -565,10 +581,13 @@ export class NotesVaultPageComponent {
   }
 
   openByTitle(title: string): void {
-    const key = normalizeTitle(title);
-    const found = this.items().find((i) => normalizeTitle(i.title) === key);
-    if (found) {
-      this.select(found.note.id);
+    const r = resolveNoteRef(this._refIndex(), title);
+    if (r.kind === 'found') {
+      this.select(r.id);
+    } else if (r.kind === 'ambiguous') {
+      // Several notes share this name: let the user choose, never pick one.
+      this.switcherCandidates.set(r.ids);
+      this.isSwitcherOpen.set(true);
     } else {
       this.newNote(title.trim());
     }

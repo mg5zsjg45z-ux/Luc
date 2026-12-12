@@ -240,3 +240,15 @@
   right: -7px;
   top: calc(50% - 6px);
 }
+
+.board-invalid {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  textarea {
+    width: 100%;
+    font-family: monospace;
+  }
+}
