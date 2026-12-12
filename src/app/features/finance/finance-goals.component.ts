@@ -10,6 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { FinanceService, newFinanceId } from './finance.service';
 import { FinanceGoal } from './finance.model';
 import { formatBRL, parseMoneyToCents } from './finance-calc.util';
+import { accountBalance } from './finance-ledger.util';
 import { goalMove, goalView, GoalView, validGoals } from './finance-goals.util';
 
 const MONTHS = [
@@ -69,24 +70,40 @@ const MONTHS = [
             </div>
             @if (v.status !== 'done') {
               <div class="row actions">
-                <input
-                  #amt
-                  class="num"
-                  placeholder="valor"
-                  (keydown.enter)="move(v.goal, amt.value, 1); amt.value = ''"
-                />
-                <button
-                  mat-button
-                  (click)="move(v.goal, amt.value, 1); amt.value = ''"
+                <select
+                  aria-label="Conta ligada à meta"
+                  (change)="setAccount(v.goal, $any($event.target).value)"
                 >
-                  <mat-icon>add</mat-icon> Guardar
-                </button>
-                <button
-                  mat-button
-                  (click)="move(v.goal, amt.value, -1); amt.value = ''"
-                >
-                  <mat-icon>remove</mat-icon> Retirar
-                </button>
+                  <option value="">Depósitos manuais</option>
+                  @for (a of linkable(); track a.id) {
+                    <option
+                      [value]="a.id"
+                      [selected]="a.id === v.goal.accountId"
+                    >
+                      Saldo de {{ a.name }}
+                    </option>
+                  }
+                </select>
+                @if (!v.goal.accountId) {
+                  <input
+                    #amt
+                    class="num"
+                    placeholder="valor"
+                    (keydown.enter)="move(v.goal, amt.value, 1); amt.value = ''"
+                  />
+                  <button
+                    mat-button
+                    (click)="move(v.goal, amt.value, 1); amt.value = ''"
+                  >
+                    <mat-icon>add</mat-icon> Guardar
+                  </button>
+                  <button
+                    mat-button
+                    (click)="move(v.goal, amt.value, -1); amt.value = ''"
+                  >
+                    <mat-icon>remove</mat-icon> Retirar
+                  </button>
+                }
                 <span class="grow"></span>
                 @if (v.status === 'reached') {
                   <button
@@ -228,7 +245,16 @@ export class FinanceGoalsComponent {
   readonly views = computed(() => {
     const today = this._fin.today();
     return this.goals()
-      .map((g) => goalView(g, today))
+      .map((g) => {
+        const acc = g.accountId
+          ? this._fin.cfg().accounts.find((a) => a.id === g.accountId && !a.archived)
+          : undefined;
+        return goalView(
+          g,
+          today,
+          acc ? accountBalance(acc, this._fin.allTxs(), today) : undefined,
+        );
+      })
       .sort((a, b) => Number(a.status === 'done') - Number(b.status === 'done'));
   });
   readonly totalSaved = computed(() =>
@@ -284,6 +310,18 @@ export class FinanceGoalsComponent {
     this._save([...this.goals(), goal]);
     this.msg.set(null);
     return true;
+  }
+
+  /** Contas que podem ser ligadas a uma meta (cartão não é dinheiro guardado). */
+  readonly linkable = computed(() =>
+    this._fin.cfg().accounts.filter((a) => !a.archived && a.type !== 'card'),
+  );
+
+  setAccount(g: FinanceGoal, id: string): void {
+    const next: FinanceGoal = { ...g };
+    if (id) next.accountId = id;
+    else delete next.accountId;
+    this._replace(next);
   }
 
   move(g: FinanceGoal, raw: string, sign: 1 | -1): void {

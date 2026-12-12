@@ -60,3 +60,19 @@ describe('finance-goals.util', () => {
     expect(goalView(goal(), '2026-12-04').status).toBe('no-deadline');
   });
 });
+
+describe('goalView com conta ligada', () => {
+  it('usa o saldo da conta no lugar dos depósitos', () => {
+    const g: FinanceGoal = {
+      id: 'g',
+      name: 'Viagem',
+      targetCents: 100000,
+      moves: [{ date: '2026-12-01', amountCents: 5000 }],
+      accountId: 'poup',
+    };
+    expect(goalView(g, '2026-12-10', 40000).savedCents).toBe(40000);
+    expect(goalView(g, '2026-12-10', 40000).pct).toBe(40);
+    expect(goalView(g, '2026-12-10', -500).savedCents).toBe(0);
+    expect(goalView(g, '2026-12-10').savedCents).toBe(5000);
+  });
+});

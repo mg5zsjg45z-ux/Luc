@@ -401,6 +401,7 @@
         [style.order]="view().order.quick"
       >
         <!-- Lançamento rápido -->
+        <finance-favorites></finance-favorites>
         <form
           class="card quick"
           (ngSubmit)="quickAdd()"
@@ -874,6 +875,10 @@
             </button>
           </div>
           @if (filtersOpen()) {
+            <finance-saved-filters
+              [current]="txFilter()"
+              (apply)="txFilter.set($event)"
+            ></finance-saved-filters>
             <div class="filters">
               <input
                 placeholder="Buscar (ex.: padaria)"
@@ -1112,6 +1117,14 @@
                 />
                 @if (t.kind !== 'transfer') {
                   <finance-split [tx]="t"></finance-split>
+                }
+                @if (t.kind !== 'transfer') {
+                  <button
+                    mat-button
+                    (click)="favorite(t)"
+                  >
+                    <mat-icon>star</mat-icon> Favoritar
+                  </button>
                 }
                 <input
                   type="number"
