@@ -7,6 +7,7 @@ import {
   HostListener,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -25,6 +26,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { DialogConfirmComponent } from '../../ui/dialog-confirm/dialog-confirm.component';
 import { WindowFullscreenService } from '../../ui/fullscreen/window-fullscreen.service';
 import { NoteService } from '../note/note.service';
+import { SnackService } from '../../core/snack/snack.service';
 import { Note } from '../note/note.model';
 import { selectAllProjects } from '../project/store/project.selectors';
 import { NotesGraphComponent } from './notes-graph.component';
@@ -33,6 +35,13 @@ import { isBoardNote, newBoardContent } from './notes-board.util';
 import { colorAt } from './note-style.util';
 import { noteColorExtension } from './note-color.extension';
 import { NoteStyleBarComponent } from './note-style-bar.component';
+import {
+  asCopyContent,
+  clearDraft,
+  judgeDraft,
+  readDrafts,
+  saveDraft,
+} from './note-draft.util';
 import {
   NoteStyle,
   noteStyleVars,
@@ -119,6 +128,7 @@ export class NotesVaultPageComponent {
   private _store = inject(Store);
   private _matDialog = inject(MatDialog);
   private _translate = inject(TranslateService);
+  private _snack = inject(SnackService);
   private _windowFullscreen = inject(WindowFullscreenService);
   private _enteredFullscreen = false;
   /** True when the browser's real fullscreen is active for this Caderno. */
@@ -166,7 +176,27 @@ export class NotesVaultPageComponent {
   /** Tela cheia: the Caderno covers the whole window and the note list is hidden. */
   readonly isFull = signal(false);
 
+  readonly saveLabel = computed(
+    () =>
+      ({
+        pending: T.NOTES_VAULT.SAVE_PENDING,
+        saved: T.NOTES_VAULT.SAVE_SAVED,
+        error: T.NOTES_VAULT.SAVE_ERROR,
+        conflict: T.NOTES_VAULT.SAVE_CONFLICT,
+      })[this.saveState()],
+  );
+
   private _saveTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** pending: typing not saved yet · saved · error: the device refused the local draft · conflict: another device changed the note. */
+  readonly saveState = signal<'saved' | 'pending' | 'error' | 'conflict'>('saved');
+  /** The other device's text while `saveState` is 'conflict'. */
+  readonly conflictRemote = signal<string | null>(null);
+  /** Note text the current draft started from; tells own typing from outside changes. */
+  private _base = '';
+  /** Saved texts waiting until the store shows them, then their local draft goes. */
+  private readonly _unconfirmed = new Map<string, string>();
+  private _recovered = false;
 
   items = computed<VaultItem[]>(() => {
     const projectTitles = new Map(this._projects().map((p) => [p.id, p.title]));
@@ -290,6 +320,24 @@ export class NotesVaultPageComponent {
         document.querySelector<HTMLInputElement>('.folder-name')?.select(),
       );
     });
+    // A local draft is deleted only once the saved note shows the same text.
+    effect(() => {
+      const notes = this._notes();
+      untracked(() => this._confirmSaved(notes));
+    });
+    // Drafts left by a crash or a closed tab: recover once the notes are loaded.
+    effect(() => {
+      const notes = this._notes();
+      if (!notes.length || this._recovered) return;
+      this._recovered = true;
+      untracked(() => this._recoverDrafts(notes));
+    });
+    // Another device changed or deleted the open note.
+    effect(() => {
+      const id = this.selectedId();
+      const sel = this.selected();
+      untracked(() => this._onExternalChange(id, sel?.note.content ?? null));
+    });
     inject(DestroyRef).onDestroy(() => {
       this._flush();
       if (this._enteredFullscreen) void this._windowFullscreen.exit();
@@ -398,6 +446,7 @@ export class NotesVaultPageComponent {
     this._flush();
     this.isGraph.set(false);
     const item = this.itemById().get(id);
+    this._startDraft(item?.note.content || '');
     this._creationFolder.set(item?.folder ?? '');
     this.selectedId.set(id);
     this.draft.set(item?.note.content || '');
@@ -412,7 +461,7 @@ export class NotesVaultPageComponent {
     const content = setNoteFolder(title ? `# ${title}\n\n` : '', this._creationFolder());
     this._noteService.add({ id, content, projectId: null, isPinnedToToday: false }, true);
     this.selectedId.set(id);
-    this.draft.set(content);
+    this._startDraft(content);
     this.isEditing.set(true);
   }
 
@@ -425,7 +474,7 @@ export class NotesVaultPageComponent {
     );
     this._noteService.add({ id, content, projectId: null, isPinnedToToday: false }, true);
     this.selectedId.set(id);
-    this.draft.set(content);
+    this._startDraft(content);
   }
 
   onBoardChange(content: string): void {
@@ -504,7 +553,10 @@ export class NotesVaultPageComponent {
         moveFolderPath(item.folder, from, to),
       );
       this._noteService.update(item.note.id, { content, modified: Date.now() });
-      if (item.note.id === this.selectedId()) this.draft.set(content);
+      if (item.note.id === this.selectedId()) {
+        this.draft.set(content);
+        this._base = content;
+      }
     }
     if (isInFolder(this.graphFolder(), from)) {
       this.graphFolder.set(moveFolderPath(this.graphFolder(), from, to));
@@ -543,6 +595,14 @@ export class NotesVaultPageComponent {
 
   private _scheduleSave(value: string): void {
     this.draft.set(value);
+    const id = this.selectedId();
+    if (id) {
+      // Written at once, so nothing typed is lost if the app closes before the save.
+      const stored = saveDraft(id, { content: value, base: this._base, at: Date.now() });
+      this.saveState.set(
+        this.conflictRemote() !== null ? 'conflict' : stored ? 'pending' : 'error',
+      );
+    }
     if (this._saveTimer) clearTimeout(this._saveTimer);
     this._saveTimer = setTimeout(() => this._flush(), SAVE_DELAY_MS);
   }
@@ -574,6 +634,9 @@ export class NotesVaultPageComponent {
         if (!ok) return;
         if (this._saveTimer) clearTimeout(this._saveTimer);
         this._saveTimer = null;
+        clearDraft(sel.note.id);
+        this.conflictRemote.set(null);
+        this.saveState.set('saved');
         this._noteService.remove(sel.note);
         this.selectedId.set(null);
         this.draft.set('');
@@ -604,6 +667,17 @@ export class NotesVaultPageComponent {
     this.openByTitle(title);
   }
 
+  @HostListener('window:pagehide')
+  @HostListener('window:beforeunload')
+  onLeavingPage(): void {
+    this._flush();
+  }
+
+  @HostListener('document:visibilitychange')
+  onVisibilityChange(): void {
+    if (document.visibilityState === 'hidden') this._flush();
+  }
+
   private _flush(): void {
     if (!this._saveTimer) return;
     clearTimeout(this._saveTimer);
@@ -611,8 +685,144 @@ export class NotesVaultPageComponent {
     const sel = this.selected();
     if (!sel) return;
     const content = this.draft();
-    if (content !== sel.note.content) {
-      this._noteService.update(sel.note.id, { content, modified: Date.now() });
+    const saved = sel.note.content;
+    if (content === saved) {
+      this._base = content;
+      if (this.conflictRemote() === null) this.saveState.set('saved');
+      return;
     }
+    if (saved !== this._base) {
+      // The note changed elsewhere since this draft began: never overwrite it
+      // silently. The draft stays on this device until the user decides.
+      this.conflictRemote.set(saved);
+      this.saveState.set('conflict');
+      return;
+    }
+    this._unconfirmed.set(sel.note.id, content);
+    this._base = content;
+    this._noteService.update(sel.note.id, { content, modified: Date.now() });
+    this.saveState.set('saved');
+  }
+
+  private _startDraft(content: string): void {
+    this.draft.set(content);
+    this._base = content;
+    this.conflictRemote.set(null);
+    this.saveState.set('saved');
+  }
+
+  private _confirmSaved(notes: Note[]): void {
+    if (!this._unconfirmed.size) return;
+    const byId = new Map(notes.map((n) => [n.id, n.content]));
+    for (const [id, content] of this._unconfirmed) {
+      if (byId.get(id) !== content) continue;
+      this._unconfirmed.delete(id);
+      // A newer draft of the same note (typed meanwhile) must stay.
+      if (readDrafts()[id]?.content === content) clearDraft(id);
+    }
+  }
+
+  /** Puts back what a crash or a closed tab left; nothing is dropped. */
+  private _recoverDrafts(notes: Note[]): void {
+    const drafts = readDrafts();
+    const byId = new Map(notes.map((n) => [n.id, n.content]));
+    let count = 0;
+    for (const [id, draft] of Object.entries(drafts)) {
+      const saved = byId.get(id);
+      if (saved !== undefined && judgeDraft(draft, saved) === 'obsolete') {
+        clearDraft(id);
+        continue;
+      }
+      if (saved !== undefined && judgeDraft(draft, saved) === 'restore') {
+        this._unconfirmed.set(id, draft.content);
+        this._noteService.update(id, { content: draft.content, modified: Date.now() });
+      } else {
+        // Note deleted or changed elsewhere: keep the typed text as a new note.
+        this._addCopy(draft.content);
+        clearDraft(id);
+      }
+      count++;
+    }
+    if (count) this._tell(T.NOTES_VAULT.DRAFT_RECOVERED);
+  }
+
+  private _addCopy(content: string): void {
+    this._noteService.add(
+      {
+        id: nanoid(),
+        content: asCopyContent(
+          content,
+          this._translate.instant(T.NOTES_VAULT.COPY_SUFFIX),
+        ),
+        projectId: null,
+        isPinnedToToday: false,
+      },
+      true,
+    );
+  }
+
+  private _tell(msg: string): void {
+    this._snack.open({ type: 'SUCCESS', msg });
+  }
+
+  private _onExternalChange(id: string | null, remote: string | null): void {
+    if (!id) return;
+    const draft = this.draft();
+    const dirty = draft !== this._base;
+    if (remote === null) {
+      // Deleted on another device while being edited: keep the typed text.
+      if (dirty && draft.trim()) {
+        if (this._saveTimer) clearTimeout(this._saveTimer);
+        this._saveTimer = null;
+        this._addCopy(draft);
+        clearDraft(id);
+        this.selectedId.set(null);
+        this.draft.set('');
+        this.saveState.set('saved');
+        this._tell(T.NOTES_VAULT.DELETED_ELSEWHERE);
+      }
+      return;
+    }
+    if (remote === draft) {
+      this._base = remote;
+      this.conflictRemote.set(null);
+      if (!this._saveTimer) this.saveState.set('saved');
+      return;
+    }
+    if (remote === this._base) return;
+    if (!dirty) {
+      // Nothing typed here: just show the other device's text.
+      this._base = remote;
+      this.draft.set(remote);
+      return;
+    }
+    this.conflictRemote.set(remote);
+    this.saveState.set('conflict');
+  }
+
+  /** Conflict: keep this device's text; the other text is kept as a copy. */
+  keepMine(): void {
+    const remote = this.conflictRemote();
+    const id = this.selectedId();
+    if (remote === null || !id) return;
+    this._addCopy(remote);
+    this._base = remote;
+    this.conflictRemote.set(null);
+    this._unconfirmed.set(id, this.draft());
+    this._noteService.update(id, { content: this.draft(), modified: Date.now() });
+    this._base = this.draft();
+    this.saveState.set('saved');
+  }
+
+  /** Conflict: take the other device's text; this device's text is kept as a copy. */
+  useTheirs(): void {
+    const remote = this.conflictRemote();
+    const id = this.selectedId();
+    if (remote === null || !id) return;
+    this._addCopy(this.draft());
+    if (this._saveTimer) clearTimeout(this._saveTimer);
+    this._saveTimer = null;
+    clearDraft(id);
+    this._startDraft(remote);
   }
 }

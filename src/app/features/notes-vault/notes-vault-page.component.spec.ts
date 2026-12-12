@@ -4,7 +4,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { SnackService } from '../../core/snack/snack.service';
 import { provideMarkdown } from 'ngx-markdown';
-import { of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { Note } from '../note/note.model';
 import { NoteService } from '../note/note.service';
 import { selectAllProjects } from '../project/store/project.selectors';
@@ -30,18 +30,23 @@ describe('NotesVaultPageComponent', () => {
     makeNote('diario', '# Diário'),
   ];
   let update: jasmine.Spy;
+  let add: jasmine.Spy;
+  let notes$: BehaviorSubject<Note[]>;
 
   beforeEach(() => {
     const getItem = spyOn(Storage.prototype, 'getItem').and.callThrough();
     getItem.withArgs('caderno.expanded').and.returnValue(null);
+    localStorage.removeItem('luc.notes-drafts');
     update = jasmine.createSpy('update');
+    add = jasmine.createSpy('add');
+    notes$ = new BehaviorSubject<Note[]>(notes);
     TestBed.configureTestingModule({
       imports: [NotesVaultPageComponent, TranslateModule.forRoot()],
       providers: [
         provideMarkdown(),
         { provide: SnackService, useValue: { open: jasmine.createSpy('open') } },
         provideMockStore({ selectors: [{ selector: selectAllProjects, value: [] }] }),
-        { provide: NoteService, useValue: { notes$: of(notes), update } },
+        { provide: NoteService, useValue: { notes$, update, add } },
         // Dictation only exists in the Windows desktop app: hide the mic here.
         { provide: VoiceDictationService, useValue: { isAvailable: false } },
       ],
@@ -273,6 +278,104 @@ describe('NotesVaultPageComponent', () => {
       await page.toggleFull();
       expect(page.isFull()).toBe(false);
       expect(fakeFullscreen.exit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('rascunhos e conflitos (P0.1)', () => {
+    afterEach(() => localStorage.removeItem('luc.notes-drafts'));
+
+    const open = (id: string): NotesVaultPageComponent => {
+      const fixture = TestBed.createComponent(NotesVaultPageComponent);
+      fixture.detectChanges();
+      fixture.componentInstance.select(id);
+      fixture.detectChanges();
+      return fixture.componentInstance;
+    };
+
+    it('guarda o texto no aparelho na hora, antes do salvamento', fakeAsync(() => {
+      const page = open('diario');
+      page.onBodyChange('# Diário\nmais');
+      expect(page.saveState()).toBe('pending');
+      expect(
+        JSON.parse(localStorage.getItem('luc.notes-drafts')!)['diario'].content,
+      ).toBe('# Diário\nmais');
+      tick(SAVE_DELAY_MS);
+      expect(update).toHaveBeenCalledTimes(1);
+      expect(page.saveState()).toBe('saved');
+    }));
+
+    it('só apaga o rascunho local depois que a nota salva mostra o mesmo texto', fakeAsync(() => {
+      const page = open('diario');
+      page.onBodyChange('# Diário\nmais');
+      tick(SAVE_DELAY_MS);
+      expect(localStorage.getItem('luc.notes-drafts')).not.toBeNull();
+      notes$.next([notes[0], { ...notes[1], content: '# Diário\nmais' }]);
+      TestBed.tick();
+      expect(localStorage.getItem('luc.notes-drafts')).toBeNull();
+    }));
+
+    it('não sobrescreve uma mudança de outro aparelho: pede escolha e guarda as duas versões', fakeAsync(() => {
+      const page = open('diario');
+      page.onBodyChange('# Diário\nminha');
+      notes$.next([notes[0], { ...notes[1], content: '# Diário\nde outro aparelho' }]);
+      TestBed.tick();
+      expect(page.saveState()).toBe('conflict');
+      tick(SAVE_DELAY_MS);
+      expect(update).not.toHaveBeenCalled();
+
+      page.keepMine();
+      expect(update).toHaveBeenCalledOnceWith('diario', {
+        content: '# Diário\nminha',
+        modified: jasmine.any(Number),
+      });
+      expect(add.calls.mostRecent().args[0].content).toContain('de outro aparelho');
+    }));
+
+    it('usar a do outro aparelho guarda a minha como cópia', fakeAsync(() => {
+      const page = open('diario');
+      page.onBodyChange('# Diário\nminha');
+      notes$.next([notes[0], { ...notes[1], content: '# Diário\nremota' }]);
+      TestBed.tick();
+      page.useTheirs();
+      expect(add.calls.mostRecent().args[0].content).toContain('minha');
+      expect(page.draft()).toBe('# Diário\nremota');
+      expect(page.saveState()).toBe('saved');
+      expect(update).not.toHaveBeenCalled();
+    }));
+
+    it('mostra a mudança de outro aparelho quando nada foi digitado aqui', () => {
+      const page = open('diario');
+      notes$.next([notes[0], { ...notes[1], content: '# Diário\nremota' }]);
+      TestBed.tick();
+      expect(page.draft()).toBe('# Diário\nremota');
+      expect(page.saveState()).toBe('saved');
+    });
+
+    it('nota apagada em outro lugar enquanto se edita vira nota nova', fakeAsync(() => {
+      const page = open('diario');
+      page.onBodyChange('# Diário\nimportante');
+      notes$.next([notes[0]]);
+      TestBed.tick();
+      expect(add.calls.mostRecent().args[0].content).toContain('importante');
+      expect(page.selectedId()).toBeNull();
+    }));
+
+    it('recupera ao abrir o que ficou de um fechamento abrupto', () => {
+      localStorage.setItem(
+        'luc.notes-drafts',
+        JSON.stringify({
+          diario: { content: '# Diário\nnão salvo', base: '# Diário', at: 1 },
+          sumiu: { content: '# Sumiu\ntexto', base: '# Sumiu', at: 1 },
+        }),
+      );
+      const fixture = TestBed.createComponent(NotesVaultPageComponent);
+      fixture.detectChanges();
+      TestBed.tick();
+      expect(update).toHaveBeenCalledOnceWith('diario', {
+        content: '# Diário\nnão salvo',
+        modified: jasmine.any(Number),
+      });
+      expect(add.calls.mostRecent().args[0].content).toContain('texto');
     });
   });
 });
