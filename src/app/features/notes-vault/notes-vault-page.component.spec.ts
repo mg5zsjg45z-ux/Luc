@@ -578,4 +578,23 @@ describe('NotesVaultPageComponent', () => {
     expect(a.textContent).toBe('Beba água');
     expect(b.dataset['callout']).toBeUndefined();
   });
+
+  it('tela dividida: mostra outra nota ao lado só para leitura e fecha', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.select('diario');
+    page.pickSplit();
+    expect(page.isSwitcherOpen()).toBe(true);
+    page.onSwitcherPick('pcr');
+    fixture.detectChanges();
+    expect(page.splitItem()?.note.id).toBe('pcr');
+    expect(fixture.nativeElement.querySelector('.pane-side')).not.toBeNull();
+    expect(page.splitRendered()).toContain('# PCR');
+    page.pickSplit();
+    expect(page.splitItem()).toBeNull();
+    // the same note cannot be shown beside itself
+    page.splitId.set('diario');
+    expect(page.splitItem()).toBeNull();
+  });
 });

@@ -149,7 +149,10 @@
           <h4 class="favorites-title">★ {{ T.NOTES_VAULT.FAVORITES | translate }}</h4>
           @for (item of favoriteItems(); track item.note.id) {
             <ng-container
-              *ngTemplateOutlet="noteItem; context: { $implicit: item, showFolder: false }"
+              *ngTemplateOutlet="
+                noteItem;
+                context: { $implicit: item, showFolder: false }
+              "
             />
           }
         }
@@ -467,6 +470,16 @@
             <mat-icon>style</mat-icon>
           </button>
         }
+        <button
+          mat-icon-button
+          type="button"
+          [class.is-active]="!!splitItem()"
+          [matTooltip]="T.NOTES_VAULT.OPEN_SIDE | translate"
+          [attr.aria-label]="T.NOTES_VAULT.OPEN_SIDE | translate"
+          (click)="pickSplit()"
+        >
+          <mat-icon>vertical_split</mat-icon>
+        </button>
         @if (canScheduleReviews()) {
           <button
             mat-icon-button
@@ -635,39 +648,79 @@
         </section>
       }
 
-      @if (isEditing()) {
-        @for (id of [selectedId()]; track id) {
-          <div
-            class="editor-box styled"
-            [style]="styleVars()"
-          >
-            <note-format-toolbar [editor]="editor" />
-            <live-markdown-editor
-              #editor
-              class="editor fill-height"
-              [model]="body()"
-              [placeholderTxt]="T.NOTES_VAULT.EDITOR_HINT | translate"
-              [extraKeymap]="formatKeymap"
-              [extraExtensions]="colorExtensions"
-              (docChanged)="onBodyChange($event)"
-              (caretMoved)="onCaretMoved($event)"
-            />
-          </div>
-        }
-      } @else {
-        <div
-          class="preview styled"
-          [style]="styleVars()"
-          (click)="onPreviewClick($event)"
-          (dblclick)="toggleEdit()"
-        >
-          <markdown
-            class="markdown-parsed markdown"
-            [data]="rendered()"
-            (ready)="onPreviewReady()"
-          ></markdown>
+      <div
+        class="panes"
+        [class.is-split]="!!splitItem()"
+      >
+        <div class="pane-main">
+          @if (isEditing()) {
+            @for (id of [selectedId()]; track id) {
+              <div
+                class="editor-box styled"
+                [style]="styleVars()"
+              >
+                <note-format-toolbar [editor]="editor" />
+                <live-markdown-editor
+                  #editor
+                  class="editor fill-height"
+                  [model]="body()"
+                  [placeholderTxt]="T.NOTES_VAULT.EDITOR_HINT | translate"
+                  [extraKeymap]="formatKeymap"
+                  [extraExtensions]="colorExtensions"
+                  (docChanged)="onBodyChange($event)"
+                  (caretMoved)="onCaretMoved($event)"
+                />
+              </div>
+            }
+          } @else {
+            <div
+              class="preview styled"
+              [style]="styleVars()"
+              (click)="onPreviewClick($event)"
+              (dblclick)="toggleEdit()"
+            >
+              <markdown
+                class="markdown-parsed markdown"
+                [data]="rendered()"
+                (ready)="onPreviewReady()"
+              ></markdown>
+            </div>
+          }
         </div>
-      }
+        @if (splitItem(); as other) {
+          <aside class="pane-side">
+            <div class="pane-side-head">
+              <strong>{{ other.title || (T.NOTES_VAULT.UNTITLED | translate) }}</strong>
+              <button
+                mat-button
+                type="button"
+                (click)="select(other.note.id)"
+              >
+                {{ T.NOTES_VAULT.EDIT | translate }}
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                [attr.aria-label]="T.NOTES_VAULT.CLOSE_SPLIT | translate"
+                [matTooltip]="T.NOTES_VAULT.CLOSE_SPLIT | translate"
+                (click)="splitId.set(null)"
+              >
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+            <div
+              class="preview styled"
+              [style]="styleVars()"
+            >
+              <markdown
+                class="markdown-parsed markdown"
+                [data]="splitRendered()"
+                (ready)="onPreviewReady()"
+              ></markdown>
+            </div>
+          </aside>
+        }
+      </div>
 
       @if (missingLinks().length) {
         <section class="links">
