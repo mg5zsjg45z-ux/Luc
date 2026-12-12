@@ -76,6 +76,10 @@ jobs:
           name: luc-site
           path: site
 
+      - name: Create Cloudflare Pages project (ignored if it already exists)
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+        run: npx --yes wrangler@4 pages project create luc --production-branch main || true
+
       - name: Deploy to Cloudflare Pages
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
         run: npx --yes wrangler@4 pages deploy site --project-name=luc --branch=main
