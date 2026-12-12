@@ -77,7 +77,7 @@
       let-node
     >
       @for (folder of node.children; track folder.path) {
-        @let isCollapsed = collapsed().has(folder.path);
+        @let isCollapsed = !expanded().has(folder.path);
         <div class="folder-group">
           <div class="folder-row">
             <button

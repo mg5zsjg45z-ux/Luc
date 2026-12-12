@@ -260,10 +260,6 @@ export class DialogFullscreenMarkdownComponent implements OnInit, AfterViewInit 
   }
 
   ngAfterViewInit(): void {
-    // Notes open in real window fullscreen by default; the button still leaves it.
-    if (!this.windowFullscreen.isFullscreen()) {
-      void this.toggleWindowFullscreen();
-    }
     // Focus textarea if present (not in PARSED view mode). The live editor
     // focuses itself via [autoFocus].
     this.textareaEl()?.nativeElement?.focus();

@@ -6,7 +6,6 @@ import {
   effect,
   HostListener,
   inject,
-  OnInit,
   signal,
   viewChild,
 } from '@angular/core';
@@ -61,11 +60,12 @@ interface VaultItem {
 }
 
 export const SAVE_DELAY_MS = 600;
-const COLLAPSED_KEY = 'caderno.collapsed';
+// Folders the user opened; everything else (new folders too) starts closed.
+const EXPANDED_KEY = 'caderno.expanded';
 
-const readCollapsed = (): Set<string> => {
+const readExpanded = (): Set<string> => {
   try {
-    const paths: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]');
+    const paths: unknown = JSON.parse(localStorage.getItem(EXPANDED_KEY) ?? '[]');
     return new Set(
       Array.isArray(paths) ? paths.filter((path) => typeof path === 'string') : [],
     );
@@ -97,7 +97,7 @@ export const BODY_FULL_CLASS = 'isCadernoFull';
     NoteFormatToolbarComponent,
   ],
 })
-export class NotesVaultPageComponent implements OnInit {
+export class NotesVaultPageComponent {
   private _noteService = inject(NoteService);
   private _store = inject(Store);
   private _translate = inject(TranslateService);
@@ -123,7 +123,7 @@ export class NotesVaultPageComponent implements OnInit {
   graphFolder = signal('');
   /** Local draft so typing is not overwritten by the store round-trip. */
   draft = signal('');
-  readonly collapsed = signal<Set<string>>(readCollapsed());
+  readonly expanded = signal<Set<string>>(readExpanded());
   private _creationFolder = signal('');
   readonly isSwitcherOpen = signal(false);
   /** Tela cheia: the Caderno covers the whole window and the note list is hidden. */
@@ -250,11 +250,6 @@ export class NotesVaultPageComponent implements OnInit {
     });
   }
 
-  /** The Caderno opens in tela cheia; the button, F11 or Esc leave it. */
-  ngOnInit(): void {
-    if (!this.isFull()) void this.toggleFull();
-  }
-
   async toggleFull(): Promise<void> {
     if (this.isFull()) {
       this.isFull.set(false);
@@ -366,19 +361,19 @@ export class NotesVaultPageComponent implements OnInit {
   }
 
   toggleFolder(path: string): void {
-    const collapsed = new Set(this.collapsed());
-    if (collapsed.delete(path)) {
+    const expanded = new Set(this.expanded());
+    if (expanded.add(path).size > this.expanded().size) {
       this._creationFolder.set(path);
     } else {
-      collapsed.add(path);
+      expanded.delete(path);
       const creationFolder = this._creationFolder();
       if (creationFolder === path || creationFolder.startsWith(`${path}/`)) {
         this._creationFolder.set(path.split('/').slice(0, -1).join('/'));
       }
     }
-    this.collapsed.set(collapsed);
+    this.expanded.set(expanded);
     try {
-      localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed]));
+      localStorage.setItem(EXPANDED_KEY, JSON.stringify([...expanded]));
     } catch {
       // Keep the folder state for this session when storage is unavailable.
     }
