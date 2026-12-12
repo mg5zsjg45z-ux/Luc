@@ -3397,6 +3397,8 @@
     "RANGE_30": "30 days",
     "RANGE_90": "90 days",
     "RANGE_ALL": "All",
+    "CHART_SHOW": "Show chart",
+    "CHART_HIDE": "Hide chart",
     "BMI_CLASS": {
       "UNDERWEIGHT": "Underweight",
       "NORMAL": "Normal weight",

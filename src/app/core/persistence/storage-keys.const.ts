@@ -134,6 +134,8 @@ export enum LS {
   LAUNCH_FRAME = 'SUP_LAUNCH_FRAME',
   // Luc web: last user activity across all tabs (idle auto-wipe)
   LUC_WEB_LAST_ACTIVITY = 'LUC_WEB_LAST_ACTIVITY',
+  // Luc: whether the weight chart on the Alimentação page is expanded. Device-local.
+  LUC_NUTRITION_CHART_OPEN = 'LUC_NUTRITION_CHART_OPEN',
   // How long the last start took until the boot splash faded (ms since
   // navigation start). The launch screen skips its tip after a quick one.
   // Device-local.
