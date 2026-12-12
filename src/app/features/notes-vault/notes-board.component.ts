@@ -25,6 +25,9 @@ import {
   autoLayoutFolder,
   emptyBoard,
   alignNodes,
+  IMAGE_CARD_HEIGHT,
+  IMAGE_CARD_WIDTH,
+  isWebUrl,
   buildMinimap,
   moveGroup,
   removeNodes,
@@ -329,6 +332,28 @@ export class NotesBoardComponent implements OnInit {
       height: TEXT_CARD_HEIGHT,
     });
     this.editingText.set(id);
+  }
+
+  /** Adds a card that shows the image at a web address; false when it is not one. */
+  addImage(url: string): boolean {
+    const clean = url.trim();
+    if (!isWebUrl(clean)) return false;
+    const c = this._viewCenter();
+    const spot = freeSpot(
+      this.board().nodes,
+      Math.round(c.x - half(IMAGE_CARD_WIDTH)),
+      Math.round(c.y - half(IMAGE_CARD_HEIGHT)),
+    );
+    this._addNode({
+      id: nanoid(10),
+      type: 'link',
+      url: clean,
+      x: spot.x,
+      y: spot.y,
+      width: IMAGE_CARD_WIDTH,
+      height: IMAGE_CARD_HEIGHT,
+    });
+    return true;
   }
 
   private _addNode(node: BoardNode): void {

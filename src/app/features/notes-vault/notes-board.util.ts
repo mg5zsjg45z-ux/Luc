@@ -18,7 +18,7 @@ export type BoardSide = 'top' | 'right' | 'bottom' | 'left';
 
 export interface BoardNode {
   id: string;
-  type: 'file' | 'text';
+  type: 'file' | 'text' | 'link';
   x: number;
   y: number;
   width: number;
@@ -27,6 +27,8 @@ export interface BoardNode {
   file?: string;
   /** For `text`: the card's text. */
   text?: string;
+  /** For `link`: an http(s) address, shown as an image. */
+  url?: string;
   /** Other JSON Canvas fields (colour, …), kept as they are. */
   [key: string]: unknown;
 }
@@ -107,7 +109,7 @@ const isNum = (v: unknown): v is number => typeof v === 'number' && isFinite(v);
 const SIDES: readonly string[] = ['top', 'right', 'bottom', 'left'];
 
 /** Fields this app does not know are kept as they are and written back. */
-const KNOWN_NODE = ['id', 'type', 'x', 'y', 'width', 'height', 'file', 'text'];
+const KNOWN_NODE = ['id', 'type', 'x', 'y', 'width', 'height', 'file', 'text', 'url'];
 const KNOWN_EDGE = ['id', 'fromNode', 'toNode', 'fromSide', 'toSide', 'label'];
 
 const unknownFields = (
@@ -116,10 +118,28 @@ const unknownFields = (
 ): Record<string, unknown> =>
   Object.fromEntries(Object.entries(raw).filter(([k]) => !known.includes(k)));
 
+/** True for http(s) addresses (no javascript:, data: or file: pictures). */
+export const isWebUrl = (url: string): boolean => {
+  try {
+    const u = new URL(url.trim());
+    return u.protocol === 'https:' || u.protocol === 'http:';
+  } catch {
+    return false;
+  }
+};
+
+export const IMAGE_CARD_WIDTH = 240;
+export const IMAGE_CARD_HEIGHT = 180;
+
 const cleanNode = (raw: unknown): BoardNode | null => {
   if (!raw || typeof raw !== 'object') return null;
   const n = raw as Record<string, unknown>;
-  if (typeof n.id !== 'string' || (n.type !== 'file' && n.type !== 'text')) return null;
+  if (
+    typeof n.id !== 'string' ||
+    (n.type !== 'file' && n.type !== 'text' && n.type !== 'link')
+  ) {
+    return null;
+  }
   if (![n.x, n.y, n.width, n.height].every(isNum)) return null;
   const node: BoardNode = {
     ...unknownFields(n, KNOWN_NODE),
@@ -133,6 +153,10 @@ const cleanNode = (raw: unknown): BoardNode | null => {
   if (n.type === 'file') {
     if (typeof n.file !== 'string') return null;
     node.file = n.file;
+  } else if (n.type === 'link') {
+    // Only web addresses become cards; anything else is kept untouched, unread.
+    if (typeof n.url !== 'string' || !isWebUrl(n.url)) return null;
+    node.url = n.url;
   } else {
     node.text = typeof n.text === 'string' ? n.text : '';
   }
