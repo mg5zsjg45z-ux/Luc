@@ -73,7 +73,8 @@ const ea: ElectronAPI = {
   checkBackupAvailable: () =>
     _invoke('BACKUP_IS_AVAILABLE') as Promise<false | LocalBackupMeta>,
   listBackups: () => _invoke('BACKUP_LIST') as Promise<LocalBackupMeta[]>,
-  deleteAllBackups: () => _invoke('BACKUP_DELETE_ALL') as Promise<number>,
+  deleteAllBackups: () =>
+    _invoke('BACKUP_DELETE_ALL') as Promise<{ deleted: number; remaining: number }>,
   loadBackupData: (backupPath) =>
     _invoke('BACKUP_LOAD_DATA', backupPath) as Promise<string>,
   fileSyncSave: (args) => _invoke('FILE_SYNC_SAVE', args) as Promise<string | Error>,

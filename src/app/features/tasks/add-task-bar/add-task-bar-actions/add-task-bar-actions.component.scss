@@ -84,10 +84,11 @@
   position: relative;
   padding-top: 0;
   display: flex;
-  flex-wrap: nowrap;
+  // Wrap instead of scrolling sideways: otherwise the last actions (e.g. the full
+  // "Estimativa") are cut off in narrow columns and the scroll is easy to miss.
+  flex-wrap: wrap;
   border-top: 1px solid var(--divider-color);
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: visible;
 
   @include mq(xs) {
     gap: var(--s-quarter);

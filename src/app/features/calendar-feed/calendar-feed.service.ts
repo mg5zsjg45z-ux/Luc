@@ -44,6 +44,8 @@ export class CalendarFeedService {
   readonly code = signal(readCode());
   readonly lastStatus = signal('');
   private _lastSent = '';
+  /** O último envio falhou por rede/servidor: tentar de novo quando a conexão voltar. */
+  private _hasUnsent = false;
 
   constructor() {
     this._store
@@ -59,6 +61,12 @@ export class CalendarFeedService {
       .subscribe(() => {
         void this.publishNow();
       });
+    // Sem editar de novo: ao voltar a rede, reenvia o que ficou pendente.
+    window.addEventListener('online', () => {
+      if (this._hasUnsent && this.code()) {
+        void this.publishNow();
+      }
+    });
   }
 
   setCode(code: string): void {
@@ -74,6 +82,7 @@ export class CalendarFeedService {
     }
     this.code.set(clean);
     this._lastSent = '';
+    this._hasUnsent = false;
   }
 
   async publishNow(): Promise<boolean> {
@@ -102,8 +111,11 @@ export class CalendarFeedService {
             ? 'Código errado'
             : `Erro ${res.status}`,
       );
+      // Código errado (401) não melhora sozinho; o resto vale tentar de novo.
+      this._hasUnsent = !res.ok && res.status !== 401;
       return res.ok;
     } catch {
+      this._hasUnsent = true;
       this.lastStatus.set('Sem conexão com o servidor');
       return false;
     }

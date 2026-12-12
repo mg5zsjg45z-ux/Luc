@@ -1,6 +1,8 @@
+import { of } from 'rxjs';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { LS } from '../../core/persistence/storage-keys.const';
 import { SnackService } from '../../core/snack/snack.service';
+import { SyncConfirmedUploadService } from '../../imex/sync/sync-confirmed-upload.service';
 import { SyncWrapperService } from '../../imex/sync/sync-wrapper.service';
 import { GlobalConfigService } from '../config/global-config.service';
 import {
@@ -31,10 +33,14 @@ describe('WebAutoWipeService', () => {
   let service: WebAutoWipeService;
 
   const setup = (): void => {
-    syncSpy = jasmine.createSpy('sync').and.resolveTo('InSync');
+    syncSpy = jasmine.createSpy('sync').and.resolveTo(true);
     TestBed.configureTestingModule({
       providers: [
-        { provide: SyncWrapperService, useValue: { sync: syncSpy } },
+        {
+          provide: SyncConfirmedUploadService,
+          useValue: { syncAndConfirmEverythingUploaded: syncSpy },
+        },
+        { provide: SyncWrapperService, useValue: { isSyncInProgress$: of(false) } },
         {
           provide: GlobalConfigService,
           useValue: { cfg: () => ({ sync: { isEnabled: true } }) },

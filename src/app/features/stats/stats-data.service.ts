@@ -7,10 +7,15 @@ import { selectAllTags } from '../tag/store/tag.reducer';
 import { TaskArchiveService } from '../archive/task-archive.service';
 import { Task } from '../tasks/task.model';
 import { Log } from '../../core/log';
+import { DateService } from '../../core/date/date.service';
 import { StatsTask } from './stats-time.util';
 import { selectAllSimpleCounters } from '../simple-counter/store/simple-counter.reducer';
 
-const toStatsTask = (t: Task): StatsTask => ({
+/**
+ * Agendar com horário limpa `dueDay` e guarda só `dueWithTime`; sem usar o dia
+ * lógico desse horário, a tarefa sumiria da contagem de atrasos.
+ */
+export const toStatsTask = (t: Task, dayOf: (ms: number) => string): StatsTask => ({
   id: t.id,
   projectId: t.projectId,
   tagIds: t.tagIds ?? [],
@@ -18,7 +23,7 @@ const toStatsTask = (t: Task): StatsTask => ({
   parentId: t.parentId ?? null,
   isDone: !!t.isDone,
   doneOn: t.doneOn ?? null,
-  dueDay: t.dueDay ?? null,
+  dueDay: t.dueDay ?? (t.dueWithTime ? dayOf(t.dueWithTime) : null),
   timeEstimate: t.timeEstimate ?? 0,
   timeSpent: t.timeSpent ?? 0,
   timeSpentOnDay: t.timeSpentOnDay ?? {},
@@ -34,6 +39,8 @@ export interface StatsGroupInfo {
 export class StatsDataService {
   private _store = inject(Store);
   private _archive = inject(TaskArchiveService);
+  private _dateService = inject(DateService);
+  private _dayOf = (ms: number): string => this._dateService.logicalDayStr(ms);
 
   private _active = toSignal(this._store.select(selectAllTasks), { initialValue: [] });
   private _projects = toSignal(this._store.select(selectAllProjects), {
@@ -47,7 +54,7 @@ export class StatsDataService {
   readonly isArchiveLoaded = signal(false);
 
   readonly tasks = computed<StatsTask[]>(() => {
-    const active = this._active().map(toStatsTask);
+    const active = this._active().map((t) => toStatsTask(t, this._dayOf));
     const ids = new Set(active.map((t) => t.id));
     return [...active, ...this._archived().filter((t) => !ids.has(t.id))];
   });
@@ -77,7 +84,7 @@ export class StatsDataService {
         archive.ids
           .map((id) => archive.entities[id])
           .filter((t): t is Task => !!t)
-          .map(toStatsTask),
+          .map((t) => toStatsTask(t, this._dayOf)),
       );
     } catch (err) {
       Log.err('StatsDataService: could not load archive', {

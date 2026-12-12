@@ -34,8 +34,8 @@ const loadModule = (platform) => {
   }
 };
 
-const makeApp = (isPackaged = true) => {
-  const app = { isPackaged, dockMenu: null, userTasks: null };
+const makeApp = (isPackaged = true, locale = 'en-US') => {
+  const app = { isPackaged, dockMenu: null, userTasks: null, getLocale: () => locale };
   app.dock = { setMenu: (menu) => (app.dockMenu = menu) };
   app.setUserTasks = (tasks) => (app.userTasks = tasks);
   return app;
@@ -85,6 +85,18 @@ test('Windows installer build relaunches the exe with each URL from the jump lis
     app.userTasks.every(
       (task) => task.program === process.execPath && task.iconPath === process.execPath,
     ),
+  );
+});
+
+test('jump list is in Portuguese when the system language is Portuguese (Luc)', () => {
+  const { initLauncherShortcuts } = loadModule('win32');
+  const app = makeApp(true, 'pt-BR');
+
+  initLauncherShortcuts(app, () => null);
+
+  assert.deepEqual(
+    app.userTasks.map((task) => task.title),
+    ['Nova tarefa', 'Hoje', 'Entrada'],
   );
 });
 

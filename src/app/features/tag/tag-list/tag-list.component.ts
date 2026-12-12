@@ -15,7 +15,8 @@ import { expandFadeAnimation } from '../../../ui/animations/expand.ani';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TagComponent, TagComponentTag } from '../tag/tag.component';
 import { DEFAULT_PROJECT_COLOR } from '../../work-context/work-context.const';
-import { DEFAULT_PROJECT_ICON } from '../../project/project.const';
+import { DEFAULT_PROJECT_ICON, INBOX_PROJECT } from '../../project/project.const';
+import { T } from '../../../t.const';
 import {
   ISSUE_PROVIDER_ICON_MAP,
   ISSUE_PROVIDER_HUMANIZED,
@@ -91,8 +92,15 @@ export class TagListComponent {
     const project = projectId && this.projectState()?.entities[projectId];
 
     if (project && project.id) {
+      // Luc: the stock "Inbox" project is stored in English; show it in the app language
+      // (a name the person typed themselves is kept as is).
+      const isStockInbox =
+        project.id === INBOX_PROJECT.id && project.title === INBOX_PROJECT.title;
       const projectTag: Tag = {
         ...project,
+        title: isStockInbox
+          ? this._translateService.instant(T.G.INBOX_PROJECT_TITLE)
+          : project.title,
         color: project.theme?.primary || DEFAULT_PROJECT_COLOR,
         created: 0,
         icon: project.icon || DEFAULT_PROJECT_ICON,

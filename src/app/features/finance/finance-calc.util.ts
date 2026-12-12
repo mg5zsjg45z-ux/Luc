@@ -158,6 +158,10 @@ export interface CardBill {
   dueDate: string;
   closingDate: string;
   totalCents: number;
+  /** Quanto já foi pago por transferência para o cartão no mês do vencimento. */
+  paidCents: number;
+  /** O que ainda falta pagar: nunca negativo. É este valor que a tela oferece pagar. */
+  pendingCents: number;
   isClosed: boolean;
 }
 
@@ -179,12 +183,24 @@ export const cardBill = (
   const due = card.dueDay ?? closing;
   const closingMonth = due <= closing ? addMonths(month, -1) : month;
   const closingDate = dateInMonth(closingMonth, closing);
+  const dueDate = dateInMonth(month, due);
+  // Uma única regra de "valor pendente" para a Agenda e para Contas.
+  const paidCents = txs
+    .filter(
+      (t) =>
+        t.kind === 'transfer' &&
+        t.toAccountId === card.id &&
+        monthOf(t.date) === monthOf(dueDate),
+    )
+    .reduce((s, t) => s + t.amountCents, 0);
   return {
     card,
     month,
-    dueDate: dateInMonth(month, due),
+    dueDate,
     closingDate,
     totalCents,
+    paidCents,
+    pendingCents: Math.max(0, totalCents - paidCents),
     isClosed: today > closingDate,
   };
 };

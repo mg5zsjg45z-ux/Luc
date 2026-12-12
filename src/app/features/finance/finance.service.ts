@@ -27,6 +27,7 @@ import { StatementRow } from './finance-statement.util';
 import { applyRules, rulesPreview } from './finance-rules.util';
 import { applyBulk, BulkPatch } from './finance-filter.util';
 import {
+  accountBalance,
   canDeleteCategory,
   reconciliationDelta,
   txFingerprint,
@@ -62,6 +63,10 @@ export interface NewTxInput {
 }
 
 const UNDO_LIMIT = 20;
+
+export type PayCardBillResult =
+  | { ok: true; from: string; paidCents: number }
+  | { ok: false; reason: 'no-account' | 'nothing-owed' };
 
 @Injectable({ providedIn: 'root' })
 export class FinanceService {
@@ -336,7 +341,8 @@ export class FinanceService {
   reconcileAccount(accountId: string, realBalanceCents: number, date: string): number {
     const acc = this._cfg().accounts.find((a) => a.id === accountId);
     if (!acc) return 0;
-    const delta = reconciliationDelta(acc, this.allTxs(), realBalanceCents);
+    // Só lançamentos até a data do ajuste: despesas futuras não entram no saldo de hoje.
+    const delta = reconciliationDelta(acc, this.allTxs(), realBalanceCents, date);
     if (delta === 0) return 0;
     this._upsertTxs([
       {
@@ -418,18 +424,27 @@ export class FinanceService {
     });
   }
 
-  /** Paga a fatura do cartão por transferência (não vira despesa de novo). */
-  payCardBill(cardId: string, amountCents: number, date: string): string | null {
-    const from = this._cfg().accounts.find((a) => a.type !== 'card' && !a.archived);
-    if (!from) return null;
+  /**
+   * Paga a fatura do cartão por transferência (não vira despesa de novo).
+   * Confere o saldo antes: se o cartão não deve nada (ex.: clique repetido), não
+   * registra nada; o valor nunca passa do que o cartão realmente deve.
+   */
+  payCardBill(cardId: string, amountCents: number, date: string): PayCardBillResult {
+    const cfg = this._cfg();
+    const card = cfg.accounts.find((a) => a.id === cardId);
+    const from = cfg.accounts.find((a) => a.type !== 'card' && !a.archived);
+    if (!card || !from) return { ok: false, reason: 'no-account' };
+    const owedCents = -accountBalance(card, this.allTxs());
+    const payCents = Math.min(amountCents, owedCents);
+    if (payCents <= 0) return { ok: false, reason: 'nothing-owed' };
     this.addTransfer({
       date,
-      amountCents,
+      amountCents: payCents,
       fromId: from.id,
       toId: cardId,
       desc: 'Pagamento de fatura',
     });
-    return from.name;
+    return { ok: true, from: from.name, paidCents: payCents };
   }
 
   private _occurrenceTx(

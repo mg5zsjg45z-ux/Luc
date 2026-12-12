@@ -42,6 +42,13 @@ describe('LucUpdateSettingsComponent', () => {
     expect(cmp.state()).toBe('error');
   });
 
+  it('shows "ready" (and allows retry) when the close was cancelled after install', async () => {
+    setEa({ lucUpdateInstall: () => Promise.resolve(true) });
+    const cmp = create();
+    await cmp.install();
+    expect(cmp.state()).toBe('ready');
+  });
+
   it('is unsupported outside Electron', async () => {
     setEa(undefined);
     const cmp = create();

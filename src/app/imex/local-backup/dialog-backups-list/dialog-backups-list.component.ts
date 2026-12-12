@@ -167,7 +167,18 @@ export class DialogBackupsListComponent implements OnInit {
     if (!confirmed) {
       return;
     }
-    await this._sources.deleteAll();
+    const remaining = await this._sources.deleteAll();
+    if (remaining > 0) {
+      // A file could not be removed (e.g. in use): show what is really left
+      // and let the person try again, instead of claiming everything is gone.
+      await this.ngOnInit();
+      this._snackService.open({
+        type: 'ERROR',
+        msg: T.GCF.AUTO_BACKUPS.D_LIST.DELETE_ALL_INCOMPLETE,
+        translateParams: { count: remaining },
+      });
+      return;
+    }
     this.entries.set([]);
     this.selected.set(null);
     this._snackService.open({

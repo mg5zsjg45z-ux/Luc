@@ -10,6 +10,9 @@
   @case ('installing') {
     <p>{{ T.LUC_UPDATE.INSTALLING | translate }}</p>
   }
+  @case ('ready') {
+    <p>{{ T.LUC_UPDATE.READY | translate }}</p>
+  }
   @case ('unsupported') {
     <p>{{ T.LUC_UPDATE.UNSUPPORTED | translate }}</p>
   }
@@ -19,7 +22,7 @@
 }
 
 <div class="actions">
-  @if (state() === 'available' || state() === 'installing') {
+  @if (state() === 'available' || state() === 'installing' || state() === 'ready') {
     <button
       (click)="install()"
       [disabled]="state() === 'installing'"

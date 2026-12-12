@@ -17,6 +17,8 @@ let focusCalls;
 let badgeCounts;
 let events;
 
+let backupsRemaining = 0;
+
 const resetModule = () => {
   delete require.cache[appControlModulePath];
 };
@@ -30,6 +32,11 @@ const installMocks = () => {
             events.push('exit');
           },
           relaunch: () => {},
+        },
+        dialog: {
+          showMessageBox: async () => {
+            events.push('errorDialog');
+          },
         },
         ipcMain: {
           on: (eventName, handler) => {
@@ -89,7 +96,7 @@ const installMocks = () => {
       return {
         deleteAllBackupFiles: () => {
           events.push('deleteBackups');
-          return 3;
+          return { deleted: 3, remaining: backupsRemaining };
         },
       };
     }
@@ -313,4 +320,23 @@ test('erasing this PC and reloading also deletes the automatic backups (Luc)', a
   await ipcHandlers.get('WIPE_LOCAL_DATA_AND_RELOAD')();
 
   assert.deepEqual(events, ['deleteBackups', 'clearStorage', 'reload']);
+});
+
+test('if a backup file is left over, nothing is erased and the person is told (Luc)', async () => {
+  backupsRemaining = 1;
+  try {
+    loadAppControlModule().initAppControlIpc();
+
+    await ipcHandlers.get('WIPE_LOCAL_DATA_AND_QUIT')();
+    await ipcHandlers.get('WIPE_LOCAL_DATA_AND_RELOAD')();
+
+    assert.deepEqual(events, [
+      'deleteBackups',
+      'errorDialog',
+      'deleteBackups',
+      'errorDialog',
+    ]);
+  } finally {
+    backupsRemaining = 0;
+  }
 });

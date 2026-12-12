@@ -8,6 +8,15 @@ import { showOrFocus, toggleWindowVisibility } from './various-shared';
 export const PROTOCOL_NAME = 'luc';
 export const PROTOCOL_PREFIX = `${PROTOCOL_NAME}://`;
 
+// The OneDrive sign-in is registered with Microsoft under the original app's
+// address (superproductivity://oauth-callback/onedrive), so Luc must also be
+// able to receive that address. Only the sign-in return is accepted on it.
+export const LEGACY_OAUTH_PROTOCOL_NAME = 'superproductivity';
+export const LEGACY_OAUTH_PREFIX = `${LEGACY_OAUTH_PROTOCOL_NAME}://oauth-callback`;
+
+export const isLucProtocolUrl = (url: string | undefined): url is string =>
+  !!url && (url.startsWith(PROTOCOL_PREFIX) || url.startsWith(LEGACY_OAUTH_PREFIX));
+
 // Store pending URLs to process after window is ready
 let pendingUrls: string[] = [];
 
@@ -64,6 +73,13 @@ export const processProtocolUrl = (url: string, mainWin: BrowserWindow | null): 
 
   try {
     const urlObj = new URL(url);
+    if (
+      urlObj.protocol === `${LEGACY_OAUTH_PROTOCOL_NAME}:` &&
+      !url.startsWith(LEGACY_OAUTH_PREFIX)
+    ) {
+      log('Ignoring non-OAuth URL on the legacy scheme');
+      return;
+    }
     // Custom URL schemes are non-special per the WHATWG URL spec, so the
     // host component is not auto-lowercased (unlike http/https) — normalize
     // explicitly, matching the mobile-side parser's own handling.
@@ -219,12 +235,13 @@ export const initializeProtocolHandling = (
     }
   } else {
     appInstance.setAsDefaultProtocolClient(PROTOCOL_NAME);
+    appInstance.setAsDefaultProtocolClient(LEGACY_OAUTH_PROTOCOL_NAME);
   }
 
   // Handle protocol on Windows/Linux via second instance
   appInstance.on('second-instance', (event, commandLine) => {
     const mainWin = getMainWindow();
-    const url = commandLine.find((arg) => arg.startsWith(PROTOCOL_PREFIX));
+    const url = commandLine.find((arg) => isLucProtocolUrl(arg));
 
     // A second launch should normally bring our window to front. But `toggle-visibility`
     // must observe the *pre-press* window state — pre-focusing here would make the toggle
@@ -242,7 +259,7 @@ export const initializeProtocolHandling = (
 
   // Handle protocol on macOS
   appInstance.on('open-url', (event, url) => {
-    if (url.startsWith(PROTOCOL_PREFIX)) {
+    if (isLucProtocolUrl(url)) {
       event.preventDefault();
       processProtocolUrl(url, getMainWindow());
     }
@@ -250,7 +267,7 @@ export const initializeProtocolHandling = (
 
   // Handle protocol URL passed as command line argument for testing
   process.argv.forEach((val) => {
-    if (val && val.startsWith(PROTOCOL_PREFIX)) {
+    if (isLucProtocolUrl(val)) {
       log(
         'Protocol URL from command line:',
         `${PROTOCOL_PREFIX}${getProtocolAction(val) ?? ''}`,

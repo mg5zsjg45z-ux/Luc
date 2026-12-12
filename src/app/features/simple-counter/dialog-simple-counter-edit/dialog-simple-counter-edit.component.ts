@@ -88,6 +88,7 @@ export class DialogSimpleCounterEditComponent {
     'streakMode',
     'streakWeekDays',
     'streakWeeklyFrequency',
+    'streakRestDaysPerWeek',
     'countdownDuration',
   ];
 

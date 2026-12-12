@@ -134,6 +134,7 @@ export class DialogSimpleCounterEditSettingsComponent {
           ? { ...EMPTY_SIMPLE_COUNTER.streakWeekDays }
           : undefined,
       streakWeeklyFrequency: counter.streakWeeklyFrequency ?? 3,
+      streakRestDaysPerWeek: counter.streakRestDaysPerWeek ?? 0,
       countdownDuration: counter.countdownDuration,
     };
   }
@@ -156,6 +157,7 @@ export class DialogSimpleCounterEditSettingsComponent {
           ? { ...EMPTY_SIMPLE_COUNTER.streakWeekDays }
           : undefined,
       streakWeeklyFrequency: settings.streakWeeklyFrequency,
+      streakRestDaysPerWeek: settings.streakRestDaysPerWeek,
       countdownDuration: settings.countdownDuration ?? undefined,
     };
 
@@ -164,6 +166,7 @@ export class DialogSimpleCounterEditSettingsComponent {
       normalized.streakMinValue = undefined;
       normalized.streakMode = undefined;
       normalized.streakWeeklyFrequency = undefined;
+      normalized.streakRestDaysPerWeek = undefined;
     }
 
     if (

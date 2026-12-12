@@ -389,3 +389,24 @@ test('cold-start toggle-visibility shows the launched window instead of toggling
   assert.equal(showOrFocusCalls[0], win);
   assert.deepEqual(win.sent, []);
 });
+
+test('OneDrive sign-in return on the original app address reaches the renderer (Luc)', () => {
+  const { processProtocolUrl, isLucProtocolUrl } = loadModule();
+  const win = makeWin();
+  const url = 'superproductivity://oauth-callback/onedrive?code=abc';
+
+  assert.equal(isLucProtocolUrl(url), true);
+  processProtocolUrl(url, win);
+
+  assert.deepEqual(win.sent, [{ channel: 'OAUTH_CALLBACK', payload: { url } }]);
+});
+
+test('other actions on the original app address are ignored (Luc)', () => {
+  const { processProtocolUrl, isLucProtocolUrl } = loadModule();
+  const win = makeWin();
+
+  assert.equal(isLucProtocolUrl('superproductivity://create-task/x'), false);
+  processProtocolUrl('superproductivity://create-task/x', win);
+
+  assert.deepEqual(win.sent, []);
+});

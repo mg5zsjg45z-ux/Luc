@@ -4,11 +4,11 @@ import { pairwise } from 'rxjs/operators';
 import { IS_ELECTRON } from '../../app.constants';
 import { LS } from '../../core/persistence/storage-keys.const';
 import { SnackService } from '../../core/snack/snack.service';
+import { SyncConfirmedUploadService } from '../../imex/sync/sync-confirmed-upload.service';
 import { SyncWrapperService } from '../../imex/sync/sync-wrapper.service';
 import { wipeBrowserDataAndReload } from '../../imex/sync/dialog-sync-cfg/wipe-browser-data.util';
 import { T } from '../../t.const';
 import { GlobalConfigService } from '../config/global-config.service';
-import { isSyncResultOk } from './luc-close-prompt.service';
 
 /** Luc (web version): idle time after which this browser's data is erased. */
 export const WEB_AUTO_WIPE_IDLE_MINUTES = 5;
@@ -44,6 +44,7 @@ export const shouldAutoWipe = (
 @Injectable({ providedIn: 'root' })
 export class WebAutoWipeService {
   private _syncWrapperService = inject(SyncWrapperService);
+  private _confirmedUpload = inject(SyncConfirmedUploadService);
   private _globalConfigService = inject(GlobalConfigService);
   private _snackService = inject(SnackService);
   private _destroyRef = inject(DestroyRef);
@@ -160,7 +161,7 @@ export class WebAutoWipeService {
     }
     this._isWiping = true;
     try {
-      if (isSyncResultOk(await this._syncWrapperService.sync(true))) {
+      if (await this._confirmedUpload.syncAndConfirmEverythingUploaded()) {
         await wipeBrowserDataAndReload();
         return;
       }

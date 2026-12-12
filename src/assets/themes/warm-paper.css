@@ -63,7 +63,7 @@
 
   /* v2: done tasks dim to 0.4 not 0.3 — still clearly done, but readable
      without leaning in. */
-  --task-is-done-dim-opacity: 0.4;
+  --task-is-done-dim-opacity: 0.6;
 }
 
 /* ── Light: warm paper ───────────────────────────────────────────────────── */

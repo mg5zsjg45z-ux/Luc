@@ -82,13 +82,19 @@ export class BackupSourcesService {
     return { entries: lists.flat().sort(byNewestFirst), failedSources };
   }
 
-  /** Luc: deletes every backup this device keeps (files + recovery points). */
-  async deleteAll(): Promise<void> {
+  /**
+   * Luc: deletes every backup this device keeps (files + recovery points).
+   * Returns how many backup files are STILL on disk afterwards (e.g. locked by
+   * another program); 0 means everything is gone.
+   */
+  async deleteAll(): Promise<number> {
     await this._backupService.deleteAllImportBackups();
+    let remaining = 0;
     if (IS_ELECTRON) {
-      await window.ea.deleteAllBackups();
+      remaining = (await window.ea.deleteAllBackups()).remaining;
     }
     this._mobileBlobs.clear();
+    return remaining;
   }
 
   /** Resolves the task count lazily; the blob is parsed only for the selected row. */

@@ -67,30 +67,32 @@ export const getBackupDirForDisplay = (): string =>
     ? getBackupDirWinStore()
     : getBackupDir();
 
+const listBackupJsonNames = (dir: string): string[] =>
+  existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith('.json')) : [];
+
 /**
  * Luc: deletes every automatic backup file on this PC. Also used when erasing
  * this PC's data: a backup left behind is offered back on the next start.
+ *
+ * `remaining` is counted by re-reading the folders afterwards (a locked file
+ * stays on disk), so callers never claim "all gone" while a copy is left.
  */
-export const deleteAllBackupFiles = (): number => {
-  let count = 0;
+export const deleteAllBackupFiles = (): { deleted: number; remaining: number } => {
+  let deleted = 0;
+  let remaining = 0;
   for (const dir of [getBackupDir(), getBackupDirWinStore()]) {
-    if (!existsSync(dir)) {
-      continue;
-    }
-    for (const name of readdirSync(dir)) {
-      if (!name.endsWith('.json')) {
-        continue;
-      }
+    for (const name of listBackupJsonNames(dir)) {
       try {
         unlinkSync(path.join(dir, name));
-        count++;
+        deleted++;
       } catch (e) {
         log(`Could not delete backup file ${name}`);
       }
     }
+    remaining += listBackupJsonNames(dir).length;
   }
-  log('Deleted backup files:', count);
-  return count;
+  log('Deleted backup files:', deleted, 'remaining:', remaining);
+  return { deleted, remaining };
 };
 
 // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
@@ -115,7 +117,9 @@ export function initBackupAdapter(): void {
   ipcMain.handle(IPC.BACKUP_LIST, (): LocalBackupMeta[] => listBackupFiles());
 
   // Luc: BACKUP_DELETE_ALL — removes every automatic backup file on this PC
-  ipcMain.handle(IPC.BACKUP_DELETE_ALL, (): number => deleteAllBackupFiles());
+  ipcMain.handle(IPC.BACKUP_DELETE_ALL, (): { deleted: number; remaining: number } =>
+    deleteAllBackupFiles(),
+  );
 
   // RESTORE_BACKUP
   ipcMain.handle(IPC.BACKUP_LOAD_DATA, (ev, backupPath: string): string => {

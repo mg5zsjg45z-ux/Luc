@@ -87,6 +87,25 @@ describe('finance calc', () => {
     expect(bill.totalCents).toBe(500);
     expect(bill.dueDate).toBe('2026-12-27');
     expect(bill.isClosed).toBeFalse();
+    expect(bill.pendingCents).toBe(500);
+    // depois de quitar, nada pendente (mesma regra da Agenda e de Contas)
+    const paid = cardBill(
+      card,
+      '2026-12',
+      [
+        tx({ accountId: 'c', date: '2026-12-10', amountCents: 500 }),
+        tx({
+          kind: 'transfer',
+          accountId: 'pix',
+          toAccountId: 'c',
+          date: '2026-12-26',
+          amountCents: 500,
+        }),
+      ],
+      '2026-12-26',
+    );
+    expect(paid.paidCents).toBe(500);
+    expect(paid.pendingCents).toBe(0);
   });
 
   it('computes how much can be spent today', () => {

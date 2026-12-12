@@ -151,4 +151,56 @@ describe('FinanceService (lote e desfazer)', () => {
     svc.undo();
     expect(svc.allTxs().find((t) => t.id === before)?.categoryId).toBe('mercado');
   });
+  describe('saldo e fatura (auditoria)', () => {
+    const withCard = (): void => {
+      svc.saveCfg({
+        ...svc.cfg(),
+        accounts: [
+          { id: 'pix', name: 'Pix', type: 'pix', initialBalanceCents: 100000 },
+          { id: 'card', name: 'Cartão', type: 'card', closingDay: 31, dueDay: 31 },
+        ],
+      });
+    };
+    const spend = (accountId: string, date: string, amountCents: number): void => {
+      svc.addTx({
+        desc: 'x',
+        date,
+        amountCents,
+        kind: 'out',
+        categoryId: 'mercado',
+        accountId,
+      });
+    };
+
+    it('conciliação de hoje não conta despesa de amanhã', () => {
+      withCard();
+      spend('pix', '2026-12-05', 10000); // amanhã
+      // o banco mostra R$ 1.000 hoje (04/12): nada a ajustar
+      expect(svc.reconcileAccount('pix', 100000, '2026-12-04')).toBe(0);
+      expect(svc.allTxs().some((t) => t.isAdjustment)).toBeFalse();
+    });
+
+    it('conciliação considera o que já aconteceu até hoje', () => {
+      withCard();
+      spend('pix', '2026-12-03', 10000); // ontem
+      expect(svc.reconcileAccount('pix', 100000, '2026-12-04')).toBe(10000);
+    });
+
+    it('fatura quitada não gera segundo pagamento (clique repetido)', () => {
+      withCard();
+      spend('card', '2026-12-02', 20000);
+      const first = svc.payCardBill('card', 20000, '2026-12-04');
+      expect(first.ok).toBeTrue();
+      const second = svc.payCardBill('card', 20000, '2026-12-04');
+      expect(second).toEqual({ ok: false, reason: 'nothing-owed' });
+      expect(svc.allTxs().filter((t) => t.kind === 'transfer').length).toBe(1);
+    });
+
+    it('pagamento nunca passa do que o cartão deve', () => {
+      withCard();
+      spend('card', '2026-12-02', 20000);
+      const res = svc.payCardBill('card', 50000, '2026-12-04');
+      expect(res).toEqual({ ok: true, from: 'Pix', paidCents: 20000 });
+    });
+  });
 });

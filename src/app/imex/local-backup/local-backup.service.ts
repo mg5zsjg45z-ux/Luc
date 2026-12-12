@@ -360,17 +360,50 @@ export class LocalBackupService {
     // (#9945). Without counts this is a blind choice, and it is shown exactly
     // when the store is blank and the user has nothing to compare against —
     // the rotation's newest slot is not by itself evidence of a good backup.
-    let backupData: string;
-    try {
-      backupData = await this.loadBackupElectron(backupMeta.path);
-    } catch (e) {
-      // An unreadable newest backup is nothing to offer; don't prompt for it.
-      Log.err('LocalBackupService: could not read newest backup', e);
+    // Luc: if the newest file cannot be read, offer the next readable one
+    // (newest first) instead of giving up while older copies exist.
+    const candidates = await this._electronBackupCandidates(backupMeta);
+    let backupMetaToOffer: LocalBackupMeta | undefined;
+    let backupData = '';
+    let firstReadable: { meta: LocalBackupMeta; data: string } | undefined;
+    for (const candidate of candidates) {
+      let data: string;
+      try {
+        data = await this.loadBackupElectron(candidate.path);
+      } catch (e) {
+        Log.err('LocalBackupService: could not read backup', e);
+        continue;
+      }
+      firstReadable ??= { meta: candidate, data };
+      if (summarizeBackupStr(data)) {
+        backupMetaToOffer = candidate;
+        backupData = data;
+        break;
+      }
+    }
+    if (!backupMetaToOffer && firstReadable) {
+      backupMetaToOffer = firstReadable.meta;
+      backupData = firstReadable.data;
+    }
+    if (!backupMetaToOffer) {
       return;
     }
-    if (confirmDialog(this._restoreElectronPromptMsg(backupMeta, backupData))) {
+    if (confirmDialog(this._restoreElectronPromptMsg(backupMetaToOffer, backupData))) {
       Log.log('backupData loaded from Electron backup');
       await this._importBackup(backupData);
+    }
+  }
+
+  /** Newest-first list of backup files; just the newest one if listing fails. */
+  private async _electronBackupCandidates(
+    newest: LocalBackupMeta,
+  ): Promise<LocalBackupMeta[]> {
+    try {
+      const all = await window.ea.listBackups();
+      return all.length > 0 ? all : [newest];
+    } catch (e) {
+      Log.err('LocalBackupService: could not list backups', e);
+      return [newest];
     }
   }
 

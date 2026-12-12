@@ -10,13 +10,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { FinanceService } from './finance.service';
 import { RecurrenceEvery } from './finance.model';
-import {
-  cardBill,
-  daysInMonth,
-  formatBRL,
-  monthOf,
-  parseMoneyToCents,
-} from './finance-calc.util';
+import { cardBill, daysInMonth, formatBRL, parseMoneyToCents } from './finance-calc.util';
 import { categoryIcon } from './finance-icons.util';
 import {
   annualCost,
@@ -368,21 +362,13 @@ export class FinanceAgendaComponent {
     for (const card of cfg.accounts.filter((a) => a.type === 'card' && !a.archived)) {
       const bill = cardBill(card, month, all, this.today);
       if (bill.totalCents <= 0) continue;
-      const paidCents = all
-        .filter(
-          (t) =>
-            t.kind === 'transfer' &&
-            t.toAccountId === card.id &&
-            monthOf(t.date) === monthOf(bill.dueDate),
-        )
-        .reduce((s, t) => s + t.amountCents, 0);
-      const paid = paidCents >= bill.totalCents;
+      const paid = bill.pendingCents === 0;
       out.push({
         key: `bill|${card.id}|${month}`,
         date: bill.dueDate,
         icon: 'credit_card',
         label: `Fatura ${card.name}`,
-        amountCents: bill.totalCents - Math.min(paidCents, bill.totalCents),
+        amountCents: bill.pendingCents,
         kind: 'out',
         paid,
         overdue: !paid && bill.dueDate < this.today,
@@ -427,11 +413,13 @@ export class FinanceAgendaComponent {
     if (it.recurringId) {
       this._fin.postOccurrence(it.recurringId, it.date);
     } else if (it.cardId) {
-      const from = this._fin.payCardBill(it.cardId, it.amountCents, this.today);
+      const res = this._fin.payCardBill(it.cardId, it.amountCents, this.today);
       this.msg.set(
-        from
-          ? `Fatura paga com "${from}".`
-          : 'Cadastre uma conta (Pix, dinheiro) para pagar a fatura.',
+        res.ok
+          ? `Fatura paga com "${res.from}".`
+          : res.reason === 'nothing-owed'
+            ? 'Este cartão não tem nada a pagar; nada foi registrado.'
+            : 'Cadastre uma conta (Pix, dinheiro) para pagar a fatura.',
       );
     }
   }
