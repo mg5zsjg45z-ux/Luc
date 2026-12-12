@@ -254,6 +254,37 @@
   </aside>
 
   <main class="main">
+    @if (tabItems().length > 1 && !isGraph()) {
+      <div
+        class="tabs"
+        role="tablist"
+      >
+        @for (tab of tabItems(); track tab.note.id) {
+          <span
+            class="tab"
+            [class.is-active]="tab.note.id === selectedId()"
+          >
+            <button
+              type="button"
+              role="tab"
+              class="tab-title"
+              [attr.aria-selected]="tab.note.id === selectedId()"
+              (click)="select(tab.note.id)"
+            >
+              {{ tab.title || (T.NOTES_VAULT.UNTITLED | translate) }}
+            </button>
+            <button
+              type="button"
+              class="tab-close"
+              [attr.aria-label]="T.NOTES_VAULT.CLOSE_TAB | translate"
+              (click)="closeTab(tab.note.id)"
+            >
+              ×
+            </button>
+          </span>
+        }
+      </div>
+    }
     @if (hasOpen() && !isFull()) {
       <button
         mat-button

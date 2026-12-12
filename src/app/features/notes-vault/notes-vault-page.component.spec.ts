@@ -40,6 +40,7 @@ describe('NotesVaultPageComponent', () => {
     const getItem = spyOn(Storage.prototype, 'getItem').and.callThrough();
     getItem.withArgs('caderno.expanded').and.returnValue(null);
     localStorage.removeItem('luc.notes-drafts');
+    localStorage.removeItem('caderno.tabs');
     update = jasmine.createSpy('update');
     add = jasmine.createSpy('add');
     let n = 0;
@@ -508,5 +509,26 @@ describe('NotesVaultPageComponent', () => {
     expect(add).toHaveBeenCalledTimes(3);
     expect(add.calls.mostRecent().args[0].content).toBe('# Aula 2026-12-12');
     expect(page.isTemplatePick()).toBe(false);
+  });
+
+  it('abas: cada nota aberta ganha uma aba e fechar a aba não apaga a nota', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.select('pcr');
+    TestBed.tick();
+    page.select('diario');
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(page.tabItems().map((t) => t.note.id)).toEqual(['pcr', 'diario']);
+    expect(fixture.nativeElement.querySelectorAll('.tab').length).toBe(2);
+    page.closeTab('diario');
+    TestBed.tick();
+    expect(page.selectedId()).toBe('pcr');
+    expect(page.tabItems().map((t) => t.note.id)).toEqual(['pcr']);
+    expect(page.items().some((i) => i.note.id === 'diario')).toBe(true);
+    page.closeTab('pcr');
+    expect(page.selectedId()).toBeNull();
+    localStorage.removeItem('caderno.tabs');
   });
 });

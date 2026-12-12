@@ -104,6 +104,19 @@ const EXPANDED_KEY = 'caderno.expanded';
 // Favourite notes are kept per device, so the synced note data stays unchanged.
 const FAVORITES_KEY = 'caderno.favorites';
 
+// Open tabs are kept per device.
+const TABS_KEY = 'caderno.tabs';
+export const MAX_TABS = 12;
+
+const readTabs = (): string[] => {
+  try {
+    const ids: unknown = JSON.parse(localStorage.getItem(TABS_KEY) ?? '[]');
+    return Array.isArray(ids) ? ids.filter((id) => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+};
+
 const readFavorites = (): Set<string> => {
   try {
     const ids: unknown = JSON.parse(localStorage.getItem(FAVORITES_KEY) ?? '[]');
@@ -198,6 +211,13 @@ export class NotesVaultPageComponent {
   /** Inline name field: a new folder (path = where) or renaming `path`. */
   readonly folderEdit = signal<{ mode: 'new' | 'rename'; path: string } | null>(null);
   readonly favorites = signal<Set<string>>(readFavorites());
+  readonly tabIds = signal<string[]>(readTabs());
+  /** Open notes that still exist, in the order they were opened. */
+  readonly tabItems = computed(() =>
+    this.tabIds()
+      .map((id) => this.itemById().get(id))
+      .filter((i): i is VaultItem => !!i),
+  );
   readonly isSwitcherOpen = signal(false);
   /** The switcher is choosing a template for a new note. */
   readonly isTemplatePick = signal(false);
@@ -401,6 +421,11 @@ export class NotesVaultPageComponent {
         document.querySelector<HTMLInputElement>('.folder-name')?.select(),
       );
     });
+    // Every note that gets opened gets a tab.
+    effect(() => {
+      const id = this.selectedId();
+      if (id) untracked(() => this._addTab(id));
+    });
     // A local draft is deleted only once the saved note shows the same text.
     effect(() => {
       const notes = this._notes();
@@ -482,6 +507,39 @@ export class NotesVaultPageComponent {
       ev.preventDefault();
       this.openSwitcher();
     }
+  }
+
+  private _addTab(id: string): void {
+    const tabs = this.tabIds();
+    if (tabs.includes(id)) return;
+    const next = [...tabs, id];
+    // Over the limit the oldest tab goes, never the one just opened.
+    while (next.length > MAX_TABS) next.shift();
+    this._saveTabs(next);
+  }
+
+  private _saveTabs(tabs: string[]): void {
+    this.tabIds.set(tabs);
+    try {
+      localStorage.setItem(TABS_KEY, JSON.stringify(tabs));
+    } catch {
+      // Keep the tabs for this session when storage is unavailable.
+    }
+  }
+
+  /** Closes a tab; closing the open one moves to its neighbour (the note itself stays). */
+  closeTab(id: string): void {
+    const tabs = this.tabIds();
+    const at = tabs.indexOf(id);
+    if (at === -1) return;
+    const next = tabs.filter((t) => t !== id);
+    this._saveTabs(next);
+    if (id !== this.selectedId()) return;
+    const neighbour = next.filter((t) => this.itemById().has(t))[
+      Math.min(at, next.length - 1)
+    ];
+    if (neighbour) this.select(neighbour);
+    else this.backToList();
   }
 
   /** Phone: back from the open note to the list of notes. */
