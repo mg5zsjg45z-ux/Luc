@@ -4051,6 +4051,7 @@
     "FULLSCREEN": "Full screen (F11)",
     "EXIT_FULLSCREEN": "Exit full screen (Esc)",
     "SEARCH": "Search notes…",
+    "BACK_TO_LIST": "All notes",
     "NEW": "New note",
     "UNTITLED": "Untitled",
     "EMPTY": "No notes found.",

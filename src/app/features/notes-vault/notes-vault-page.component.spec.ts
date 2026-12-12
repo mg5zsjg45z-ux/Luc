@@ -184,6 +184,26 @@ describe('NotesVaultPageComponent', () => {
     expect(setItem).toHaveBeenCalledWith('caderno.expanded', '["Medicina"]');
   });
 
+  it('no celular, abrir uma nota mostra o botão de voltar e ele volta à lista', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    const el: HTMLElement = fixture.nativeElement;
+    expect(page.hasOpen()).toBe(false);
+    expect(el.querySelector('.back-to-list')).toBeNull();
+
+    page.select('diario');
+    fixture.detectChanges();
+    expect(page.hasOpen()).toBe(true);
+    expect(el.querySelector('.page')?.classList).toContain('has-open');
+
+    el.querySelector<HTMLButtonElement>('.back-to-list')?.click();
+    fixture.detectChanges();
+    expect(page.hasOpen()).toBe(false);
+    expect(page.selectedId()).toBeNull();
+    expect(el.querySelector('.page')?.classList).not.toContain('has-open');
+  });
+
   describe('tela cheia', () => {
     let isFullscreen: ReturnType<typeof signal<boolean>>;
     let allowed: boolean;
