@@ -129,12 +129,11 @@ describe('FormlyAssistantAccessSettingsComponent', () => {
 
     expect(fixture.nativeElement.querySelector('.key-value').value).toBe('sp_mcp_NEWKEY');
     expect(component.claudeCodeSnippet()).toContain(
-      'http://127.0.0.1:3876/mcp --header "Authorization: Bearer sp_mcp_NEWKEY"',
+      '--transport http luc http://127.0.0.1:3876/mcp --header "Authorization: Bearer sp_mcp_NEWKEY"',
     );
     expect(JSON.parse(component.jsonSnippet())).toEqual({
       mcpServers: {
-        // eslint-disable-next-line @typescript-eslint/naming-convention
-        'super-productivity': {
+        luc: {
           type: 'http',
           url: 'http://127.0.0.1:3876/mcp',
           headers: { Authorization: 'Bearer sp_mcp_NEWKEY' },

@@ -26,6 +26,8 @@ import {
 import { ElectronDistChannel } from '../../../../electron/shared-with-frontend/get-dist-channel';
 
 const KEY_PLACEHOLDER = '<ACCESS_KEY>';
+/** Name the setup snippets register the connector under in the assistant. */
+const MCP_SERVER_NAME = 'luc';
 const IS_LUC_UPSTREAM_EXTENSION_OFFERED = false as boolean;
 
 /** Release asset uploaded by the tag build (tools/mcpb/README.md). */
@@ -82,17 +84,17 @@ export class FormlyAssistantAccessSettingsComponent
   readonly hasScope = (scope: AssistantAccessScope): boolean =>
     !!this.state()?.scopes.includes(scope);
 
+  // Luc: the connector is registered as "luc", not the upstream name.
   readonly claudeCodeSnippet = computed(
     () =>
-      `claude mcp add --scope user --transport http super-productivity ${this.url} ` +
+      `claude mcp add --scope user --transport http ${MCP_SERVER_NAME} ${this.url} ` +
       `--header "Authorization: Bearer ${this.newKey() ?? KEY_PLACEHOLDER}"`,
   );
   readonly jsonSnippet = computed(() =>
     JSON.stringify(
       {
         mcpServers: {
-          // eslint-disable-next-line @typescript-eslint/naming-convention
-          'super-productivity': {
+          [MCP_SERVER_NAME]: {
             type: 'http',
             url: this.url,
             headers: { Authorization: `Bearer ${this.newKey() ?? KEY_PLACEHOLDER}` },
