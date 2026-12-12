@@ -1,20 +1,28 @@
-<p class="intro">{{ T.LUC_UPDATE.INTRO | translate }}</p>
+<p class="intro">
+  {{ (isElectron ? T.LUC_UPDATE.INTRO : T.LUC_UPDATE.INTRO_WEB) | translate }}
+</p>
 
 @switch (state()) {
   @case ('uptodate') {
     <p>{{ T.LUC_UPDATE.UP_TO_DATE | translate }}</p>
   }
   @case ('available') {
-    <p>{{ T.LUC_UPDATE.AVAILABLE | translate }}</p>
+    <p>
+      {{ (isElectron ? T.LUC_UPDATE.AVAILABLE : T.LUC_UPDATE.AVAILABLE_WEB) | translate }}
+    </p>
   }
   @case ('installing') {
-    <p>{{ T.LUC_UPDATE.INSTALLING | translate }}</p>
+    <p>
+      {{ (isElectron ? T.LUC_UPDATE.INSTALLING : T.LUC_UPDATE.INSTALLING_WEB) | translate }}
+    </p>
   }
   @case ('ready') {
     <p>{{ T.LUC_UPDATE.READY | translate }}</p>
   }
   @case ('unsupported') {
-    <p>{{ T.LUC_UPDATE.UNSUPPORTED | translate }}</p>
+    <p>
+      {{ (isElectron ? T.LUC_UPDATE.UNSUPPORTED : T.LUC_UPDATE.UNSUPPORTED_WEB) | translate }}
+    </p>
   }
   @case ('error') {
     <p>{{ T.LUC_UPDATE.ERROR | translate }}</p>
@@ -31,7 +39,7 @@
       type="button"
     >
       <mat-icon>system_update_alt</mat-icon>
-      {{ T.LUC_UPDATE.INSTALL | translate }}
+      {{ (isElectron ? T.LUC_UPDATE.INSTALL : T.LUC_UPDATE.INSTALL_WEB) | translate }}
     </button>
   } @else {
     <button
