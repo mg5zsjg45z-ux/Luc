@@ -54,7 +54,10 @@ echo "==> 4/6 Montando o servidor novo (leva alguns minutos)..."
 docker compose $FILES build
 
 echo "==> 5/6 Trocando o servidor (o banco e atualizado sozinho, sem apagar nada)..."
-RUN_MIGRATIONS_ON_STARTUP=true docker compose $FILES up -d --no-deps supersync
+# Mantem as migracoes ligadas nos dois comandos: o segundo "up" recria o container e,
+# sem isso, interrompia/pulava a atualizacao do banco.
+export RUN_MIGRATIONS_ON_STARTUP=true
+docker compose $FILES up -d --no-deps supersync
 docker compose $FILES up -d
 
 DOMINIO=$(grep -E '^DOMAIN=' .env | head -1 | cut -d= -f2- | tr -d "\"'")
