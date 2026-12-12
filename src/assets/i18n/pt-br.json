@@ -4087,14 +4087,19 @@
   },
   "LUC_UPDATE": {
     "AVAILABLE": "Há uma versão nova do Luc. Ao instalar, o Luc fecha, atualiza e abre de novo. Seus dados são mantidos.",
+    "AVAILABLE_WEB": "Há uma versão nova do Luc. Ao atualizar, o Luc recarrega. Seus dados são mantidos.",
     "CHECK": "Procurar atualizações",
     "CHECKING": "Procurando…",
     "ERROR": "Não consegui procurar agora. Veja a internet e tente de novo.",
     "INSTALL": "Instalar e reiniciar",
     "INSTALLING": "Baixando a atualização… o Luc vai fechar sozinho.",
+    "INSTALLING_WEB": "Atualizando… o Luc vai recarregar sozinho.",
+    "INSTALL_WEB": "Atualizar agora",
     "INTRO": "O Luc também procura atualizações sozinho de tempos em tempos.",
+    "INTRO_WEB": "O Luc procura atualizações ao abrir e de tempos em tempos.",
     "READY": "Pronta para instalar ao sair. Feche o Luc quando quiser, ou toque em instalar de novo.",
     "UNSUPPORTED": "A atualização automática só funciona no Luc instalado no Windows.",
+    "UNSUPPORTED_WEB": "A atualização automática precisa do site publicado. Aqui, recarregue a página para atualizar.",
     "UP_TO_DATE": "Você já está com a versão mais recente."
   },
   "MAGIC_NAV": {

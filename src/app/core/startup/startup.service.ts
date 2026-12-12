@@ -47,6 +47,7 @@ import { CustomThemeService } from '../theme/custom-theme.service';
 import { UpdateCheckService } from '../update-check/update-check.service';
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports -- grandfathered layer-boundary debt
 import { JiraElectronBridgeService } from '../../features/issue/providers/jira/jira-electron-bridge.service';
+import { LucWebUpdateService } from '../../features/luc-update/luc-web-update.service';
 import { MatDialog } from '@angular/material/dialog';
 import { openSyncSettingsDialog } from '../../imex/sync/open-sync-settings-dialog';
 
@@ -90,6 +91,7 @@ export class StartupService {
   private _customThemeService = inject(CustomThemeService);
   private _jiraElectronBridge = inject(JiraElectronBridgeService);
   private _matDialog = inject(MatDialog);
+  private _lucWebUpdate = inject(LucWebUpdateService);
 
   constructor() {
     // Claim the privileged Jira IPC capability here, in trusted startup code,
@@ -209,6 +211,7 @@ export class StartupService {
       this._uiHelperService.initElectron();
     } else {
       // WEB VERSION
+      this._lucWebUpdate.startAutoCheck();
       window.addEventListener('beforeunload', (e) => {
         const gCfg = this._globalConfigService.cfg();
         if (!gCfg) {
