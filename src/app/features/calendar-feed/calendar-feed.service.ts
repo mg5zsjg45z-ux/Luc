@@ -1,6 +1,13 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { auditTime, debounceTime, distinctUntilChanged, firstValueFrom, map } from 'rxjs';
+import {
+  auditTime,
+  debounceTime,
+  distinctUntilChanged,
+  filter,
+  firstValueFrom,
+  map,
+} from 'rxjs';
 import { selectAllTasksInActiveProjects } from '../tasks/store/task.selectors';
 import { buildCalendarIcs } from './calendar-feed.util';
 
@@ -43,6 +50,8 @@ export class CalendarFeedService {
       .select(selectAllTasksInActiveProjects)
       .pipe(
         auditTime(5000),
+        // Sem código não há envio: nem vale montar o calendário a cada mudança.
+        filter(() => !!this.code()),
         map((tasks) => buildCalendarIcs(tasks, 0).replace(/DTSTAMP:[^\r\n]*\r\n/g, '')),
         distinctUntilChanged(),
         debounceTime(10000),
