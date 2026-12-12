@@ -288,6 +288,12 @@
   flex: 1;
   min-height: 300px;
   padding: 0 var(--s2);
+
+  // Images added by link (toolbar "Insert image") never overflow the note.
+  img {
+    max-width: 100%;
+    height: auto;
+  }
 }
 
 .links {
