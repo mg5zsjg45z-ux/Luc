@@ -3407,6 +3407,8 @@
     },
     "WATER_ADD": "Add water",
     "WATER_UNDO": "Remove last 250 ml",
+    "ENTRY_REMOVED": "Food removed",
+    "OVER_TARGET": "Over target",
     "EXERCISE": "Physical activity",
     "EXERCISE_KCAL": "kcal burned",
     "EXERCISE_MINUTES": "Minutes",

@@ -1,0 +1,73 @@
+// Acessibilidade global (WCAG 2.2 / Fluent 2): rede de segurança para quem usa
+// teclado, "reduzir movimento" ou o modo de alto contraste do Windows.
+
+// 1. Foco visível em controles clicáveis que não trazem o próprio indicador.
+//    :where() mantém a especificidade em zero: qualquer estilo de foco próprio
+//    do componente continua valendo. Campos de texto já têm borda de foco.
+:where(
+  button,
+  a[href],
+  summary,
+  select,
+  [role='button'],
+  [role='tab'],
+  [role='menuitem'],
+  [tabindex]:not([tabindex='-1']):not(input):not(textarea):not(task):not(.task-title)
+):focus-visible {
+  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, currentColor);
+  outline-offset: var(--focus-ring-offset, 2px);
+}
+
+// 2. "Reduzir movimento" do Windows: encurta animações e transições de CSS.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// 3. Alto contraste do Windows: cores do sistema para foco, bordas e barras.
+@media (forced-colors: active) {
+  :where(
+    button,
+    a[href],
+    select,
+    [role='button'],
+    [role='tab'],
+    [tabindex]
+  ):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .card,
+  mat-card,
+  .mat-mdc-dialog-surface,
+  .mat-mdc-menu-panel,
+  .mat-mdc-snack-bar-container {
+    border: 1px solid CanvasText;
+  }
+
+  // Barras de progresso e gráficos: o preenchimento usa a cor de destaque.
+  .bar {
+    border: 1px solid CanvasText;
+
+    .fill {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+
+  svg .trend,
+  svg .dot {
+    stroke: Highlight;
+  }
+
+  svg .grid {
+    stroke: GrayText;
+  }
+}

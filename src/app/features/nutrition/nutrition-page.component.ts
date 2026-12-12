@@ -8,6 +8,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { NutritionNumberPipe } from './nutrition-number.pipe';
 import { MatButtonModule } from '@angular/material/button';
+import { SnackService } from '../../core/snack/snack.service';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -76,6 +77,7 @@ const pct = (value: number, target: number): number =>
 export class NutritionPageComponent {
   private _nutrition = inject(NutritionService);
   private _dialog = inject(MatDialog);
+  private _snack = inject(SnackService);
 
   readonly T = T;
   readonly meals = NUTRITION_MEAL_TYPES;
@@ -194,6 +196,18 @@ export class NutritionPageComponent {
   }
 
   removeEntry(meal: NutritionMealType, entry: NutritionMealEntry): void {
-    this._nutrition.removeEntry(this.date(), meal, entry.id);
+    const date = this.date();
+    const index = this.entries()[meal].findIndex((e) => e.id === entry.id);
+    this._nutrition.removeEntry(date, meal, entry.id);
+    this._snack.open({
+      type: 'SUCCESS',
+      msg: T.NUTRITION.ENTRY_REMOVED,
+      actionStr: T.G.UNDO,
+      actionFn: () => this._nutrition.restoreEntry(date, meal, entry, Math.max(0, index)),
+    });
+  }
+
+  isOver(value: number, target: number | undefined): boolean {
+    return !!target && value > target;
   }
 }

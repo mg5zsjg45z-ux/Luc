@@ -9,6 +9,7 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
+import { MatTooltip } from '@angular/material/tooltip';
 import { SimpleCounter, SimpleCounterType } from '../simple-counter.model';
 import { SimpleCounterService } from '../simple-counter.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -50,6 +51,7 @@ import { ProgressCircleComponent } from '../../../ui/progress-circle/progress-ci
     AsyncPipe,
     MsToMinuteClockStringPipe,
     MatIconButton,
+    MatTooltip,
     ProgressCircleComponent,
   ],
 })

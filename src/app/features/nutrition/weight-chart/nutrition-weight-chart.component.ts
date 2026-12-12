@@ -9,6 +9,7 @@ const PAD = { l: 40, r: 12, t: 12, b: 24 };
 interface Dot {
   x: number;
   y: number;
+  tip: string;
 }
 
 /** Gráfico de peso em SVG: pontos diários e linha da média de 7 dias. */
@@ -69,8 +70,11 @@ interface Dot {
             class="dot"
             [attr.cx]="d.x"
             [attr.cy]="d.y"
-            r="3.5"
-          />
+            [attr.r]="$last ? 5 : 3.5"
+            [class.last]="$last"
+          >
+            <title>{{ d.tip }}</title>
+          </circle>
         }
       </svg>
     }
@@ -105,6 +109,12 @@ interface Dot {
         stroke: var(--c-primary);
         stroke-width: 1.75;
       }
+      .dot:hover {
+        fill: var(--c-primary);
+      }
+      .dot.last {
+        fill: var(--c-primary);
+      }
     `,
   ],
 })
@@ -136,7 +146,12 @@ export class NutritionWeightChartComponent {
       PAD.l + ((Date.parse(date) - t0) / span) * (W - PAD.l - PAD.r);
     const y = (v: number): number =>
       PAD.t + (1 - (v - lo) / (hi - lo || 1)) * (H - PAD.t - PAD.b);
-    const dots: Dot[] = pts.map((p) => ({ x: x(p.date), y: y(p.weight) }));
+    const fmt = (d: string): string => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+    const dots: Dot[] = pts.map((p) => ({
+      x: x(p.date),
+      y: y(p.weight),
+      tip: `${fmt(p.date)}: ${p.weight} ${this.unitLabel()}`,
+    }));
     const trendPath = pts
       .map((p, i) => `${i ? 'L' : 'M'}${x(p.date).toFixed(1)} ${y(p.trend).toFixed(1)}`)
       .join(' ');
@@ -145,7 +160,6 @@ export class NutritionWeightChartComponent {
       y: y(v),
       label: (Math.round(v * 10) / 10).toString(),
     }));
-    const fmt = (d: string): string => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
     return {
       dots,
       trendPath,

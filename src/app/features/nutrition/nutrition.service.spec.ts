@@ -64,6 +64,21 @@ describe('NutritionService', () => {
     expect(service.getDay('2026-12-01')).toBeUndefined();
   });
 
+  it('desfaz a remoção devolvendo o alimento à mesma posição', () => {
+    const rice = foods.search('arroz tipo 1 cozido')[0];
+    service.addEntry('2026-12-01', 'lunch', rice, 100);
+    service.addEntry('2026-12-01', 'lunch', rice, 200);
+    service.addEntry('2026-12-01', 'lunch', rice, 300);
+    const list = service.getDay('2026-12-01')!.meals!.lunch!;
+    const second = list[1];
+    service.removeEntry('2026-12-01', 'lunch', second.id);
+    expect(service.getDay('2026-12-01')!.meals!.lunch!.length).toBe(2);
+    service.restoreEntry('2026-12-01', 'lunch', second, 1);
+    service.restoreEntry('2026-12-01', 'lunch', second, 1);
+    const after = service.getDay('2026-12-01')!.meals!.lunch!;
+    expect(after.map((e) => e.id)).toEqual(list.map((e) => e.id));
+  });
+
   it('busca ignora acentos e inclui alimentos próprios', () => {
     expect(normalizeFoodSearch('Pão, Francês')).toBe('pao frances');
     expect(foods.search('pao frances')[0].name).toContain('francês');
