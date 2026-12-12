@@ -121,8 +121,13 @@ const parseDate = (raw: string): string | null => {
   return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
 };
 
-export const csvToRows = (text: string): { rows: CsvImportRow[]; skipped: number } => {
-  const table = parseCsv(text);
+export const csvToRows = (text: string): { rows: CsvImportRow[]; skipped: number } =>
+  tableToRows(parseCsv(text));
+
+/** Tabela de textos (CSV ou XLSX; primeira linha = cabeçalho) → lançamentos a importar. */
+export const tableToRows = (
+  table: string[][],
+): { rows: CsvImportRow[]; skipped: number } => {
   if (!table.length) return { rows: [], skipped: 0 };
   const head = table[0].map(normalizeWord);
   const col = (name: string): number => head.indexOf(normalizeWord(name));

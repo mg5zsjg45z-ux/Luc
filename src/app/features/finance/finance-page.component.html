@@ -73,7 +73,7 @@
         <button
           mat-icon-button
           (click)="fileInput.click()"
-          matTooltip="Importar planilha (CSV) ou extrato do banco (OFX, QIF)"
+          matTooltip="Importar planilha (CSV ou XLSX) ou extrato do banco (OFX, QIF)"
         >
           <mat-icon>upload</mat-icon>
         </button>
@@ -81,7 +81,7 @@
           #fileInput
           hidden
           type="file"
-          accept=".csv,.ofx,.qif,text/csv,text/plain"
+          accept=".csv,.xlsx,.ofx,.qif,text/csv,text/plain"
           (change)="importCsv($event)"
         />
         <button
@@ -1058,6 +1058,13 @@
                 @for (sp of splitsOf(t); track $index) {
                   <span class="muted small">{{ sp.name }} {{ brl(sp.cents) }}</span>
                 }
+                @if (photoIds().has(t.id)) {
+                  <mat-icon
+                    inline
+                    matTooltip="Tem foto do comprovante"
+                    >photo_camera</mat-icon
+                  >
+                }
                 @if (t.note) {
                   <mat-icon
                     inline
@@ -1115,6 +1122,7 @@
                     save(t, { note: $any($event.target).value.trim() || undefined })
                   "
                 />
+                <finance-attachment [txId]="t.id"></finance-attachment>
                 @if (t.kind !== 'transfer') {
                   <finance-split [tx]="t"></finance-split>
                 }
