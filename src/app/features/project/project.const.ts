@@ -1,6 +1,7 @@
 import { Project } from './project.model';
 import {
   DEFAULT_PROJECT_COLOR,
+  DEFAULT_TODAY_TAG_COLOR,
   WORK_CONTEXT_DEFAULT_COMMON,
   WORK_CONTEXT_DEFAULT_THEME,
 } from '../work-context/work-context.const';
@@ -32,7 +33,7 @@ export const INBOX_PROJECT: Project = {
   id: 'INBOX_PROJECT',
   theme: {
     ...WORK_CONTEXT_DEFAULT_THEME,
-    primary: 'rgb(144, 187, 165)',
+    primary: DEFAULT_TODAY_TAG_COLOR,
     backgroundImageDark: '',
     isDisableBackgroundTint: false,
   },

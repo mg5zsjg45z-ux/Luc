@@ -40,7 +40,8 @@ const STYLESHEET_ID = 'custom-theme-stylesheet';
 
 const DEFAULT_REF: CustomThemeRef = { kind: 'builtin', id: 'default' };
 
-const LIQUID_GLASS_REF: CustomThemeRef = { kind: 'builtin', id: 'liquid-glass' };
+// Luc: Velvet is the theme new installs start with.
+const VELVET_REF: CustomThemeRef = { kind: 'builtin', id: 'velvet' };
 
 const parseRef = (raw: string | null): CustomThemeRef => {
   if (!raw) return DEFAULT_REF;
@@ -61,9 +62,7 @@ const refsEqual = (a: CustomThemeRef, b: CustomThemeRef): boolean =>
 
 /**
  * Pick the cold-start theme. Honors any stored selection first; otherwise
- * Apple Silicon Macs land on Liquid Glass (backdrop-filter is cheap on
- * M-series GPUs, the macOS aesthetic feels at home), everyone else stays
- * on the default theme.
+ * everyone starts on Velvet (Luc's default theme).
  *
  * Deliberately does *not* write to LS on first run — leaving LS untouched
  * lets `migrateLegacyCustomTheme` still detect the "no choice yet" state
@@ -76,10 +75,10 @@ const refsEqual = (a: CustomThemeRef, b: CustomThemeRef): boolean =>
  */
 export const pickInitialActiveRef = (
   stored: string | null,
-  isAppleSilicon: boolean,
+  _isAppleSilicon?: boolean,
 ): CustomThemeRef => {
   if (stored) return parseRef(stored);
-  return isAppleSilicon ? LIQUID_GLASS_REF : DEFAULT_REF;
+  return VELVET_REF;
 };
 
 export const BUILT_IN_THEMES: CustomTheme[] = [

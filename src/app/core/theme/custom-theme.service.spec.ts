@@ -82,10 +82,10 @@ describe('CustomThemeService', () => {
     expect(service.activeRef()).toEqual({ kind: 'builtin', id: 'dracula' });
   });
 
-  it('falls back to default when LS.CUSTOM_THEME is missing or malformed', () => {
+  it('falls back to Velvet when LS.CUSTOM_THEME is missing or malformed', () => {
     localStorage.setItem(LS.CUSTOM_THEME, 'garbage');
     const service = buildService();
-    expect(service.activeRef()).toEqual({ kind: 'builtin', id: 'default' });
+    expect(service.activeRef()).toEqual({ kind: 'builtin', id: 'velvet' });
   });
 
   it('injects a <link> stylesheet for built-in themes', async () => {
@@ -518,7 +518,7 @@ describe('CustomThemeService', () => {
     it('falls back to default when stored value is missing or malformed', () => {
       expect(pickInitialActiveRef(null, false)).toEqual({
         kind: 'builtin',
-        id: 'default',
+        id: 'velvet',
       });
       expect(pickInitialActiveRef('garbage', false)).toEqual({
         kind: 'builtin',
@@ -526,10 +526,10 @@ describe('CustomThemeService', () => {
       });
     });
 
-    it('picks Liquid Glass on first run for Apple Silicon Macs', () => {
+    it('picks Velvet on first run, also on Apple Silicon Macs', () => {
       expect(pickInitialActiveRef(null, true)).toEqual({
         kind: 'builtin',
-        id: 'liquid-glass',
+        id: 'velvet',
       });
     });
 
