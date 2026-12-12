@@ -1,0 +1,62 @@
+// Micro animações (100–300 ms): retorno visual curto para cliques e aberturas.
+// "Reduzir movimento" do Windows já encurta tudo isso (ver _accessibility.scss).
+
+// Botões: afundam um pouco ao clicar e acendem ao passar o mouse.
+button:not(:disabled):not(.mat-mdc-fab):not(.mat-mdc-mini-fab),
+.mat-mdc-icon-button:not([disabled]) {
+  transition:
+    transform 120ms var(--ani-standard-timing, ease),
+    filter 150ms var(--ani-standard-timing, ease);
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+@media (hover: hover) {
+  button.mat-mdc-icon-button:not(:disabled):hover,
+  button.mat-mdc-button:not(:disabled):hover,
+  button.mat-mdc-unelevated-button:not(:disabled):hover,
+  button.mat-mdc-raised-button:not(:disabled):hover {
+    filter: brightness(1.12);
+  }
+}
+
+// Painéis, notas e menus: abrem com fade e zoom leves em vez de aparecer de repente.
+@keyframes luc-fade-zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.mat-mdc-dialog-surface,
+.mat-mdc-menu-panel,
+.mat-mdc-select-panel,
+.mat-datepicker-content {
+  animation: luc-fade-zoom-in 180ms var(--ani-enter-timing, ease-out) both;
+}
+
+// Hábitos: ao marcar, o círculo dá um pequeno "pop" com brilho.
+@keyframes luc-habit-glow {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 var(--c-accent, currentColor);
+  }
+  40% {
+    transform: scale(1.18);
+    box-shadow: 0 0 10px 2px var(--c-accent, currentColor);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.check-circle.is-done {
+  animation: luc-habit-glow 280ms var(--ani-enter-timing, ease-out);
+}
