@@ -1,10 +1,13 @@
 <div
   class="switcher-backdrop"
+  aria-hidden="true"
   (click)="dismiss.emit()"
 ></div>
 <div
   class="box"
   role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="T.NOTES_VAULT.SWITCHER_PLACEHOLDER | translate"
 >
   <input
     #input
