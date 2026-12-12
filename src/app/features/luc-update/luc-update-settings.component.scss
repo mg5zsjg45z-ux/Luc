@@ -1,0 +1,14 @@
+:host {
+  display: block;
+  padding: var(--s2);
+}
+
+.intro {
+  margin: 0 0 var(--s2);
+  color: var(--text-color-muted);
+}
+
+.actions {
+  display: flex;
+  gap: var(--s2);
+}

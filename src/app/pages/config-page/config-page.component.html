@@ -336,6 +336,26 @@
             }
           </div>
         </mat-tab>
+
+        <!-- Tab: Updates (Luc) -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <ng-container
+              *ngTemplateOutlet="
+                tabLabel;
+                context: { $implicit: 'system_update_alt', labelKey: 'PS.TABS.UPDATES' }
+              "
+            ></ng-container>
+          </ng-template>
+          <div class="tab-content">
+            <h2 class="mat-h2 section-title">
+              {{ 'PS.TABS.UPDATES' | translate }}
+            </h2>
+            <section class="config-section luc-update-section">
+              <luc-update-settings></luc-update-settings>
+            </section>
+          </div>
+        </mat-tab>
       </mat-tab-group>
     </div>
   }

@@ -11,6 +11,7 @@ import {
   TakeABreakConfig,
   TaskWidgetConfig,
 } from '../src/app/features/config/global-config.model';
+import { LucUpdateStatus } from './luc-update-check';
 import { KeyboardConfig } from './shared-with-frontend/keyboard-config.model';
 import { AppDataCompleteLegacy } from '../src/app/imex/sync/sync.model';
 import { Task } from '../src/app/features/tasks/task.model';
@@ -49,6 +50,11 @@ export interface ElectronAPI {
   getUserDataPath(): Promise<string>;
 
   getBackupPath(): Promise<string>;
+
+  /** Luc: look for a newer Luc build on GitHub. */
+  lucUpdateCheck(): Promise<LucUpdateStatus>;
+  /** Luc: download the update found by lucUpdateCheck and restart. */
+  lucUpdateInstall(): Promise<boolean>;
 
   /** Luc: offline voice dictation (whisper.cpp). */
   voiceStatus(modelId?: VoiceModelId): Promise<VoiceStatus>;

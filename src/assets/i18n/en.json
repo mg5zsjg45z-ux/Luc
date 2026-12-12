@@ -3894,7 +3894,8 @@
       "PRODUCTIVITY": "Productivity",
       "SYNC_BACKUP": "Sync & Backup",
       "TASKS": "Tasks",
-      "TIME_TRACKING": "Time & Tracking"
+      "TIME_TRACKING": "Time & Tracking",
+      "UPDATES": "Updates"
     },
     "TAG_SETTINGS": "Tag Specific Settings",
     "TOGGLE_DARK_MODE": "Toggle Dark Mode",
@@ -4077,5 +4078,16 @@
     "BOARD_HINT": "Drag cards and the background. Pull a dot onto another card to connect. Double-click: open the note, write in a text or arrow (on the background adds a text). Delete removes the selection.",
     "BOARD_MISSING": "Note not found",
     "BOARD_LABEL_HINT": "Arrow text"
+  },
+  "LUC_UPDATE": {
+    "AVAILABLE": "A new version of Luc is available. Installing closes Luc, updates it and opens it again. Your data is kept.",
+    "CHECK": "Check for updates",
+    "CHECKING": "Checking…",
+    "ERROR": "Could not check right now. Check your internet and try again.",
+    "INSTALL": "Install and restart",
+    "INSTALLING": "Downloading the update… Luc will close by itself.",
+    "INTRO": "Luc also checks for updates by itself from time to time.",
+    "UNSUPPORTED": "Automatic updates only work in the installed Luc on Windows.",
+    "UP_TO_DATE": "You are on the latest version."
   }
 }

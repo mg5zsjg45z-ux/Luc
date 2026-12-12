@@ -3895,7 +3895,8 @@
       "PRODUCTIVITY": "Produtividade",
       "SYNC_BACKUP": "Sincronização e Backup",
       "TASKS": "Tarefas",
-      "TIME_TRACKING": "Registro de Trabalho"
+      "TIME_TRACKING": "Registro de Trabalho",
+      "UPDATES": "Atualizações"
     },
     "TAG_SETTINGS": "Configurações Específicas da Etiqueta",
     "TOGGLE_DARK_MODE": "Alternar Modo Escuro",
@@ -4078,5 +4079,16 @@
     "BOARD_HINT": "Arraste os cartões e o fundo. Puxe uma bolinha até outro cartão para ligar. Dois cliques: abrir a nota, escrever num texto ou numa seta (no fundo cria um texto). Delete apaga o que está selecionado.",
     "BOARD_MISSING": "Nota não encontrada",
     "BOARD_LABEL_HINT": "Texto da seta"
+  },
+  "LUC_UPDATE": {
+    "AVAILABLE": "Há uma versão nova do Luc. Ao instalar, o Luc fecha, atualiza e abre de novo. Seus dados são mantidos.",
+    "CHECK": "Procurar atualizações",
+    "CHECKING": "Procurando…",
+    "ERROR": "Não consegui procurar agora. Veja a internet e tente de novo.",
+    "INSTALL": "Instalar e reiniciar",
+    "INSTALLING": "Baixando a atualização… o Luc vai fechar sozinho.",
+    "INTRO": "O Luc também procura atualizações sozinho de tempos em tempos.",
+    "UNSUPPORTED": "A atualização automática só funciona no Luc instalado no Windows.",
+    "UP_TO_DATE": "Você já está com a versão mais recente."
   }
 }

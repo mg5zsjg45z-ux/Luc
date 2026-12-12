@@ -383,14 +383,20 @@ describe('ConfigPageComponent', () => {
       component.ngOnInit();
     };
 
-    it('opens the last tab, Sync & Backup', () => {
+    it('opens Sync & Backup', () => {
       openWithTab('5');
 
       expect(component.selectedTabIndex).toBe(5);
     });
 
-    it('ignores an index past the last tab', () => {
+    it('opens the last tab, Updates', () => {
       openWithTab('6');
+
+      expect(component.selectedTabIndex).toBe(6);
+    });
+
+    it('ignores an index past the last tab', () => {
+      openWithTab('7');
 
       expect(component.selectedTabIndex).toBe(0);
     });
