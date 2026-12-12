@@ -8,6 +8,7 @@ import {
 import { isPathSafeToOpen } from '../../../electron/shared-with-frontend/is-external-url-allowed';
 import { toRenderableHref } from './link-href.util';
 import { escapeHtml } from '../util/escape-html';
+import { renderMathToken, tokenizeBlockMath, tokenizeInlineMath } from './markdown-math';
 
 /**
  * Escape a string for safe interpolation into a double-quoted HTML attribute.
@@ -300,10 +301,23 @@ export const markedOptionsFactory = (): MarkedOptions => {
     breaks: true,
     pedantic: false,
     extensions: {
-      renderers: {},
+      renderers: { lucMathInline: renderMathToken, lucMathBlock: renderMathToken },
       childTokens: {},
-      inline: [tokenizeWebexTeamsAutoLink],
-      startInline: [startWebexTeamsAutoLink],
+      block: [tokenizeBlockMath],
+      startBlock: [(src) => { const i = src.search(/^\$\$/m); return i < 0 ? undefined : i; }],
+      inline: [tokenizeInlineMath, tokenizeWebexTeamsAutoLink],
+      startInline: [(src) => { const i = src.indexOf('
+    },
+  };
+
+  // Add preprocessing hook to handle image sizing syntax
+  const hooks = new Hooks();
+  hooks.preprocess = preprocessMarkdown;
+  options.hooks = hooks;
+
+  return options;
+};
+); return i < 0 ? undefined : i; }, startWebexTeamsAutoLink],
     },
   };
 
