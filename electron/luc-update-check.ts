@@ -8,6 +8,15 @@ export const LUC_RELEASES_API =
 export const LUC_DOWNLOAD_PREFIX =
   'https://github.com/mg5zsjg45z-ux/Luc/releases/download/';
 export const LUC_INSTALLER_ASSET = 'Luc-Setup.exe';
+/** Small file the installer workflow publishes next to the installer: { tag, sha256 }. */
+export const LUC_MANIFEST_ASSET = 'luc-latest.json';
+/**
+ * Plain download link (github.com, not api.github.com): it has no hourly limit.
+ * The API allows only 60 anonymous requests per hour per internet address, which
+ * a shared home or mobile connection can use up, and then every check failed.
+ */
+export const LUC_MANIFEST_URL =
+  'https://github.com/mg5zsjg45z-ux/Luc/releases/latest/download/' + LUC_MANIFEST_ASSET;
 
 export interface LucReleaseInfo {
   build: number;
@@ -56,6 +65,29 @@ export const parseLatestRelease = (data: unknown): LucReleaseInfo | null => {
     return null;
   }
   return { build, tag: rel.tag_name as string, downloadUrl: url, sha256 };
+};
+
+/** Reads luc-latest.json; the installer link is built from the tag, never taken from the file. */
+export const parseLatestManifest = (data: unknown): LucReleaseInfo | null => {
+  const m = data as { tag?: unknown; sha256?: unknown } | null;
+  if (!m || typeof m !== 'object') {
+    return null;
+  }
+  const build = parseBuildFromTag(m.tag);
+  const sha256 =
+    typeof m.sha256 === 'string' && /^[0-9a-fA-F]{64}$/.test(m.sha256)
+      ? m.sha256.toLowerCase()
+      : null;
+  if (build === null || sha256 === null) {
+    return null;
+  }
+  const tag = m.tag as string;
+  return {
+    build,
+    tag,
+    downloadUrl: LUC_DOWNLOAD_PREFIX + tag + '/' + LUC_INSTALLER_ASSET,
+    sha256,
+  };
 };
 
 export const isNewerBuild = (currentBuild: unknown, latestBuild: number): boolean =>
