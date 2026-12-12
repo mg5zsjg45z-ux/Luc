@@ -252,3 +252,19 @@
     font-family: monospace;
   }
 }
+
+.minimap {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  border: 1px solid var(--separator-color);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  cursor: pointer;
+
+  rect {
+    fill: var(--c-primary);
+    opacity: 0.6;
+  }
+}
