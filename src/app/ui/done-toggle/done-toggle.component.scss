@@ -25,6 +25,19 @@ $cross-len: 15;
   }
 }
 
+// Micro animação: o quadrado "pula" quando a tarefa é concluída.
+@keyframes check-jump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25) translateY(-2px);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 @keyframes pop-in {
   from {
     opacity: 0;
@@ -100,6 +113,10 @@ $cross-len: 15;
   }
 
   &.is-done {
+    .done-toggle-svg {
+      animation: check-jump 260ms var(--ani-enter-timing);
+    }
+
     .done-shape {
       opacity: 0.5;
     }
