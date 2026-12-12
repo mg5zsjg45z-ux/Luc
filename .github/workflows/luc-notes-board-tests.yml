@@ -5,6 +5,13 @@ on:
     branches: [main]
     paths:
       - 'src/app/features/notes-vault/**'
+      - 'src/app/ui/markdown-math*'
+      - 'src/app/ui/marked-options-factory*'
+      - 'src/app/ui/markdown-sanitization.spec.ts'
+      - 'src/main.ts'
+      - 'angular.json'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/luc-notes-board-tests.yml'
 permissions:
   contents: read
@@ -19,6 +26,6 @@ jobs:
       - uses: ./.github/actions/setup-deps
       - run: npm run env
       - name: Testes do Caderno
-        run: npm run test:fast -- --include='src/app/features/notes-vault/**/*.spec.ts'
+        run: npm run test:fast -- --include='src/app/features/notes-vault/**/*.spec.ts' --include='src/app/ui/markdown-math.spec.ts' --include='src/app/ui/marked-options-factory.spec.ts' --include='src/app/ui/markdown-sanitization.spec.ts'
       - name: Verificar tipos
         run: npm run typecheck
