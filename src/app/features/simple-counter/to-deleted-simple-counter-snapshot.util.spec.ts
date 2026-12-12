@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention -- datas como chaves */
 import { toDeletedSimpleCounterSnapshot } from './to-deleted-simple-counter-snapshot.util';
 import { SimpleCounter } from './simple-counter.model';
 
