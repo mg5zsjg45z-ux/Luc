@@ -93,6 +93,53 @@ describe('NutritionService', () => {
     expect(foods.search('vovo')[0].isCustom).toBeTrue();
   });
 
+  it('arredonda o peso e ignora peso ou exercício zerados', () => {
+    service.setWeight('2026-12-02', 80.26);
+    expect(service.getDay('2026-12-02')?.weightKg).toBe(80.3);
+    service.setWeight('2026-12-02', 0);
+    expect(service.getDay('2026-12-02')).toBeUndefined();
+    service.setExerciseKcal('2026-12-02', 250.6);
+    expect(service.getDay('2026-12-02')?.exerciseKcal).toBe(251);
+    service.setExerciseKcal('2026-12-02', -5);
+    expect(service.getDay('2026-12-02')).toBeUndefined();
+  });
+
+  it('ignora quantidade inválida ao adicionar ou ajustar alimento', () => {
+    const egg = foods.search('ovo galinha inteiro cozido')[0];
+    service.addEntry('2026-12-03', 'lunch', egg, 0);
+    service.addEntry('2026-12-03', 'lunch', egg, -10);
+    expect(service.getDay('2026-12-03')).toBeUndefined();
+    service.addEntry('2026-12-03', 'lunch', egg, 100);
+    const e = service.getDay('2026-12-03')!.meals!.lunch![0];
+    service.setEntryGrams('2026-12-03', 'lunch', e.id, 0);
+    expect(service.getDay('2026-12-03')!.meals!.lunch![0].grams).toBe(100);
+  });
+
+  it('desfazer duas vezes não duplica o alimento', () => {
+    const egg = foods.search('ovo galinha inteiro cozido')[0];
+    service.addEntry('2026-12-04', 'dinner', egg, 100);
+    const e = service.getDay('2026-12-04')!.meals!.dinner![0];
+    service.removeEntry('2026-12-04', 'dinner', e.id);
+    service.restoreEntry('2026-12-04', 'dinner', e, 0);
+    service.restoreEntry('2026-12-04', 'dinner', e, 0);
+    expect(service.getDay('2026-12-04')!.meals!.dinner!.length).toBe(1);
+  });
+
+  it('cria e remove alimento próprio', () => {
+    const created = service.addCustomFood({
+      categoryId: 11,
+      name: 'Bolo da vovó',
+      kcal: 300,
+      protein: 5,
+      fat: 10,
+      carbs: 45,
+    } as Parameters<NutritionService['addCustomFood']>[0]);
+    expect(created.isCustom).toBe(true);
+    expect(foods.getById(created.id)?.name).toBe('Bolo da vovó');
+    service.removeCustomFood(created.id);
+    expect(foods.getById(created.id)).toBeUndefined();
+  });
+
   it('tabela TACO tem os alimentos e valores coerentes', () => {
     expect(TACO_ROWS.length).toBeGreaterThan(590);
     // Álcool (7 kcal/g) e fermento químico têm kcal sem macros listados na TACO.
