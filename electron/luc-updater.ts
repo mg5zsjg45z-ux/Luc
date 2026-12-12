@@ -11,9 +11,11 @@ import { error, log } from 'electron-log/main';
 import {
   isNewerBuild,
   isAllowedDownloadUrl,
+  LUC_MANIFEST_URL,
   LUC_RELEASES_API,
   LucReleaseInfo,
   LucUpdateStatus,
+  parseLatestManifest,
   parseLatestRelease,
 } from './luc-update-check';
 
@@ -40,7 +42,30 @@ const REQUEST_HEADERS = {
   Accept: 'application/vnd.github+json',
 };
 
-const fetchLatest = async (): Promise<LucReleaseInfo | null> => {
+/** First choice: luc-latest.json from the plain download link (no hourly limit). */
+const fetchFromManifest = async (): Promise<LucReleaseInfo | null> => {
+  try {
+    const res = await net.fetch(LUC_MANIFEST_URL, {
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      headers: { 'User-Agent': 'Luc-updater' },
+    });
+    if (!res.ok) {
+      // 404 = release made before luc-latest.json existed; the API still works then.
+      log(`Luc update check: luc-latest.json answered ${res.status}, asking the API`);
+      return null;
+    }
+    const info = parseLatestManifest(await res.json());
+    if (!info) {
+      error('Luc update check: luc-latest.json is not usable, asking the API');
+    }
+    return info;
+  } catch (e) {
+    error('Luc update check: luc-latest.json failed, asking the API', e);
+    return null;
+  }
+};
+
+const fetchFromApi = async (): Promise<LucReleaseInfo | null> => {
   const res = await net.fetch(LUC_RELEASES_API, {
     headers: REQUEST_HEADERS,
   });
@@ -58,6 +83,9 @@ const fetchLatest = async (): Promise<LucReleaseInfo | null> => {
   }
   return info;
 };
+
+const fetchLatest = async (): Promise<LucReleaseInfo | null> =>
+  (await fetchFromManifest()) ?? fetchFromApi();
 
 /**
  * Opens the installer download. net.fetch() hides the final URL after a

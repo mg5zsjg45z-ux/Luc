@@ -150,7 +150,12 @@ jobs:
           VERSION=$(node -p "require('./src-version/package.json').version")
           TAG="luc-v${VERSION}-build${GITHUB_RUN_NUMBER}"
           ls -la Luc-Setup.exe
-          gh release create "$TAG" Luc-Setup.exe \
+          # O atualizador do Luc lê este arquivo pelo link de download comum, que não
+          # tem o limite de 60 consultas por hora da API do GitHub.
+          SHA=$(sha256sum Luc-Setup.exe | cut -d" " -f1)
+          printf '{"tag":"%s","sha256":"%s"}\n' "$TAG" "$SHA" > luc-latest.json
+          cat luc-latest.json
+          gh release create "$TAG" Luc-Setup.exe luc-latest.json \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Luc ${VERSION} (build ${GITHUB_RUN_NUMBER})" \

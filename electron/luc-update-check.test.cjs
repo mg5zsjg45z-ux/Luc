@@ -7,6 +7,7 @@ const {
   isNewerBuild,
   parseBuildFromTag,
   parseLatestRelease,
+  parseLatestManifest,
   isAllowedDownloadUrl,
 } = require('./luc-update-check.ts');
 
@@ -123,4 +124,25 @@ test('final download URL must be https on a GitHub host', () => {
   assert.equal(isAllowedDownloadUrl('https://evil.example/github.com'), false);
   assert.equal(isAllowedDownloadUrl('nope'), false);
   assert.equal(isAllowedDownloadUrl(undefined), false);
+});
+
+test('parseLatestManifest builds the installer link from the tag', () => {
+  const info = parseLatestManifest({
+    tag: 'luc-v20.2.0-build140',
+    sha256: 'AB'.repeat(32),
+  });
+  assert.equal(info.build, 140);
+  assert.equal(info.sha256, 'ab'.repeat(32));
+  assert.equal(
+    info.downloadUrl,
+    'https://github.com/mg5zsjg45z-ux/Luc/releases/download/luc-v20.2.0-build140/Luc-Setup.exe',
+  );
+});
+
+test('parseLatestManifest refuses a bad tag or hash', () => {
+  assert.equal(parseLatestManifest({ tag: '../evil', sha256: 'ab'.repeat(32) }), null);
+  assert.equal(parseLatestManifest({ tag: 'luc-v20.2.0-build1', sha256: 'xyz' }), null);
+  assert.equal(parseLatestManifest({ tag: 'luc-v20.2.0-build1' }), null);
+  assert.equal(parseLatestManifest(null), null);
+  assert.equal(parseLatestManifest('text'), null);
 });
