@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/app/features/notes-vault/**'
       - 'src/app/ui/markdown-math*'
+      - 'src/app/ui/inline-markdown/live-markdown/**'
       - 'src/app/ui/marked-options-factory*'
       - 'src/app/ui/markdown-sanitization.spec.ts'
       - 'src/main.ts'
@@ -26,6 +27,6 @@ jobs:
       - uses: ./.github/actions/setup-deps
       - run: npm run env
       - name: Testes do Caderno
-        run: npm run test:fast -- --include='src/app/features/notes-vault/**/*.spec.ts' --include='src/app/ui/markdown-math.spec.ts' --include='src/app/ui/marked-options-factory.spec.ts' --include='src/app/ui/markdown-sanitization.spec.ts'
+        run: npm run test:fast -- --include='src/app/features/notes-vault/**/*.spec.ts' --include='src/app/ui/markdown-math.spec.ts' --include='src/app/ui/inline-markdown/live-markdown/**/*.spec.ts' --include='src/app/ui/marked-options-factory.spec.ts' --include='src/app/ui/markdown-sanitization.spec.ts'
       - name: Verificar tipos
         run: npm run typecheck
