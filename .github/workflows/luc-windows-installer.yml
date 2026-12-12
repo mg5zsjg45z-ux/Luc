@@ -78,8 +78,50 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-  publish:
+  # Instala o Luc de verdade num Windows limpo, abre e confere que ele fica de pé,
+  # tem a licença e grava dados. Sem isso, um instalador que não abre seria publicado.
+  windows-smoke-test:
     needs: windows-installer
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Get installer
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: luc-installer
+
+      - name: Install silently, start Luc and check it
+        shell: pwsh
+        run: |
+          $setup = Join-Path $PWD 'Luc-Setup.exe'
+          $p = Start-Process $setup -ArgumentList '/S' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Instalador terminou com erro $($p.ExitCode)" }
+
+          $exe = Get-ChildItem -Path "$env:LOCALAPPDATA\Programs","$env:ProgramFiles" -Filter 'Luc.exe' -Recurse -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+          if (-not $exe) { throw 'Luc.exe não foi instalado' }
+          Write-Host "Instalado em $($exe.FullName)"
+
+          $license = Join-Path $exe.DirectoryName 'resources\LICENSE.txt'
+          if (-not (Test-Path $license)) { throw 'LICENSE.txt não foi incluído' }
+
+          $app = Start-Process $exe.FullName -PassThru
+          Start-Sleep -Seconds 40
+          if ($app.HasExited) { throw "Luc fechou sozinho (código $($app.ExitCode))" }
+          $running = Get-Process -Name 'Luc' -ErrorAction SilentlyContinue
+          if (-not $running) { throw 'Luc não está em execução' }
+
+          # O app já gravou dados do usuário (armazenamento local do navegador embutido).
+          # (a pasta leva o nome do produto ou o do pacote, conforme o empacotamento)
+          $data = @('Luc','superProductivity') | ForEach-Object { Join-Path $env:APPDATA $_ } |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $data) { throw 'Pasta de dados do Luc não foi criada em %APPDATA%' }
+          Write-Host "Pasta de dados: $(@(Get-ChildItem $data -Recurse -File).Count) arquivos"
+
+          Stop-Process -Name 'Luc' -Force
+
+  publish:
+    needs: [windows-installer, windows-smoke-test]
     # Só a main vira versão estável. Rodadas manuais de outras branches ficam só
     # como artefato (o atualizador compara números de execução e pegaria a errada).
     if: github.ref == 'refs/heads/main'
