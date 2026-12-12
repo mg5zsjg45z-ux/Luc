@@ -78,11 +78,18 @@ jobs:
 
       - name: Create Cloudflare Pages project (ignored if it already exists)
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
-        run: npx --yes wrangler@4 pages project create luc --production-branch main || true
+        run: |
+          curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data '{"name":"luc","production_branch":"main"}' > /dev/null || true
 
       - name: Deploy to Cloudflare Pages
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
-        run: npx --yes wrangler@4 pages deploy site --project-name=luc --branch=main
+        # Run outside the repo root: wrangler refuses to run in a workspace root.
+        run: |
+          mkdir -p "$RUNNER_TEMP/cf" && cd "$RUNNER_TEMP/cf"
+          npx --yes wrangler@4 pages deploy "$GITHUB_WORKSPACE/site" --project-name=luc --branch=main
 
   deploy:
     needs: build
