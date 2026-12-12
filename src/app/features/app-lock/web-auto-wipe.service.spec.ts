@@ -42,7 +42,10 @@ describe('WebAutoWipeService', () => {
       providers: [
         {
           provide: SyncConfirmedUploadService,
-          useValue: { syncAndConfirmEverythingUploaded: syncSpy },
+          useValue: {
+            syncAndConfirmEverythingUploaded: syncSpy,
+            isEverythingUploadedNow: () => Promise.resolve(false),
+          },
         },
         { provide: SyncWrapperService, useValue: { isSyncInProgress$: of(false) } },
         { provide: SyncProviderManager, useValue: { syncStatus$: of('IN_SYNC') } },
