@@ -13,6 +13,15 @@
     <mat-icon>add</mat-icon>
     {{ T.NUTRITION.ADD_FOOD | translate }}
   </button>
+  <button
+    mat-icon-button
+    type="button"
+    [matTooltip]="T.NUTRITION.CREATE_MEAL_TASK | translate"
+    [attr.aria-label]="T.NUTRITION.CREATE_MEAL_TASK | translate"
+    (click)="createTask.emit()"
+  >
+    <mat-icon>add_task</mat-icon>
+  </button>
 </header>
 
 @if (!entries().length) {

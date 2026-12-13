@@ -114,6 +114,7 @@
         [canCopyYesterday]="!!previousDayMeals()[meal]?.length"
         (addFood)="openAddFood(meal)"
         (copyYesterday)="copyYesterday(meal)"
+        (createTask)="createMealTask(meal)"
         (gramsChanged)="setEntryGrams(meal, $event.entry, $event.value)"
         (entryRemoved)="removeEntry(meal, $event)"
       />
