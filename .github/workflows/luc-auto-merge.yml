@@ -17,6 +17,7 @@ jobs:
     if: >-
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == github.repository_owner &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -41,7 +42,9 @@ jobs:
             .workflow_id == $workflow and .event == "pull_request" and
             .status == "completed" and .conclusion == "success" and
             .head_repository.full_name == $repo and
-            (.pull_requests | length == 1)
+            (.pull_requests | length == 1) and
+            .head_sha == .pull_requests[0].head.sha and
+            .pull_requests[0].base.ref == "main"
           ' <<< "$run" > /dev/null
           jobs="$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/jobs?filter=latest&per_page=100" --jq '.jobs[] | {name, conclusion}')"
           jq -es 'map(select(.name == "Required validation")) | length == 1 and .[0].conclusion == "success"' <<< "$jobs" > /dev/null
