@@ -10,6 +10,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FinanceService } from './finance.service';
 import { FinanceLockService } from './finance-lock.service';
@@ -103,6 +104,7 @@ const pct = (v: number, total: number): number =>
     FormsModule,
     MatButtonModule,
     MatIconModule,
+    MatMenuModule,
     MatTooltipModule,
     FinanceSettingsComponent,
   ],
