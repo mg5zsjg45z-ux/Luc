@@ -53,6 +53,7 @@ import { mapScheduleDaysToTrays } from '../map-schedule-data/with-schedule-day-t
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ScheduleWeekComponent } from '../schedule-week/schedule-week.component';
 import { ScheduleMonthComponent } from '../schedule-month/schedule-month.component';
+import { FinanceScheduleDuesComponent } from '../../finance/finance-schedule-dues.component';
 import { ScheduleService } from '../schedule.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { T } from '../../../t.const';
@@ -80,6 +81,7 @@ import { DateService } from '../../../core/date/date.service';
   imports: [
     ScheduleWeekComponent,
     ScheduleMonthComponent,
+    FinanceScheduleDuesComponent,
     SwipePagerComponent,
     SwipePagerPageDirective,
     MatIconButton,
