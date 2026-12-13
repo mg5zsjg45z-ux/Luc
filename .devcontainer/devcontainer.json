@@ -1,5 +1,5 @@
 {
-  "name": "Super Productivity Dev Container",
+  "name": "Luc Dev Container",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
   "postCreateCommand": "npm ci",
   "postStartCommand": "npm run startFrontend",

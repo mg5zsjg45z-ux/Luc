@@ -524,7 +524,7 @@ const buildAiPrompt = ({
   commits,
   deterministicGithubMarkdown,
   playStoreText,
-}) => `You are writing release notes for Super Productivity, an open-source todo and time-tracking app.
+}) => `You are writing release notes for Luc, an open-source todo and time-tracking app.
 
 Rewrite the raw commit subjects into user-facing release notes.
 
