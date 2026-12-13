@@ -2194,7 +2194,7 @@
         "MOVED_TO_PROJECT": "\"{{taskTitle}}\" görevini \"{{projectTitle}}\" projesine taşıdı",
         "NOT_FOUND_VIA_APP_URI": "\"{{title}}\" için eşleşen görev bulunamadı",
         "PROJECT_NOT_FOUND_VIA_APP_URI": "Proje bulunamadı — \"{{title}}\" görevi eklenmedi",
-        "REMINDER_ADDED": "Zamanlanmış görev \"{{title}}\"",
+        "REMINDER_ADDED": "<strong>\"{{title}}\"</strong> görevi <strong>{{date}}</strong> için planlandı",
         "REMINDER_DELETED": "Görev için silinen hatırlatıcı",
         "REMINDER_UPDATED": "\"{{title}}\" görevi için güncellenmiş hatırlatıcı",
         "TASK_ALREADY_EXISTS": "<strong>{{title}}</strong> görevi zaten mevcut",
