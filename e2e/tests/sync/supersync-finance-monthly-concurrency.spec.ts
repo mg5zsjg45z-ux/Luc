@@ -15,6 +15,8 @@ const bootRoute = /#\/(planner|(?:tag|project)\/.+\/tasks|financas)(?:[/?#]|$)/;
 const openFinance = async (client: SimulatedE2EClient): Promise<void> => {
   await client.page.goto('/#/financas');
   await expect(client.page.locator('finance-page input[name="quick"]')).toBeVisible();
+  const listToggle = client.page.getByRole('button', { name: 'Trocar para a visão em lista' });
+  if (await listToggle.isVisible()) await listToggle.click();
 };
 
 const row = (client: SimulatedE2EClient, desc: string) =>
@@ -50,7 +52,6 @@ test.describe('@supersync finance concurrent monthly expenses', () => {
       try {
         const config = {
           ...getSuperSyncConfig(await createTestUser(testRunId)),
-          isEncryptionEnabled: false,
           enableWebSocket: false,
         };
         const a = await createSimulatedClient(browser, baseURL!, 'A', testRunId, {
