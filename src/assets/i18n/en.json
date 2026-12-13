@@ -1161,6 +1161,8 @@
       "AGENDA_NO_TIME": "No fixed time",
       "AGENDA_EMPTY": "No scheduled items",
       "AGENDA_FINANCE": "Payment due",
+      "AGENDA_ALL_DAY": "All day",
+      "AGENDA_DEADLINE": "Deadline",
       "VIEW_DAY": "View Day",
       "VIEW_MONTH": "View Month",
       "VIEW_WEEK": "View Week",
