@@ -1,0 +1,57 @@
+name: Luc - merge automático
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: luc-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: >-
+      github.actor == 'mg5zsjg45z-ux' &&
+      github.event.pull_request.user.login == 'mg5zsjg45z-ux' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      # Trusted base workflow only: never check out or execute PR code here.
+      - name: Integrar PR próprio
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pr="$(gh api "repos/$REPO/pulls/$PR_NUMBER")"
+          if ! jq -e --arg repo "$REPO" --arg sha "$HEAD_SHA" '
+            .state == "open" and .draft == false and
+            .user.login == "mg5zsjg45z-ux" and
+            .base.ref == "main" and .head.repo.full_name == $repo and
+            .head.sha == $sha
+          ' <<< "$pr" > /dev/null; then
+            echo "PR alterado ou fora das condições; não integrar."
+            exit 0
+          fi
+          result="$(gh api --method PUT "repos/$REPO/pulls/$PR_NUMBER/merge" \
+            -f merge_method=squash -f sha="$HEAD_SHA")"
+          jq -e '.merged == true' <<< "$result" > /dev/null
+
+          # Pushes made with GITHUB_TOKEN do not trigger other workflows.
+          # Explicit dispatch keeps both existing release pipelines working.
+          status=0
+          gh workflow run luc-windows-installer.yml --repo "$REPO" --ref main || status=1
+          gh workflow run luc-web.yml --repo "$REPO" --ref main || status=1
+          exit "$status"
