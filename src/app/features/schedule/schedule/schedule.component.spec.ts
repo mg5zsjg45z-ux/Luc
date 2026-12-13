@@ -48,7 +48,7 @@ describe('ScheduleComponent', () => {
   beforeEach(async () => {
     mockLocalization.set({ firstDayOfWeek: 1, dateTimeLocale: 'en-US' });
     // Create mock services
-    mockTaskService = jasmine.createSpyObj('TaskService', ['currentTaskId']);
+    mockTaskService = jasmine.createSpyObj('TaskService', ['currentTaskId', 'setSelectedId']);
     (mockTaskService as any).currentTaskId = signal(null);
 
     mockIsXs = signal(false);
@@ -162,6 +162,27 @@ describe('ScheduleComponent', () => {
   afterEach(() => {
     fixture.destroy();
     TestBed.inject(MockStore).resetSelectors();
+  });
+
+  describe('agenda view', () => {
+    it('uses assigned dates without changing the saved view preference', () => {
+      const saved = localStorage.getItem(LS.SELECTED_TIME_VIEW);
+      component.showAgenda();
+      expect(component.isAgendaView()).toBeTrue();
+      expect(component.isWeekView()).toBeFalse();
+      expect(localStorage.getItem(LS.SELECTED_TIME_VIEW)).toBe(saved);
+      component.scheduleDays();
+      expect(mockScheduleService.createScheduleDaysWithContext).toHaveBeenCalledWith(
+        jasmine.objectContaining({ forceTray: true }),
+      );
+      component.selectTimeView('week');
+      expect(component.isAgendaView()).toBeFalse();
+      if (saved === null) {
+        localStorage.removeItem(LS.SELECTED_TIME_VIEW);
+      } else {
+        localStorage.setItem(LS.SELECTED_TIME_VIEW, saved);
+      }
+    });
   });
 
   describe('headerTitle computed', () => {
