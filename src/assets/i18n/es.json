@@ -3352,7 +3352,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Asignarme",
-    "CLAIM_FAILED": "No se pudo asignar esta tarea; puede que otra persona se la haya asignado justo ahora o que estés sin conexión.",
     "CLAIM_POOL_TITLE": "Tareas disponibles",
     "CLAIM_SUCCESS": "Tarea asignada y añadida a tu lista.",
     "CONNECT": {

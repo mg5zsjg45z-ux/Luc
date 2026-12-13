@@ -3352,7 +3352,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Varaa itsellesi",
-    "CLAIM_FAILED": "Tehtävän varaaminen epäonnistui — joku muu on voinut juuri varata sen, tai olet offline-tilassa.",
     "CLAIM_POOL_TITLE": "Varattavissa",
     "CLAIM_SUCCESS": "Tehtävä varattiin sinulle ja lisättiin listaasi.",
     "CONNECT": {
