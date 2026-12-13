@@ -16,6 +16,12 @@ Each page serves one Diátaxis quadrant:
 
 New users start with [Your first week with Super Productivity](explanation/your-first-week.md).
 
+Start with [your first task](tutorials/first-task.md), or consult the
+[keyboard shortcuts](reference/keyboard-shortcuts.md) and
+[settings and integrations](reference/settings-and-integrations.md).
+
+A [Brazilian Portuguese quick-start guide](../pt-br/README.md) is available.
+
 The migration from [`docs/wiki`](../wiki/) is in progress.
 New and converted pages belong here.
 See the [documentation guide](../documentation-guide.md) for the workflow and checks, and the [diataxis skill](../../.agents/skills/diataxis/SKILL.md) for the writing method.
