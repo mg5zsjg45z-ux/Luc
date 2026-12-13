@@ -665,7 +665,7 @@
                   type="file"
                   accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp"
                   hidden
-                  (change)="localImage.files?.item(0) && insertLocalImage(localImage.files!.item(0)!); localImage.value = ''"
+                  (change)="onImageFileSelected(localImage)"
                 />
                 <button
                   mat-button
