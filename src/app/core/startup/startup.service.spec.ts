@@ -1,5 +1,6 @@
 import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { StartupService } from './startup.service';
+import { LucWebUpdateService } from '../update-check/luc-web-update.service';
 import { ImexViewService } from '../../imex/imex-meta/imex-view.service';
 import { TranslateService } from '@ngx-translate/core';
 import { LocalBackupService } from '../../imex/local-backup/local-backup.service';
@@ -141,6 +142,10 @@ describe('StartupService', () => {
     TestBed.configureTestingModule({
       providers: [
         StartupService,
+        {
+          provide: LucWebUpdateService,
+          useValue: jasmine.createSpyObj('LucWebUpdateService', ['startAutoCheck']),
+        },
         { provide: ImexViewService, useValue: imexViewServiceSpy },
         { provide: TranslateService, useValue: translateServiceSpy },
         { provide: LocalBackupService, useValue: localBackupServiceSpy },

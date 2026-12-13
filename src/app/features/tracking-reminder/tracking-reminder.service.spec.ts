@@ -1,3 +1,4 @@
+import { createEnvironmentInjector, EnvironmentInjector } from '@angular/core';
 import { TestBed, fakeAsync, tick, discardPeriodicTasks } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Action } from '@ngrx/store';
@@ -143,9 +144,20 @@ describe('TrackingReminderService', () => {
 
   it('releases tracking subscriptions on injector destruction', () => {
     const dismiss = TestBed.inject(BannerService).dismiss as jasmine.Spy;
-    service.init();
-    TestBed.resetTestingModule();
-    currentTaskId$.next('task-id');
+    const injector = createEnvironmentInjector(
+      [TrackingReminderService],
+      TestBed.inject(EnvironmentInjector),
+    );
+    try {
+      injector.get(TrackingReminderService).init();
+      currentTaskId$.next('before-destroy');
+      expect(dismiss).toHaveBeenCalledTimes(1);
+    } finally {
+      injector.destroy();
+    }
+    dismiss.calls.reset();
+    currentTaskId$.next('after-destroy');
+    isIdle$.next(true);
     expect(dismiss).not.toHaveBeenCalled();
   });
 

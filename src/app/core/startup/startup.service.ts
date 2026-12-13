@@ -47,7 +47,7 @@ import { CustomThemeService } from '../theme/custom-theme.service';
 import { UpdateCheckService } from '../update-check/update-check.service';
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports -- grandfathered layer-boundary debt
 import { JiraElectronBridgeService } from '../../features/issue/providers/jira/jira-electron-bridge.service';
-import { LucWebUpdateService } from '../../features/luc-update/luc-web-update.service';
+import { LucWebUpdateService } from '../update-check/luc-web-update.service';
 import { MuseDigestService } from '../../imex/sync/muse-digest.service';
 import { MatDialog } from '@angular/material/dialog';
 import { openSyncSettingsDialog } from '../../imex/sync/open-sync-settings-dialog';
