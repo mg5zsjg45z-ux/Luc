@@ -46,6 +46,7 @@ export class IconInputComponent extends FieldType<FormlyFieldConfig> implements 
   private _iconLoader = inject(MaterialIconsLoaderService);
   // Guards against duplicate processing when Windows emoji picker triggers multiple events
   private _lastSetValue: string | null = null;
+  private _iconRequest = 0;
 
   protected readonly IS_ELECTRON = IS_ELECTRON;
   isLinux = IS_ELECTRON && window.ea.isLinux();
@@ -62,14 +63,11 @@ export class IconInputComponent extends FieldType<FormlyFieldConfig> implements 
       });
   }
 
-  trackByIndex(i: number, p: any): number {
-    return i;
-  }
-
   async onFocus(): Promise<void> {
     // Show initial icons when field is focused and no filter applied yet
     if (this.filteredIcons().length === 0) {
       const currentValue = this.formControl.value || '';
+      const request = ++this._iconRequest;
 
       try {
         if (currentValue) {
@@ -78,9 +76,11 @@ export class IconInputComponent extends FieldType<FormlyFieldConfig> implements 
         } else {
           // Show first 50 icons when empty
           const icons = await this._iconLoader.loadIcons();
+          if (request !== this._iconRequest || this._destroyRef.destroyed) return;
           this.filteredIcons.set(icons.slice(0, 50));
         }
       } catch (error) {
+        if (request !== this._iconRequest || this._destroyRef.destroyed) return;
         Log.err('Failed to load material icons:', error);
         this.filteredIcons.set([]);
       }
@@ -94,13 +94,20 @@ export class IconInputComponent extends FieldType<FormlyFieldConfig> implements 
       return;
     }
 
+    const request = ++this._iconRequest;
     try {
       const icons = await this._iconLoader.loadIcons();
-      const arr = icons.filter(
-        (icoStr) => icoStr && icoStr.toLowerCase().includes(val.toLowerCase()),
-      );
-      arr.length = Math.min(150, arr.length);
-      this.filteredIcons.set(arr);
+      if (request !== this._iconRequest || this._destroyRef.destroyed) return;
+
+      const query = val.toLowerCase();
+      const matches: string[] = [];
+      for (const icon of icons) {
+        if (icon && icon.toLowerCase().includes(query)) {
+          matches.push(icon);
+          if (matches.length === 150) break;
+        }
+      }
+      this.filteredIcons.set(matches);
 
       const hasEmoji = containsEmoji(val);
 
@@ -124,12 +131,14 @@ export class IconInputComponent extends FieldType<FormlyFieldConfig> implements 
         this.isEmoji.set(false);
       }
     } catch (error) {
+      if (request !== this._iconRequest || this._destroyRef.destroyed) return;
       Log.err('Failed to filter icons:', error);
       this.filteredIcons.set([]);
     }
   }
 
   onIconSelect(icon: string): void {
+    ++this._iconRequest;
     this._lastSetValue = icon;
     this.formControl.setValue(icon);
     const emojiCheck = isSingleEmoji(icon);
@@ -151,6 +160,7 @@ export class IconInputComponent extends FieldType<FormlyFieldConfig> implements 
       const firstEmoji = extractFirstEmoji(pastedText);
 
       if (firstEmoji && isSingleEmoji(firstEmoji)) {
+        ++this._iconRequest;
         this._lastSetValue = firstEmoji;
         this.formControl.setValue(firstEmoji);
         this.isEmoji.set(true);
