@@ -1,12 +1,9 @@
-.content {
-  margin-bottom: var(--s2);
-  width: 20em;
-}
-
-.content h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 500;
+form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 23em;
+  max-width: 100%;
 }
 
 mat-form-field {
@@ -17,8 +14,9 @@ mat-form-field {
 .wrap-buttons {
   display: flex;
   gap: var(--s);
-}
+  flex-wrap: wrap;
 
-.submit-button {
-  min-width: 80px;
+  > button {
+    min-width: 80px;
+  }
 }

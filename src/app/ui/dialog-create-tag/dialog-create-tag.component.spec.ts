@@ -49,10 +49,10 @@ describe('DialogCreateTagComponent', () => {
     expect(mockDialogRef.close).toHaveBeenCalledWith(undefined);
   });
 
-  it('should close with undefined when save is called with empty title', () => {
+  it('should stay open when save is called with empty title', () => {
     component.title = '   ';
     component.close(true);
 
-    expect(mockDialogRef.close).toHaveBeenCalledWith(undefined);
+    expect(mockDialogRef.close).not.toHaveBeenCalled();
   });
 });
