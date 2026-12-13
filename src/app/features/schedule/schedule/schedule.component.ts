@@ -363,6 +363,7 @@ export class ScheduleComponent {
       realNow: Date.now(),
       currentTaskId: this.taskService.currentTaskId() ?? null,
       isAutoPlacementOnly: this.isMonthView(),
+      ...(this.isAgendaView() ? { forceTray: true } : {}),
     });
   });
   trays = computed(() => mapScheduleDaysToTrays(this.scheduleDays()));
@@ -616,7 +617,8 @@ export class ScheduleComponent {
   }
 
   showAgenda(): void {
-    this.selectTimeView('week');
+    // Keep the existing stored preference unchanged when opening the list.
+    this.layoutService.selectedTimeView.set('week');
     this._agendaVisible.set(true);
   }
 
