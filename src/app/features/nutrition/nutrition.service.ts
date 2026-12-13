@@ -39,8 +39,7 @@ const LOG_PREFIX = `${OWNER}:log:`;
 const OWN_WRITE_ECHO_MS = 6000;
 
 const monthOf = (date: string): string => date.slice(0, 7);
-const newId = (): string =>
-  `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+const newId = (): string => crypto.randomUUID();
 
 @Injectable({ providedIn: 'root' })
 export class NutritionService {
@@ -122,7 +121,13 @@ export class NutritionService {
   }
 
   setWeight(date: string, weightKg: number | undefined): void {
-    const w = weightKg && weightKg > 0 ? Math.round(weightKg * 10) / 10 : undefined;
+    if (
+      weightKg !== undefined &&
+      (!Number.isFinite(weightKg) || weightKg < 20 || weightKg > 400)
+    ) {
+      return;
+    }
+    const w = weightKg === undefined ? undefined : Math.round(weightKg * 10) / 10;
     this._updateDay(date, (d) => ({ ...d, weightKg: w }));
   }
 
@@ -146,7 +151,7 @@ export class NutritionService {
     food: NutritionFood,
     grams: number,
   ): void {
-    if (!(grams > 0)) return;
+    if (!Number.isFinite(grams) || grams < 1) return;
     const entry: NutritionMealEntry = {
       id: newId(),
       foodId: food.id,
@@ -166,7 +171,7 @@ export class NutritionService {
     entryId: string,
     grams: number,
   ): void {
-    if (!(grams > 0)) return;
+    if (!Number.isFinite(grams) || grams < 1) return;
     this._updateDay(date, (d) => ({
       ...d,
       meals: {

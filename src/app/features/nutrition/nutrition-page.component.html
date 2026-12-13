@@ -256,6 +256,7 @@
         <input
           class="field num"
           type="number"
+          inputmode="decimal"
           min="1"
           step="5"
           [ngModel]="exerciseMinutes()"
@@ -276,6 +277,7 @@
         <input
           class="field num"
           type="number"
+          inputmode="decimal"
           min="0"
           step="10"
           #ex
@@ -296,6 +298,7 @@
         <input
           class="field num"
           type="number"
+          inputmode="decimal"
           min="20"
           max="400"
           step="0.1"
@@ -425,6 +428,7 @@
             <input
               class="field num e-grams"
               type="number"
+              inputmode="decimal"
               min="1"
               #g
               [value]="e.grams"
