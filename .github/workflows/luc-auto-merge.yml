@@ -2,20 +2,21 @@ name: Luc - merge automático
 
 on:
   workflow_run:
-    workflows: ['Luc - sinal de PR próprio']
+    workflows: ["Luc - sinal de PR próprio"]
     types: [completed]
 
 permissions: {}
 
+# Only this trusted default-branch job has write access. Serialize merges.
 concurrency:
-  group: luc-auto-merge-${{ github.event.workflow_run.head_branch }}
+  group: luc-validated-merge
   cancel-in-progress: false
 
 jobs:
   merge:
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.actor.login == github.repository_owner &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
@@ -25,39 +26,59 @@ jobs:
       pull-requests: write
       actions: write
     steps:
-      # Run only trusted base-branch workflow code. Never check out PR code,
-      # execute its scripts, or consume its artifacts with this write token.
-      - name: Integrar PR próprio
+      # Never check out PR code or consume its artifacts with this write token.
+      - name: Integrar somente revisão validada
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
-          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
         shell: bash
         run: |
           set -euo pipefail
-          prs="$(gh api --method GET "repos/$REPO/pulls" \
-            -f state=open -f base=main -f head="$OWNER:$HEAD_BRANCH" -f per_page=100)"
-          number="$(jq -r --arg repo "$REPO" --arg owner "$OWNER" --arg sha "$HEAD_SHA" '
-            map(select(.state == "open" and .draft == false and
-              .user.login == $owner and .base.ref == "main" and
-              .head.repo.full_name == $repo and .head.sha == $sha))
-            | if length == 1 then .[0].number else empty end
-          ' <<< "$prs")"
-          if [[ -z "$number" ]]; then
-            echo "Nenhum PR elegível para esta revisão."
+          run="$(gh api "repos/$REPO/actions/runs/$RUN_ID")"
+          workflow_id="$(gh api "repos/$REPO/actions/workflows/luc-pr-signal.yml" --jq '.id')"
+          jq -e --arg repo "$REPO" --argjson workflow "$workflow_id" '
+            .workflow_id == $workflow and .event == "pull_request" and
+            .status == "completed" and .conclusion == "success" and
+            .head_repository.full_name == $repo and
+            (.pull_requests | length == 1) and
+            .head_sha == .pull_requests[0].head.sha and
+            .pull_requests[0].base.ref == "main"
+          ' <<< "$run" > /dev/null
+          jobs="$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/jobs?filter=latest&per_page=100" --jq '.jobs[] | {name, conclusion}')"
+          jq -es 'map(select(.name == "Required validation")) | length == 1 and .[0].conclusion == "success"' <<< "$jobs" > /dev/null
+          number="$(jq -r '.pull_requests[0].number' <<< "$run")"
+          HEAD_SHA="$(jq -r '.pull_requests[0].head.sha' <<< "$run")"
+          BASE_SHA="$(jq -r '.pull_requests[0].base.sha' <<< "$run")"
+          pr="$(gh api "repos/$REPO/pulls/$number")"
+          if ! jq -e --arg repo "$REPO" --arg owner "$OWNER" --arg sha "$HEAD_SHA" '
+            .state == "open" and .draft == false and .user.login == $owner and
+            .base.ref == "main" and .head.repo.full_name == $repo and .head.sha == $sha
+          ' <<< "$pr" > /dev/null; then
+            echo "PR fechado, rascunho, revisão alterada ou não elegível."
             exit 0
           fi
+          # Do not merge results produced against an older main.
+          if [[ "$(gh api "repos/$REPO/branches/main" --jq '.commit.sha')" != "$BASE_SHA" ]]; then
+            echo "::warning::A base main mudou. Atualize a branch para disparar nova validação."
+            exit 0
+          fi
+
           # Include the previous path of renamed files.
           changed="$(gh api --paginate "repos/$REPO/pulls/$number/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')"
           deploy=true
-          if [[ -n "$changed" ]] && ! grep -Ev '^(docs/|\.husky/|\.github/workflows/(luc-validation|luc-auto-merge|luc-windows-installer)\.yml$|\.github/workflows-upstream-disabled/)|\.md$' <<< "$changed" > /dev/null; then
+          if [[ -n "$changed" ]] && ! grep -Ev '^(docs/|\.husky/|\.github/workflows/(luc-validation|luc-auto-merge|luc-pr-signal|luc-windows-installer)\.yml$|\.github/workflows-upstream-disabled/)|\.md$' <<< "$changed" > /dev/null; then
             deploy=false
           fi
           installer=true
-          if [[ -n "$changed" ]] && ! grep -Ev '^(docs/|\.husky/|\.github/workflows/(luc-validation|luc-auto-merge|luc-web)\.yml$|\.github/workflows-upstream-disabled/)|\.md$' <<< "$changed" > /dev/null; then
+          if [[ -n "$changed" ]] && ! grep -Ev '^(docs/|\.husky/|\.github/workflows/(luc-validation|luc-auto-merge|luc-pr-signal|luc-web)\.yml$|\.github/workflows-upstream-disabled/)|\.md$' <<< "$changed" > /dev/null; then
             installer=false
+          fi
+          # Changes to validation policy itself require explicit owner review.
+          if grep -Eq '^\.github/workflows/(luc-validation|luc-auto-merge|luc-pr-signal)\.yml$' <<< "$changed"; then
+            echo "::notice::Alteração da política de integração: revisão explícita necessária."
+            exit 0
           fi
           result="$(gh api --method PUT "repos/$REPO/pulls/$number/merge" \
             -f merge_method=squash -f sha="$HEAD_SHA")"

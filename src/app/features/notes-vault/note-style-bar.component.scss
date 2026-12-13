@@ -53,7 +53,7 @@
     line-height: 28px;
 
     &.active {
-      background: var(--hover-color, rgba(128, 128, 128, 0.25));
+      background: var(--input-bg-hover);
     }
 
     mat-icon,
