@@ -78,10 +78,12 @@ export const getPrintDates = (options: PrintOptions): string[] => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(options.date)) return [];
   const date = new Date(options.date + 'T12:00:00Z');
   if (!Number.isFinite(date.getTime()) || dateKey(date) !== options.date) return [];
+  if (date.getUTCFullYear() < 1900 || date.getUTCFullYear() > 9998) return [];
+  const firstDay = Number.isInteger(options.firstDayOfWeek) && options.firstDayOfWeek >= 0 && options.firstDayOfWeek <= 6 ? options.firstDayOfWeek : 1;
   let count = 1;
   if (['weekly', 'studies', 'habits', 'review', 'projects'].includes(options.template)) {
     date.setUTCDate(
-      date.getUTCDate() - ((date.getUTCDay() - options.firstDayOfWeek + 7) % 7),
+      date.getUTCDate() - ((date.getUTCDay() - firstDay + 7) % 7),
     );
     count = 7;
   } else if (options.template === 'monthly' || options.template === 'finance') {
@@ -124,6 +126,7 @@ export const normalizePrintDays = (
     const addTask = (task: TaskCopy, time?: string, deadline = false): void => {
       if (task.isDone && !options.includeCompleted) return;
       if (options.projectId && task.projectId !== options.projectId) return;
+      if (options.includeSubtasks === false && task.parentId) return;
       const id = 'task:' + task.id;
       const previous = entries.get(id);
       entries.set(id, {
@@ -225,18 +228,25 @@ const monthLabel = (date: string): string =>
     month: 'long', year: 'numeric', timeZone: 'UTC',
   });
 
-const overviewCell = (day: PrintDay, label: string, manual: boolean, count: number): string =>
-  '<div class="cell"><strong>' + escapeHtml(label) + '</strong>' +
-  (day.entries.length ? '<small>' + day.entries.length + ' atividades</small>' : '') +
-  (manual ? lines(count) : '') + '</div>';
+const overviewCell = (day: PrintDay, label: string, manual: boolean, count: number): string => {
+  // A concise cell summary; the complete untruncated entries appear in the appendix.
+  const first = day.entries[0];
+  const characters = first ? Array.from(first.title) : [];
+  const preview = characters.slice(0, 28).join('') + (characters.length > 28 ? '…' : '');
+  return '<div class="cell"><strong>' + escapeHtml(label) + '</strong>' +
+    (first ? '<small>' + day.entries.length + ' atividades</small><span class="cell-preview">' +
+      escapeHtml(preview) + '</span>' : '') +
+    (manual ? lines(count) : '') + '</div>';
+};
 
 const monthGrid = (days: PrintDay[], options: PrintOptions, manual: boolean): string => {
   if (!days.length) return '';
   const first = new Date(days[0].date + 'T12:00:00Z').getUTCDay();
-  const padding = (first - options.firstDayOfWeek + 7) % 7;
+  const weekStart = Number.isInteger(options.firstDayOfWeek) && options.firstDayOfWeek >= 0 && options.firstDayOfWeek <= 6 ? options.firstDayOfWeek : 1;
+  const padding = (first - weekStart + 7) % 7;
   const headers = Array.from({ length: 7 }, (_, index) =>
     '<div class="weekday">' +
-    ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][(options.firstDayOfWeek + index) % 7] +
+    ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][(weekStart + index) % 7] +
     '</div>',
   ).join('');
   return '<div class="month-grid">' + headers + '<div class="cell empty"></div>'.repeat(padding) +
@@ -259,7 +269,7 @@ const dailyBody = (day: PrintDay, options: PrintOptions, manual: boolean): strin
   return (priorities.length || manual ? section('Três prioridades',
     '<ol>' + priorities.map((entry) => '<li>' + escapeHtml(entry.title) + '</li>').join('') + '</ol>' +
     (manual ? lines(Math.max(0, 3 - priorities.length)) : '')) : '') +
-    section('Compromissos e horários', entryList(scheduled) + (manual ? lines(4) : '')) +
+    section('Compromissos e horários', entryList(scheduled) + (manual ? '<ul>' + '<li><small>__:__</small><div class="writing-line"></div></li>'.repeat(4) + '</ul>' : '')) +
     section('Atividades e prazos', entryList(untimed) + (manual ? lines(5) : '')) +
     (overdue.length ? section('Pendências atrasadas', entryList(overdue)) : '') +
     (manual && options.includeNotes !== false ? noteSection(4) : '');
@@ -408,7 +418,7 @@ export const renderPrintDocument = (
     'ol li{display:list-item}.entry>div{flex:1;min-width:0}.subtasks{margin-left:3mm;margin-top:1mm}.subtasks li{border:0;padding:1mm 0}' +
     '.box{border:1px solid #555;width:4mm;height:4mm;flex:0 0 4mm;text-align:center;line-height:4mm}small{display:block;font-size:8pt;color:#555;margin-top:1mm}' +
     '.writing-line{height:7mm;border-bottom:1px solid #bbb;break-inside:avoid;flex:1}.month-grid,.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#aaa;border:1px solid #aaa;break-inside:avoid}' +
-    '.cell,.weekday{background:white;padding:1.5mm}.cell{min-height:' + (compact ? '12mm' : '17mm') + '}.cell .writing-line{height:' + (compact ? '3mm' : '5mm') + '}.weekday{text-align:center;font-weight:bold}.empty{background:#eee}.week-grid .cell{min-height:34mm}' +
+    '.cell,.weekday{background:white;padding:1.5mm}.cell{min-height:' + (compact ? '12mm' : '17mm') + '}.cell .writing-line{height:' + (compact ? '3mm' : '5mm') + '}.cell-preview{display:block;font-size:7pt;line-height:1.2;max-height:2.4em;overflow:hidden}.weekday{text-align:center;font-weight:bold}.empty{background:#eee}.week-grid .cell{min-height:34mm}' +
     '.details,.new-page{break-before:page}.cover{padding-top:15mm}.cover h2{font-size:28pt;letter-spacing:2px}.subtitle{font-size:12pt}.habits{width:100%;border-collapse:collapse;table-layout:fixed}.habits th,.habits td{border:1px solid #aaa;padding:2mm;height:10mm;text-align:center;overflow-wrap:anywhere}.habits th:first-child{width:26%;text-align:left}.habits tr{break-inside:avoid}' +
     '@media print{body{padding:0;max-width:none}header{break-after:avoid}}' +
     '</style></head><body><header><small>L U C  /  PRINT STUDIO</small><h1>' + title +

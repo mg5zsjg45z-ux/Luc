@@ -44,7 +44,7 @@
         </label>
       }
       <label>Preenchimento
-        <select name="mode" [(ngModel)]="options.mode" (ngModelChange)="invalidate()">
+        <select name="mode" [disabled]="options.template === 'notes'" [(ngModel)]="options.mode" (ngModelChange)="invalidate()">
           <option value="blank">Vazio</option>
           <option value="filled">Preenchido</option>
           <option value="hybrid">Híbrido</option>

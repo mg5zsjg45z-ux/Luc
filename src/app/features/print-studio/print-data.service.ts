@@ -1,7 +1,7 @@
 import { inject, Injectable, Injector, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
-import { combineLatest, filter, firstValueFrom, timeout } from 'rxjs';
+import { combineLatest, filter, firstValueFrom, Observable, timeout } from 'rxjs';
 import { DateService } from '../../core/date/date.service';
 import { HiddenCalendarProvidersService } from '../calendar-integration/hidden-calendar-providers.service';
 import { PlannerService } from '../planner/planner.service';
@@ -48,6 +48,8 @@ export class PrintDataService {
   private readonly _financeLock = inject(FinanceLockService);
   readonly projects = this._store.selectSignal(selectUnarchivedProjects);
   readonly financeProtected = this._financeLock.hasPin;
+  private _nutritionLoaded$?: Observable<boolean>;
+  private _financeLoaded$?: Observable<boolean>;
 
   async snapshot(dates: string[], options: PrintOptions): Promise<PrintSnapshot> {
     const days = dates.map((date): PrintDay => ({ date, entries: [] }));
@@ -70,7 +72,8 @@ export class PrintDataService {
 
     if (options.template === 'nutrition') {
       const nutrition = this._injector.get(NutritionService);
-      await firstValueFrom(toObservable(nutrition.isPrintDataLoaded, { injector: this._injector }).pipe(filter(Boolean), timeout(10000)));
+      this._nutritionLoaded$ ??= toObservable(nutrition.isPrintDataLoaded, { injector: this._injector });
+      await firstValueFrom(this._nutritionLoaded$.pipe(filter(Boolean), timeout(10000)));
       const log = nutrition.getDay(dates[0]);
       const totals = nutrition.totalsFor(dates[0]);
       supplement.nutrition = (Object.keys(mealNames) as NutritionMealType[]).map((meal) => ({
@@ -92,7 +95,8 @@ export class PrintDataService {
       // Finance's PIN is tab-scoped; never bypass it from this feature.
       if (this._financeLock.hasPin()) throw new Error('finance-protected');
       const finance = this._injector.get(FinanceService);
-      await firstValueFrom(toObservable(finance.isLoaded, { injector: this._injector }).pipe(filter(Boolean), timeout(10000)));
+      this._financeLoaded$ ??= toObservable(finance.isLoaded, { injector: this._injector });
+      await firstValueFrom(this._financeLoaded$.pipe(filter(Boolean), timeout(10000)));
       if (this._financeLock.hasPin()) throw new Error('finance-protected');
       const byDate = new Map(days.map((day) => [day.date, day]));
       const transactions = finance.txsOf(dates[0].slice(0, 7));
@@ -128,14 +132,17 @@ export class PrintDataService {
     const normalized = normalizePrintDays(dates, planner, options, this._hidden.hiddenProviderIds());
     const byDate = new Map(normalized.map((day) => [day.date, day]));
     const taskMap = new Map(active.map((task) => [task.id, task]));
+    const overdueIds = new Set([...overdue, ...overdueDeadlines].map((task) => task.id));
+    const today = byDate.get(this._date.todayStr());
+    if (today && options.includeOverdue === false) {
+      today.entries = today.entries.filter((entry) => entry.kind !== 'task' || !overdueIds.has(entry.id.slice(5)));
+    }
     const printed = new Set(normalized.flatMap((day) => day.entries.map((entry) => entry.id)));
     const independentlyPlanned = new Set(Object.values(plannerState.days).flat());
-    const matchesProject = (task: Task): boolean => !options.projectId || task.projectId === options.projectId;
+    const matchesProject = (task: Task): boolean => (!options.projectId || task.projectId === options.projectId) && (options.includeSubtasks !== false || !task.parentId);
 
     if (options.includeOverdue !== false) {
-      const today = byDate.get(this._date.todayStr());
       if (today) {
-        const overdueIds = new Set([...overdue, ...overdueDeadlines].map((task) => task.id));
         for (const entry of today.entries) {
           if (entry.kind === 'task' && overdueIds.has(entry.id.slice(5))) entry.overdue = true;
         }
