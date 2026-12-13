@@ -74,7 +74,7 @@ export class DialogNutritionAddFoodComponent {
   readonly preview = computed(() => {
     const f = this.selected();
     const g = this.grams();
-    return f && g && g > 0 ? calcEntryValues(f, g) : null;
+    return f && g && Number.isFinite(g) && g >= 1 ? calcEntryValues(f, g) : null;
   });
 
   // Alimento próprio
@@ -117,7 +117,7 @@ export class DialogNutritionAddFoodComponent {
   add(): void {
     const f = this.selected();
     const g = this.grams();
-    if (!f || !g || g <= 0) return;
+    if (!f || !g || !Number.isFinite(g) || g < 1) return;
     this._nutrition.addEntry(this.data.date, this.data.meal, f, g);
     this._dialogRef.close(true);
   }

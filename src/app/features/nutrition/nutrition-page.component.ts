@@ -173,7 +173,8 @@ export class NutritionPageComponent {
     );
   }
 
-  saveWeight(value: string): void {
+  saveWeight(value: string, badInput = false): void {
+    if (badInput) return;
     if (!value.trim()) {
       this._nutrition.setWeight(this.date(), undefined);
       return;
