@@ -12,9 +12,21 @@ describe('agendaItemsForDay', () => {
   });
 
   it('sorts timed events and keeps untimed work after them without duplicates', () => {
-    const untimed = { ...DEFAULT_TASK, id: 'task', title: 'Study' };
-    const early = { ...DEFAULT_TASK, id: 'early', title: 'Early', dueWithTime: 100 };
-    const late = { ...DEFAULT_TASK, id: 'late', title: 'Late', dueWithTime: 200 };
+    const untimed = { ...DEFAULT_TASK, projectId: null, id: 'task', title: 'Study' };
+    const early = {
+      ...DEFAULT_TASK,
+      projectId: null,
+      id: 'early',
+      title: 'Early',
+      dueWithTime: 100,
+    };
+    const late = {
+      ...DEFAULT_TASK,
+      projectId: null,
+      id: 'late',
+      title: 'Late',
+      dueWithTime: 200,
+    };
     const day = makeDay([
       { id: late.id, type: SVEType.ScheduledTask, start: 200, duration: 1, data: late },
       { id: untimed.id, type: SVEType.Task, start: 50, duration: 1, data: untimed },
@@ -29,7 +41,7 @@ describe('agendaItemsForDay', () => {
   });
 
   it('includes tray and overflow tasks when no time slot is available', () => {
-    const task = { ...DEFAULT_TASK, id: 'task', title: 'Study' };
+    const task = { ...DEFAULT_TASK, projectId: null, id: 'task', title: 'Study' };
     const day = makeDay([]);
     day.tray = { tasks: [task], repeatCfgs: [], plannedMs: 0 };
     day.beyondBudgetTasks = [task];
