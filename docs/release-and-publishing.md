@@ -1,60 +1,46 @@
 # Release and publishing runbook
 
 > **Status:** Luc operational guidance; historical upstream reference below.
->
-> **Last verified against workflow definitions:** 2026-12-12, commit `e1eb26e5684e88e14cca2d34cda16af6c82075e4`.
-> Execution history, credentials and actual external-store availability were not verified.
+> Last checked against Luc workflows on 2026-12-13. Store credentials and availability were not verified.
 
 ## Luc — current release process
 
-The executable source of truth is the four YAML files in
-[.github/workflows](../.github/workflows/). The 42 files in
-[.github/workflows-upstream-disabled](../.github/workflows-upstream-disabled/)
-are retained for reference and do **not** run as GitHub Actions workflows.
-Do not restore upstream release or security triggers without owner approval.
+The source of truth is the five active YAML files in [.github/workflows](../.github/workflows/).
+The disabled upstream workflows were removed from the tree and remain in Git history.
+Do not restore upstream publishing triggers without owner approval.
 
 | Workflow | Trigger in Luc | Purpose |
 | --- | --- | --- |
-| [luc-windows-installer.yml](../.github/workflows/luc-windows-installer.yml) | Push to main; manual dispatch | Electron tests, Windows x64 unsigned installer, clean Windows smoke test, GitHub release only from main |
-| [luc-web.yml](../.github/workflows/luc-web.yml) | Push to main excluding documentation-only changes; manual dispatch | Build web artifact and deploy to Cloudflare Pages when configured |
-| [luc-notes-board-tests.yml](../.github/workflows/luc-notes-board-tests.yml) | Matching PR paths targeting main; manual dispatch | Caderno tests and typecheck; no publishing |
-| [codeql.yml](../.github/workflows/codeql.yml) | Manual dispatch only | Code scanning; automatic triggers paused at owner request |
+| [luc-pr-signal.yml](../.github/workflows/luc-pr-signal.yml) | Pull requests targeting main | Scoped checks and Required validation |
+| [luc-auto-merge.yml](../.github/workflows/luc-auto-merge.yml) | Completed PR validation | Merge eligible owner PRs after checking the validated head and base; dispatch relevant releases |
+| [luc-validation.yml](../.github/workflows/luc-validation.yml) | Manual dispatch | Focused or full validation suites |
+| [luc-windows-installer.yml](../.github/workflows/luc-windows-installer.yml) | Relevant changes on main; manual dispatch | Electron tests, installer, installation smoke test and GitHub release |
+| [luc-web.yml](../.github/workflows/luc-web.yml) | Relevant changes on main; manual dispatch | Build and deploy web artifact when Cloudflare is configured |
 
-A push to main, including documentation-only commits, can trigger a
-Windows release; the web workflow ignores docs-only changes. Review a PR
-before merging. Do not use upstream `v*` tags or release publication
-events as a Luc release trigger: the active Windows workflow creates its
-own `luc-v<version>-build<run-number>` release after tests and smoke
-validation. Its assets are `Luc-Setup.exe` and `luc-latest.json`; the latter
-contains the tag and installer SHA-256. The release is marked latest.
-The updater accepts a strictly newer build number.
+The merge workflow excludes changes to its own validation policy from automatic integration.
+See [Luc CI](luc-personal-ci.md) for current scope and check semantics.
+Merging a PR is not evidence of successful publication.
+The Windows release uses a `luc-v<version>-build<run-number>` tag, `Luc-Setup.exe` and `luc-latest.json`, with the installer SHA-256. The updater accepts a strictly newer build number.
+Do not trigger Luc releases with upstream version tags.
 
-The web workflow builds an artifact and uses `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID` for deployment. Check the deployment result and
-production URL explicitly; a skipped deploy is not a publication.
-A manual web run is production-affecting: the deploy command targets main
-even when another ref is selected. Do not dispatch it from an unreviewed ref.
+The web workflow deploys using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` when configured. Confirm the deployment result explicitly; do not dispatch production from an unreviewed ref.
 
 Android/Play, iOS/TestFlight, Mac App Store/direct macOS, Snap, Microsoft Store,
-and upstream SuperSync publishing are not automated by the active Luc
-workflows. External channel availability is unverified; do not assume
-that these channels are operating.
+and upstream SuperSync publishing are not automated by the active Luc workflows.
+Their code and historical tooling are not evidence of an operating release channel.
 
 ### Pre-release verification
 
 - Confirm the intended commit, changes, tests and release channel.
-- Run the relevant local checks from [AGENTS.md](../AGENTS.md#core-commands).
-- Before any persisted-model change, run a clean dependency install and cold
-  build, and run `npm run quiet -- test:file src/app/op-log/validation/frozen-state.spec.ts`
-  locally and in CI. New persisted fields must be optional with runtime
-  defaults; never edit the frozen fixture to make the test pass.
-- CI currently does not enforce that frozen-state gate across all PRs.
-  Establish and verify it before merging a persisted-model change; do not
-  mistake the Caderno-only workflow for full CI.
-- Check that any failed or skipped test is investigated before publishing.
+- Follow [AGENTS.md](../AGENTS.md#core-commands) and the relevant scoped checks.
+- For persisted-model changes, require a cold build and the frozen-state test:
+  `npm run quiet -- test:file src/app/op-log/validation/frozen-state.spec.ts`.
+  Do not edit the frozen fixture to accommodate regressions.
+- Investigate failed or skipped required checks before publication.
+- Confirm the actual release or deployment result.
 
-For incident recovery use the [Luc rollback runbook](rollback-runbook.md).
-For Apple channels see the [inactive upstream reference](apple-release-automation.md).
+For incident recovery see the [rollback runbook](rollback-runbook.md).
+For inactive Apple tooling see the [historical reference](apple-release-automation.md).
 
 ---
 
