@@ -1,9 +1,6 @@
 name: Luc - validação pessoal
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review]
   workflow_dispatch:
     inputs:
       suite:
@@ -289,31 +286,3 @@ jobs:
         uses: github/codeql-action/analyze@v4
         with:
           category: '/language:${{matrix.language}}'
-
-  merge-gate:
-    name: Required validation
-    needs: [scope, selective, nutrition-sync, cold-production-build]
-    if: always() && github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions: {}
-    env:
-      SCOPE: ${{ needs.scope.result }}
-      SELECTIVE: ${{ needs.selective.result }}
-      NUTRITION_SYNC: ${{ needs.nutrition-sync.result }}
-      BUILD: ${{ needs.cold-production-build.result }}
-      NEED_SELECTIVE: ${{ needs.scope.outputs.types == 'true' || needs.scope.outputs.css == 'true' || needs.scope.outputs.packages == 'true' || needs.scope.outputs.backup == 'true' || needs.scope.outputs.markdown == 'true' || needs.scope.outputs.frozen == 'true' || needs.scope.outputs.translations == 'true' || needs.scope.outputs.nutrition == 'true' || needs.scope.outputs.finance_unit == 'true' || needs.scope.outputs.agenda == 'true' || needs.scope.outputs.notes == 'true' }}
-      NEED_SYNC: ${{ needs.scope.outputs.nutrition_sync }}
-      NEED_BUILD: ${{ needs.scope.outputs.build }}
-    steps:
-      - name: Require successful applicable checks
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$SCOPE" == success ]]
-          for pair in "$NEED_SELECTIVE:$SELECTIVE" "$NEED_SYNC:$NUTRITION_SYNC" "$NEED_BUILD:$BUILD"; do
-            case "$pair" in
-              true:success|false:skipped|false:success) ;;
-              *) echo "::error::Validation incomplete or failed: $pair"; exit 1 ;;
-            esac
-          done

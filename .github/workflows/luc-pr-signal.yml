@@ -5,17 +5,193 @@ on:
     branches: [main]
     types: [opened, reopened, synchronize, ready_for_review]
 
-permissions: {}
+permissions:
+  contents: read
+
+concurrency:
+  group: luc-pr-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  eligible:
-    if: >-
-      github.actor == 'mg5zsjg45z-ux' &&
-      github.event.pull_request.user.login == 'mg5zsjg45z-ux' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.draft == false
+  scope:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 5
+    outputs:
+      types: ${{ steps.scope.outputs.types }}
+      css: ${{ steps.scope.outputs.css }}
+      packages: ${{ steps.scope.outputs.packages }}
+      backup: ${{ steps.scope.outputs.backup }}
+      markdown: ${{ steps.scope.outputs.markdown }}
+      frozen: ${{ steps.scope.outputs.frozen }}
+      translations: ${{ steps.scope.outputs.translations }}
+      nutrition: ${{ steps.scope.outputs.nutrition }}
+      nutrition_sync: ${{ steps.scope.outputs.nutrition_sync }}
+      finance_unit: ${{ steps.scope.outputs.finance_unit }}
+      agenda: ${{ steps.scope.outputs.agenda }}
+      notes: ${{ steps.scope.outputs.notes }}
+      build: ${{ steps.scope.outputs.build }}
     steps:
-      - name: Sinalizar PR elegível
-        run: echo "PR elegível para avaliação no workflow da main."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Detectar escopo da alteração
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check "$BASE_SHA" HEAD
+          git diff --name-only --no-renames "$BASE_SHA" HEAD > "$RUNNER_TEMP/luc-changed"
+          select_check() {
+            local key="$1" pattern="$2"
+            if grep -Eq "$pattern" "$RUNNER_TEMP/luc-changed"; then
+              echo "$key=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$key=false" >> "$GITHUB_OUTPUT"
+            fi
+          }
+          shared='^(package(-lock)?\.json|angular\.json|tsconfig[^/]*\.json|src/tsconfig[^/]*\.json|\.nvmrc|\.github/actions/setup-deps/)'
+          policy='^\.github/workflows/(luc-validation|luc-auto-merge|luc-pr-signal)\.yml$'
+          select_check types "$shared|$policy|^(src/|electron/|packages/|tools/).*\.(ts|html|json|js|cjs|mjs)$"
+          select_check css "$policy|^src/.*\.(scss|css|ts|html)$|^tools/check-css-vars"
+          select_check packages "$shared|^packages/"
+          select_check backup "$shared|^src/app/(imex/file-imex/|op-log/validation/)|^packages/(shared-schema|sync-core)/"
+          select_check markdown "$shared|^src/app/(features/notes-vault/|ui/(markdown|inline-markdown/|marked-options-factory))|^src/main\.ts$"
+          select_check frozen "$shared|^src/app/(op-log/(core|validation|migration)|root-store/)|^packages/(shared-schema|sync-core)/"
+          select_check translations "^src/assets/i18n/|^tools/(test-lng-files|clean-translations)|$policy"
+          select_check nutrition "$shared|$policy|^src/app/features/(nutrition|stats)/"
+          select_check nutrition_sync '^src/app/(features/nutrition/nutrition\.service\.ts|plugins/|op-log/|imex/sync/)|^packages/(sync-core|sync-providers|shared-schema)/|^e2e/tests/sync/supersync-nutrition-monthly-concurrency\.spec\.ts$'
+          select_check finance_unit "$shared|^src/app/features/finance/"
+          select_check agenda "$shared|^src/app/features/(schedule|planner)/"
+          select_check notes "$shared|^src/app/features/notes-vault/"
+          select_check build "$shared|$policy|^src/|^electron/"
+
+      - name: Validar sintaxe dos workflows e hooks
+        shell: bash
+        run: |
+          ruby -r yaml -e 'ARGV.each { |path| YAML.parse_file(path) }' .github/workflows/*.yml
+          sh -n .husky/pre-commit
+
+  selective:
+    needs: scope
+    if: >-
+      needs.scope.outputs.types == 'true' ||
+      needs.scope.outputs.css == 'true' ||
+      needs.scope.outputs.packages == 'true' ||
+      needs.scope.outputs.backup == 'true' ||
+      needs.scope.outputs.markdown == 'true' ||
+      needs.scope.outputs.frozen == 'true' ||
+      needs.scope.outputs.translations == 'true' ||
+      needs.scope.outputs.nutrition == 'true' ||
+      needs.scope.outputs.finance_unit == 'true' ||
+      needs.scope.outputs.agenda == 'true' ||
+      needs.scope.outputs.notes == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-deps
+      - name: Verificar tipos (uma vez)
+        if: needs.scope.outputs.types == 'true'
+        run: npm run typecheck
+      - name: Validar variáveis CSS
+        if: needs.scope.outputs.css == 'true'
+        run: npm run lint:css-vars
+      - name: Testar pacotes compartilhados
+        if: needs.scope.outputs.packages == 'true'
+        run: npm run packages:test
+      - name: Validar traduções
+        if: needs.scope.outputs.translations == 'true'
+        run: npm run int:test
+      - name: Testar backup protegido
+        if: needs.scope.outputs.backup == 'true'
+        run: >-
+          npm run test:fast --
+          --include=src/app/imex/file-imex/protected-backup.util.spec.ts
+          --include=src/app/imex/file-imex/file-imex.component.spec.ts
+      - name: Sanitização de Markdown
+        if: needs.scope.outputs.markdown == 'true'
+        run: npm run test:fast -- --include=src/app/ui/markdown-sanitization.spec.ts --include=src/app/ui/marked-options-factory.spec.ts
+      - name: Testes do Caderno
+        if: needs.scope.outputs.notes == 'true'
+        run: npm run test:fast -- --include='src/app/features/notes-vault/**/*.spec.ts' --include='src/app/ui/markdown-math.spec.ts' --include='src/app/ui/inline-markdown/live-markdown/**/*.spec.ts'
+      - name: Testes da Agenda
+        if: needs.scope.outputs.agenda == 'true'
+        run: >-
+          npm run test:fast --
+          --include=src/app/features/schedule/schedule-agenda/schedule-agenda.component.spec.ts
+          --include=src/app/features/schedule/schedule/schedule.component.spec.ts
+          --include=src/app/features/schedule/schedule.service.spec.ts
+          --include=src/app/features/finance/finance-schedule-dues.component.spec.ts
+      - name: Testes de Alimentação e Estatísticas
+        if: needs.scope.outputs.nutrition == 'true'
+        run: npm run quiet -- test:fast -- --include='src/app/features/nutrition/**/*.spec.ts' --include='src/app/features/stats/**/*.spec.ts'
+      - name: Testes de Finanças
+        if: needs.scope.outputs.finance_unit == 'true'
+        run: npm run quiet -- test:fast -- --include='src/app/features/finance/**/*.spec.ts'
+      - name: Compatibilidade de dados persistidos
+        if: needs.scope.outputs.frozen == 'true'
+        run: |
+          rm -rf .angular/cache
+          npm run quiet -- test:file src/app/op-log/validation/frozen-state.spec.ts
+  nutrition-sync:
+    needs: scope
+    if: needs.scope.outputs.nutrition_sync == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-deps
+      - run: npx playwright install --with-deps chromium
+      - run: npm run buildFrontend:e2e
+      - name: Two-client nutrition persistence
+        run: npm run quiet -- e2e:supersync:file e2e/tests/sync/supersync-nutrition-monthly-concurrency.spec.ts -- --retries=0 --workers=1
+
+  cold-production-build:
+    needs: scope
+    if: needs.scope.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-deps
+      - name: Cold production web build
+        run: |
+          rm -rf .angular/cache
+          npm run buildFrontend:prodWeb
+
+  merge-gate:
+    name: Required validation
+    needs: [scope, selective, nutrition-sync, cold-production-build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      SCOPE: ${{ needs.scope.result }}
+      SELECTIVE: ${{ needs.selective.result }}
+      NUTRITION_SYNC: ${{ needs.nutrition-sync.result }}
+      BUILD: ${{ needs.cold-production-build.result }}
+      NEED_SELECTIVE: ${{ needs.scope.outputs.types == 'true' || needs.scope.outputs.css == 'true' || needs.scope.outputs.packages == 'true' || needs.scope.outputs.backup == 'true' || needs.scope.outputs.markdown == 'true' || needs.scope.outputs.frozen == 'true' || needs.scope.outputs.translations == 'true' || needs.scope.outputs.nutrition == 'true' || needs.scope.outputs.finance_unit == 'true' || needs.scope.outputs.agenda == 'true' || needs.scope.outputs.notes == 'true' }}
+      NEED_SYNC: ${{ needs.scope.outputs.nutrition_sync }}
+      NEED_BUILD: ${{ needs.scope.outputs.build }}
+    steps:
+      - name: Require successful applicable checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SCOPE" == success ]]
+          for pair in "$NEED_SELECTIVE:$SELECTIVE" "$NEED_SYNC:$NUTRITION_SYNC" "$NEED_BUILD:$BUILD"; do
+            case "$pair" in
+              true:success|false:skipped|false:success) ;;
+              *) echo "::error::Validation incomplete or failed: $pair"; exit 1 ;;
+            esac
+          done

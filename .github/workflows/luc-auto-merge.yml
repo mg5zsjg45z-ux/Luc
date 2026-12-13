@@ -2,7 +2,7 @@ name: Luc - merge automático
 
 on:
   workflow_run:
-    workflows: ["Luc - validação pessoal"]
+    workflows: ["Luc - sinal de PR próprio"]
     types: [completed]
 
 permissions: {}
@@ -37,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           run="$(gh api "repos/$REPO/actions/runs/$RUN_ID")"
-          workflow_id="$(gh api "repos/$REPO/actions/workflows/luc-validation.yml" --jq '.id')"
+          workflow_id="$(gh api "repos/$REPO/actions/workflows/luc-pr-signal.yml" --jq '.id')"
           jq -e --arg repo "$REPO" --argjson workflow "$workflow_id" '
             .workflow_id == $workflow and .event == "pull_request" and
             .status == "completed" and .conclusion == "success" and
@@ -68,15 +68,15 @@ jobs:
           # Include the previous path of renamed files.
           changed="$(gh api --paginate "repos/$REPO/pulls/$number/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')"
           deploy=true
-          if [[ -n "$changed" ]] && ! grep -Ev '^(docs/|\.husky/|\.github/workflows/(luc-validation|luc-auto-merge|luc-windows-installer)\.yml$|\.github/workflows-upstream-disabled/)|\.md$' <<< "$changed" > /dev/null; then
+          if [[ -n "$changed" ]] && ! grep -Ev '^(docs/|\.husky/|\.github/workflows/(luc-validation|luc-auto-merge|luc-pr-signal|luc-windows-installer)\.yml$|\.github/workflows-upstream-disabled/)|\.md$' <<< "$changed" > /dev/null; then
             deploy=false
           fi
           installer=true
-          if [[ -n "$changed" ]] && ! grep -Ev '^(docs/|\.husky/|\.github/workflows/(luc-validation|luc-auto-merge|luc-web)\.yml$|\.github/workflows-upstream-disabled/)|\.md$' <<< "$changed" > /dev/null; then
+          if [[ -n "$changed" ]] && ! grep -Ev '^(docs/|\.husky/|\.github/workflows/(luc-validation|luc-auto-merge|luc-pr-signal|luc-web)\.yml$|\.github/workflows-upstream-disabled/)|\.md$' <<< "$changed" > /dev/null; then
             installer=false
           fi
           # Changes to validation policy itself require explicit owner review.
-          if grep -Eq '^\.github/workflows/(luc-validation|luc-auto-merge)\.yml$' <<< "$changed"; then
+          if grep -Eq '^\.github/workflows/(luc-validation|luc-auto-merge|luc-pr-signal)\.yml$' <<< "$changed"; then
             echo "::notice::Alteração da política de integração: revisão explícita necessária."
             exit 0
           fi
