@@ -1,9 +1,12 @@
-# Luc Print Studio — first implementation
+# Luc Print Studio
 
-The initial implementation adds a lazy route and a local-only, read-only printable snapshot using the existing PlannerService. It offers daily, weekly, monthly and checklist layouts, blank/filled/hybrid modes and A4/A5/Letter paper. The monthly calendar lists activity counts with an untruncated detailed appendix. Browser printing uses the sandboxed preview; saving to PDF is available only when the platform print dialog offers that destination.
+Print Studio is a local, read-only planner and print feature. It uses the existing planning, task, archive, habit, nutrition and finance services without modifying the persistence or sync model.
 
-Validation: focused document tests plus agenda regression checks in existing CI. Before shipping, verify actual print dialogs on Windows Electron and Chromium web, PDF pagination with dense and long content, font/layout fidelity, and translations. Archived historical tasks, dedicated overdue and subtask sections, native PDF export, saved presets and specialized templates are subsequent work. No storage schema or sync changes.
+- Thirteen templates: daily, weekly, monthly, checklist, studies, habits, finance, nutrition, review, annual, projects, notes and notebook.
+- Empty, filled and hybrid planners; paper A4/A5/Letter, portrait/landscape, margins and four visual styles.
+- Notebook: 7/30/90/365 days, weekly or daily pages, optional cover and mirrored binding margins.
+- Studies/projects use a selected project; habits use enabled counters; nutrition uses logged meals; finance uses recorded transactions and existing due projections. Finance's tab-scoped PIN is not bypassed: only blank finance templates are available outside the protected tab.
+- Completion history reads the archive only when enabled; favorites are local preferences with no task content, dates or project identifiers.
+- Electron renders in a separate script-free, network-isolated window; web uses the platform print dialog. All personal text is escaped before rendering. The native PDF smoke test uses synthetic data, checks page dimensions and verifies that the final content survives pagination.
 
-## Extended catalog
-
-The central print feature offers thirteen templates, including a notebook with 7/30/90/365-day periods, weekly/daily pages, optional cover and mirrored binding margins. Studies and projects use a selected active project; habits use enabled counters; nutrition uses the logged meals and totals; finance uses recorded transactions and the existing due-date projection. The finance tab PIN is deliberately not bypassed: on a PIN-protected device only the blank finance template is available from Print Studio. Completed archive tasks are read only when explicitly requested. Favorite settings are device-local and contain no date, project identifier or task content. Native print/PDF uses a script-free, network-isolated Electron window; web uses the platform print dialog. The real Electron PDF smoke test renders synthetic documents. Physical printer and driver behavior still need Windows hardware verification.
+Physical printer and driver behavior still require Windows hardware verification. The current document labels are Portuguese (Brazil).

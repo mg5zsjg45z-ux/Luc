@@ -139,7 +139,11 @@ jobs:
         if: needs.scope.outputs.agenda == 'true'
         env:
           TS_NODE_COMPILER_OPTIONS: '{"module":"commonjs","moduleResolution":"node","ignoreDeprecations":"6.0","rootDir":"."}'
-        run: xvfb-run -a npx --no-install electron --no-sandbox tools/print-studio-smoke.cjs
+        run: |
+          if ! command -v pdftotext >/dev/null || ! command -v pdfinfo >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y poppler-utils
+          fi
+          xvfb-run -a npx --no-install electron --no-sandbox tools/print-studio-smoke.cjs
       - name: Testes de Alimentação e Estatísticas
         if: needs.scope.outputs.nutrition == 'true'
         run: npm run quiet -- test:fast -- --include='src/app/features/nutrition/**/*.spec.ts' --include='src/app/features/stats/**/*.spec.ts'
