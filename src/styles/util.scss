@@ -126,7 +126,7 @@ body.isDarkTheme .show-light-only {
 }
 
 .milk-glass {
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--c-dark-20);
   backdrop-filter: blur(20px) saturate(180%);
 }
 
