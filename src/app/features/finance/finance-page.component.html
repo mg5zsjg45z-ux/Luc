@@ -56,27 +56,6 @@
         }
       </div>
       <div class="actions">
-        <button
-          mat-icon-button
-          (click)="exportCsv(false)"
-          matTooltip="Exportar este mês para o Numbers/Excel (CSV)"
-        >
-          <mat-icon>download</mat-icon>
-        </button>
-        <button
-          mat-icon-button
-          (click)="exportCsv(true)"
-          matTooltip="Exportar tudo (CSV)"
-        >
-          <mat-icon>file_download</mat-icon>
-        </button>
-        <button
-          mat-icon-button
-          (click)="fileInput.click()"
-          matTooltip="Importar planilha (CSV ou XLSX) ou extrato do banco (OFX, QIF)"
-        >
-          <mat-icon>upload</mat-icon>
-        </button>
         <input
           #fileInput
           hidden
@@ -87,28 +66,60 @@
         <button
           mat-icon-button
           (click)="toggleViewMode()"
+          [attr.aria-label]="
+            viewMode() === 'panel' ? 'Trocar para a visão em lista' : 'Trocar para o painel'
+          "
           [matTooltip]="
-            viewMode() === 'panel'
-              ? 'Trocar para a visão em lista'
-              : 'Trocar para o painel'
+            viewMode() === 'panel' ? 'Trocar para a visão em lista' : 'Trocar para o painel'
           "
         >
           <mat-icon>{{ viewMode() === 'panel' ? 'view_list' : 'dashboard' }}</mat-icon>
         </button>
         <button
           mat-icon-button
-          (click)="customizing.set(!customizing())"
-          matTooltip="Personalizar painel: escolher, ordenar e esconder blocos"
+          [matMenuTriggerFor]="financeActions"
+          aria-label="Mais ações de Finanças"
+          matTooltip="Mais ações"
         >
-          <mat-icon>{{ customizing() ? 'close' : 'dashboard_customize' }}</mat-icon>
+          <mat-icon>more_vert</mat-icon>
         </button>
-        <button
-          mat-icon-button
-          (click)="showSettings.set(!showSettings())"
-          matTooltip="Configurar contas, cartões, categorias, pessoas, fixas e PIN"
-        >
-          <mat-icon>{{ showSettings() ? 'close' : 'tune' }}</mat-icon>
-        </button>
+        <mat-menu #financeActions="matMenu">
+          <button
+            mat-menu-item
+            (click)="exportCsv(false)"
+          >
+            <mat-icon>download</mat-icon>
+            <span>Exportar mês (CSV)</span>
+          </button>
+          <button
+            mat-menu-item
+            (click)="exportCsv(true)"
+          >
+            <mat-icon>file_download</mat-icon>
+            <span>Exportar tudo (CSV)</span>
+          </button>
+          <button
+            mat-menu-item
+            (click)="fileInput.click()"
+          >
+            <mat-icon>upload</mat-icon>
+            <span>Importar planilha ou extrato</span>
+          </button>
+          <button
+            mat-menu-item
+            (click)="customizing.set(!customizing())"
+          >
+            <mat-icon>{{ customizing() ? 'close' : 'dashboard_customize' }}</mat-icon>
+            <span>{{ customizing() ? 'Fechar personalização' : 'Personalizar painel' }}</span>
+          </button>
+          <button
+            mat-menu-item
+            (click)="showSettings.set(!showSettings())"
+          >
+            <mat-icon>{{ showSettings() ? 'close' : 'tune' }}</mat-icon>
+            <span>{{ showSettings() ? 'Fechar configurações' : 'Configurações' }}</span>
+          </button>
+        </mat-menu>
       </div>
     </div>
 
