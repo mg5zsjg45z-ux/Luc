@@ -1,4 +1,3 @@
-/* eslint-disable */
 import {
   ChangeDetectionStrategy,
   Component,
@@ -99,6 +98,7 @@ import { DateService } from '../../../core/date/date.service';
   standalone: true,
 
   host: {
+    // eslint-disable-next-line @typescript-eslint/naming-convention
     '[style.--nr-of-days]': 'daysToShow().length',
   },
 })
