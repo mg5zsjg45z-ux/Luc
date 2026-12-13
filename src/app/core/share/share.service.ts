@@ -525,24 +525,16 @@ export class ShareService {
           ? `file://${resolvedUri}`
           : `file:///${resolvedUri}`;
 
-      Log.debug('[ShareService] shareCanvasViaNative', {
-        // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-        resolvedUri,
-        // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-        fileUrl,
-        // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-        relativePath,
-      });
+      Log.debug('[ShareService] shareCanvasViaNative');
 
       try {
-        const stat = await Filesystem.stat({
+        await Filesystem.stat({
           path: relativePath,
           directory: Directory.Cache,
         });
-        // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-        Log.debug('[ShareService] shareCanvasViaNative stat', stat);
-      } catch (statError) {
-        Log.warn('[ShareService] stat failed for shared image', statError);
+        Log.debug('[ShareService] shareCanvasViaNative stat succeeded');
+      } catch {
+        Log.warn('[ShareService] stat failed for shared image');
       }
 
       const canShare = (await sharePlugin.canShare?.())?.value ?? true;
@@ -575,14 +567,7 @@ export class ShareService {
           error: 'Share cancelled',
         };
       }
-      Log.warn('Native image share failed:', error, {
-        // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-        fileUrl: fileUrl ?? 'n/a',
-        // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-        resolvedUri: resolvedUri ?? 'n/a',
-        // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-        relativePath,
-      });
+      Log.warn('Native image share failed');
       ShareFileUtil.scheduleCacheCleanup(relativePath);
       return {
         success: false,

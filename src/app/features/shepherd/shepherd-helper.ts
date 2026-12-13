@@ -21,10 +21,9 @@ export const nextOnObs = (
       _onDestroy$ = new Subject<void>();
       obs
         .pipe(
-          tap((v) => {
+          tap(() => {
             if (debugTitle) {
-              // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-              Log.log('nextOnObs', v, debugTitle);
+              Log.log('nextOnObs');
             }
           }),
           first(),
@@ -56,15 +55,14 @@ export const twoWayObs = (
   return {
     show: () => {
       onDestroy$ = new Subject();
-      fwd.obs.pipe(first(), takeUntil(onDestroy$)).subscribe((v) => {
+      fwd.obs.pipe(first(), takeUntil(onDestroy$)).subscribe(() => {
         if (debugTitle) {
-          // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-          Log.log(debugTitle, 'fwd', v);
+          Log.log('Shepherd navigation: fwd');
         }
         fwd.cbAfter?.();
         shepherdService.next();
       });
-      back.obs.pipe(first(), takeUntil(onDestroy$)).subscribe((v) => {
+      back.obs.pipe(first(), takeUntil(onDestroy$)).subscribe(() => {
         if (debugTitle) {
           // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
           Log.log(debugTitle, 'back', v);

@@ -269,8 +269,7 @@ export const syncNativeElapsedTimeForTask = async (
   nativeTrackingData?: NativeTrackingData,
 ): Promise<boolean> => {
   const nativeData = nativeTrackingData ?? deps.getNativeTrackingData();
-  // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-  DroidLog.log('Syncing elapsed time for task', { taskId, nativeData });
+  DroidLog.log('Syncing elapsed time for task', { taskId, hasNativeData: !!nativeData });
 
   if (!nativeData) {
     DroidLog.warn('Native service has no tracking data', { taskId });
@@ -805,8 +804,8 @@ export class AndroidForegroundTrackingEffects {
     DroidLog.log('Recovering active tracking from native service', {
       // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
       source,
-      // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-      ...nativeData,
+      taskId: nativeData.taskId,
+      elapsedMs: nativeData.elapsedMs,
     });
 
     await recoverNativeTracking(nativeData, {
