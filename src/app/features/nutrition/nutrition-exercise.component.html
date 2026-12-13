@@ -1,0 +1,49 @@
+<details open>
+  <summary>{{ T.NUTRITION.EXERCISE | translate }}</summary>
+  <div class="exercise">
+    <select
+      class="field"
+      [ngModel]="exerciseType()"
+      (ngModelChange)="exerciseType.set($event)"
+      [attr.aria-label]="T.NUTRITION.EXERCISE | translate"
+    >
+      @for (e of exerciseTypes; track e.id) {
+        <option [value]="e.id">{{ e.label | translate }}</option>
+      }
+    </select>
+    <input
+      class="field num"
+      type="number"
+      inputmode="decimal"
+      min="1"
+      step="5"
+      [ngModel]="exerciseMinutes()"
+      (ngModelChange)="exerciseMinutes.set($event)"
+      [attr.aria-label]="T.NUTRITION.EXERCISE_MINUTES | translate"
+    />
+    <span class="unit">min</span>
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="estimateExercise()"
+    >
+      {{ T.NUTRITION.EXERCISE_ESTIMATE | translate }}
+      <mat-icon iconPositionEnd>arrow_downward</mat-icon>
+    </button>
+  </div>
+  <div class="exercise-result">
+    <input
+      class="field num"
+      type="number"
+      inputmode="decimal"
+      min="0"
+      step="10"
+      #ex
+      [value]="exerciseKcal() ?? ''"
+      (change)="exerciseChanged.emit({ value: ex.value, badInput: ex.validity.badInput })"
+      [attr.aria-label]="T.NUTRITION.EXERCISE_KCAL | translate"
+    />
+    <span class="unit">{{ T.NUTRITION.EXERCISE_KCAL | translate }}</span>
+  </div>
+  <p class="hint">{{ T.NUTRITION.EXERCISE_HINT | translate }}</p>
+</details>

@@ -1,0 +1,43 @@
+@use './nutrition-meter';
+@use './nutrition-section';
+
+.water-fill {
+  background: var(--nutrition-water);
+}
+
+.hint {
+  margin: var(--s) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-color-muted);
+}
+
+.luc-big {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-color);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s);
+  margin-top: var(--s2);
+}
+
+.drops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-quarter);
+  margin-top: var(--s);
+
+  mat-icon {
+    color: var(--text-color-muted);
+    opacity: 0.35;
+
+    &.filled {
+      color: var(--nutrition-water);
+      opacity: 1;
+    }
+  }
+}

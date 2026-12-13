@@ -1,0 +1,81 @@
+@use './nutrition-fields';
+@use './nutrition-section';
+
+.hint {
+  margin: var(--s) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-color-muted);
+}
+
+.weight-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.weight-input {
+  display: flex;
+  align-items: center;
+  gap: var(--s);
+
+  .field {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s2);
+  margin: var(--s2) 0;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  strong {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  span {
+    font-size: var(--font-size-sm);
+    color: var(--text-color-muted);
+  }
+}
+
+.ranges {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-half);
+  margin-top: var(--s);
+
+  button {
+    padding: var(--s-quarter) var(--s2);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text-color-muted);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--state-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
+      outline-offset: 1px;
+    }
+
+    &.is-active {
+      background: var(--state-selected);
+      color: var(--text-color);
+      font-weight: var(--font-weight-medium);
+    }
+  }
+}
+

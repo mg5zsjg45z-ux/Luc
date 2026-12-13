@@ -1,0 +1,44 @@
+<details open>
+  <summary>{{ T.NUTRITION.WATER | translate }}</summary>
+  @let wt = targetMl();
+  <div class="macro-head">
+    <span class="luc-big" aria-live="polite">{{ waterMl() | nutNumber: 0 : 0 }} ml</span>
+    @if (wt) {
+      <span>/ {{ wt | nutNumber: 0 : 0 }} ml</span>
+    }
+  </div>
+  <div class="bar">
+    <div
+      class="fill water-fill"
+      [style.width.%]="pct(waterMl(), wt)"
+    ></div>
+  </div>
+  @if (wt > 0) {
+    <div class="drops" aria-hidden="true">
+      @for (drop of drops; track drop) {
+        <mat-icon [class.filled]="waterMl() >= (wt * drop) / drops.length">water_drop</mat-icon>
+      }
+    </div>
+  }
+  <div class="actions">
+    @for (ml of waterButtons; track ml) {
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="waterChanged.emit(ml)"
+      >
+        <mat-icon>water_drop</mat-icon> +{{ ml }} ml
+      </button>
+    }
+    <button
+      mat-icon-button
+      type="button"
+      [disabled]="!waterMl()"
+      [matTooltip]="T.NUTRITION.WATER_REMOVE | translate"
+      [attr.aria-label]="T.NUTRITION.WATER_REMOVE | translate"
+      (click)="waterChanged.emit(-250)"
+    >
+      <mat-icon>remove</mat-icon>
+    </button>
+  </div>
+</details>

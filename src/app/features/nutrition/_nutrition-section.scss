@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+summary {
+  cursor: pointer;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-color-muted);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+}
+
+details[open] > summary {
+  margin-bottom: var(--s);
+}

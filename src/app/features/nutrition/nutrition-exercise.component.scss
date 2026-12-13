@@ -1,0 +1,25 @@
+@use './nutrition-fields';
+@use './nutrition-section';
+
+.hint {
+  margin: var(--s) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-color-muted);
+}
+
+.exercise select {
+  flex: 1 1 100%;
+}
+
+.exercise,
+.exercise-result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s);
+}
+
+.exercise-result {
+  margin-top: var(--s);
+}
+
