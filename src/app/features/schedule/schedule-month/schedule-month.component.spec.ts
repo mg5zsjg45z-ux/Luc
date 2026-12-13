@@ -24,12 +24,12 @@ describe('ScheduleMonthComponent', () => {
   beforeEach(async () => {
     mockScheduleService = jasmine.createSpyObj('ScheduleService', [
       'getDayClass',
-      'getEventsForDay',
       'getEventDayStr',
     ]);
     mockScheduleService.getDayClass.and.returnValue('');
-    mockScheduleService.getEventsForDay.and.returnValue([]);
-    mockScheduleService.getEventDayStr.and.returnValue(null);
+    mockScheduleService.getEventDayStr.and.callFake(
+      (event) => event.plannedForDay ?? null,
+    );
 
     mockDateTimeFormatService = jasmine.createSpyObj('DateTimeFormatService', ['-'], {
       currentLocale: () => 'sv',
@@ -181,7 +181,7 @@ describe('ScheduleMonthComponent', () => {
       // Arrange
       const scheduleEvent = createTaskScheduleEvent('task-1', '2026-01-15');
       fixture.componentRef.setInput('daysToShow', ['2026-01-15']);
-      mockScheduleService.getEventsForDay.and.returnValue([scheduleEvent]);
+      fixture.componentRef.setInput('events', [scheduleEvent]);
 
       // Act
       fixture.detectChanges();
@@ -204,7 +204,7 @@ describe('ScheduleMonthComponent', () => {
         createTaskScheduleEvent('task-3', '2026-01-15'),
       ];
       fixture.componentRef.setInput('daysToShow', ['2026-01-15']);
-      mockScheduleService.getEventsForDay.and.returnValue(events);
+      fixture.componentRef.setInput('events', events);
 
       fixture.detectChanges();
 
@@ -220,7 +220,7 @@ describe('ScheduleMonthComponent', () => {
 
     it('should announce one hidden event with singular grammar', () => {
       fixture.componentRef.setInput('daysToShow', ['2026-01-15']);
-      mockScheduleService.getEventsForDay.and.returnValue([
+      fixture.componentRef.setInput('events', [
         createTaskScheduleEvent('task-1', '2026-01-15'),
         createTaskScheduleEvent('task-2', '2026-01-15'),
       ]);
@@ -250,7 +250,7 @@ describe('ScheduleMonthComponent', () => {
       });
       await firstValueFrom(translateService.use('pl'));
       fixture.componentRef.setInput('daysToShow', ['2026-01-15']);
-      mockScheduleService.getEventsForDay.and.returnValue([
+      fixture.componentRef.setInput('events', [
         createTaskScheduleEvent('task-1', '2026-01-15'),
         createTaskScheduleEvent('task-2', '2026-01-15'),
         createTaskScheduleEvent('task-3', '2026-01-15'),
@@ -298,7 +298,7 @@ describe('ScheduleMonthComponent', () => {
 
     it('should not show a hidden-event count when every event fits', () => {
       fixture.componentRef.setInput('daysToShow', ['2026-01-15']);
-      mockScheduleService.getEventsForDay.and.returnValue([
+      fixture.componentRef.setInput('events', [
         createTaskScheduleEvent('task-1', '2026-01-15'),
       ]);
 
@@ -502,20 +502,27 @@ describe('ScheduleMonthComponent', () => {
   });
 
   describe('Service method delegation', () => {
-    it('should delegate getEventsForDay to service', () => {
-      // Arrange
-      const testEvents = [{ id: 'event1' }] as any;
-      mockScheduleService.getEventsForDay.and.returnValue(testEvents);
-      const testDay = '2026-01-15';
-      fixture.componentRef.setInput('events', []);
-      fixture.detectChanges();
+    it('indexes events once per update and preserves order within each day', () => {
+      const first = createTaskScheduleEvent('first', '2026-01-15');
+      const second = createTaskScheduleEvent('second', '2026-01-16');
+      const third = createTaskScheduleEvent('third', '2026-01-15');
+      const unknown = { ...first, id: 'unknown', plannedForDay: undefined };
+      fixture.componentRef.setInput('events', [first, second, third, unknown]);
+      mockScheduleService.getEventDayStr.calls.reset();
 
-      // Act
-      const result = component.getEventsForDay(testDay);
+      expect(component.getEventsForDay('2026-01-15')).toEqual([first, third]);
+      expect(component.getEventsForDay('2026-01-16')).toEqual([second]);
+      expect(component.getEventsForDay('2026-01-17')).toEqual([]);
+      expect(component.getEventsForDay('2026-01-15')).toBe(
+        component.getEventsForDay('2026-01-15'),
+      );
+      expect(mockScheduleService.getEventDayStr).toHaveBeenCalledTimes(4);
 
-      // Assert
-      expect(mockScheduleService.getEventsForDay).toHaveBeenCalledWith(testDay, []);
-      expect(result).toEqual(testEvents);
+      fixture.componentRef.setInput('events', [second]);
+      expect(component.getEventsForDay('2026-01-15')).toEqual([]);
+      expect(component.getEventsForDay('2026-01-16')).toEqual([second]);
+      fixture.componentRef.setInput('events', null);
+      expect(component.getEventsForDay('2026-01-16')).toEqual([]);
     });
 
     it('should delegate getEventDayStr to service', () => {
@@ -613,7 +620,6 @@ describe('ScheduleMonthComponent dayNumberByDay (SPAP-26)', () => {
     localeSig.set('en-US');
     const scheduleServiceStub = jasmine.createSpyObj('ScheduleService', [
       'getDayClass',
-      'getEventsForDay',
       'getEventDayStr',
     ]);
 
@@ -721,12 +727,12 @@ describe('ScheduleMonthComponent deadline badges', () => {
   beforeEach(async () => {
     mockScheduleService = jasmine.createSpyObj('ScheduleService', [
       'getDayClass',
-      'getEventsForDay',
       'getEventDayStr',
     ]);
     mockScheduleService.getDayClass.and.returnValue('');
-    mockScheduleService.getEventsForDay.and.returnValue([]);
-    mockScheduleService.getEventDayStr.and.returnValue(null);
+    mockScheduleService.getEventDayStr.and.callFake(
+      (event) => event.plannedForDay ?? null,
+    );
 
     mockDateTimeFormatService = jasmine.createSpyObj('DateTimeFormatService', ['-'], {
       currentLocale: () => 'sv',

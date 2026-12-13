@@ -138,8 +138,25 @@ export class ScheduleMonthComponent {
     return dayIndex % 7;
   }
 
+  private readonly _emptyEvents: ScheduleEvent[] = [];
+
+  private readonly _eventsByDay = computed(() => {
+    const byDay = new Map<string, ScheduleEvent[]>();
+    for (const event of this.events() ?? []) {
+      const day = this._scheduleService.getEventDayStr(event);
+      if (day === null) continue;
+      const bucket = byDay.get(day);
+      if (bucket) {
+        bucket.push(event);
+      } else {
+        byDay.set(day, [event]);
+      }
+    }
+    return byDay;
+  });
+
   getEventsForDay(day: string): ScheduleEvent[] {
-    return this._scheduleService.getEventsForDay(day, this.events() || []);
+    return this._eventsByDay().get(day) ?? this._emptyEvents;
   }
 
   getMoreEventsKey(count: number): string {

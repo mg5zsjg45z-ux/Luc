@@ -41,28 +41,31 @@ export class PlannerComponent {
   private _plannerDayMap = toSignal(this._store.select(selectPlannerDayMap), {
     initialValue: {},
   });
-  private _prevDaysWithTasksKey = '';
   private _prevDaysWithTasks: ReadonlySet<string> = new Set();
   daysWithTasks = computed<ReadonlySet<string>>(() => {
     const days = this._days();
     const plannerDayMap = this._plannerDayMap();
-    const dayDates = new Set(
-      Object.entries(plannerDayMap)
-        .filter(([, tasks]) => tasks.length > 0)
-        .map(([dayDate]) => dayDate),
-    );
+    const dayDates = new Set<string>();
+    for (const [dayDate, tasks] of Object.entries(plannerDayMap)) {
+      if (tasks.length > 0) dayDates.add(dayDate);
+    }
     for (const day of days) {
       if (day.tasks.length > 0) {
         dayDates.add(day.dayDate);
       }
     }
-    const sortedDayDates = [...dayDates].sort();
-    const key = sortedDayDates.join(',');
-    if (key === this._prevDaysWithTasksKey) {
-      return this._prevDaysWithTasks;
+    let unchanged = dayDates.size === this._prevDaysWithTasks.size;
+    if (unchanged) {
+      for (const day of dayDates) {
+        if (!this._prevDaysWithTasks.has(day)) {
+          unchanged = false;
+          break;
+        }
+      }
     }
-    this._prevDaysWithTasksKey = key;
-    this._prevDaysWithTasks = new Set(sortedDayDates);
+    if (unchanged) return this._prevDaysWithTasks;
+
+    this._prevDaysWithTasks = new Set([...dayDates].sort());
     return this._prevDaysWithTasks;
   });
 
