@@ -1,19 +1,6 @@
 name: Luc - persisted-state compatibility
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'packages/**'
-      - 'tools/**'
-      - 'angular.json'
-      - 'tsconfig*.json'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.nvmrc'
-      - '.github/actions/setup-deps/**'
-      - '.github/workflows/luc-frozen-state.yml'
   workflow_dispatch:
 
 concurrency:

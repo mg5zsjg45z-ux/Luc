@@ -154,7 +154,7 @@ export class JiraApiService {
   }
 
   search$(searchTermJQL: string, cfg: JiraCfg): Observable<SearchResultItem[]> {
-    const result$ = this._sendRequest$({
+    return this._sendRequest$({
       jiraReqCfg: {
         pathname: 'search/jql',
         followAllRedirects: true,
@@ -170,12 +170,11 @@ export class JiraApiService {
       },
       cfg,
       suppressErrorSnack: true,
-    }) as Observable<SearchResultItem[]>;
-    return result$.pipe(
+    }).pipe(
       // switchMap((res) =>
       //   res.length > 0 ? of(res) : this.issuePicker$(searchTerm, cfg),
       // ),
-      catchError((err) => {
+      catchError<unknown, Observable<unknown>>((err: unknown) => {
         const code = extractHttpStatus(err);
         if (code === 404) {
           // Fallback for Server/DC: /search?jql=...
@@ -187,10 +186,11 @@ export class JiraApiService {
               transform: asJiraTransform(mapToSearchResultsForJQL),
             },
             cfg,
-          }) as Observable<SearchResultItem[]>;
+          });
         }
         return throwError(() => err);
       }),
+      map((res) => res as SearchResultItem[]),
     );
   }
 
