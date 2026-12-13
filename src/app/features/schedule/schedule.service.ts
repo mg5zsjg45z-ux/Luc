@@ -120,6 +120,7 @@ export class ScheduleService {
       timelineCfg,
       currentTaskId = null,
       isAutoPlacementOnly = false,
+      forceTray = false,
     } = params;
 
     if (!timelineTasks || !taskRepeatCfgs || !plannerDayMap) {
@@ -142,8 +143,8 @@ export class ScheduleService {
       this._startOfNextDayDiffMs() ?? 0,
       this._weekendDays(),
       // the one place the setting is read: missing or unknown = auto-placement
-      timelineCfg?.untimedTaskPlacement === 'tray' && !isAutoPlacementOnly
-        ? { isCapacityLimited: !!timelineCfg.isWorkStartEndEnabled }
+      !isAutoPlacementOnly && (forceTray || timelineCfg?.untimedTaskPlacement === 'tray')
+        ? { isCapacityLimited: !!timelineCfg?.isWorkStartEndEnabled }
         : undefined,
     );
   }
@@ -166,6 +167,7 @@ export class ScheduleService {
     realNow: number;
     currentTaskId: string | null;
     isAutoPlacementOnly?: boolean;
+    forceTray?: boolean;
   }): ScheduleDay[] {
     this.scheduleRefreshTick();
     const timelineTasks = this._timelineTasks();
@@ -195,6 +197,7 @@ export class ScheduleService {
       timelineCfg,
       currentTaskId: params.currentTaskId,
       isAutoPlacementOnly: params.isAutoPlacementOnly,
+      forceTray: params.forceTray,
     });
   }
 
@@ -471,4 +474,6 @@ export interface BuildScheduleDaysParams {
   currentTaskId?: string | null;
   // month view has no tray: it keeps auto-placement whatever the setting says
   isAutoPlacementOnly?: boolean;
+  // Agenda lists tasks on their assigned day, without synthetic time slots.
+  forceTray?: boolean;
 }
