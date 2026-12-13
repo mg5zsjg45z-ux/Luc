@@ -68,6 +68,13 @@ jobs:
           select_check notes "$shared|^src/app/features/notes-vault/"
           select_check build "$shared|$policy|^src/|^electron/"
 
+      - name: Impedir novos resíduos versionados
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          node --test tools/audit-hygiene.test.js
+          node tools/audit-hygiene.js --base "$BASE_SHA"
+
       - name: Validar sintaxe dos workflows e hooks
         shell: bash
         run: |
