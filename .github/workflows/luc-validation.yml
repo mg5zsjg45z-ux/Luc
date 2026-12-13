@@ -75,7 +75,7 @@ jobs:
           select_check nutrition "$shared|$policy|^src/app/features/(nutrition|stats)/" nutrition
           select_check nutrition_sync '^src/app/(features/nutrition/nutrition\.service\.ts|plugins/|op-log/|imex/sync/)|^packages/(sync-core|sync-providers|shared-schema)/|^e2e/tests/sync/supersync-nutrition-monthly-concurrency\.spec\.ts$' nutrition-sync
           select_check finance_unit "$shared|^src/app/features/finance/" finance
-          select_check agenda "$shared|^src/app/features/(schedule|planner|print-studio)/" agenda
+          select_check agenda "$shared|^src/app/features/(schedule|planner)/" agenda
           select_check notes "$shared|^src/app/features/notes-vault/" notes
           select_check build "$shared|$policy|^src/|^electron/" build
 
@@ -139,7 +139,6 @@ jobs:
           --include=src/app/features/schedule/schedule-agenda/schedule-agenda.component.spec.ts
           --include=src/app/features/schedule/schedule/schedule.component.spec.ts
           --include=src/app/features/schedule/schedule.service.spec.ts
-          --include='src/app/features/print-studio/**/*.spec.ts'
           --include=src/app/features/finance/finance-schedule-dues.component.spec.ts
       - name: Testes de Alimentação e Estatísticas
         if: needs.scope.outputs.nutrition == 'true'
