@@ -7,12 +7,12 @@ import { TourId } from './shepherd-steps.const';
 import { Log } from '../../core/log';
 
 export const nextOnObs = (
-  obs: Observable<any>,
+  obs: Observable<unknown>,
   shepherdService: ShepherdService,
   additionalOnShow?: () => void,
   debugTitle?: string,
 ): StepOptionsWhen => {
-  let _onDestroy$;
+  let _onDestroy$: Subject<void>;
   return {
     show: () => {
       if (additionalOnShow) {
@@ -40,21 +40,21 @@ export const nextOnObs = (
 
 export const twoWayObs = (
   fwd: {
-    obs: Observable<any>;
+    obs: Observable<unknown>;
     cbAfter?: () => void;
   },
   back: {
-    obs: Observable<any>;
+    obs: Observable<unknown>;
     cbAfter?: () => void;
     backToId?: TourId;
   },
   shepherdService: ShepherdService,
   debugTitle?: string,
 ): StepOptionsWhen => {
-  let onDestroy$;
+  let onDestroy$: Subject<void>;
   return {
     show: () => {
-      onDestroy$ = new Subject();
+      onDestroy$ = new Subject<void>();
       fwd.obs.pipe(first(), takeUntil(onDestroy$)).subscribe(() => {
         if (debugTitle) {
           Log.log('Shepherd navigation: fwd');
@@ -64,8 +64,7 @@ export const twoWayObs = (
       });
       back.obs.pipe(first(), takeUntil(onDestroy$)).subscribe(() => {
         if (debugTitle) {
-          // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-          Log.log(debugTitle, 'back', v);
+          Log.log('Shepherd navigation: back');
         }
         back.cbAfter?.();
         if (back.backToId) {

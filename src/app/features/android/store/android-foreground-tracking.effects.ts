@@ -269,7 +269,10 @@ export const syncNativeElapsedTimeForTask = async (
   nativeTrackingData?: NativeTrackingData,
 ): Promise<boolean> => {
   const nativeData = nativeTrackingData ?? deps.getNativeTrackingData();
-  DroidLog.log('Syncing elapsed time for task', { taskId, hasNativeData: !!nativeData });
+  DroidLog.log('Syncing elapsed time for task', {
+    taskId,
+    hasNativeData: !!nativeData,
+  });
 
   if (!nativeData) {
     DroidLog.warn('Native service has no tracking data', { taskId });
