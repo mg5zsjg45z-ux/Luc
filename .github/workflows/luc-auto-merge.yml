@@ -1,23 +1,23 @@
 name: Luc - merge automático
 
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: ['Luc - sinal de PR próprio']
+    types: [completed]
 
 permissions: {}
 
 concurrency:
-  group: luc-auto-merge-${{ github.event.pull_request.number }}
+  group: luc-auto-merge-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 
 jobs:
   merge:
     if: >-
-      github.actor == 'mg5zsjg45z-ux' &&
-      github.event.pull_request.user.login == 'mg5zsjg45z-ux' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.draft == false
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'mg5zsjg45z-ux' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -25,32 +25,35 @@ jobs:
       pull-requests: write
       actions: write
     steps:
-      # Trusted base workflow only: never check out or execute PR code here.
+      # This workflow runs from the default branch. Do not check out PR code,
+      # consume artifacts or use caches from the triggering workflow.
       - name: Integrar PR próprio
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          OWNER: ${{ github.repository_owner }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         shell: bash
         run: |
           set -euo pipefail
-          pr="$(gh api "repos/$REPO/pulls/$PR_NUMBER")"
-          if ! jq -e --arg repo "$REPO" --arg sha "$HEAD_SHA" '
-            .state == "open" and .draft == false and
-            .user.login == "mg5zsjg45z-ux" and
-            .base.ref == "main" and .head.repo.full_name == $repo and
-            .head.sha == $sha
-          ' <<< "$pr" > /dev/null; then
-            echo "PR alterado ou fora das condições; não integrar."
+          prs="$(gh api --method GET "repos/$REPO/pulls" \
+            -f state=open -f base=main -f head="$OWNER:$HEAD_BRANCH" -f per_page=100)"
+          number="$(jq -r --arg repo "$REPO" --arg owner "$OWNER" --arg sha "$HEAD_SHA" '
+            map(select(.state == "open" and .draft == false and
+              .user.login == $owner and .base.ref == "main" and
+              .head.repo.full_name == $repo and .head.sha == $sha))
+            | if length == 1 then .[0].number else empty end
+          ' <<< "$prs")"
+          if [[ -z "$number" ]]; then
+            echo "Nenhum PR elegível para esta revisão."
             exit 0
           fi
-          result="$(gh api --method PUT "repos/$REPO/pulls/$PR_NUMBER/merge" \
+          result="$(gh api --method PUT "repos/$REPO/pulls/$number/merge" \
             -f merge_method=squash -f sha="$HEAD_SHA")"
           jq -e '.merged == true' <<< "$result" > /dev/null
 
-          # Pushes made with GITHUB_TOKEN do not trigger other workflows.
-          # Explicit dispatch keeps both existing release pipelines working.
+          # GITHUB_TOKEN merges do not trigger ordinary push workflows.
           status=0
           gh workflow run luc-windows-installer.yml --repo "$REPO" --ref main || status=1
           gh workflow run luc-web.yml --repo "$REPO" --ref main || status=1
