@@ -82,6 +82,13 @@ export const APP_ROUTES: Routes = [
     canActivate: [FeatureEnabledGuard, FocusOverlayOpenGuard],
   },
   {
+    path: 'print-studio',
+    loadComponent: () =>
+      import('./features/print-studio/print-studio.component').then((m) => m.PrintStudioComponent),
+    data: { page: 'print-studio', preload: false },
+    canActivate: [FocusOverlayOpenGuard],
+  },
+  {
     path: 'boards',
     loadComponent: () => import('./routes/pages.routes').then((m) => m.BoardsComponent),
     data: {

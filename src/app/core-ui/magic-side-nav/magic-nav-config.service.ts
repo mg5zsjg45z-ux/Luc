@@ -399,6 +399,14 @@ export class MagicNavConfigService {
       });
     }
 
+    items.push({
+      type: 'route',
+      id: 'print-studio',
+      label: 'Print Studio',
+      icon: 'print',
+      route: '/print-studio',
+    });
+
     if (this.isHabitsEnabled()) {
       items.push({
         type: 'route',
