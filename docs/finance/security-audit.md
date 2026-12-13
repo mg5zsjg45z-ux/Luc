@@ -12,3 +12,7 @@
 | XSS                          | Angular escapa templates; sem `innerHTML` no módulo                       | OK                                                                                                                        |
 | Exposição fora da aba        | Busca global/agenda ainda não leem Finanças                               | OK por enquanto; reavaliar ao integrar                                                                                    |
 | Anexos, credenciais externas | Não existem ainda                                                         | N/A                                                                                                                       |
+
+## Integração com a agenda
+
+A agenda principal mostra apenas despesas recorrentes e faturas pendentes nas datas visíveis, em modo de leitura. Se houver PIN financeiro configurado neste dispositivo, a integração inteira permanece oculta, inclusive a contagem, mesmo quando a aba Finanças estiver desbloqueada. A busca global continua sem acesso a Finanças. Não há novas gravações ou cópias de dados.
