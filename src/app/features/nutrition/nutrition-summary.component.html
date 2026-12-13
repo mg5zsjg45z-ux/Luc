@@ -1,0 +1,132 @@
+@let t = targets();
+@if (!t) {
+  <p class="hint">{{ T.NUTRITION.NO_TARGETS | translate }}</p>
+}
+<div class="kcal">
+  <div class="kcal-main" aria-live="polite">
+    <strong>{{ totals().kcal | nutNumber: 0 : 0 }}</strong>
+    @if (t) {
+      <span class="of">/ {{ t.kcal | nutNumber: 0 : 0 }} kcal</span>
+    } @else {
+      <span class="of">kcal</span>
+    }
+  </div>
+  @if (remainingKcal() !== null) {
+    @let left = remainingKcal() ?? 0;
+    <div
+      class="left"
+      [class.is-over]="left < 0"
+    >
+      <mat-icon aria-hidden="true">{{
+        left < 0 ? 'warning' : 'check_circle'
+      }}</mat-icon>
+      {{ (left < 0 ? -left : left) | nutNumber: 0 : 0 }}
+      {{ (left < 0 ? T.NUTRITION.OVER : T.NUTRITION.LEFT) | translate }}
+    </div>
+  }
+</div>
+<div
+  class="bar bar--lg"
+  [class.is-over]="(remainingKcal() ?? 0) < 0"
+>
+  <div
+    class="fill kcal-fill"
+    [style.width.%]="pct(totals().kcal, t?.kcal ?? 0)"
+  ></div>
+</div>
+@if (t) {
+  <p class="expenditure">
+    {{ T.NUTRITION.TDEE | translate }}: {{ t.tdee | nutNumber: 0 : 0 }} kcal ·
+    {{ T.NUTRITION.BMR | translate }}: {{ t.bmr | nutNumber: 0 : 0 }} kcal
+  </p>
+}
+
+<div class="macros">
+  <div class="macro">
+    <div class="macro-head">
+      <span>{{ T.NUTRITION.PROTEIN | translate }}</span>
+      <span
+        [class.is-over]="isOver(totals().protein, t?.protein)"
+        [attr.title]="
+          isOver(totals().protein, t?.protein)
+            ? (T.NUTRITION.OVER_TARGET | translate)
+            : null
+        "
+        >{{ totals().protein | nutNumber: 0 : 0 }}
+        @if (t) {
+          / {{ t.protein }}
+        }
+        g</span
+      >
+    </div>
+    <div
+      class="bar"
+      aria-hidden="true"
+      [class.is-over]="isOver(totals().protein, t?.protein)"
+    >
+      <div
+        class="fill protein-fill"
+        [style.width.%]="pct(totals().protein, t?.protein ?? 0)"
+      ></div>
+    </div>
+  </div>
+  <div class="macro">
+    <div class="macro-head">
+      <span>{{ T.NUTRITION.CARBS | translate }}</span>
+      <span
+        [class.is-over]="isOver(totals().carbs, t?.carbs)"
+        [attr.title]="
+          isOver(totals().carbs, t?.carbs)
+            ? (T.NUTRITION.OVER_TARGET | translate)
+            : null
+        "
+        >{{ totals().carbs | nutNumber: 0 : 0 }}
+        @if (t) {
+          / {{ t.carbs }}
+        }
+        g</span
+      >
+    </div>
+    <div
+      class="bar"
+      aria-hidden="true"
+      [class.is-over]="isOver(totals().carbs, t?.carbs)"
+    >
+      <div
+        class="fill carbs-fill"
+        [style.width.%]="pct(totals().carbs, t?.carbs ?? 0)"
+      ></div>
+    </div>
+  </div>
+  <div class="macro">
+    <div class="macro-head">
+      <span>{{ T.NUTRITION.FAT | translate }}</span>
+      <span
+        [class.is-over]="isOver(totals().fat, t?.fat)"
+        [attr.title]="
+          isOver(totals().fat, t?.fat) ? (T.NUTRITION.OVER_TARGET | translate) : null
+        "
+        >{{ totals().fat | nutNumber: 0 : 0 }}
+        @if (t) {
+          / {{ t.fat }}
+        }
+        g</span
+      >
+    </div>
+    <div
+      class="bar"
+      aria-hidden="true"
+      [class.is-over]="isOver(totals().fat, t?.fat)"
+    >
+      <div
+        class="fill fat-fill"
+        [style.width.%]="pct(totals().fat, t?.fat ?? 0)"
+      ></div>
+    </div>
+  </div>
+</div>
+@if (totals().fiber > 0) {
+  <p class="fiber">
+    {{ T.NUTRITION.FIBER | translate }}: {{ totals().fiber | nutNumber: 0 : 0 }} g
+  </p>
+}

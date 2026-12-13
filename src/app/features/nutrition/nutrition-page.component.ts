@@ -24,14 +24,14 @@ import {
   calcExerciseKcal,
   calcWeeklyWeightChange,
   classifyBmi,
-  sumEntries,
 } from './nutrition-calc.util';
 import {
   NUTRITION_MEAL_TYPES,
   NutritionMealEntry,
   NutritionMealType,
 } from './nutrition.model';
-import { MEAL_LABELS } from './nutrition-meals.const';
+import { NutritionMealListComponent } from './nutrition-meal-list.component';
+import { NutritionSummaryComponent } from './nutrition-summary.component';
 import { NUTRITION_EXERCISE_TYPES } from './nutrition-exercise.const';
 import { NutritionWeightChartComponent } from './weight-chart/nutrition-weight-chart.component';
 import { DialogNutritionProfileComponent } from './dialog-nutrition-profile/dialog-nutrition-profile.component';
@@ -66,6 +66,8 @@ const pct = (value: number, target: number): number =>
     TranslateModule,
     LocaleDatePipe,
     NutritionWeightChartComponent,
+    NutritionMealListComponent,
+    NutritionSummaryComponent,
   ],
   templateUrl: './nutrition-page.component.html',
   styleUrl: './nutrition-page.component.scss',
@@ -77,7 +79,6 @@ export class NutritionPageComponent {
 
   readonly T = T;
   readonly meals = NUTRITION_MEAL_TYPES;
-  readonly mealLabels = MEAL_LABELS;
   readonly exerciseTypes = NUTRITION_EXERCISE_TYPES;
   readonly waterButtons = [250, 500];
   readonly pct = pct;
@@ -98,18 +99,6 @@ export class NutritionPageComponent {
   readonly previousDayMeals = computed(
     () => this._nutrition.getDay(addDays(this.date(), -1))?.meals ?? {},
   );
-
-  readonly remainingKcal = computed(() => {
-    const t = this.targets();
-    return t ? t.kcal - this.totals().kcal : null;
-  });
-
-  readonly mealTotals = computed(() => {
-    const meals = this.day()?.meals ?? {};
-    return Object.fromEntries(
-      this.meals.map((m) => [m, sumEntries(meals[m] ?? [])]),
-    ) as Record<NutritionMealType, ReturnType<typeof sumEntries>>;
-  });
 
   readonly entries = computed(() => {
     const meals = this.day()?.meals ?? {};
@@ -247,9 +236,5 @@ export class NutritionPageComponent {
       actionStr: T.G.UNDO,
       actionFn: () => this._nutrition.restoreEntry(date, meal, entry, Math.max(0, index)),
     });
-  }
-
-  isOver(value: number, target: number | undefined): boolean {
-    return !!target && value > target;
   }
 }

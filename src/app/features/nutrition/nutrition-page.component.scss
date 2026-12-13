@@ -1,3 +1,6 @@
+@use './nutrition-fields';
+@use './nutrition-meter';
+
 :host {
   display: block;
   --nutrition-protein: var(--color-success);
@@ -82,116 +85,12 @@
   }
 }
 
-.kcal {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s2);
-  margin-bottom: var(--s);
-}
-
-.kcal-main strong {
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
-}
-
-.of {
-  margin-left: var(--s-half);
-  color: var(--text-color-muted);
-}
-
-.left {
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-success);
-
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-half);
-
-  mat-icon {
-    width: 1.25em;
-    height: 1.25em;
-    font-size: 1.25em;
-  }
-
-  &.is-over {
-    color: var(--color-warning);
-  }
-}
-
-// Passou da meta: além da cor, um ▲ antes do valor e listras na barra.
-.macro-head .is-over::before {
-  content: '▲ ';
-  color: var(--color-warning);
-}
-
-.bar {
-  height: var(--s);
-  border-radius: var(--radius-pill);
-  background: var(--state-selected);
-  overflow: hidden;
-
-  &--lg {
-    height: var(--s2);
-  }
-
-  .fill {
-    height: 100%;
-    border-radius: inherit;
-    transition: width var(--transition-duration-m) var(--ani-standard-timing);
-  }
-
-  &.is-over .fill {
-    background: repeating-linear-gradient(
-      135deg,
-      var(--color-warning) 0 6px,
-      color-mix(in srgb, var(--color-warning) 55%, transparent) 6px 12px
-    );
-  }
-}
-
-.kcal-fill {
-  background: var(--c-primary);
-}
-.protein-fill {
-  background: var(--nutrition-protein);
-}
-.carbs-fill {
-  background: var(--nutrition-carbs);
-}
-.fat-fill {
-  background: var(--nutrition-fat);
-}
 .water-fill {
   background: var(--nutrition-water);
 }
 
-.expenditure,
-.fiber,
 .hint {
   margin: var(--s) 0 0;
-  font-size: var(--font-size-sm);
-  color: var(--text-color-muted);
-}
-
-.fiber {
-  margin-top: var(--s2);
-}
-
-.macros {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--s3);
-  margin-top: var(--s2);
-}
-
-.macro-head {
-  display: flex;
-  align-items: baseline;
-  white-space: nowrap;
-  justify-content: space-between;
-  gap: var(--s);
-  margin-bottom: var(--s-half);
   font-size: var(--font-size-sm);
   color: var(--text-color-muted);
 }
@@ -214,32 +113,6 @@
   flex-wrap: wrap;
   gap: var(--s);
   margin-top: var(--s2);
-}
-
-.field {
-  box-sizing: border-box;
-  padding: var(--s-half) var(--s);
-  border: 1px solid var(--input-border-color);
-  border-radius: var(--input-border-radius);
-  background: var(--input-bg);
-  color: var(--text-color);
-  font: inherit;
-
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 1px;
-    border-color: var(--input-border-color-focus);
-  }
-
-  &.num {
-    width: 7ch;
-    text-align: right;
-  }
-}
-
-.unit {
-  color: var(--text-color-muted);
-  font-size: var(--font-size-sm);
 }
 
 .exercise select {
@@ -334,75 +207,8 @@
   }
 }
 
-.meal-head {
-  display: flex;
-  align-items: center;
-  gap: var(--s);
-
-  h3 {
-    margin: 0;
-    color: var(--text-color);
-    font-size: var(--font-size-lg);
-  }
-}
-
-.meal-kcal {
-  flex: 1;
-  color: var(--text-color-muted);
-  font-size: var(--font-size-sm);
-}
-
-.empty {
-  margin-top: var(--s-half);
-}
-
-.entries {
-  list-style: none;
-  margin: var(--s) 0 0;
-  padding: 0;
-
-  li {
-    display: grid;
-    grid-template-columns: 1fr auto auto auto auto auto;
-    align-items: center;
-    gap: var(--s);
-    padding: var(--s-half) 0;
-    border-top: 1px solid var(--separator-color);
-  }
-}
-
-.e-name {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.e-macros {
-  color: var(--text-color-muted);
-  font-size: var(--font-size-sm);
-  white-space: nowrap;
-}
-
-.e-kcal {
-  min-width: 8ch;
-  text-align: right;
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-}
-
 @media (max-width: 640px) {
   .two-col {
     grid-template-columns: 1fr;
-  }
-
-  .macros {
-    gap: var(--s2);
-  }
-
-  .entries li {
-    grid-template-columns: 1fr auto auto auto auto;
-  }
-
-  .e-macros {
-    display: none;
   }
 }
