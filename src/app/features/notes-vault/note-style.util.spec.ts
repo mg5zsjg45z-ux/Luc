@@ -5,6 +5,7 @@ import {
   applyTextColor,
   colorAt,
   buildPrintHtml,
+  prepareNotePrintBody,
   DEFAULT_NOTE_STYLE,
   markdownToPlainText,
   noteFileName,
@@ -59,6 +60,26 @@ describe('note-style.util', () => {
     expect(buildPrintHtml('<b>', '<p>x</p>', DEFAULT_NOTE_STYLE)).toContain(
       '<title>&lt;b&gt;</title>',
     );
+  });
+
+  it('prints only native MathML rather than both KaTeX representations', () => {
+    const html = prepareNotePrintBody(
+      '<span class="katex"><span class="katex-mathml"><math><mi>x</mi></math></span><span class="katex-html">duplicate</span></span>',
+      document,
+    );
+    expect(html).toContain('<math');
+    expect(html).toContain('<mi>x</mi>');
+    expect(html).not.toContain('duplicate');
+  });
+
+  it('loads available images eagerly and labels missing local images', () => {
+    const html = prepareNotePrintBody(
+      '<img src="blob:local" loading="lazy"><img alt="Exame" src="unsafe:indexeddb://clipboard-images/missing">',
+      document,
+    );
+    expect(html).toContain('loading="eager"');
+    expect(html).toContain('Exame: indisponível neste dispositivo');
+    expect(html).not.toContain('indexeddb://');
   });
 
   describe('text color', () => {
