@@ -38,7 +38,7 @@ export const APP_ROUTES: Routes = [
     loadChildren: () =>
       import('./routes/context.routes').then((m) => m.PROJECT_CHILD_ROUTES),
   },
-  // Standalone pages — all import from same barrel so they share one chunk
+  // Frequently used standalone pages share a preloaded chunk; occasional pages load on demand.
   {
     path: 'config',
     loadComponent: () =>
@@ -140,16 +140,21 @@ export const APP_ROUTES: Routes = [
   {
     path: 'archived-projects',
     loadComponent: () =>
-      import('./routes/pages.routes').then((m) => m.ArchivedProjectsPageComponent),
-    data: { page: 'archived-projects' },
+      import('./pages/archived-projects-page/archived-projects-page.component').then(
+        (m) => m.ArchivedProjectsPageComponent,
+      ),
+    data: { page: 'archived-projects', preload: false },
     canActivate: [FocusOverlayOpenGuard],
   },
   {
     path: 'donate',
     loadComponent: () =>
-      import('./routes/pages.routes').then((m) => m.DonatePageComponent),
+      import('./pages/donate-page/donate-page.component').then(
+        (m) => m.DonatePageComponent,
+      ),
     data: {
       page: 'donate',
+      preload: false,
       featureConfigKey: 'isDonatePageEnabled',
     },
     canActivate: [DonatePageGuard, FeatureEnabledGuard, FocusOverlayOpenGuard],
@@ -157,8 +162,10 @@ export const APP_ROUTES: Routes = [
   {
     path: 'contrast-test',
     loadComponent: () =>
-      import('./routes/pages.routes').then((m) => m.ContrastTestComponent),
-    data: { page: 'contrast-test' },
+      import('./pages/contrast-test/contrast-test.component').then(
+        (m) => m.ContrastTestComponent,
+      ),
+    data: { page: 'contrast-test', preload: false },
   },
   {
     path: 'plugins/:pluginId/index',

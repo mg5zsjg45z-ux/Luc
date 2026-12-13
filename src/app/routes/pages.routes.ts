@@ -1,4 +1,3 @@
-export { ArchivedProjectsPageComponent } from '../pages/archived-projects-page/archived-projects-page.component';
 export { ConfigPageComponent } from '../pages/config-page/config-page.component';
 export { SearchPageComponent } from '../pages/search-page/search-page.component';
 export { ScheduledListPageComponent } from '../pages/scheduled-list-page/scheduled-list-page.component';
@@ -10,8 +9,6 @@ export { NutritionPageComponent } from '../features/nutrition/nutrition-page.com
 export { NotesVaultPageComponent } from '../features/notes-vault/notes-vault-page.component';
 export { FinancePageComponent } from '../features/finance/finance-page.component';
 export { StatsPageComponent } from '../features/stats/stats-page.component';
-export { DonatePageComponent } from '../pages/donate-page/donate-page.component';
-export { ContrastTestComponent } from '../pages/contrast-test/contrast-test.component';
 export { PluginIndexComponent } from '../plugins/ui/plugin-index/plugin-index.component';
 // Dialogs opened from always-rendered header buttons. Importing them through
 // this (preloaded) barrel keeps their code in the existing pages chunk; a

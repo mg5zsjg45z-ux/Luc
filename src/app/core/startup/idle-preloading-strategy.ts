@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { PreloadingStrategy, Route } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { defer, Observable, of } from 'rxjs';
 import { catchError, shareReplay, switchMap } from 'rxjs/operators';
 
 /** Lets the first route render and settle before preloading starts. */
@@ -9,7 +9,7 @@ export const PRELOAD_DELAY_MS = 2000;
 export const PRELOAD_IDLE_TIMEOUT_MS = 5000;
 
 /**
- * Preloads all lazy routes like `PreloadAllModules`, but only once the app is
+ * Preloads lazy routes unless explicitly opted out, but only once the app is
  * idle after startup.
  *
  * The router starts preloading at the first NavigationEnd, which waits for the
@@ -46,9 +46,12 @@ export class IdlePreloadingStrategy implements PreloadingStrategy {
   );
 
   preload(route: Route, load: () => Observable<unknown>): Observable<unknown> {
+    if (route.data?.['preload'] === false) return of(null);
     // Like PreloadAllModules, swallow load failures (offline, stale chunk after
     // a deploy): an error here would end the router's preload subscription and
     // surface as an unhandled error. The route still loads on demand.
-    return this._whenIdle$.pipe(switchMap(() => load().pipe(catchError(() => of(null)))));
+    return this._whenIdle$.pipe(
+      switchMap(() => defer(load).pipe(catchError(() => of(null)))),
+    );
   }
 }
