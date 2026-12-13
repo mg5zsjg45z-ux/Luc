@@ -150,7 +150,7 @@ export class WorklogService {
   _worklogDataIfDefined$: Observable<{
     worklog: Worklog;
     totalTimeSpent: number;
-  }> = this.worklogData$.pipe(filter((wd) => !!wd));
+  }> = this.worklogData$.pipe(filter((wd): wd is NonNullable<typeof wd> => wd !== null));
 
   worklog$: Observable<Worklog> = this._worklogDataIfDefined$.pipe(
     map((data) => data.worklog),

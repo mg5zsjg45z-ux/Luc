@@ -71,8 +71,16 @@ interface JiraCallbackResponse {
   };
 }
 
+// Transport payloads are untrusted. Keep them unknown until the existing
+// endpoint-specific mapper interprets the envelope.
+type JiraTransform = (res: unknown, cfg: JiraCfg) => unknown;
+const asJiraTransform =
+  <Envelope>(mapper: (res: Envelope, cfg: JiraCfg) => unknown): JiraTransform =>
+  (res, cfg) =>
+    mapper(res as Envelope, cfg);
+
 interface JiraRequestLogItem {
-  transform: ((res: any, cfg: JiraCfg) => unknown) | undefined;
+  transform: JiraTransform | undefined;
   requestInit: RequestInit;
   timeoutId: number;
   jiraCfg: JiraCfg;
@@ -89,7 +97,7 @@ interface JiraRequestCfg {
   query?: {
     [key: string]: string | boolean | number | string[];
   };
-  transform?: (res: any, jiraCfg: JiraCfg) => unknown;
+  transform?: JiraTransform;
   body?: Record<string, unknown>;
 }
 
@@ -157,7 +165,7 @@ export class JiraApiService {
           //   ...(cfg.storyPointFieldId ? [cfg.storyPointFieldId] : []),
           // ],
         },
-        transform: mapToSearchResultsForJQL,
+        transform: asJiraTransform(mapToSearchResultsForJQL),
         // NOTE: we pass the cfg as well to avoid race conditions
       },
       cfg,
@@ -175,7 +183,7 @@ export class JiraApiService {
               pathname: 'search',
               followAllRedirects: true,
               query: { jql: searchTermJQL },
-              transform: mapToSearchResultsForJQL,
+              transform: asJiraTransform(mapToSearchResultsForJQL),
             },
             cfg,
           });
@@ -198,7 +206,7 @@ export class JiraApiService {
           query: searchStr,
           currentJQL: cfg.searchJqlQuery || '',
         },
-        transform: mapToSearchResults,
+        transform: asJiraTransform(mapToSearchResults),
         // NOTE: we pass the cfg as well to avoid race conditions
       },
       cfg,
@@ -279,7 +287,7 @@ export class JiraApiService {
     return this._sendRequest$({
       jiraReqCfg: {
         pathname: `myself`,
-        transform: mapResponse,
+        transform: asJiraTransform(mapResponse),
       },
       cfg,
       isForce,
@@ -290,7 +298,7 @@ export class JiraApiService {
     return this._sendRequest$({
       jiraReqCfg: {
         pathname: `status`,
-        transform: mapResponse,
+        transform: asJiraTransform(mapResponse),
       },
       cfg,
     }) as Observable<JiraOriginalStatus[]>;
@@ -307,7 +315,7 @@ export class JiraApiService {
         query: {
           expand: 'transitions.fields',
         },
-        transform: mapTransitionResponse,
+        transform: asJiraTransform(mapTransitionResponse),
       },
       cfg,
     }) as Observable<JiraOriginalTransition[]>;
@@ -327,7 +335,7 @@ export class JiraApiService {
             id: transitionId,
           },
         },
-        transform: mapResponse,
+        transform: asJiraTransform(mapResponse),
       },
       cfg,
     });
@@ -369,7 +377,7 @@ export class JiraApiService {
         pathname: `issue/${issueId}/worklog`,
         method: 'POST',
         body: worklog,
-        transform: mapResponse,
+        transform: asJiraTransform(mapResponse),
       },
       cfg,
     });
@@ -382,7 +390,7 @@ export class JiraApiService {
   ): Observable<JiraIssue> {
     return this._sendRequest$({
       jiraReqCfg: {
-        transform: mapIssueResponse,
+        transform: asJiraTransform(mapIssueResponse),
         pathname: `issue/${issueId}`,
         query: {
           expand: isGetChangelog ? ['changelog', 'description'] : ['description'],
@@ -579,7 +587,7 @@ export class JiraApiService {
     cfg: JiraCfg;
     isForce?: boolean;
     suppressErrorSnack?: boolean;
-  }): Observable<any> {
+  }): Observable<unknown> {
     return this._isInterfacesReadyIfNeeded$(cfg).pipe(
       take(1),
       concatMap(() => {
@@ -656,10 +664,10 @@ export class JiraApiService {
     requestId: string,
     url: string,
     requestInit: RequestInit,
-    transform: ((res: any, cfg: JiraCfg) => unknown) | undefined,
+    transform: JiraTransform | undefined,
     jiraCfg: JiraCfg,
     suppressErrorSnack: boolean,
-  ): Observable<any> {
+  ): Observable<unknown> {
     // direct-fetch path doesn't use _requestsLog / promise plumbing; bail out early
     if (IS_ANDROID_WEB_VIEW || jiraCfg.allowFetchFallback) {
       return this._directFetch$(url, requestInit, transform, jiraCfg, suppressErrorSnack);
@@ -731,7 +739,7 @@ export class JiraApiService {
   private _directFetch$(
     url: string,
     requestInit: RequestInit,
-    transform: ((res: any, cfg: JiraCfg) => unknown) | undefined,
+    transform: JiraTransform | undefined,
     jiraCfg: JiraCfg,
     suppressErrorSnack: boolean,
   ): Observable<unknown> {
@@ -859,7 +867,7 @@ export class JiraApiService {
     promiseReject: (reason?: unknown) => void;
     requestId: string;
     requestInit: RequestInit;
-    transform: ((res: any, cfg: JiraCfg) => unknown) | undefined;
+    transform: JiraTransform | undefined;
     jiraCfg: JiraCfg;
   }): JiraRequestLogItem {
     return {

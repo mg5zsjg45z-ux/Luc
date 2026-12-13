@@ -76,7 +76,7 @@ export class TrackingReminderService {
   );
 
   _hideTrigger$: Observable<string | boolean> = merge(
-    this._taskService.currentTaskId$.pipe(filter((currentId) => !!currentId)),
+    this._taskService.currentTaskId$.pipe(filter((currentId): currentId is string => !!currentId)),
     this._idleService.isIdle$.pipe(filter((isIdle) => isIdle)),
   );
 
@@ -122,9 +122,11 @@ export class TrackingReminderService {
   init(): void {
     if (this._initialized) return;
     this._initialized = true;
-    this.remindCounter$.pipe(takeUntilDestroyed(this._destroyRef)).subscribe((count) => {
-      this._triggerBanner(count);
-    });
+    this.remindCounter$
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe((count) => {
+        this._triggerBanner(count);
+      });
 
     this._hideTrigger$.pipe(takeUntilDestroyed(this._destroyRef)).subscribe(() => {
       this._hideBanner();
@@ -186,6 +188,7 @@ export class TrackingReminderService {
       .pipe(
         filter((cfg) => !!cfg),
         first(),
+        takeUntilDestroyed(this._destroyRef),
       )
       .subscribe((cfg) => {
         // Show desktop notification if enabled
