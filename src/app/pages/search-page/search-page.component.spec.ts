@@ -497,6 +497,36 @@ describe('SearchPageComponent', () => {
       expect(latestResults[0].deletedEntry).toBeTruthy();
     }));
 
+    it('caps large result sets while reserving slots for deleted matches', fakeAsync(() => {
+      allTasks$.next(
+        Array.from({ length: 60 }, (_, i) =>
+          createTask({ id: `live-${i}`, title: 'Shared result' }),
+        ),
+      );
+      deletedEntries = Array.from({ length: 8 }, (_, i) =>
+        deletedEntry({ id: `deleted-${i}`, title: 'Shared result' }),
+      );
+      initAndFlush();
+      typeAndFlush('shared result');
+      expect(latestResults.map((r) => r.id)).toEqual([
+        ...Array.from({ length: 45 }, (_, i) => `live-${i}`),
+        ...Array.from({ length: 5 }, (_, i) => `deleted-${i}`),
+      ]);
+    }));
+
+    it('fills remaining result slots with deleted matches', fakeAsync(() => {
+      allTasks$.next([createTask({ id: 'live', title: 'Shared result' })]);
+      deletedEntries = Array.from({ length: 60 }, (_, i) =>
+        deletedEntry({ id: `deleted-${i}`, title: 'Shared result' }),
+      );
+      initAndFlush();
+      typeAndFlush('shared result');
+      expect(latestResults.map((r) => r.id)).toEqual([
+        'live',
+        ...Array.from({ length: 49 }, (_, i) => `deleted-${i}`),
+      ]);
+    }));
+
     it('are not offered as hidden completed matches', fakeAsync(() => {
       deletedEntries = [deletedEntry({ id: 'gone', title: 'Lost Report', isDone: true })];
       initAndFlush();
