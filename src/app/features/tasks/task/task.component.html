@@ -405,7 +405,7 @@
   >
     <ng-template matMenuContent>
       @if (moveToProjectList()) {
-        @for (project of moveToProjectList(); track trackByProjectId($index, project)) {
+        @for (project of moveToProjectList(); track project.id) {
           <button
             (click)="moveTaskToProject(project.id)"
             mat-menu-item
