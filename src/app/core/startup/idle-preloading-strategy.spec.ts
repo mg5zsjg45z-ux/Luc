@@ -85,6 +85,31 @@ describe('IdlePreloadingStrategy', () => {
     }
   }));
 
+  it('does not preload explicitly opted-out routes', fakeAsync(() => {
+    const load = jasmine.createSpy('load').and.returnValue(of(true));
+    const next = jasmine.createSpy('next');
+
+    strategy.preload({ data: { preload: false } }, load).subscribe(next);
+    tick(PRELOAD_DELAY_MS);
+    expect(next).toHaveBeenCalledOnceWith(null);
+    expect(load).not.toHaveBeenCalled();
+    expect(idleSpy).not.toHaveBeenCalled();
+  }));
+
+  it('also swallows a synchronous loader failure', fakeAsync(() => {
+    const next = jasmine.createSpy('next');
+    const error = jasmine.createSpy('error');
+    strategy
+      .preload({}, () => {
+        throw new Error('loader failed');
+      })
+      .subscribe({ next, error });
+    tick(PRELOAD_DELAY_MS);
+    flushIdle();
+    expect(next).toHaveBeenCalledOnceWith(null);
+    expect(error).not.toHaveBeenCalled();
+  }));
+
   it('swallows a failed load like PreloadAllModules', fakeAsync(() => {
     const load = jasmine
       .createSpy('load')
