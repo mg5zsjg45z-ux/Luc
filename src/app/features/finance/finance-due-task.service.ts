@@ -8,7 +8,15 @@ import {
 import { TaskService } from '../tasks/task.service';
 import { FinanceLockService } from './finance-lock.service';
 
-export type FinanceDueTaskResult = 'created' | 'exists' | 'unavailable';
+export type FinanceDueTaskResult = 'created' | 'exists' | 'unavailable' | 'past';
+export type FinanceReminderDays = 0 | 1 | 3 | 7;
+
+/** Local calendar days, not fixed 24-hour intervals across a DST transition. */
+export const financeDueReminderAt = (date: string, days: 1 | 3 | 7): number => {
+  const at = new Date(`${date}T09:00:00`);
+  at.setDate(at.getDate() - days);
+  return at.getTime();
+};
 
 /** Stable opaque task identity, without changing either persisted model. */
 export const financeDueTaskId = async (key: string): Promise<string> => {
@@ -31,7 +39,11 @@ export class FinanceDueTaskService {
   private readonly _loaded = this._store.selectSignal(selectIsTaskDataLoaded);
   private readonly _pending = new Set<string>();
 
-  async create(key: string, date: string): Promise<FinanceDueTaskResult> {
+  async create(
+    key: string,
+    date: string,
+    noticeDays: FinanceReminderDays = 0,
+  ): Promise<FinanceDueTaskResult> {
     if (this._lock.hasPin() || !this._loaded()) return 'unavailable';
     if (this._pending.has(key)) return 'exists';
     this._pending.add(key);
@@ -42,12 +54,23 @@ export class FinanceDueTaskService {
       if (archive.entities[id] || this._entities()[id]) return 'exists';
       if (this._lock.hasPin() || !this._loaded()) return 'unavailable';
 
+      const remindAt = noticeDays ? financeDueReminderAt(date, noticeDays) : undefined;
+      if (remindAt !== undefined && (!Number.isFinite(remindAt) || remindAt <= Date.now())) {
+        return 'past';
+      }
+
       // Explicit reminder only: no description, amount, or account data.
       // Ignore short syntax and use the existing all-day task mechanism.
       this._tasks.add(
         'Verificar compromisso financeiro',
         false,
-        { id, dueDay: date },
+        {
+          id,
+          dueDay: date,
+          ...(remindAt !== undefined
+            ? { deadlineDay: date, deadlineRemindAt: remindAt }
+            : {}),
+        },
         false,
         true,
       );
