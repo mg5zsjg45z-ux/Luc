@@ -6,12 +6,15 @@ export type AppTextSize = 'sm' | 'md' | 'lg' | 'xl';
 export type AppDensity = 'compact' | 'normal' | 'roomy';
 export type AppCorners = 'square' | 'normal' | 'round';
 
+export type PremiumEffects = 'off' | 'soft' | 'medium' | 'high';
+
 export interface AppearancePrefs {
   font: AppFont;
   textSize: AppTextSize;
   density: AppDensity;
   corners: AppCorners;
   reduceMotion: boolean;
+  premiumEffects: PremiumEffects;
 }
 
 export const DEFAULT_APPEARANCE_PREFS: AppearancePrefs = {
@@ -20,6 +23,7 @@ export const DEFAULT_APPEARANCE_PREFS: AppearancePrefs = {
   density: 'normal',
   corners: 'normal',
   reduceMotion: false,
+  premiumEffects: 'medium',
 };
 
 const FONT_STACKS: Record<AppFont, string | null> = {
@@ -75,6 +79,8 @@ export const parseAppearancePrefs = (raw: string | null): AppearancePrefs => {
       density: isOneOf(o.density, ['compact', 'normal', 'roomy']) ? o.density : d.density,
       corners: isOneOf(o.corners, ['square', 'normal', 'round']) ? o.corners : d.corners,
       reduceMotion: o.reduceMotion === true,
+      premiumEffects: isOneOf(o.premiumEffects, ['off', 'soft', 'medium', 'high'])
+        ? o.premiumEffects : d.premiumEffects,
     };
   } catch {
     return { ...d };
@@ -147,6 +153,17 @@ export class AppearancePrefsService {
     for (const [k, px] of BASE_RADII) {
       set(k, p.corners === 'normal' ? null : `${px * cornerScale}px`);
     }
+
+    const effects = {
+      off: ['0%', '100%', '0px'],
+      soft: ['8%', '98%', '6px'],
+      medium: ['16%', '94%', '12px'],
+      high: ['26%', '90%', '20px'],
+    } as const;
+    const [intensity, opacity, blur] = effects[p.premiumEffects] ?? effects.medium;
+    set('--luc-premium-intensity', intensity);
+    set('--luc-premium-opacity', opacity);
+    set('--luc-premium-blur', blur);
 
     root.classList.toggle('sp-reduce-motion', p.reduceMotion);
   }

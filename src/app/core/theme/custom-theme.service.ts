@@ -83,6 +83,49 @@ export const pickInitialActiveRef = (
 
 export const BUILT_IN_THEMES: CustomTheme[] = [
   { id: 'default', name: 'Default', kind: 'builtin', url: '', requiredMode: 'system' },
+  // Luc Premium collection (bundled, no external assets).
+  {
+    id: 'obsidian-glass',
+    name: 'Obsidian Glass · Premium',
+    kind: 'builtin',
+    url: 'assets/themes/obsidian-glass.css',
+    requiredMode: 'dark',
+  },
+  {
+    id: 'aurora-luxe',
+    name: 'Aurora Luxe · Premium',
+    kind: 'builtin',
+    url: 'assets/themes/aurora-luxe.css',
+    requiredMode: 'dark',
+  },
+  {
+    id: 'arctic-silk',
+    name: 'Arctic Silk · Premium',
+    kind: 'builtin',
+    url: 'assets/themes/arctic-silk.css',
+    requiredMode: 'light',
+  },
+  {
+    id: 'ember-executive',
+    name: 'Ember Executive · Premium',
+    kind: 'builtin',
+    url: 'assets/themes/ember-executive.css',
+    requiredMode: 'dark',
+  },
+  {
+    id: 'emerald-studio',
+    name: 'Emerald Studio · Premium',
+    kind: 'builtin',
+    url: 'assets/themes/emerald-studio.css',
+    requiredMode: 'dark',
+  },
+  {
+    id: 'midnight-neon',
+    name: 'Midnight Neon · Premium',
+    kind: 'builtin',
+    url: 'assets/themes/midnight-neon.css',
+    requiredMode: 'dark',
+  },
   // Luc's own themes.
   {
     id: 'lucas',

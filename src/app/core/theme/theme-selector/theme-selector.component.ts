@@ -35,7 +35,7 @@ import { Log } from '../../log';
 import { AppearancePrefs, AppearancePrefsService } from '../appearance-prefs.service';
 
 interface AppearanceRow {
-  key: 'font' | 'textSize' | 'density' | 'corners';
+  key: 'font' | 'textSize' | 'density' | 'corners' | 'premiumEffects';
   label: string;
   options: { value: string; label: string }[];
 }
@@ -447,6 +447,16 @@ export class ThemeSelectorComponent {
   readonly T = T;
 
   readonly appearanceRows: AppearanceRow[] = [
+    {
+      key: 'premiumEffects',
+      label: 'Efeitos dos temas Premium',
+      options: [
+        { value: 'off', label: 'Desligados' },
+        { value: 'soft', label: 'Suaves' },
+        { value: 'medium', label: 'Médios' },
+        { value: 'high', label: 'Intensos' },
+      ],
+    },
     {
       key: 'font',
       label: T.GCF.MISC.FONT,

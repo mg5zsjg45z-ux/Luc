@@ -42,6 +42,10 @@
 // ===============================
 
 :root {
+  // Luc Premium defaults; overridden by local appearance preferences.
+  --luc-premium-intensity: 16%;
+  --luc-premium-opacity: 94%;
+  --luc-premium-blur: 12px;
   // -----------------------------
   // Safe Areas (iOS notch, home indicator)
   // Uses env() for native iOS safe areas

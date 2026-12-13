@@ -16,6 +16,7 @@ describe('AppearancePrefsService', () => {
       density: 'normal',
       corners: 'normal',
       reduceMotion: false,
+      premiumEffects: 'medium',
     });
   });
 
@@ -37,6 +38,17 @@ describe('AppearancePrefsService', () => {
     expect(JSON.parse(localStorage.getItem(LS.APPEARANCE_PREFS) as string).font).toBe(
       'mono',
     );
+  });
+
+  it('keeps existing preferences and disables premium effects on demand', () => {
+    expect(parseAppearancePrefs('{"font":"mono"}').premiumEffects).toBe('medium');
+    expect(parseAppearancePrefs('{"premiumEffects":"unknown"}').premiumEffects).toBe('medium');
+    const s = TestBed.inject(AppearancePrefsService);
+    s.update({ premiumEffects: 'off' });
+    const root = document.documentElement;
+    expect(root.style.getPropertyValue('--luc-premium-intensity')).toBe('0%');
+    expect(root.style.getPropertyValue('--luc-premium-opacity')).toBe('100%');
+    expect(root.style.getPropertyValue('--luc-premium-blur')).toBe('0px');
   });
 
   it('reset removes the overrides', () => {

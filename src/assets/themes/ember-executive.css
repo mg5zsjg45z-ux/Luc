@@ -1,0 +1,133 @@
+/* Luc Premium — Ember Executive. Original, offline, fixed dark theme.
+ * Uses the public surface/ink contract; no scripts, remote assets or layout changes. */
+body.isDarkTheme {
+  --surface-0: #14100e;
+  --surface-1: #201916;
+  --surface-2: #2c231f;
+  --surface-3: #3b2e28;
+  --surface-4: #4b392f;
+  --ink: #fbefe5;
+  --ink-strong: #ffffff;
+  --ink-muted: #c9b3a3;
+  --ink-on-channel: 251, 239, 229;
+  --separator: rgba(251, 239, 229, .13);
+  --divider: rgba(251, 239, 229, .19);
+  --scrim: rgba(0, 0, 0, .58);
+  --brand: #f0bc83;
+  --focus-ring: #f0bc83;
+  --system-surface: #201916;
+  --palette-primary-50: #faf3ed;
+  --palette-primary-contrast-50: #101015;
+  --palette-primary-100: #f3e4d8;
+  --palette-primary-contrast-100: #101015;
+  --palette-primary-200: #e9cdb6;
+  --palette-primary-contrast-200: #101015;
+  --palette-primary-300: #deb491;
+  --palette-primary-contrast-300: #101015;
+  --palette-primary-400: #d39c6d;
+  --palette-primary-contrast-400: #101015;
+  --palette-primary-500: #c9864d;
+  --palette-primary-contrast-500: #101015;
+  --palette-primary-600: #b17644;
+  --palette-primary-contrast-600: #101015;
+  --palette-primary-700: #99663b;
+  --palette-primary-contrast-700: #ffffff;
+  --palette-primary-800: #815631;
+  --palette-primary-contrast-800: #ffffff;
+  --palette-primary-900: #694628;
+  --palette-primary-contrast-900: #ffffff;
+  --c-primary: var(--palette-primary-500);
+  --c-contrast: var(--palette-primary-contrast-500);
+  --c-accent: #f3cf8c;
+  --palette-accent-500: #f3cf8c;
+  --palette-accent-contrast-500: #101015;
+  --mat-sys-primary: var(--brand);
+  --mat-sys-on-primary: #101015;
+  --mat-sys-surface: var(--surface-2);
+  --mat-sys-on-surface: var(--ink);
+  --mat-sys-on-surface-variant: var(--ink-muted);
+  --mat-sys-outline: var(--divider);
+  --bg: var(--surface-1);
+  --bg-slightly-lighter: var(--surface-2);
+  --bg-super-light: var(--surface-4);
+  --card-bg: var(--surface-2);
+  --sidenav-bg: var(--surface-0);
+  --sidenav-bg-mobile: var(--surface-1);
+  --right-panel-bg: var(--surface-1);
+  --right-panel-bg-mobile: var(--surface-1);
+  --standard-note-bg: var(--surface-2);
+  --standard-note-bg-hovered: var(--surface-3);
+  --standard-note-fg: var(--ink);
+  --selected-task-bg-color: var(--surface-3);
+  --task-c-bg: var(--surface-2);
+  --task-c-selected-bg: var(--surface-3);
+  --task-c-current-bg: color-mix(in srgb, var(--brand) 12%, var(--surface-2));
+  --task-border: 1px solid var(--separator);
+  --task-row-edge: var(--task-border);
+  --task-separator: none;
+  --task-list-row-gap: var(--s-half);
+  --task-border-radius: var(--radius-md);
+  --card-border-radius: var(--radius-lg);
+  --sidenav-item-active-bg: color-mix(in srgb, var(--brand) 15%, var(--surface-2));
+  --sidenav-active-text: var(--ink-strong);
+  --sidenav-hover-bg: var(--surface-2);
+  --schedule-event-bg: var(--surface-3);
+  --schedule-event-bg-in-side-panel: var(--surface-3);
+  --input-bg: var(--surface-2);
+  --input-bg-hover: var(--surface-3);
+  --input-border-color: var(--separator);
+  --scrollbar-thumb: var(--surface-4);
+  --scrollbar-thumb-hover: var(--ink-muted);
+  --scrollbar-track: transparent;
+  --luc-premium-glow: color-mix(in srgb, var(--brand) var(--luc-premium-intensity, 16%), transparent);
+  --luc-premium-secondary-glow: color-mix(in srgb, var(--c-accent) var(--luc-premium-intensity, 16%), transparent);
+  --card-shadow: 0 0 0 1px var(--separator), 0 6px 20px rgba(0, 0, 0, .18);
+  --task-current-shadow: 0 0 0 1px var(--brand), 0 0 18px var(--luc-premium-glow);
+  --task-selected-shadow: 0 0 0 1px var(--brand);
+}
+
+/* Two static ambient lights: never animate the entire viewport. */
+body.isDarkTheme:not(.isDisableBackgroundTint):not(.hasBgImage)::before {
+  background:
+    radial-gradient(ellipse at 8% 0%, var(--luc-premium-glow), transparent 58%),
+    radial-gradient(ellipse at 100% 88%, var(--luc-premium-secondary-glow), transparent 55%);
+}
+
+body.isDarkTheme :is(.mat-mdc-dialog-surface, .mat-mdc-menu-panel, .mat-mdc-autocomplete-panel) {
+  background-color: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--separator);
+  box-shadow: var(--card-shadow), 0 12px 32px rgba(0, 0, 0, .28);
+}
+@supports (backdrop-filter: blur(8px)) {
+  body.isDarkTheme :is(.mat-mdc-dialog-surface, .mat-mdc-menu-panel, .mat-mdc-autocomplete-panel) {
+    background-color: color-mix(in srgb, var(--surface-2) var(--luc-premium-opacity, 94%), transparent);
+    backdrop-filter: blur(var(--luc-premium-blur, 12px));
+    -webkit-backdrop-filter: blur(var(--luc-premium-blur, 12px));
+  }
+}
+body.isDarkTheme :is(.mat-mdc-card, note .note, .standard-note, notes-vault-page .editor-box) {
+  box-shadow: var(--card-shadow);
+}
+body.isDarkTheme :is(.mat-mdc-card, note .note, .standard-note) {
+  background-color: var(--card-bg);
+}
+body.isDarkTheme :is(button, a, task, planner-task):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not(.sp-reduce-motion) body.isDarkTheme :is(.mat-mdc-card, planner-task, nav-item) {
+    transition: background-color var(--transition-duration-s) ease, box-shadow var(--transition-duration-s) ease;
+  }
+  body.isDarkTheme :is(.mat-mdc-card, planner-task):hover {
+    box-shadow: var(--card-shadow), 0 0 14px var(--luc-premium-glow);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body.isDarkTheme :is(.mat-mdc-dialog-surface, .mat-mdc-menu-panel, .mat-mdc-autocomplete-panel) {
+    background-color: var(--surface-2);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
