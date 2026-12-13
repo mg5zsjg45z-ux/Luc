@@ -13,7 +13,7 @@ import {
   OnDestroy,
   viewChild,
 } from '@angular/core';
-import { DropListModelSource, Task, TaskCopy, TaskWithSubTasks } from '../task.model';
+import { DropListModelSource, TaskCopy, TaskWithSubTasks } from '../task.model';
 import { TaskService } from '../task.service';
 import { isWontDoTask } from '../util/is-wont-do-task';
 import { expandFadeFastAnimation } from '../../../ui/animations/expand.ani';
@@ -193,12 +193,17 @@ export class TaskListComponent implements OnDestroy, AfterViewInit {
     }
     const isHideDone = this.isHideDone();
     const isHideAll = this.isHideAll();
-    const currentId = this.currentTaskId() || null;
+    // Only the hide-all mode depends on the active timer/task.
+    const currentId = !isHideDone && isHideAll ? this.currentTaskId() || null : null;
     return filterDoneTasks(tasks, currentId, isHideDone, isHideAll);
   });
 
   doneTasksLength = computed(() => {
-    return this._tasksInScope().filter((task) => task.isDone).length;
+    let count = 0;
+    for (const task of this._tasksInScope()) {
+      if (task.isDone) count++;
+    }
+    return count;
   });
   allTasksLength = computed(() => this._tasksInScope().length);
 
@@ -216,10 +221,6 @@ export class TaskListComponent implements OnDestroy, AfterViewInit {
     this.dropListService.unregisterDropList(this.dropList()!);
     this._scheduleExternalDragService.setActiveTask(null);
     this.dropListService.setActiveDragPointer(null);
-  }
-
-  trackByFn(i: number, task: Task): string {
-    return task.id;
   }
 
   onDragPointerDown(task: TaskWithSubTasks, event: PointerEvent): void {

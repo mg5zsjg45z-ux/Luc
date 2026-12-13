@@ -479,25 +479,21 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
   // Parent title derived directly from task data when available in subtask model.
   // Falls back to a live store subscription only when needed (non-subtask-list with parentId).
   private _parentTaskTitle = signal<string | null>(null);
-  parentTitle = computed(() => {
-    const t = this.task();
-    if (!t.parentId || this.isInSubTaskList()) {
-      return null;
-    }
-    return this._parentTaskTitle();
-  });
+  private readonly _parentTitleId = computed(() =>
+    this.isInSubTaskList() ? null : this.task().parentId || null,
+  );
+  parentTitle = computed(() => (this._parentTitleId() ? this._parentTaskTitle() : null));
 
   isProjectMenuLoaded = signal(false);
 
   private _parentTitleEffect = effect((onCleanup) => {
-    const t = this.task();
-    const isInSubTaskList = this.isInSubTaskList();
-    if (!t.parentId || isInSubTaskList) {
-      this._parentTaskTitle.set(null);
+    const parentId = this._parentTitleId();
+    this._parentTaskTitle.set(null);
+    if (!parentId) {
       return;
     }
-    // Only subscribe when this task has a parentId and is NOT in a subtask list
-    const sub = this._taskService.getByIdLive$(t.parentId).subscribe((parent) => {
+    // Ordinary edits to this task do not change its parent subscription.
+    const sub = this._taskService.getByIdLive$(parentId).subscribe((parent) => {
       this._parentTaskTitle.set(parent?.title ?? null);
     });
     onCleanup(() => sub.unsubscribe());
@@ -1614,10 +1610,6 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
     // task, and only advance if scheduling removed the row from this list (the
     // Planner/work-view overdue panels).
     this.focusSelfOrNextIfNotPossible();
-  }
-
-  trackByProjectId(i: number, project: Project): string {
-    return project.id;
   }
 
   private _storeNextFocusEl(): void {

@@ -39,7 +39,7 @@
   [class.is-multi-dragging]="!isInView && multiDrag.isListGroupDrag()"
   class="task-list-inner"
 >
-  @for (task of filteredTasks(); track trackByFn($index, task); let i = $index) {
+  @for (task of filteredTasks(); track task.id) {
     <task
       [isInSubTaskList]="isSubTaskList()"
       [isBacklog]="isBacklog()"
