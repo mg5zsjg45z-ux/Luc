@@ -1,9 +1,36 @@
 @use '../../../../styles/_globals.scss' as *;
 
 :host,
+.editor-surface,
 .cm-host {
   display: block;
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.editor-surface {
+  position: relative;
+}
+
+// Independent of CodeMirror line boxes and the caret's horizontal position.
+// The hint is never part of the editable document or its scroll measurements.
+.editor-hint {
+  position: absolute;
+  inset-inline: var(--s2);
+  top: var(--s);
+  box-sizing: border-box;
+  color: var(--text-color-muted);
+  text-align: var(--note-align, start);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  pointer-events: none;
+}
+
+:host ::ng-deep .cm-content {
+  flex: 1 0 0;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 // iOS zooms the page when the focused control computes below 16px (#9556).
@@ -26,6 +53,7 @@
 // which moves scrolling from the host into `.cm-scroller` (CodeMirror's own
 // full-height setup).
 :host(.fill-height) {
+  .editor-surface,
   .cm-host,
   ::ng-deep .cm-editor {
     height: 100%;
