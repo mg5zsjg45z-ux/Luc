@@ -404,7 +404,8 @@ export class ScheduleComponent {
     const hours = now.getHours();
     const minutes = now.getMinutes();
 
-    const hoursToday = hours + minutes / 60;
+    const minutesAsHours = minutes / 60;
+    const hoursToday = hours + minutesAsHours;
     return Math.round(hoursToday * FH);
   });
 
