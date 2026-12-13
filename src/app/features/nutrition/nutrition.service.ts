@@ -59,6 +59,8 @@ export class NutritionService {
   readonly profile = this._profile.asReadonly();
   readonly customFoods = this._customFoods.asReadonly();
   readonly logs = this._logs.asReadonly();
+  private readonly _printDataLoaded = signal(false);
+  readonly isPrintDataLoaded = this._printDataLoaded.asReadonly();
 
   /** Peso registrado mais recente, para exibir e calcular metas. */
   readonly weightSeries = computed(() =>
@@ -360,6 +362,7 @@ export class NutritionService {
     raw: ReadonlyArray<{ id: string; data: string }>,
   ): Promise<void> {
     const seq = ++this._decodeSeq;
+    this._printDataLoaded.set(false);
     const mine = raw.filter((r) => r.id.startsWith(`${OWNER}:`));
     const seenIds = new Set(mine.map((r) => r.id));
 
@@ -392,6 +395,7 @@ export class NutritionService {
         this._applyRemote(id, null);
       }
     }
+    if (seq === this._decodeSeq) this._printDataLoaded.set(true);
   }
 
   private _applyRemote(id: string, json: unknown): void {

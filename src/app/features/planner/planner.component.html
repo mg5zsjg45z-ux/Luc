@@ -1,3 +1,4 @@
+<a mat-button routerLink="/print-studio" [queryParams]="{ template: 'daily', date: planView.visibleDayDate() }">Imprimir planejamento</a>
 @if (layoutService.isXs()) {
   <planner-calendar-nav
     [visibleDayDate]="planView.visibleDayDate()"

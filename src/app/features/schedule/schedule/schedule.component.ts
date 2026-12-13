@@ -11,6 +11,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { combineLatest, fromEvent } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import {
   selectCalendarProviders,
@@ -79,6 +80,7 @@ import { DateService } from '../../../core/date/date.service';
 @Component({
   selector: 'schedule',
   imports: [
+    RouterLink,
     ScheduleWeekComponent,
     ScheduleMonthComponent,
     ScheduleAgendaComponent,
@@ -105,6 +107,11 @@ import { DateService } from '../../../core/date/date.service';
   },
 })
 export class ScheduleComponent {
+  printReferenceDate(): string | undefined {
+    const days = this.daysToShow();
+    return this.isMonthView() ? days[Math.floor(days.length / 2)] : days[0];
+  }
+
   T = T;
   taskService = inject(TaskService);
   layoutService = inject(LayoutService);

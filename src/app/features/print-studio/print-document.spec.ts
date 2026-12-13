@@ -63,6 +63,25 @@ describe('Print Studio document', () => {
     expect(html).toContain('&lt;img');
   });
 
+  it('supports annual leap years and bounded notebook ranges', () => {
+    expect(getPrintDates({ ...options, template: 'annual', date: '2028-04-13' }).length).toBe(366);
+    expect(getPrintDates({ ...options, template: 'notebook', notebookDays: 90 }).length).toBe(90);
+  });
+
+  it('escapes specialized data and renders all notebook pages', () => {
+    const days = getPrintDates({ ...options, template: 'notebook', notebookDays: 7 })
+      .map((date) => ({ date, entries: [] }));
+    const notebook = renderPrintDocument(days, { ...options, template: 'notebook', notebookLayout: 'daily', binding: true });
+    expect(notebook).toContain('CADERNO LUC');
+    expect(notebook).toContain('@page:left');
+    expect((notebook.match(/Compromissos e horários/g) ?? []).length).toBe(7);
+    const habits = renderPrintDocument(days, { ...options, template: 'habits' }, {
+      habits: [{ title: '<img>', target: '1', values: ['1'] }],
+    });
+    expect(habits).toContain('&lt;img&gt;');
+    expect(habits).not.toContain('<img>');
+  });
+
   it('omits hidden provider events and completed tasks by default', () => {
     const hiddenDay: PlannerDay = {
       ...day, tasks: [{ ...task, isDone: true }], deadlineTasks: [],

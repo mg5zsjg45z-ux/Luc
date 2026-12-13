@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { RouterLink } from '@angular/router';
+import { MatButton } from '@angular/material/button';
 import { DateService } from '../../core/date/date.service';
 import { PlannerActions } from './store/planner.actions';
 import { selectTaskFeatureState } from '../tasks/store/task.selectors';
@@ -22,6 +24,8 @@ import { distinctUntilChanged, map } from 'rxjs/operators';
   styleUrl: './planner.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterLink,
+    MatButton,
     CdkDropListGroup,
     PlannerPlanViewComponent,
     CdkScrollable,
