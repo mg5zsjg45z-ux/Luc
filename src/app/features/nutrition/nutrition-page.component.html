@@ -62,6 +62,15 @@
     </section>
   }
 
+  <a
+    mat-button
+    routerLink="/stats"
+    [queryParams]="{ tab: 'nutrition' }"
+  >
+    <mat-icon>bar_chart</mat-icon>
+    {{ T.NUTRITION.VIEW_STATS | translate }}
+  </a>
+
   <section class="card summary">
     @let t = targets();
     <div class="kcal">

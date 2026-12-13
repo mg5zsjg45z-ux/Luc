@@ -7,6 +7,7 @@
       <button
         type="button"
         [class.is-active]="range() === r"
+        [attr.aria-pressed]="range() === r"
         (click)="setRange(r)"
       >
         {{ rangeLabels[r] | translate }}
@@ -15,6 +16,7 @@
   </div>
 
   <mat-tab-group
+    [selectedIndex]="initialTab"
     mat-stretch-tabs="false"
     animationDuration="0ms"
   >

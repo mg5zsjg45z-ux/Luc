@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -40,7 +41,7 @@ import { StatsDataService, StatsGroupInfo } from './stats-data.service';
 import { habitStats, weeklyHabitRate } from './stats-habits.util';
 import { weekStart } from './stats-time.util';
 
-type Range = 30 | 90 | 365;
+type Range = 7 | 30 | 90 | 365;
 
 interface TodayRow {
   key: string;
@@ -98,13 +99,16 @@ export class StatsPageComponent implements OnInit {
   private _translate = inject(TranslateService);
 
   readonly T = T;
-  readonly ranges: Range[] = [30, 90, 365];
+  readonly ranges: Range[] = [7, 30, 90, 365];
+  private _route = inject(ActivatedRoute);
+  readonly initialTab = this._route.snapshot.queryParamMap.get('tab') === 'nutrition' ? 1 : 0;
   readonly rangeLabels: Readonly<Record<Range, string>> = Object.fromEntries([
+    [7, T.STATS.RANGE_7],
     [30, T.STATS.RANGE_30],
     [90, T.STATS.RANGE_90],
     [365, T.STATS.RANGE_365],
   ]) as Record<Range, string>;
-  readonly range = signal<Range>(30);
+  readonly range = signal<Range>(this.initialTab === 1 ? 7 : 30);
   private _destroyRef = inject(DestroyRef);
   private _todaySig = signal(this._dateService.todayStr());
   /** Reactive: follows the day change (and the "day starts at" setting) while the page is open. */

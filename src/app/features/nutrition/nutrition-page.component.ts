@@ -6,6 +6,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { NutritionNumberPipe } from './nutrition-number.pipe';
 import { MatButtonModule } from '@angular/material/button';
 import { SnackService } from '../../core/snack/snack.service';
@@ -57,6 +58,7 @@ const pct = (value: number, target: number): number =>
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
+    RouterLink,
     NutritionNumberPipe,
     MatButtonModule,
     MatIconModule,
