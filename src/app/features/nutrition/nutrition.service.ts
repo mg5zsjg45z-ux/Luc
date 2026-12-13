@@ -1,4 +1,4 @@
-import { effect, inject, Injectable, signal, computed, untracked } from '@angular/core';
+import { effect, inject, Injectable, signal, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import { PluginUserPersistenceService } from '../../plugins/plugin-user-persistence.service';
@@ -73,7 +73,6 @@ export class NutritionService {
   private _decodeSeq = 0;
   private _writeSequence = 0;
   private _latestWrite = new Map<string, number>();
-  private _latestPayload = new Map<string, string>();
   private _failedWrites = signal<ReadonlySet<string>>(new Set());
   readonly hasPersistenceError = computed(() => this._failedWrites().size > 0);
 
@@ -281,7 +280,6 @@ export class NutritionService {
   private _persist(id: string, json: string): void {
     const sequence = ++this._writeSequence;
     this._latestWrite.set(id, sequence);
-    this._latestPayload.set(id, json);
     this._lastLocalWrite.set(id, Date.now());
     const onFailure = (err: unknown): void => {
       Log.err('NutritionService: could not persist', {
@@ -289,11 +287,21 @@ export class NutritionService {
         errName: (err as Error)?.name,
       });
       if (this._latestWrite.get(id) !== sequence) return;
-      this._lastLocalWrite.delete(id);
       this._failedWrites.update((failed) => new Set([...failed, id]));
     };
     try {
-      void this._persistence.persistPluginUserData(id, json).catch(onFailure);
+      void this._persistence.persistPluginUserData(id, json).then(
+        () => {
+          if (this._latestWrite.get(id) !== sequence) return;
+          this._failedWrites.update((failed) => {
+            if (!failed.has(id)) return failed;
+            const next = new Set(failed);
+            next.delete(id);
+            return next;
+          });
+        },
+        onFailure,
+      );
     } catch (err) {
       onFailure(err);
     }
@@ -311,7 +319,7 @@ export class NutritionService {
       this._lastRaw.set(item.id, item.data);
       const wroteLocally =
         Date.now() - (this._lastLocalWrite.get(item.id) ?? 0) < OWN_WRITE_ECHO_MS;
-      if (wroteLocally && !untracked(() => this._failedWrites().has(item.id))) continue;
+      if (wroteLocally) continue;
       try {
         const json = JSON.parse(await decodeFromPersist(item.data));
         if (seq !== this._decodeSeq) {
@@ -319,19 +327,7 @@ export class NutritionService {
           this._lastRaw.delete(item.id);
           continue;
         }
-        if (untracked(() => this._failedWrites().has(item.id))) {
-          if (JSON.stringify(json) === this._latestPayload.get(item.id)) {
-            this._failedWrites.update((failed) => {
-              const next = new Set(failed);
-              next.delete(item.id);
-              return next;
-            });
-          } else {
-            // Preserve the visible unsaved edit instead of silently replacing it.
-            continue;
-          }
-        }
-        if (!wroteLocally) this._applyRemote(item.id, json);
+        this._applyRemote(item.id, json);
       } catch (err) {
         Log.err('NutritionService: could not read stored data', {
           id: item.id,
@@ -342,11 +338,7 @@ export class NutritionService {
 
     // Registro apagado em outro aparelho.
     for (const id of [...this._lastRaw.keys()]) {
-      if (
-        !seenIds.has(id) &&
-        !this._lastLocalWrite.has(id) &&
-        !untracked(() => this._failedWrites().has(id))
-      ) {
+      if (!seenIds.has(id) && !this._lastLocalWrite.has(id)) {
         this._lastRaw.delete(id);
         this._applyRemote(id, null);
       }
