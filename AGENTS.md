@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for AI agents working in this repository. Super Productivity is a todo and time-tracking app on Angular + Electron + Capacitor.
+Guidance for AI agents working in this repository. Luc is a todo and time-tracking app on Angular + Electron + Capacitor.
 
 ## Repo map
 
