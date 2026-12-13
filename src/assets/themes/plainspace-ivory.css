@@ -1,0 +1,492 @@
+/**
+ * Plainspace Premium — Ivory Atelier, light and dark.
+ * Generated from plainspace.css; retains the paper grid, hand-drawn rules,
+ * serif headings, and flat task layout. Do not edit generated CSS directly.
+ */
+
+/* ============================================================
+ * LIGHT — warm paper
+ * ============================================================ */
+/* Light palette on <html>: the base emits Material's light-mode component
+   tokens (form-field outlines, focus labels, …) on `html`, resolved against the
+   work-context palette the app sets inline there — so a body-level palette
+   never reaches them. !important beats that inline style — deliberately, the
+   theme's brand replaces the work-context color, as the body palette always
+   did. The dark palette below still wins on body (own declaration over
+   inherited). */
+html {
+  /* Primary — terracotta (plainspace --color-primary #a16b36) */
+  --palette-primary-50: #f6f0eb !important;
+  --palette-primary-100: #eaded3 !important;
+  --palette-primary-200: #d8c1ab !important;
+  --palette-primary-300: #c5a382 !important;
+  --palette-primary-400: #b2865a !important;
+  --palette-primary-500: #a16b36 !important;
+  --palette-primary-600: #8c5d2f !important;
+  --palette-primary-700: #795029 !important;
+  --palette-primary-800: #644221 !important;
+  --palette-primary-900: #51361b !important;
+  /* dark text through 500, warm-white on the deeper terracotta shades */
+  --palette-primary-contrast-50: #111111 !important;
+  --palette-primary-contrast-100: #111111 !important;
+  --palette-primary-contrast-200: #111111 !important;
+  --palette-primary-contrast-300: #111111 !important;
+  --palette-primary-contrast-400: #111111 !important;
+  --palette-primary-contrast-500: #ffffff !important;
+  --palette-primary-contrast-600: #ffffff !important;
+  --palette-primary-contrast-700: #ffffff !important;
+  --palette-primary-contrast-800: #ffffff !important;
+  --palette-primary-contrast-900: #ffffff !important;
+
+  /* Accent — teal (plainspace --color-accent #4c7775) */
+  --palette-accent-50: #edf1f1 !important;
+  --palette-accent-100: #d8e1e1 !important;
+  --palette-accent-200: #b4c6c5 !important;
+  --palette-accent-300: #90aba9 !important;
+  --palette-accent-400: #6c8f8e !important;
+  --palette-accent-500: #4c7775 !important;
+  --palette-accent-600: #426866 !important;
+  --palette-accent-700: #395958 !important;
+  --palette-accent-800: #2f4a49 !important;
+  --palette-accent-900: #263c3b !important;
+  --palette-accent-contrast-50: #111111 !important;
+  --palette-accent-contrast-100: #111111 !important;
+  --palette-accent-contrast-200: #111111 !important;
+  --palette-accent-contrast-300: #111111 !important;
+  --palette-accent-contrast-400: #111111 !important;
+  --palette-accent-contrast-500: #ffffff !important;
+  --palette-accent-contrast-600: #ffffff !important;
+  --palette-accent-contrast-700: #ffffff !important;
+  --palette-accent-contrast-800: #ffffff !important;
+  --palette-accent-contrast-900: #ffffff !important;
+}
+
+body {
+  /* Surface ladder: page background → cards → raised sheets */
+  --surface-0: #e8dfd2; /* deepest: toolbars / --bg-darker */
+  --surface-1: #f1e9dd; /* app background (plainspace --color-bg) */
+  --surface-2: #fffaf1; /* cards / tasks / panels (plainspace --color-surface) */
+  --surface-3: #fffdf8; /* elevated (plainspace --color-surface-raised) */
+  --surface-4: #ffffff; /* highest: banner / mobile bottom panel */
+
+  /* Ink */
+  --ink-strong: #18150f;
+  --ink: #29251e; /* plainspace --color-text */
+  /* Plainspace's --color-text-secondary is #655c50, but at ~3:1 on the cream
+     surfaces it misses WCAG AA for normal text; nudged a touch darker. */
+  --ink-muted: #655c50;
+  /* Warm near-black triplet, so hover/focus overlays read warm not grey. */
+  --ink-on-channel: 41, 37, 30;
+
+  /* Separators & overlays */
+  --separator: #d8cdbc; /* plainspace --color-border */
+  --divider: rgba(41, 37, 30, 0.12);
+  --scrim: rgba(41, 37, 30, 0.28); /* plainspace --color-overlay */
+  --bg-overlay: rgba(255, 253, 248, 0.82);
+
+  /* The base derives these on :root, so even in dark mode they'd resolve
+     against the light palette on <html> (heatmap, focus ring, calendar hover).
+     Re-declared on body they follow the active mode's palette. */
+  --c-primary: var(--palette-primary-500);
+  --c-accent: var(--palette-accent-500);
+  --c-contrast: var(--palette-primary-contrast-500);
+  --focus-ring-color: var(--focus-ring, var(--palette-primary-500));
+  --calendar-hover-bg: color-mix(in srgb, var(--c-primary) 35%, transparent);
+
+  /* Status (plainspace) */
+  --color-success: #59795f;
+  --color-warning: #b7792f;
+  --color-danger: #b3402f;
+  --c-success: #59795f;
+  --c-warning: #b7792f;
+  --c-error: #b3402f;
+}
+
+/* ============================================================
+ * DARK — warm low light
+ * ============================================================ */
+body.isDarkTheme {
+  --surface-0: #17130f; /* deepest */
+  --surface-1: #211c16; /* app background (plainspace dark --color-bg) */
+  --surface-2: #30291f; /* cards / tasks (plainspace dark --color-surface) */
+  --surface-3: #3b3328; /* elevated (plainspace dark --color-surface-raised) */
+  --surface-4: #493e31; /* highest (plainspace dark --color-soft) */
+
+  --ink-strong: #fff8eb;
+  --ink: #f4ebda; /* plainspace dark --color-text */
+  --ink-muted: #bfb19b; /* plainspace dark --color-text-secondary */
+  --ink-on-channel: 244, 235, 218;
+
+  --separator: #574a39; /* plainspace dark --color-border */
+  --divider: rgba(244, 235, 218, 0.12);
+  --scrim: rgba(23, 19, 15, 0.58);
+  --bg-overlay: rgba(23, 19, 15, 0.82);
+
+  /* Primary — terracotta (plainspace dark --color-primary #e6b779) */
+  --palette-primary-50: #fdf8f2;
+  --palette-primary-100: #faefe2;
+  --palette-primary-200: #f5e1c7;
+  --palette-primary-300: #f0d2ac;
+  --palette-primary-400: #ebc491;
+  --palette-primary-500: #e6b779;
+  --palette-primary-600: #c89f69;
+  --palette-primary-700: #ad895b;
+  --palette-primary-800: #8f714b;
+  --palette-primary-900: #735c3d;
+  /* The light peach shades need dark text (plainspace --color-on-primary). */
+  --palette-primary-contrast-50: #111111;
+  --palette-primary-contrast-100: #111111;
+  --palette-primary-contrast-200: #111111;
+  --palette-primary-contrast-300: #111111;
+  --palette-primary-contrast-400: #111111;
+  --palette-primary-contrast-500: #111111;
+  --palette-primary-contrast-600: #111111;
+  --palette-primary-contrast-700: #111111;
+  --palette-primary-contrast-800: #ffffff;
+  --palette-primary-contrast-900: #ffffff;
+
+  /* Accent — teal (plainspace dark --color-accent #9bcac1) */
+  --palette-accent-50: #f5faf9;
+  --palette-accent-100: #e9f3f1;
+  --palette-accent-200: #d5e9e5;
+  --palette-accent-300: #c1ded9;
+  --palette-accent-400: #add4cc;
+  --palette-accent-500: #9bcac1;
+  --palette-accent-600: #87b0a8;
+  --palette-accent-700: #749891;
+  --palette-accent-800: #607d78;
+  --palette-accent-900: #4e6561;
+  --palette-accent-contrast-50: #111111;
+  --palette-accent-contrast-100: #111111;
+  --palette-accent-contrast-200: #111111;
+  --palette-accent-contrast-300: #111111;
+  --palette-accent-contrast-400: #111111;
+  --palette-accent-contrast-500: #111111;
+  --palette-accent-contrast-600: #111111;
+  --palette-accent-contrast-700: #111111;
+  --palette-accent-contrast-800: #ffffff;
+  --palette-accent-contrast-900: #ffffff;
+
+  /* Status (plainspace dark) */
+  --color-success: #8aae82;
+  --color-warning: #e0b977;
+  --color-danger: #f08f86;
+  --c-success: #8aae82;
+  --c-warning: #e0b977;
+  --c-error: #f08f86;
+
+  /* Warm task/subtask/note/panel surfaces.
+   * The base maps these "Category B" tokens to a cold grey ramp (--dark*) that
+   * the surface-ladder override above doesn't reach — so nested subtasks, notes
+   * and selected rows render grey against the warm paper. Re-derive them from
+   * the plainspace surface ladder: selected rows sit on surface-3. Subtask and
+   * done rows keep the base's transparent card so, as in light mode, every
+   * task sits directly on the paper (the list has no separators either). */
+  --task-c-selected-bg: #3b3328;
+  --selected-task-bg-color: #3b3328;
+  --standard-note-bg: #30291f;
+  --standard-note-bg-hovered: #3b3328;
+  --bottom-panel-bg: #211c16;
+  --task-detail-bg: #30291f;
+  --task-detail-bg-hover: #3b3328;
+  --schedule-event-bg-in-side-panel: #3b3328;
+  --bg-slightly-lighter: #30291f;
+}
+
+/* ============================================================
+ * PAPER BACKDROP — squared "graph paper" ruling
+ * ============================================================
+ * The only always-present ambient gradient is SP's full-viewport backdrop wash
+ * at body::before (a primary-tinted radial glow). The flat paper look has no
+ * place for it, so repurpose that same layer into a faint grid. The remaining
+ * gradients in the app are all contextual — the read-only-calendar hatch and
+ * the project-complete celebration glow — and are intentionally untouched. */
+body {
+  /* Horizontal ruling slightly stronger than vertical — reads as paper, not a
+     spreadsheet. Kept visible on purpose (plainspace's own 0.018 is nearly
+     invisible; the grid is a requested feature here), but faint enough not to
+     compete with the tasks written directly on it. */
+  --paper-grid-line: rgba(41, 37, 30, 0.03);
+  --paper-grid-line-v: rgba(41, 37, 30, 0.02);
+  --paper-grid-size: 26px;
+}
+body.isDarkTheme {
+  --paper-grid-line: rgba(244, 235, 218, 0.035);
+  --paper-grid-line-v: rgba(244, 235, 218, 0.025);
+}
+
+/* The grid is the theme's paper texture, not the per-context color tint, so it
+   must survive a context's "disable background tint" (on by default for TODAY,
+   which is why the grid used to vanish when switching views). The
+   .isDisableBackgroundTint selectors match the base's hide rule specificity. */
+body.isLightTheme::before,
+body.isDarkTheme::before,
+body.isLightTheme.isDisableBackgroundTint::before,
+body.isDarkTheme.isDisableBackgroundTint::before {
+  display: block;
+  opacity: 1;
+  background-color: transparent;
+  background-image:
+    linear-gradient(var(--paper-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-grid-line-v) 1px, transparent 1px);
+  background-size: var(--paper-grid-size) var(--paper-grid-size);
+  background-position: center top;
+}
+
+@media (max-width: 720px) {
+  body {
+    --paper-grid-size: 20px;
+  }
+}
+
+/* ============================================================
+ * PAPER TYPOGRAPHY — hand-drawn underlines
+ * ============================================================ */
+body,
+body.isDarkTheme {
+  /* CSS-only wobbly ribbon, so uploaded copies need no embedded resource. */
+  --underline-hand-shape: polygon(
+    0 52%,
+    16% 30%,
+    34% 46%,
+    52% 24%,
+    70% 41%,
+    86% 28%,
+    100% 38%,
+    100% 78%,
+    86% 68%,
+    70% 80%,
+    52% 64%,
+    34% 84%,
+    16% 70%,
+    0 88%
+  );
+}
+
+/* Headings: the wobble hugs the text (fit-content + a small overshoot). */
+.page-wrapper h2,
+.page-wrapper h3 {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+.page-wrapper h2::after,
+.page-wrapper h3::after {
+  content: '';
+  position: absolute;
+  /* Overshoot the text a touch each side — wider reads more hand-drawn
+     (matches plainspace's ListCard .name underline). */
+  left: -6px;
+  right: -6px;
+  bottom: -6px;
+  height: 7px;
+  background-color: var(--palette-primary-500);
+  opacity: 0.9;
+  clip-path: var(--underline-hand-shape);
+  pointer-events: none;
+}
+
+/* Collapsible section headers: the title stays flex-grow:1 (it pushes the
+   expand chevron to the right edge), so the wobble reads as a full-width
+   hand-drawn divider under the whole header row rather than under the text. */
+.collapsible-header {
+  position: relative;
+}
+.collapsible-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 6px;
+  background-color: var(--palette-primary-500);
+  opacity: 0.45;
+  clip-path: var(--underline-hand-shape);
+  pointer-events: none;
+}
+
+/* Serif titles, as on plainspace.org; body text stays sans. Themes can't
+   bundle fonts (no remote resources), so Fraunces only applies when installed
+   and the stack falls back to system serifs. The :not() list mirrors the base
+   heading rule in page.scss — fewer of them and that rule's specificity wins. */
+body
+  :is(h1, h2, h3):not([mat-dialog-title]):not(.mat-mdc-dialog-title):not(
+    .mat-mdc-card-title
+  ),
+body .page-title-text {
+  font-family:
+    'Fraunces', 'Iowan Old Style', Charter, 'Bitstream Charter', Georgia, serif;
+  letter-spacing: 0;
+}
+
+/* Tasks sit on the grid like a written list — ruled separators on top of
+   ruled paper read as a table. */
+body {
+  --task-separator: none;
+}
+
+/* ============================================================
+ * PERIPHERAL SURFACES — warm the remaining cold/grey fallbacks
+ * ============================================================
+ * Tokens the base maps to neutral greys or hardcodes that the surface ladder
+ * doesn't reach: scrollbars, the schedule ruling, chip outlines, progress
+ * tracks, attachment controls, and the task-detail row hover (a cold #f4ebda
+ * in light). Re-tinted toward the warm ink/paper so nothing reads grey. */
+body {
+  --scrollbar-thumb: rgba(101, 92, 80, 0.35);
+  --scrollbar-thumb-hover: rgba(101, 92, 80, 0.6);
+  --scrollbar-track: transparent;
+  --grid-color: rgba(41, 37, 30, 0.1);
+  /* Warm the faint cold (#eee) 1px card outline so cards read on the cream. */
+  --extra-border-color: var(--separator);
+  --chip-outline-color: rgba(101, 92, 80, 0.3);
+  --progress-bg: rgba(41, 37, 30, 0.12);
+  --task-detail-bg-hover: #f1e9dd;
+  --schedule-event-bg: #fffdf8; /* lift events off the same-tone card */
+  --attachment-control-bg: rgba(255, 253, 248, 0.6);
+  --attachment-control-border: rgba(255, 253, 248, 0.5);
+  --attachment-control-hover-bg: rgba(255, 253, 248, 0.92);
+  /* Warm text selection (plainspace --color-primary-soft). */
+  --plainspace-selection: rgba(161, 107, 54, 0.12);
+}
+body.isDarkTheme {
+  --scrollbar-thumb: rgba(244, 235, 218, 0.22);
+  --scrollbar-thumb-hover: rgba(244, 235, 218, 0.45);
+  --scrollbar-track: transparent;
+  --grid-color: rgba(244, 235, 218, 0.1);
+  --extra-border-color: var(--separator);
+  --chip-outline-color: rgba(244, 235, 218, 0.22);
+  --progress-bg: rgba(244, 235, 218, 0.14);
+  /* Dark counterpart of the light override above — without it dark events
+     inherit the cream (light) value from the body block and render near-white. */
+  --schedule-event-bg: #3b3328;
+  --attachment-control-bg: rgba(33, 28, 22, 0.4);
+  --attachment-control-border: rgba(33, 28, 22, 0.5);
+  --attachment-control-hover-bg: rgba(33, 28, 22, 0.85);
+  --plainspace-selection: rgba(230, 183, 121, 0.16);
+  /* Base note text is a cold #f4ebda; warm it to the paper ink. */
+  --standard-note-fg: var(--ink);
+}
+
+::selection {
+  background: var(--plainspace-selection);
+}
+
+/* Links carry a contrast-safe terracotta shade in each mode. */
+body:not(.isDarkTheme) a[href] {
+  color: var(--palette-primary-700);
+}
+
+body.isDarkTheme a[href] {
+  color: var(--palette-primary-500);
+}
+
+/* The base pins the html element (iOS safe-area / overscroll gutter) to a cold
+   grey; warm it so the gutter matches the page. */
+html:has(body.isLightTheme) {
+  background: #f1e9dd;
+}
+html:has(body.isDarkTheme) {
+  background: #211c16;
+}
+
+/* ============================================================
+ * PAPER DEPTH — warm soft shadows + crisper "paper card" radii
+ * ============================================================
+ * The base uses a cool black Material shadow and 6/8/12 radii; plainspace uses
+ * a warm, soft paper shadow and tighter 3/6/8 radii. Radii and the (dark-toned,
+ * mode-independent) task shadow sit on `body` — for custom properties the
+ * nearest ancestor wins, so a body-level value beats the base's :root scale for
+ * every component. --card-shadow is split per mode (the base defines it on body,
+ * so the dark value must override explicitly). */
+body {
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  /* Warm-toned, deliberately tight (dense task lists shouldn't get muddy). */
+  --task-shadow: 0 1px 3px rgba(41, 37, 30, 0.13);
+  /* Soft "sheet of paper" lift (plainspace --shadow-paper, light). */
+  --card-shadow: 0 1px 2px rgba(41, 37, 30, 0.05), 0 6px 16px rgba(41, 37, 30, 0.07);
+}
+body.isDarkTheme {
+  /* Plainspace --shadow-paper, dark: deeper drop + a faint top catch-light. */
+  --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(244, 235, 218, 0.05);
+}
+
+/* ============================================================
+ * BOARDS — squiggly line instead of panels
+ * ============================================================
+ * Board columns ship with only a faint 1px outline and no fill, so against the
+ * cream page they read as barely-there. Rather than a filled panel, delineate
+ * each column with a hand-drawn line under its header — the same wobble motif
+ * the section headers use — and drop the column's box outline entirely. The
+ * task cards keep their own surface + shadow, so the column reads as a titled
+ * list under a sketched rule. A full hand-drawn box frame is deliberately
+ * avoided: the column is an overflow:auto scroll container, so a framing pseudo
+ * would scroll away with the tasks rather than stay pinned around them. */
+board-panel {
+  /* Drop the box outline so the squiggle (below) is the only delineation. The
+     component's :host border is specificity (0,1,0), so the override needs
+     !important to win from the theme's element-level selector. */
+  border-color: transparent !important;
+}
+board-panel header {
+  position: relative;
+}
+board-panel header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  /* Taller than the heading underline: stretched across the full column width
+     the wobble flattens, so give it more vertical room to read as hand-drawn. */
+  height: 10px;
+  background-color: var(--palette-primary-500);
+  opacity: 0.9;
+  clip-path: var(--underline-hand-shape);
+  pointer-events: none;
+}
+/* Lift the cards a surface step so they read against the bare desk — in dark
+   their drop-shadow vanishes, leaving only a faint color step otherwise. */
+board-panel planner-task {
+  --task-c-bg: var(--surface-3);
+}
+
+/* Premium paper finish: opaque, readable sheets with quiet depth. */
+body,
+body.isDarkTheme {
+  --standard-note-bg: var(--surface-2);
+  --standard-note-bg-hovered: var(--surface-3);
+  --standard-note-fg: var(--ink);
+  --sidenav-bg: var(--surface-1);
+  --sidenav-bg-mobile: var(--surface-1);
+  --right-panel-bg: var(--surface-2);
+  --right-panel-bg-mobile: var(--surface-2);
+  --input-bg: var(--surface-2);
+  --input-border-color: var(--separator);
+  --focus-ring: var(--palette-primary-500);
+  --system-surface: var(--surface-1);
+  --sidenav-item-active-bg: color-mix(in srgb, var(--palette-primary-500) 12%, var(--surface-2));
+}
+body :is(.mat-mdc-card, .mat-mdc-dialog-surface, .mat-mdc-menu-panel),
+body notes-vault-page :is(.editor-box, .side) {
+  background-color: var(--surface-2);
+  border: 1px solid var(--separator);
+  box-shadow: var(--card-shadow);
+}
+body notes-vault-page .item:hover {
+  background-color: var(--surface-3);
+}
+body :is(button, a, task, planner-task):focus-visible {
+  outline-color: var(--focus-ring);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not(.sp-reduce-motion) body :is(.mat-mdc-card, planner-task) {
+    transition: box-shadow var(--transition-duration-s) ease, background-color var(--transition-duration-s) ease;
+  }
+  html:not(.sp-reduce-motion) body :is(.mat-mdc-card, planner-task):hover {
+    box-shadow: var(--card-shadow), 0 0 0 1px color-mix(in srgb, var(--palette-primary-500) 28%, transparent);
+  }
+}
