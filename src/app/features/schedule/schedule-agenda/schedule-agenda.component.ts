@@ -7,12 +7,20 @@ import {
   output,
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DateTimeFormatService } from '../../../core/date-time-format/date-time-format.service';
 import { parseDbDateStr } from '../../../util/parse-db-date-str';
 import { ScheduleDay, isAllDayCalendarEvent } from '../schedule.model';
 import { SVEType } from '../schedule.const';
 import { T } from '../../../t.const';
+import { FinanceService } from '../../finance/finance.service';
+import { FinanceLockService } from '../../finance/finance-lock.service';
+import { formatBRL } from '../../finance/finance-calc.util';
+import {
+  createFinanceScheduleDues,
+  FinanceScheduleDue,
+} from '../../finance/finance-schedule-dues.util';
 
 interface AgendaItem {
   key: string;
@@ -59,7 +67,7 @@ export const agendaItemsForDay = (day: ScheduleDay): AgendaItem[] => {
 
 @Component({
   selector: 'schedule-agenda',
-  imports: [MatButton, TranslatePipe],
+  imports: [MatButton, TranslatePipe, RouterLink],
   template: `
     @for (day of groups(); track day.date) {
       <section class="agenda-day">
@@ -83,7 +91,16 @@ export const agendaItemsForDay = (day: ScheduleDay): AgendaItem[] => {
               </span>
               <span class="agenda-title">{{ item.title }}</span>
             </li>
-          } @empty {
+          }
+          @for (due of day.dues; track due.key) {
+            <li>
+              <span class="agenda-time">{{ 'F.SCHEDULE.AGENDA_FINANCE' | translate }}</span>
+              <a class="agenda-title" routerLink="/financas">
+                {{ due.label }} · {{ brl(due.amountCents) }}
+              </a>
+            </li>
+          }
+          @if (!day.items.length && !day.dues.length) {
             <li>{{ 'F.SCHEDULE.AGENDA_EMPTY' | translate }}</li>
           }
         </ul>
@@ -132,6 +149,12 @@ export class ScheduleAgendaComponent {
   readonly dates = input.required<string[]>();
   readonly today = input<string | undefined>();
   readonly openDay = output<string>();
+  readonly brl = formatBRL;
+  private readonly _dues = createFinanceScheduleDues(
+    this.dates,
+    inject(FinanceService),
+    inject(FinanceLockService),
+  );
 
   readonly groups = computed(() => {
     const dateFormat = new Intl.DateTimeFormat(this._format.textLocale(), {
@@ -145,11 +168,21 @@ export class ScheduleAgendaComponent {
       hour12: !this._format.is24HourFormat(),
     });
     const byDate = new Map(this.days().map((day) => [day.dayDate, day]));
+    const duesByDate = new Map<string, FinanceScheduleDue[]>();
+    for (const due of this._dues()) {
+      const bucket = duesByDate.get(due.date);
+      if (bucket) {
+        bucket.push(due);
+      } else {
+        duesByDate.set(due.date, [due]);
+      }
+    }
     return this.dates().map((date) => {
       const day = byDate.get(date);
       return {
         date,
         isToday: date === this.today(),
+        dues: duesByDate.get(date) ?? [],
         label: dateFormat.format(parseDbDateStr(date)),
         items: (day ? agendaItemsForDay(day) : []).map((item) => ({
           ...item,
