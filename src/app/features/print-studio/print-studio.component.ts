@@ -33,7 +33,10 @@ export class PrintStudioComponent {
     includeCompleted: false,
     includeCalendar: true,
     firstDayOfWeek: 1,
+    marginMm: 12,
   };
+  readonly nativeOutput = typeof window.ea?.printStudioOutput === 'function';
+  readonly outputBusy = signal(false);
   readonly busy = signal(false);
   readonly ready = signal(false);
   readonly error = signal('');
@@ -86,8 +89,21 @@ export class PrintStudioComponent {
     this.ready.set(!!this._document && !!frame.contentDocument?.title);
   }
 
-  print(): void {
-    if (!this.ready()) return;
+  async print(action: 'print' | 'pdf' = 'print'): Promise<void> {
+    if (!this.ready() || this.outputBusy()) return;
+    this.error.set('');
+    if (this.nativeOutput) {
+      this.outputBusy.set(true);
+      try {
+        const result = await window.ea.printStudioOutput({ html: this._document, action });
+        if (result === 'error') this.error.set('Não foi possível concluir a impressão ou exportação.');
+      } catch {
+        this.error.set('Não foi possível concluir a impressão ou exportação.');
+      } finally {
+        this.outputBusy.set(false);
+      }
+      return;
+    }
     try {
       const target = this._preview().nativeElement.contentWindow;
       if (!target) throw new Error('Preview unavailable');
