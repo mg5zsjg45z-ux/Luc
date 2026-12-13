@@ -3352,7 +3352,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Ta uppgift",
-    "CLAIM_FAILED": "Det gick inte att ta uppgiften. Den kan precis ha tagits av någon annan, eller så är du offline.",
     "CLAIM_POOL_TITLE": "Tillgängliga att ta",
     "CLAIM_SUCCESS": "Uppgiften togs och lades till i din lista.",
     "CONNECT": {

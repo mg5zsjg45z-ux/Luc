@@ -3352,7 +3352,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Nhận việc",
-    "CLAIM_FAILED": "Không thể nhận công việc này — có thể công việc vừa được người khác nhận, hoặc bạn đang ngoại tuyến.",
     "CLAIM_POOL_TITLE": "Công việc có thể nhận",
     "CLAIM_SUCCESS": "Đã nhận công việc và thêm vào danh sách của bạn.",
     "CONNECT": {

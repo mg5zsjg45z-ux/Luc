@@ -3358,7 +3358,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "認領",
-    "CLAIM_FAILED": "無法認領此任務——它可能剛被其他人認領，或是您目前處於離線狀態。",
     "CLAIM_POOL_TITLE": "可認領的任務",
     "CLAIM_SUCCESS": "任務已認領並加入您的清單。",
     "CONNECT": {

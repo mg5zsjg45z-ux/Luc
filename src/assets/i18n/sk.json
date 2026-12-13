@@ -3353,7 +3353,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Prevziať",
-    "CLAIM_FAILED": "Úlohu sa nepodarilo prevziať — možno ju práve prevzal niekto iný alebo ste offline.",
     "CLAIM_POOL_TITLE": "K dispozícii na prevzatie",
     "CLAIM_SUCCESS": "Úloha bola prevzatá a pridaná do vášho zoznamu.",
     "CONNECT": {

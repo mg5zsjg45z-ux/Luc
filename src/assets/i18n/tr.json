@@ -3352,7 +3352,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "İste",
-    "CLAIM_FAILED": "Bu görev istenemedi — başka biri tarafından yeni istenmiş olabilir veya çevrimdışısınız.",
     "CLAIM_POOL_TITLE": "İstenebilir",
     "CLAIM_SUCCESS": "Görev istendi ve listenize eklendi.",
     "CONNECT": {
