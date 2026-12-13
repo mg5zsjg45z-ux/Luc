@@ -29,11 +29,26 @@ export const liveMarkdownTheme = EditorView.theme({
     padding: 'var(--s) var(--s2)',
     fontFamily: 'inherit',
     caretColor: 'currentColor',
+    minWidth: '0',
   },
-  '.cm-line': { padding: '0' },
-  // A multi-line placeholder would make the empty line (and so the caret) as
-  // tall as all its lines; float it so the caret stays one line tall.
-  '.cm-placeholder': { position: 'absolute', pointerEvents: 'none' },
+  '.cm-line': {
+    padding: '0',
+    position: 'relative',
+    textAlign: 'var(--note-align, start)',
+  },
+  // Keep the placeholder out of line-height calculations, but anchor BOTH
+  // edges to the line. A static-position absolute span shrinks to the space
+  // left after its right/center-aligned origin, wrapping into a thin column.
+  '.cm-placeholder': {
+    position: 'absolute',
+    left: '0',
+    right: '0',
+    top: '0',
+    textAlign: 'inherit',
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'break-word',
+    pointerEvents: 'none',
+  },
   '.cm-gutters': { display: 'none' },
 
   '.cm-md-h1': { fontSize: '22px', lineHeight: '24px', fontWeight: 'bold' },
