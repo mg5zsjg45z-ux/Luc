@@ -2195,7 +2195,7 @@
         "MOVED_TO_PROJECT": "Přesunut úkol „{{taskTitle}}“ do projektu „{{projectTitle}}“",
         "NOT_FOUND_VIA_APP_URI": "Nebyl nalezen žádný úkol odpovídající \"{{title}}\"",
         "PROJECT_NOT_FOUND_VIA_APP_URI": "Projekt nenalezen — úkol \"{{title}}\" nebyl přidán",
-        "REMINDER_ADDED": "Naplánován úkol „{{title}}“",
+        "REMINDER_ADDED": "Úkol <strong>„{{title}}“</strong> naplánován na <strong>{{date}}</strong>",
         "REMINDER_DELETED": "Smazáno připomenutí k úkolu",
         "REMINDER_UPDATED": "Aktualizováno připomenutí k úkolu „{{title}}“",
         "TASK_ALREADY_EXISTS": "Úkol <strong>{{title}}</strong> již existuje",
