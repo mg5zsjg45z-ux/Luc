@@ -191,6 +191,24 @@ const withLayouts = async (
 };
 
 describe('checkKeyCombo', () => {
+  it('matches modifier order and case without accepting extra modifiers', () => {
+    const ev = new KeyboardEvent('keydown', {
+      code: 'KeyA',
+      ctrlKey: true,
+      shiftKey: true,
+    });
+    expect(checkKeyCombo(ev, 'shift+CTRL+A')).toBe(true);
+    expect(checkKeyCombo(ev, 'Ctrl+A')).toBe(false);
+    expect(checkKeyCombo(ev, 'Ctrl+Shift+B')).toBe(false);
+  });
+
+  it('does not confuse the literal plus key with an unmodified plus shortcut', () => {
+    const ev = new KeyboardEvent('keydown', { code: 'Equal', ctrlKey: true });
+    expect(checkKeyCombo(ev, 'Ctrl++')).toBe(true);
+    expect(checkKeyCombo(ev, '+')).toBe(false);
+    expect(checkKeyCombo(ev, 'Ctrl+-')).toBe(false);
+  });
+
   afterEach(() => {
     // Restore original navigator after EACH test to prevent pollution
     Object.defineProperty(window, 'navigator', {

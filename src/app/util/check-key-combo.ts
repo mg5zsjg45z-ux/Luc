@@ -85,23 +85,17 @@ export const saveUserKbLayout = async (): Promise<void> => {
  * prepareKeyCode("Equal"); // Returns "+"
  * prepareKeyCode("+"); // Returns "+"
  */
+const KEY_CODE_MAPPING: Record<string, string> = {
+  [KEYS.MINUS.code]: KEYS.MINUS.raw,
+  [KEYS.PLUS.code]: KEYS.PLUS.raw,
+};
+
 export const prepareKeyCode = (code: KeyboardEvent['code']): string => {
-  const rules: { codeMapping: Record<string, string>; replaces: Record<string, string> } =
-    {
-      codeMapping: {
-        [KEYS.MINUS.code]: KEYS.MINUS.raw,
-        [KEYS.PLUS.code]: KEYS.PLUS.raw,
-      },
-      replaces: {
-        Key: '',
-        Digit: '',
-      },
-    };
 
   // Try to use user keyboard layout mapping - https://developer.mozilla.org/en-US/docs/Web/API/KeyboardLayoutMap
   // Use service layout if available, fall back to deprecated userKbLayout for backwards compat
   const layout = _keyboardLayoutService?.layout ?? userKbLayout;
-  if (!rules.codeMapping[code] && layout.size) {
+  if (!KEY_CODE_MAPPING[code] && layout.size) {
     const foundKey = layout.get(code);
     if (foundKey) code = foundKey.toUpperCase();
   }
@@ -109,11 +103,10 @@ export const prepareKeyCode = (code: KeyboardEvent['code']): string => {
   // ! Replace prefixes (that's just the format of `e.code`)
   // - "Key" prefix
   // - "Digit" prefix
-  for (const [prefix, replacer] of Object.entries(rules.replaces)) {
-    if (code.startsWith(prefix)) code = code.replace(prefix, replacer);
-  }
+  if (code.startsWith('Key')) code = code.slice(3);
+  if (code.startsWith('Digit')) code = code.slice(5);
 
-  return rules.codeMapping[code] || code;
+  return KEY_CODE_MAPPING[code] || code;
 };
 
 /**
@@ -144,47 +137,26 @@ export const checkKeyCombo = (
   comboToTest = comboToTest.toLowerCase();
   const pressedKey = prepareKeyCode(ev.code).toLowerCase();
 
-  // Status of all modifiers that should be checked
-  const modifiersStatus: Record<string, boolean> = {
-    ctrl: ev.ctrlKey,
-    alt: ev.altKey,
-    meta: ev.metaKey,
-    shift: ev.shiftKey,
-  };
-
-  // Corner case: only "+" key (without any modifiers)
-  if (
-    comboToTest === KEYS.PLUS.raw &&
-    pressedKey === KEYS.PLUS.raw &&
-    Object.values(modifiersStatus).every((x) => !x) // No modifiers should be pressed
-  ) {
-    return true;
+  // The plus key can be used alone or after modifiers (e.g. "Ctrl++").
+  if (comboToTest === KEYS.PLUS.raw) {
+    return (
+      pressedKey === KEYS.PLUS.raw &&
+      !ev.ctrlKey && !ev.altKey && !ev.metaKey && !ev.shiftKey
+    );
   }
 
-  // Corner case: combo includes "+" key (e.g. "Ctrl++")
-  const isComboIncludesPlusKey = comboToTest.includes(KEYS.PLUS.raw + KEYS.PLUS.raw);
+  const includesPlusKey = comboToTest.includes('++');
+  const parts = comboToTest.split(KEYS.PLUS.raw).filter(Boolean);
+  const key = includesPlusKey ? KEYS.PLUS.raw : parts.pop();
 
-  // Prepared combo object with separated modifiers list and one key
-  const splittedCombo = {
-    _splitted: comboToTest.split(KEYS.PLUS.raw).filter((x) => !!x), // Filter to remove empty strings (when combo includes "++", e.g. "Ctrl++")
-    get modifiers() {
-      return isComboIncludesPlusKey ? this._splitted : this._splitted.slice(0, -1);
-    },
-    get key() {
-      return isComboIncludesPlusKey ? KEYS.PLUS.raw : this._splitted.at(-1);
-    },
-  };
+  // Most bindings do not match the pressed key. Avoid checking modifiers
+  // in that case and avoid allocating a modifier object per candidate.
+  if (pressedKey !== key) return false;
 
-  const isAllModifiersValid = Object.keys(modifiersStatus).every((modKey) => {
-    const isRequiredModifier = splittedCombo.modifiers.includes(modKey);
-    return isRequiredModifier
-      ? !!modifiersStatus[modKey] // Required modifiers should be pressed
-      : !modifiersStatus[modKey]; // Not required modifiers should not be pressed
-  });
-
-  const isCorrectKeyPressed = isComboIncludesPlusKey
-    ? pressedKey === KEYS.PLUS.raw
-    : pressedKey === splittedCombo.key;
-
-  return isAllModifiersValid && isCorrectKeyPressed;
+  return (
+    parts.includes('ctrl') === !!ev.ctrlKey &&
+    parts.includes('alt') === !!ev.altKey &&
+    parts.includes('meta') === !!ev.metaKey &&
+    parts.includes('shift') === !!ev.shiftKey
+  );
 };
