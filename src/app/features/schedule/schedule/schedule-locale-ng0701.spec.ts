@@ -8,6 +8,8 @@ import { DateAdapter } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
 
 import { ScheduleComponent } from './schedule.component';
+import { FinanceService } from '../../finance/finance.service';
+import { FinanceLockService } from '../../finance/finance-lock.service';
 import { CalendarEventActionsService } from '../../calendar-integration/calendar-event-actions.service';
 import { TaskService } from '../../tasks/task.service';
 import { LayoutService } from '../../../core-ui/layout/layout.service';
@@ -105,6 +107,8 @@ describe('issue #7383 — NG0701 race on /schedule', () => {
       await TestBed.configureTestingModule({
         imports: [ScheduleComponent, TranslateModule.forRoot()],
         providers: [
+          { provide: FinanceService, useValue: { isLoaded: signal(false) } },
+          { provide: FinanceLockService, useValue: { hasPin: signal(false) } },
           provideMockStore({
             initialState: { issueProvider: { ids: [], entities: {} } },
             selectors: [{ selector: selectUndoneDeadlineTasksByDay, value: {} }],
