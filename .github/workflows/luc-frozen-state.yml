@@ -1,0 +1,80 @@
+name: Luc - persisted-state compatibility
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'packages/**'
+      - 'tools/**'
+      - 'angular.json'
+      - 'tsconfig*.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.nvmrc'
+      - '.github/actions/setup-deps/**'
+      - '.github/workflows/luc-frozen-state.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frozen-state:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-deps
+      - name: Generate environment
+        run: npm run env
+      - name: Clear Angular build cache (typia model graph)
+        run: rm -rf .angular/cache
+      - name: Verify prior-release persisted state
+        run: npm run quiet -- test:file src/app/op-log/validation/frozen-state.spec.ts
+      - name: Verify types
+        id: typecheck
+        run: npm run typecheck
+      - name: Check changed application TypeScript and styles
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          mapfile -d '' files < <(git diff --name-only --diff-filter=ACMRT -z "$BASE_SHA"...HEAD -- src/app/ electron/)
+          changed=()
+          for file in "${files[@]}"; do
+            case "$file" in *.ts|*.scss) changed+=("$file");; esac
+          done
+          if (("${#changed[@]}")); then
+            npm run checkFile -- "${changed[@]}"
+            git diff --exit-code -- "${changed[@]}"
+          fi
+      - name: Validate translations
+        if: ${{ !cancelled() }}
+        run: npm run int:test
+      - name: Run audit regression specs
+        if: ${{ !cancelled() }}
+        run: >-
+          npm run quiet -- test:fast --
+          --include=src/app/features/tracking-reminder/tracking-reminder.service.spec.ts
+          --include=src/app/features/worklog/worklog.service.spec.ts
+          --include=src/app/features/shepherd/shepherd.service.spec.ts
+          --include=src/app/features/issue/providers/jira/jira-api.service.spec.ts
+          --include=src/app/imex/sync/get-sync-error-str.spec.ts
+
+  cold-production-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-deps
+      - name: Cold production web build
+        run: |
+          rm -rf .angular/cache
+          npm run buildFrontend:prodWeb

@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import type Shepherd from 'shepherd.js';
 import { first } from 'rxjs/operators';
 import { SHEPHERD_STEPS, TourId } from './shepherd-steps.const';
 import { LayoutService } from '../../core-ui/layout/layout.service';
@@ -25,7 +26,7 @@ export class ShepherdService {
   private _quickTourService = inject(QuickTourService);
 
   isActive = false;
-  tour?: any; // Will be Shepherd.Tour when loaded
+  tour?: InstanceType<typeof import('shepherd.js').default.Tour>;
   private _Shepherd?: typeof import('shepherd.js').default;
   private _initPromise: Promise<void> | null = null;
 
@@ -46,7 +47,7 @@ export class ShepherdService {
         this.layoutService,
         this.taskService,
         this.workContextService,
-      ) as any,
+      ),
     );
   }
 
@@ -95,7 +96,7 @@ export class ShepherdService {
    * Take a set of steps and create a tour object based on the current configuration
    * @param steps An array of steps
    */
-  addSteps(steps: Array<any>): void {
+  addSteps(steps: Shepherd.Step.StepOptions[]): void {
     this._initialize();
     const tour = this.tour;
     if (!tour) {
@@ -114,7 +115,7 @@ export class ShepherdService {
         // We do this since we don't want the default focus behavior
         const el = tour.getCurrentStep()?.getElement();
         if (el) {
-          (el as any).focus = () => undefined;
+          el.focus = () => undefined;
         }
         if (typeof prevWhenShow === 'function') {
           // @ts-ignore
@@ -154,15 +155,18 @@ export class ShepherdService {
     this.tour = tourObject;
   }
 
-  private _makeButton(button): any {
+  private _makeButton(
+    button: NonNullable<Shepherd.Step.StepOptions['buttons']>[number] & {
+      type?: string;
+    },
+  ): NonNullable<Shepherd.Step.StepOptions['buttons']>[number] {
     const { classes, disabled, label, secondary, type, text } = button;
-    const builtInButtonTypes = ['back', 'cancel', 'next'];
 
     if (!type) {
       return button;
     }
 
-    if (builtInButtonTypes.indexOf(type) === -1) {
+    if (type !== 'back' && type !== 'cancel' && type !== 'next') {
       throw new Error(`'type' property must be one of 'back', 'cancel', or 'next'`);
     }
 

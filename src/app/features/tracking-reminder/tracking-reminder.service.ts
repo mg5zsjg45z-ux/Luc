@@ -1,4 +1,5 @@
-import { Injectable, inject } from '@angular/core';
+import { DestroyRef, Injectable, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IdleService } from '../idle/idle.service';
 import { TaskService } from '../tasks/task.service';
 import { GlobalConfigService } from '../config/global-config.service';
@@ -45,6 +46,8 @@ const DESKTOP_NOTIFICATION_THROTTLE = 60 * 1000;
   providedIn: 'root',
 })
 export class TrackingReminderService {
+  private readonly _destroyRef = inject(DestroyRef);
+  private _initialized = false;
   private _idleService = inject(IdleService);
   private _taskService = inject(TaskService);
   private _globalConfigService = inject(GlobalConfigService);
@@ -72,8 +75,8 @@ export class TrackingReminderService {
     switchMap(() => this._counter$),
   );
 
-  _hideTrigger$: Observable<any> = merge(
-    this._taskService.currentTaskId$.pipe(filter((currentId) => !!currentId)),
+  _hideTrigger$: Observable<string | boolean> = merge(
+    this._taskService.currentTaskId$.pipe(filter((currentId): currentId is string => !!currentId)),
     this._idleService.isIdle$.pipe(filter((isIdle) => isIdle)),
   );
 
@@ -110,18 +113,22 @@ export class TrackingReminderService {
             filter((time) => time > cfg.trackingReminderMinTime),
           ),
     ),
-    shareReplay(),
+    shareReplay({ bufferSize: 1, refCount: true }),
   );
 
   // New throttled notification stream
   private _throttledNotificationTrigger$ = new Subject<string>();
 
   init(): void {
-    this.remindCounter$.subscribe((count) => {
-      this._triggerBanner(count);
-    });
+    if (this._initialized) return;
+    this._initialized = true;
+    this.remindCounter$
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe((count) => {
+        this._triggerBanner(count);
+      });
 
-    this._hideTrigger$.subscribe((v) => {
+    this._hideTrigger$.pipe(takeUntilDestroyed(this._destroyRef)).subscribe(() => {
       this._hideBanner();
     });
 
@@ -134,6 +141,7 @@ export class TrackingReminderService {
           this._globalConfigService.sound$,
           this._globalConfigService.cfg$.pipe(map((cfg) => cfg.timeTracking)),
         ),
+        takeUntilDestroyed(this._destroyRef),
       )
       .subscribe(([durationStr, soundCfg, timeTrackingCfg]) => {
         this._showNotification(durationStr);
@@ -180,6 +188,7 @@ export class TrackingReminderService {
       .pipe(
         filter((cfg) => !!cfg),
         first(),
+        takeUntilDestroyed(this._destroyRef),
       )
       .subscribe((cfg) => {
         // Show desktop notification if enabled

@@ -298,7 +298,7 @@ export class WorkContextService {
     distinctUntilChanged(distinctUntilChangedObject),
   );
 
-  onWorkContextChange$: Observable<any> = this._actions$.pipe(
+  onWorkContextChange$: Observable<ReturnType<typeof setActiveWorkContext>> = this._actions$.pipe(
     ofType(setActiveWorkContext),
   );
   isContextChanging$: Observable<boolean> = this.onWorkContextChange$.pipe(
@@ -403,7 +403,7 @@ export class WorkContextService {
     select(selectTrackableTasksForActiveContext),
   );
 
-  workingToday$: Observable<any> = this._globalTrackingIntervalService.todayDateStr$.pipe(
+  workingToday$: Observable<number> = this._globalTrackingIntervalService.todayDateStr$.pipe(
     switchMap((worklogStrDate) => this.getTimeWorkedForDay$(worklogStrDate)),
   );
 

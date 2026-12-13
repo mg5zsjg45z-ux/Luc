@@ -133,6 +133,22 @@ describe('TrackingReminderService', () => {
     store.resetSelectors();
   });
 
+  it('does not subscribe twice when initialized repeatedly', () => {
+    const dismiss = TestBed.inject(BannerService).dismiss as jasmine.Spy;
+    service.init();
+    service.init();
+    currentTaskId$.next('task-id');
+    expect(dismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('releases tracking subscriptions on injector destruction', () => {
+    const dismiss = TestBed.inject(BannerService).dismiss as jasmine.Spy;
+    service.init();
+    TestBed.resetTestingModule();
+    currentTaskId$.next('task-id');
+    expect(dismiss).not.toHaveBeenCalled();
+  });
+
   describe('accepting untracked time (#4000)', () => {
     const untrackedTime = 5 * 60 * 1000;
     let dialogResult$: Subject<{ task?: Task | string } | undefined>;

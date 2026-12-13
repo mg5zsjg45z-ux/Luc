@@ -957,7 +957,7 @@
       "S": {
         "REMOVED_PLAN_DATE": "Date de planification supprimée pour la tâche \"{{taskTitle}}\"",
         "TASK_ALREADY_PLANNED": "La tâche est déjà plannifiée le {{date}}",
-        "TASK_PLANNED_FOR": "Tâche planifiée pour {{date}}"
+        "TASK_PLANNED_FOR": "Tâche planifiée pour le <strong>{{date}}</strong>{{extra}}"
       }
     },
     "POMODORO": {
@@ -1129,8 +1129,8 @@
       "VIEW_WEEK": "Afficher la semaine",
       "NO_TASKS": "Il n'y a actuellement aucune tâche. Veuillez en ajouter via le bouton plus (+) dans la barre supérieure.",
       "NOW": "Maintenant",
-      "PLAN_END_DAY": "Planifier à la fin de la journée",
-      "PLAN_START_DAY": "Planifier au début de la journée",
+      "PLAN_END_DAY": "Fin de la journée du {{date}}",
+      "PLAN_START_DAY": "Début de la journée du {{date}}",
       "SCHEDULE_TASK_PLACEHOLDER": "Planifier une tâche...",
       "SHIFT_KEY_INFO": "Maintenez Shift pour basculer en mode planification journalière",
       "START": "Début des travaux",
@@ -1755,7 +1755,7 @@
         "SYNC_DATA_RECOVERED_FROM_BACKUP": "Les données de synchronisation ont été récupérées depuis une sauvegarde après l'échec de la lecture du fichier principal.",
         "SYNC_VALIDATION_FAILED": "La validation de l'état a échoué après la synchronisation. Certaines données peuvent être incohérentes.",
         "TIMEOUT_ERROR": "L'opération de synchronisation a expiré. {{suggestion}}",
-        "UNKNOWN_ERROR": "Erreur inconnue lors de la synchronisation. Veuillez vérifier la console.",
+        "UNKNOWN_ERROR": "Erreur de synchronisation inconnue : {{err}}",
         "UNSUPPORTED_MULTI_ENTITY_CONFLICT": "La synchronisation a été arrêtée par sécurité afin d'éviter une perte de données. Merci de signaler ce code : {{details}}",
         "UPLOAD_ERROR": "Erreur d'envoi inconnue (paramètres corrects ?) : {{err}}",
         "UPLOAD_REJECTED_REPEATEDLY": "Vos modifications n'ont pas pu être envoyées lors de plusieurs synchronisations d'affilée. Elles restent sur cet appareil et la synchronisation continue de réessayer. Si cela persiste, vérifiez votre serveur de synchronisation ou vos paramètres de proxy.",
@@ -2194,7 +2194,7 @@
         "MOVED_TO_PROJECT": "Tâche \"{{taskTitle}}\" déplacée vers le projet \"{{projectTitle}}\"",
         "NOT_FOUND_VIA_APP_URI": "Aucune tâche correspondant à « {{title}} » n'a été trouvée",
         "PROJECT_NOT_FOUND_VIA_APP_URI": "Projet introuvable — la tâche « {{title}} » n'a pas été ajoutée",
-        "REMINDER_ADDED": "Tâche planifiée \"{{title}}\"",
+        "REMINDER_ADDED": "Tâche <strong>« {{title}} »</strong> planifiée pour le <strong>{{date}}</strong>",
         "REMINDER_DELETED": "Rappel supprimé pour la tâche",
         "REMINDER_UPDATED": "Rappel mis à jour pour la tâche \"{{title}}\"",
         "TASK_ALREADY_EXISTS": "La tâche <strong>{{title}}</strong> existe déjà",

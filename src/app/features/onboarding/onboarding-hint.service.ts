@@ -1,5 +1,13 @@
-import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  Injectable,
+  signal,
+  untracked,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ofType } from '@ngrx/effects';
 import { NavigationEnd, Router } from '@angular/router';
 import { Action, Store } from '@ngrx/store';
@@ -124,6 +132,7 @@ export class OnboardingHintService {
   });
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this._clearDeclinedTimeout());
     if (!OnboardingHintService.isOnboardingInProgress()) {
       return;
     }
@@ -183,6 +192,7 @@ export class OnboardingHintService {
       .pipe(
         concatMap(() => this._projectService.list$),
         first(),
+        takeUntilDestroyed(),
       )
       .subscribe((projects) => {
         // Tasks we did not seed ourselves mean an install that predates the
@@ -205,13 +215,14 @@ export class OnboardingHintService {
       .pipe(
         ofType(TaskSharedActions.addTask),
         filter(({ isExampleTask, task }) => !isExampleTask && !task.repeatCfgId),
+        takeUntilDestroyed(),
       )
       .subscribe(({ task }) => this._onFirstTaskCandidate(task.id));
 
     // The last tip is done once the user moves on to any page, e.g. the Inbox;
     // the tour is offered there once more, and leaving again ends it.
     this._navigationSub = this._router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
+      .pipe(filter((event) => event instanceof NavigationEnd), takeUntilDestroyed())
       .subscribe(() => {
         const phase = this._phase();
         if (phase === 'today-and-inbox') {
@@ -226,6 +237,7 @@ export class OnboardingHintService {
       .pipe(
         ofType(TaskSharedActions.updateTask),
         filter(({ task }) => task.changes.isDone === true),
+        takeUntilDestroyed(),
       )
       .subscribe(() => {
         if (this._phase() === 'task-swipe-left') {

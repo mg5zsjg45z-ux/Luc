@@ -179,7 +179,7 @@ export class QuickTourService {
     const persisted = this._readPersisted();
     if (persisted) {
       inject(DataInitStateService)
-        .isAllDataLoadedInitially$.pipe(first())
+        .isAllDataLoadedInitially$.pipe(first(), takeUntilDestroyed())
         .subscribe(() => this._resume(persisted));
     }
   }
