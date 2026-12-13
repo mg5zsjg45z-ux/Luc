@@ -39,6 +39,12 @@ export class PrintStudioComponent {
   readonly error = signal('');
   private _document = '';
 
+  setTemplate(template: PrintOptions['template']): void {
+    this.options.template = template;
+    this.options.orientation = template === 'monthly' || template === 'weekly' ? 'landscape' : 'portrait';
+    this.invalidate();
+  }
+
   invalidate(): void {
     this.ready.set(false);
     this._document = '';
@@ -77,7 +83,7 @@ export class PrintStudioComponent {
 
   previewLoaded(): void {
     const frame = this._preview().nativeElement;
-    this.ready.set(!!this._document && frame.contentDocument?.title !== '');
+    this.ready.set(!!this._document && !!frame.contentDocument?.title);
   }
 
   print(): void {

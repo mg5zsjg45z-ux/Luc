@@ -45,6 +45,15 @@ describe('Print Studio document', () => {
     expect(normalizePrintDays([options.date], [day], { ...options, mode: 'blank' }, [])[0].entries).toEqual([]);
   });
 
+  it('keeps all monthly entries in the detail appendix', () => {
+    const result = normalizePrintDays([options.date], [day], options, []);
+    const html = renderPrintDocument(result, { ...options, template: 'monthly' });
+    expect(html).toContain('month-grid');
+    expect(html).toContain('Atividades do mês');
+    expect(html).toContain('&lt;img');
+    expect(html).toContain('1 atividades');
+  });
+
   it('omits hidden provider events and completed tasks by default', () => {
     const hiddenDay: PlannerDay = {
       ...day, tasks: [{ ...task, isDone: true }], deadlineTasks: [],

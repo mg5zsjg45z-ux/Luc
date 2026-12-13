@@ -123,10 +123,16 @@ export const normalizePrintDays = (
     return { date, entries: [...entries.values()] };
   });
 
+const HTML_ENTITIES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
 const escapeHtml = (value: string): string =>
-  value.replace(/[&<>"']/g, (char) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  })[char] ?? char);
+  value.replace(/[&<>"']/g, (char) => HTML_ENTITIES[char] ?? char);
 
 const dayLabel = (date: string): string =>
   new Date(date + 'T12:00:00Z').toLocaleDateString('pt-BR', {
@@ -146,7 +152,7 @@ const lines = (count: number): string =>
 const entryHtml = (entry: PrintEntry): string => {
   const label = entry.kind === 'calendar' ? 'Evento' :
     entry.kind === 'repeat' ? 'Recorrência prevista' : entry.checked ? 'Concluída' : '';
-  const metadata = [entry.time, label, entry.priority === 3 ? 'Alta prioridade' : '',
+  const metadata = [entry.time, label, entry.priority === 3 ? 'Alta prioridade' : entry.priority === 2 ? 'Média prioridade' : entry.priority === 1 ? 'Baixa prioridade' : '',
     entry.deadline ? 'Prazo' : ''].filter(Boolean).join(' · ');
   return '<li><span class="box">' + (entry.checked ? '&#10003;' : '') +
     '</span><div>' + escapeHtml(entry.title) +
@@ -186,18 +192,22 @@ export const renderPrintDocument = (days: PrintDay[], options: PrintOptions): st
   const font = options.style === 'editorial' ? 'Georgia, serif' : 'Arial, sans-serif';
   const accent = options.style === 'modern' ? '#345a66' : '#222';
   const rule = options.style === 'classic' ? '2px' : '1px';
+  const compact = paper === 'A5' && orientation === 'landscape';
+  const width = paper === 'A5' ? (orientation === 'landscape' ? 210 : 148) :
+    paper === 'letter' ? (orientation === 'landscape' ? 279 : 216) :
+    orientation === 'landscape' ? 297 : 210;
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">' +
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">' +
     '<title>' + title + '</title><style>' +
     '@page{size:' + paper + ' ' + orientation + ';margin:12mm}' +
-    '*{box-sizing:border-box}body{margin:0;padding:10mm;background:white;color:#222;font:10pt ' + font + ';overflow-wrap:anywhere}' +
+    '*{box-sizing:border-box}body{margin:0 auto;max-width:' + width + 'mm;padding:10mm;background:white;color:#222;font:10pt ' + font + ';overflow-wrap:anywhere}' +
     'header{border-bottom:' + rule + ' solid ' + accent + ';padding-bottom:3mm;margin-bottom:5mm}' +
     'header small{letter-spacing:3px;color:' + accent + '}h1{font-size:24pt;margin:2mm 0}h2{font-size:13pt;margin:4mm 0 2mm;break-after:avoid}' +
     'section{margin-bottom:4mm}ul{list-style:none;padding:0;margin:0}li{display:flex;gap:2mm;padding:2mm 0;border-bottom:1px solid #ddd;break-inside:avoid;align-items:flex-start}' +
     '.box{border:1px solid #555;width:4mm;height:4mm;flex:0 0 4mm;text-align:center;line-height:4mm}small{display:block;font-size:8pt;color:#555;margin-top:1mm}' +
     '.writing-line{height:7mm;border-bottom:1px solid #bbb;break-inside:avoid}.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#aaa;border:1px solid #aaa;break-inside:avoid}' +
-    '.cell,.weekday{background:white;padding:1.5mm}.cell{min-height:17mm}.cell .writing-line{height:5mm}.weekday{text-align:center;font-weight:bold}.empty{background:#eee}' +
-    '.details{break-before:page}.priority{margin-bottom:5mm}@media print{body{padding:0}header{break-after:avoid}}' +
+    '.cell,.weekday{background:white;padding:1.5mm}.cell{min-height:' + (compact ? '12mm' : '17mm') + '}.cell .writing-line{height:' + (compact ? '3mm' : '5mm') + '}.weekday{text-align:center;font-weight:bold}.empty{background:#eee}' +
+    '.details{break-before:page}.priority{margin-bottom:5mm}@media print{body{padding:0;max-width:none}header{break-after:avoid}}' +
     '</style></head><body><header><small>L U C  /  PRINT STUDIO</small><h1>' + title +
     '</h1><div>' + escapeHtml(period) + '</div></header>' +
     (manual && !month ? '<section class="priority"><h2>' + (week ? 'Metas da semana' : 'Três prioridades') + '</h2>' + lines(3) + '</section>' : '') +

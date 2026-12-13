@@ -3,7 +3,7 @@
   <form (ngSubmit)="generate()">
     <fieldset [disabled]="busy()">
       <label>Modelo
-        <select name="template" [(ngModel)]="options.template" (ngModelChange)="invalidate()">
+        <select name="template" [ngModel]="options.template" (ngModelChange)="setTemplate($event)">
           <option value="daily">Planner diário</option>
           <option value="weekly">Planner semanal</option>
           <option value="monthly">Planner mensal</option>
