@@ -1,5 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ScheduleComponent } from './schedule.component';
+import { FinanceService } from '../../finance/finance.service';
+import { FinanceLockService } from '../../finance/finance-lock.service';
 import { TaskService } from '../../tasks/task.service';
 import { LayoutService } from '../../../core-ui/layout/layout.service';
 import { ScheduleService } from '../schedule.service';
@@ -129,6 +131,8 @@ describe('ScheduleComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ScheduleComponent, TranslateModule.forRoot()],
       providers: [
+        { provide: FinanceService, useValue: { isLoaded: signal(false) } },
+        { provide: FinanceLockService, useValue: { hasPin: signal(false) } },
         provideMockStore({ initialState: { issueProvider: { ids: [], entities: {} } } }),
         { provide: TaskService, useValue: mockTaskService },
         { provide: LayoutService, useValue: mockLayoutService },
