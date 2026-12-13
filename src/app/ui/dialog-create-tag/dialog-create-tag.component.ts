@@ -10,6 +10,7 @@ import {
   MatDialogActions,
   MatDialogContent,
   MatDialogRef,
+  MatDialogTitle,
 } from '@angular/material/dialog';
 import { T } from '../../t.const';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
@@ -38,6 +39,7 @@ export interface CreateTagData {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogContent,
+    MatDialogTitle,
     MatFormField,
     MatLabel,
     MatInput,
@@ -62,42 +64,51 @@ export class DialogCreateTagComponent {
   icon: string | null = null;
   color: string = getRandomWorkContextColor();
   filteredIcons = signal<string[]>([]);
+  private _iconSearchRequest = 0;
 
   // Get reference to autocomplete trigger for explicit cleanup
   private _iconAutoTrigger = viewChild(MatAutocompleteTrigger);
 
   async onIconFocus(): Promise<void> {
     if (this.filteredIcons().length === 0) {
-      try {
-        const icons = await this._iconLoader.loadIcons();
-        this.filteredIcons.set(icons.slice(0, 50));
-      } catch (error) {
-        Log.err('Failed to load material icons:', error);
-        this.filteredIcons.set([]);
-      }
+      await this._loadIconOptions('');
     }
   }
 
-  async onIconInput(val: string): Promise<void> {
+  async onIconInput(val: string | null): Promise<void> {
+    await this._loadIconOptions(val ?? '');
+  }
+
+  private async _loadIconOptions(query: string): Promise<void> {
+    const request = ++this._iconSearchRequest;
     try {
       const icons = await this._iconLoader.loadIcons();
-      const filtered = icons.filter((ico) =>
-        ico.toLowerCase().includes(val.toLowerCase()),
-      );
-      filtered.length = Math.min(50, filtered.length);
+      if (request !== this._iconSearchRequest) return;
+
+      const lowerQuery = query.toLowerCase();
+      const filtered: string[] = [];
+      for (const icon of icons) {
+        if (icon.toLowerCase().includes(lowerQuery)) {
+          filtered.push(icon);
+          if (filtered.length === 50) break;
+        }
+      }
       this.filteredIcons.set(filtered);
     } catch (error) {
+      if (request !== this._iconSearchRequest) return;
       Log.err('Failed to filter icons:', error);
       this.filteredIcons.set([]);
     }
   }
 
   close(isSave: boolean): void {
+    if (isSave && !this.title.trim()) return;
+
     // Explicitly close autocomplete overlay before closing dialog
     // to prevent CDK backdrop from being left behind
     this._iconAutoTrigger()?.closePanel();
 
-    if (isSave && this.title.trim()) {
+    if (isSave) {
       this._matDialogRef.close({
         title: this.title.trim(),
         icon: this.icon || null,
