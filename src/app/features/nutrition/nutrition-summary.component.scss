@@ -1,0 +1,79 @@
+@use './nutrition-meter';
+
+:host {
+  display: block;
+}
+
+.kcal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-bottom: var(--s);
+}
+
+.kcal-main strong {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.of {
+  margin-left: var(--s-half);
+  color: var(--text-color-muted);
+}
+
+.left {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-success);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-half);
+
+  mat-icon {
+    width: 1.25em;
+    height: 1.25em;
+    font-size: 1.25em;
+  }
+
+  &.is-over {
+    color: var(--color-warning);
+  }
+}
+
+.kcal-fill {
+  background: var(--c-primary);
+}
+.protein-fill {
+  background: var(--nutrition-protein);
+}
+.carbs-fill {
+  background: var(--nutrition-carbs);
+}
+.fat-fill {
+  background: var(--nutrition-fat);
+}
+.expenditure,
+.fiber,
+.hint {
+  margin: var(--s) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-color-muted);
+}
+
+.fiber {
+  margin-top: var(--s2);
+}
+
+.macros {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s3);
+  margin-top: var(--s2);
+}
+
+@media (max-width: 640px) {
+  .macros {
+    gap: var(--s2);
+  }
+}

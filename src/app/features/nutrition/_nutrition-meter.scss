@@ -1,0 +1,42 @@
+// Passou da meta: além da cor, um ▲ antes do valor e listras na barra.
+.macro-head .is-over::before {
+  content: '▲ ';
+  color: var(--color-warning);
+}
+
+.bar {
+  height: var(--s);
+  border-radius: var(--radius-pill);
+  background: var(--state-selected);
+  overflow: hidden;
+
+  &--lg {
+    height: var(--s2);
+  }
+
+  .fill {
+    height: 100%;
+    border-radius: inherit;
+    transition: width var(--transition-duration-m) var(--ani-standard-timing);
+  }
+
+  &.is-over .fill {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--color-warning) 0 6px,
+      color-mix(in srgb, var(--color-warning) 55%, transparent) 6px 12px
+    );
+  }
+}
+
+.macro-head {
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+  justify-content: space-between;
+  gap: var(--s);
+  margin-bottom: var(--s-half);
+  font-size: var(--font-size-sm);
+  color: var(--text-color-muted);
+}
+
