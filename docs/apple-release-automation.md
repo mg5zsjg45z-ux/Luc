@@ -1,9 +1,9 @@
 # Apple (iOS & macOS) release automation
 
 > **Status in Luc (2026-12-12): suspended upstream automation.**
-> The Apple release and TestFlight workflow files are retained under
-> [workflows-upstream-disabled](../.github/workflows-upstream-disabled/);
-> none of them are active in Luc. No tag, label or release event currently
+> The Apple release and TestFlight workflow files were removed from the
+> current tree and remain available in Git history.
+> No tag, label or release event currently
 > invokes these Apple pipelines in Luc. Existing external store listings
 > and signing credentials have not been verified.
 
