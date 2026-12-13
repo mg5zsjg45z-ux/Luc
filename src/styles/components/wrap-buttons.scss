@@ -4,3 +4,17 @@
   justify-content: flex-end;
   flex: 1;
 }
+
+// Dialog action labels may be longer in some languages. Keep all actions
+// reachable in narrow windows without changing their order or button variant.
+.mat-mdc-dialog-actions .wrap-buttons {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--s-half);
+
+  > button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

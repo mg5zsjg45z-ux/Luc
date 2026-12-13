@@ -1,4 +1,6 @@
 .content {
   // avoid one long line of difficult to read text, but also don't make the text less wide than the buttons
   max-width: 420px;
+  overflow-wrap: anywhere;
+  line-height: var(--line-height-normal);
 }
