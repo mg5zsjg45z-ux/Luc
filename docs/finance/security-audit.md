@@ -16,3 +16,24 @@
 ## Integração com a agenda
 
 A agenda principal mostra apenas despesas recorrentes e faturas pendentes nas datas visíveis, em modo de leitura. Se houver PIN financeiro configurado neste dispositivo, a integração inteira permanece oculta, inclusive a contagem, mesmo quando a aba Finanças estiver desbloqueada. A busca global continua sem acesso a Finanças. Não há novas gravações ou cópias de dados.
+
+## Backup manual protegido (opcional)
+
+Em Configurações → Sincronização e backup → Importar/Exportar, a opção
+"Exportar backup protegido" gera um arquivo `.lucbackup` com o snapshot completo
+do Luc, inclusive os registros financeiros contidos no backup normal. O prefixo
+`LUC-ENCRYPTED-BACKUP-V1` identifica o envelope; o conteúdo usa a implementação
+Argon2id + AES-GCM de `@sp/sync-core`, sem fallback para texto em claro.
+A senha é separada do PIN, tem no mínimo 12 caracteres e não é gravada em
+configuração nem incluída no arquivo. Use uma senha exclusiva e forte.
+
+A importação local solicita a senha e confirma que a restauração substitui os
+dados atuais; só após autenticação o JSON original segue para a validação e
+restauração existentes. Cancelamento, senha errada e adulteração não iniciam
+a importação. Preserve uma cópia atual antes de restaurar.
+
+**Limites:** não criptografa a base ativa, backups automáticos, exportações CSV,
+backups JSON normais ou cópias anteriores. Não altera o formato dos registros
+financeiros ou o protocolo de sincronização. A cobertura de anexos é a mesma
+do backup padrão. Não há recuperação de senha. Validar o round-trip em uma
+instância descartável antes de depender do formato protegido como única cópia.

@@ -10,6 +10,7 @@ import { of } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { FileImexComponent } from './file-imex.component';
+import { protectBackup } from './protected-backup.util';
 import { SnackService } from '../../core/snack/snack.service';
 import { BackupService } from '../../op-log/backup/backup.service';
 import { LocalDraftService } from '../../core/draft/local-draft.service';
@@ -108,6 +109,47 @@ describe('FileImexComponent', () => {
     ) as jasmine.SpyObj<LocalDraftService>;
     mockMatDialog = TestBed.inject(MatDialog) as jasmine.SpyObj<MatDialog>;
     httpTestingController = TestBed.inject(HttpTestingController);
+  });
+
+  describe('protected backup', () => {
+    const password = 'frase exclusiva de teste';
+
+    it('does not load data when protected export is cancelled', async () => {
+      mockMatDialog.open.and.returnValue({
+        afterClosed: () => of(undefined),
+      } as any);
+      await component.downloadProtectedBackup();
+      expect(mockBackupService.loadCompleteBackup).not.toHaveBeenCalled();
+      expect(component.protectedBackupBusy()).toBeFalse();
+    });
+
+    it('restores through the normal importer only after authenticated decryption', async () => {
+      const protectedData = await protectBackup(JSON.stringify(mockAppData), password);
+      mockMatDialog.open.and.returnValue({
+        afterClosed: () => of(password),
+      } as any);
+      await component.importProtectedBackup(protectedData);
+      expect(mockBackupService.importCompleteBackup).toHaveBeenCalledWith(
+        mockAppData,
+        false,
+        true,
+        true,
+      );
+    }, 30000);
+
+    it('does not restore with a wrong password or after cancellation', async () => {
+      const protectedData = await protectBackup(JSON.stringify(mockAppData), password);
+      mockMatDialog.open.and.returnValue({
+        afterClosed: () => of('outra senha de teste'),
+      } as any);
+      await component.importProtectedBackup(protectedData);
+      expect(mockBackupService.importCompleteBackup).not.toHaveBeenCalled();
+      mockMatDialog.open.and.returnValue({
+        afterClosed: () => of(undefined),
+      } as any);
+      await component.importProtectedBackup(protectedData);
+      expect(mockBackupService.importCompleteBackup).not.toHaveBeenCalled();
+    }, 30000);
   });
 
   describe('ngOnInit', () => {

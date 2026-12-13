@@ -51,6 +51,18 @@
     </button>
 
     <button
+      (click)="downloadProtectedBackup()"
+      [disabled]="protectedBackupBusy()"
+      color="primary"
+      mat-stroked-button
+      type="button"
+    >
+      <mat-icon>lock</mat-icon>
+      Exportar backup protegido
+    </button>
+
+    <button
+      [disabled]="protectedBackupBusy()"
       (click)="fileInput.click()"
       color="primary"
       mat-stroked-button

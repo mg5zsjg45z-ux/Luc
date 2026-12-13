@@ -5,6 +5,7 @@ import {
   inject,
   viewChild,
   OnInit,
+  signal,
 } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
@@ -20,6 +21,8 @@ import { T } from '../../t.const';
 import { TODAY_TAG } from '../../features/tag/tag.const';
 import { ActivatedRoute, Router } from '@angular/router';
 import { privacyExport } from './privacy-export';
+import { DialogProtectedBackupComponent } from './dialog-protected-backup.component';
+import { isProtectedBackup, protectBackup, unprotectBackup } from './protected-backup.util';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -74,6 +77,7 @@ export class FileImexComponent implements OnInit {
   private _pluginService = inject(PluginService);
 
   readonly fileInputRef = viewChild<ElementRef>('fileInput');
+  readonly protectedBackupBusy = signal(false);
   T: typeof T = T;
   readonly IS_NATIVE_PLATFORM = IS_NATIVE_PLATFORM;
 
@@ -131,7 +135,11 @@ export class FileImexComponent implements OnInit {
     const reader = new FileReader();
     reader.onload = async () => {
       const textData = reader.result as string;
-      await this._processAndImportData(textData);
+      if (isProtectedBackup(textData)) {
+        await this.importProtectedBackup(textData);
+      } else {
+        await this._processAndImportData(textData);
+      }
 
       const fileInputRef = this.fileInputRef();
       if (!fileInputRef) {
@@ -285,6 +293,66 @@ export class FileImexComponent implements OnInit {
         });
       }
     }
+  }
+
+  async downloadProtectedBackup(): Promise<void> {
+    if (this.protectedBackupBusy()) return;
+    this.protectedBackupBusy.set(true);
+    try {
+      const password = await this._backupPassword('export');
+      if (!password) return;
+      const data = await this._backupService.loadCompleteBackup(true);
+      const protectedData = await protectBackup(JSON.stringify(data), password);
+      const filename = `${BACKUP_FILENAME_PREFIX}_${getBackupTimestamp()}.lucbackup`;
+      const result = await download(filename, protectedData);
+      if (!result.wasCanceled) {
+        this._snackService.open({
+          type: 'SUCCESS',
+          msg: 'Backup protegido exportado.',
+          isSkipTranslate: true,
+        });
+      }
+    } catch {
+      this._snackService.open({
+        type: 'ERROR',
+        msg: 'Não foi possível exportar o backup protegido.',
+        isSkipTranslate: true,
+      });
+    } finally {
+      this.protectedBackupBusy.set(false);
+    }
+  }
+
+  async importProtectedBackup(textData: string): Promise<void> {
+    if (this.protectedBackupBusy()) return;
+    this.protectedBackupBusy.set(true);
+    try {
+      const password = await this._backupPassword('import');
+      if (!password) return;
+      // Authentication must succeed before invoking the normal restore path.
+      // Wrong passwords, damaged files and cancellation never import anything.
+      const plaintext = await unprotectBackup(textData, password);
+      await this._processAndImportData(plaintext);
+    } catch {
+      this._snackService.open({
+        type: 'ERROR',
+        msg: 'Senha incorreta ou backup protegido inválido.',
+        isSkipTranslate: true,
+      });
+    } finally {
+      this.protectedBackupBusy.set(false);
+    }
+  }
+
+  private _backupPassword(mode: 'export' | 'import'): Promise<string | undefined> {
+    return firstValueFrom(
+      this._matDialog
+        .open<DialogProtectedBackupComponent, 'export' | 'import', string>(
+          DialogProtectedBackupComponent,
+          { data: mode, width: '480px', maxWidth: '90vw' },
+        )
+        .afterClosed(),
+    );
   }
 
   async downloadBackup(): Promise<void> {
