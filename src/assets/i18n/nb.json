@@ -3352,7 +3352,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Ta oppgaven",
-    "CLAIM_FAILED": "Kunne ikke ta denne oppgaven — den kan nettopp ha blitt tatt av noen andre, eller du er frakoblet.",
     "CLAIM_POOL_TITLE": "Tilgjengelige oppgaver",
     "CLAIM_SUCCESS": "Oppgaven ble tatt og lagt til i listen din.",
     "CONNECT": {

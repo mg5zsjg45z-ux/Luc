@@ -3352,7 +3352,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Prendi in carico",
-    "CLAIM_FAILED": "Impossibile prendere in carico questa attività: potrebbe essere appena stata presa in carico da qualcun altro oppure sei offline.",
     "CLAIM_POOL_TITLE": "Disponibili da prendere in carico",
     "CLAIM_SUCCESS": "Attività presa in carico e aggiunta al tuo elenco.",
     "CONNECT": {

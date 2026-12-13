@@ -3352,7 +3352,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "내가 맡기",
-    "CLAIM_FAILED": "이 작업을 맡을 수 없습니다. 다른 사람이 방금 맡았거나 오프라인 상태일 수 있습니다.",
     "CLAIM_POOL_TITLE": "맡을 수 있는 작업",
     "CLAIM_SUCCESS": "작업을 맡아 목록에 추가했습니다.",
     "CONNECT": {
