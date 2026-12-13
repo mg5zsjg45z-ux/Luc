@@ -7,3 +7,13 @@
 - Hooks locais: lint e formatação dos arquivos staged; sem testes pesados no pre-push. Para testes adicionais: npm run test:affected -- --base main, npm run packages:test, npm test, npm run lint.
 - A pasta de workflows upstream desativados foi removida; os arquivos continuam disponíveis no histórico Git.
 - A validação automática cobre só o escopo alterado; não confunda merge com publicação bem-sucedida.
+
+## Capturas para lojas
+
+A publicação Android/F-Droid não integra a CI atual. As capturas de loja são
+artefatos gerados: `npm run screenshots:capture:mobile` e
+`npm run screenshots:build` geram novas imagens em `dist/screenshots/`.
+O conjunto antigo de capturas Android em `fastlane/metadata/android/en-US/images/phoneScreenshots/`
+foi removido da árvore; permanece recuperável pelo histórico Git. Não reutilize
+capturas antigas para publicar uma versão nova. Metadados textuais, histórico de
+versões e recursos de marca não gerados foram preservados.
