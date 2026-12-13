@@ -1,15 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   inject,
   input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FinanceService } from './finance.service';
 import { FinanceLockService } from './finance-lock.service';
-import { cardBill, formatBRL, monthOf } from './finance-calc.util';
-import { monthOccurrences } from './finance-recurring.util';
+import { formatBRL } from './finance-calc.util';
+import { createFinanceScheduleDues } from './finance-schedule-dues.util';
 
 @Component({
   selector: 'finance-schedule-dues',
@@ -58,39 +57,5 @@ export class FinanceScheduleDuesComponent {
   private readonly _lock = inject(FinanceLockService);
   readonly brl = formatBRL;
 
-  readonly items = computed(() => {
-    // The finance PIN is tab-scoped. Never expose financial details or counts
-    // outside that tab on a device with the PIN configured.
-    if (this._lock.hasPin() || !this._fin.isLoaded()) return [];
-    const days = new Set(this.days());
-    const months = new Set([...days].map(monthOf));
-    const cfg = this._fin.cfg();
-    const all = this._fin.allTxs();
-    const today = this._fin.today();
-    const items: { key: string; date: string; label: string; amountCents: number }[] = [];
-
-    for (const month of months) {
-      for (const o of monthOccurrences(cfg.recurring, month, all)) {
-        if (o.paid || o.r.kind !== 'out' || !days.has(o.date)) continue;
-        items.push({
-          key: `recurring|${o.r.id}|${o.date}`,
-          date: o.date,
-          label: o.r.desc,
-          amountCents: o.amountCents,
-        });
-      }
-      for (const card of cfg.accounts) {
-        if (card.type !== 'card' || card.archived) continue;
-        const bill = cardBill(card, month, all, today);
-        if (bill.pendingCents <= 0 || !days.has(bill.dueDate)) continue;
-        items.push({
-          key: `bill|${card.id}|${month}`,
-          date: bill.dueDate,
-          label: `Fatura ${card.name}`,
-          amountCents: bill.pendingCents,
-        });
-      }
-    }
-    return items.sort((a, b) => a.date.localeCompare(b.date));
-  });
+  readonly items = createFinanceScheduleDues(this.days, this._fin, this._lock);
 }
