@@ -52,6 +52,7 @@ import { mapScheduleDaysToTrays } from '../map-schedule-data/with-schedule-day-t
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ScheduleWeekComponent } from '../schedule-week/schedule-week.component';
 import { ScheduleMonthComponent } from '../schedule-month/schedule-month.component';
+import { ScheduleAgendaComponent } from '../schedule-agenda/schedule-agenda.component';
 import { FinanceScheduleDuesComponent } from '../../finance/finance-schedule-dues.component';
 import { ScheduleService } from '../schedule.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -80,6 +81,7 @@ import { DateService } from '../../../core/date/date.service';
   imports: [
     ScheduleWeekComponent,
     ScheduleMonthComponent,
+    ScheduleAgendaComponent,
     FinanceScheduleDuesComponent,
     SwipePagerComponent,
     SwipePagerPageDirective,
@@ -179,7 +181,13 @@ export class ScheduleComponent {
   private _currentTimeViewMode = computed(() => this.layoutService.selectedTimeView());
   isMonthView = computed(() => this._currentTimeViewMode() === 'month');
   isDayView = computed(() => this._currentTimeViewMode() === 'day');
-  isWeekView = computed(() => this._currentTimeViewMode() === 'week');
+  private readonly _agendaVisible = signal(false);
+  readonly isAgendaView = computed(
+    () => this._agendaVisible() && this._currentTimeViewMode() === 'week',
+  );
+  isWeekView = computed(
+    () => this._currentTimeViewMode() === 'week' && !this.isAgendaView(),
+  );
 
   // Navigation state - null = viewing today, Date = viewing selected date
   private _selectedDate = signal<Date | null>(null);
@@ -216,7 +224,7 @@ export class ScheduleComponent {
   shouldEnableHorizontalScroll = computed(() => {
     const selectedView = this._currentTimeViewMode();
     // Only enable horizontal scroll for week view when viewport is narrow
-    if (selectedView !== 'week') {
+    if (selectedView !== 'week' || this.isAgendaView()) {
       return false;
     }
     // Enable scroll when viewport is smaller than what's needed for 7 days
@@ -607,7 +615,13 @@ export class ScheduleComponent {
     this.selectTimeView('day');
   }
 
+  showAgenda(): void {
+    this.selectTimeView('week');
+    this._agendaVisible.set(true);
+  }
+
   selectTimeView(view: 'week' | 'month' | 'day'): void {
+    this._agendaVisible.set(false);
     this.layoutService.selectedTimeView.set(view);
     localStorage.setItem(LS.SELECTED_TIME_VIEW, view);
   }
@@ -626,7 +640,7 @@ export class ScheduleComponent {
     this.layoutService.selectedTimeView.set(this.getTimeView());
 
     effect(() => {
-      if (this.isMonthView() === false) {
+      if (!this.isMonthView() && !this.isAgendaView()) {
         // prefer the current time when it is visible (today is in range),
         // otherwise fall back to work start. NOTE: the signal read must stay
         // inside the setTimeout so it is untracked — otherwise currentTimeRow's
