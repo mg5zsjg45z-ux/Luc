@@ -8,7 +8,7 @@ const { getPrintDates, renderPrintDocument } = require('../src/app/features/prin
 app.whenReady().then(async () => {
   assert.equal(isPrintStudioHtml('not html'), false);
   assert.equal(isPrintStudioHtml('<!doctype html>' + 'a'.repeat(1024 * 1024)), false);
-  for (const template of ['daily', 'weekly', 'monthly', 'checklist']) {
+  for (const template of ['daily', 'weekly', 'monthly', 'checklist', 'studies', 'habits', 'finance', 'nutrition', 'review', 'annual', 'projects', 'notes', 'notebook']) {
     const options = {
       template, date: '2028-02-13', mode: 'hybrid',
       paper: template === 'monthly' ? 'A5' : 'A4',
@@ -27,7 +27,7 @@ app.whenReady().then(async () => {
       assert.ok(data.subarray(0, 5).toString() === '%PDF-');
       assert.ok(data.length > 1000);
       const pageCount = (data.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length;
-      assert.ok(pageCount >= 1 && pageCount < 30, template + ': unexpected page count ' + pageCount);
+      assert.ok(pageCount >= 1 && pageCount < 100, template + ': unexpected page count ' + pageCount);
       console.log(template + ': PDF generated (' + pageCount + ' pages)');
     } finally {
       win.destroy();

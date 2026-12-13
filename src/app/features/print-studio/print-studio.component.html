@@ -4,15 +4,45 @@
     <fieldset [disabled]="busy() || outputBusy()">
       <label>Modelo
         <select name="template" [ngModel]="options.template" (ngModelChange)="setTemplate($event)">
-          <option value="daily">Planner diário</option>
-          <option value="weekly">Planner semanal</option>
-          <option value="monthly">Planner mensal</option>
-          <option value="checklist">Checklist</option>
+          @for (template of templates; track template[0]) {
+            <option [value]="template[0]">{{ template[1] }}</option>
+          }
         </select>
       </label>
       <label>Data de referência
         <input type="date" name="date" [(ngModel)]="options.date" (ngModelChange)="invalidate()" required />
       </label>
+      @if (options.template === 'projects' || options.template === 'studies') {
+        <label>Projeto
+          <select name="project" [(ngModel)]="options.projectId" (ngModelChange)="invalidate()">
+            <option [ngValue]="undefined">Selecione</option>
+            @for (project of projects(); track project.id) {
+              <option [value]="project.id">{{ project.title }}</option>
+            }
+          </select>
+        </label>
+      }
+      @if (options.template === 'notebook') {
+        <label>Período do caderno
+          <select name="notebookDays" [(ngModel)]="options.notebookDays" (ngModelChange)="invalidate()">
+            <option [ngValue]="7">7 dias</option><option [ngValue]="30">30 dias</option>
+            <option [ngValue]="90">90 dias</option><option [ngValue]="365">365 dias</option>
+          </select>
+        </label>
+        <label>Páginas do caderno
+          <select name="notebookLayout" [(ngModel)]="options.notebookLayout" (ngModelChange)="invalidate()">
+            <option value="weekly">Semanais</option><option value="daily">Diárias</option>
+          </select>
+        </label>
+        <label><input type="checkbox" name="cover" [(ngModel)]="options.cover" (ngModelChange)="invalidate()" /> Incluir capa</label>
+      }
+      @if (options.template === 'notes') {
+        <label>Quantidade de folhas
+          <select name="notePages" [(ngModel)]="options.notePages" (ngModelChange)="invalidate()">
+            <option [ngValue]="1">1</option><option [ngValue]="5">5</option><option [ngValue]="10">10</option>
+          </select>
+        </label>
+      }
       <label>Preenchimento
         <select name="mode" [(ngModel)]="options.mode" (ngModelChange)="invalidate()">
           <option value="blank">Vazio</option>
@@ -42,16 +72,24 @@
         </select>
       </label>
       <label><input type="checkbox" name="calendar" [(ngModel)]="options.includeCalendar" (ngModelChange)="invalidate()" /> Incluir compromissos</label>
-      <label><input type="checkbox" name="completed" [(ngModel)]="options.includeCompleted" (ngModelChange)="invalidate()" /> Incluir concluídas</label>
+      <label><input type="checkbox" name="completed" [(ngModel)]="options.includeCompleted" (ngModelChange)="invalidate()" /> Incluir concluídas e arquivo</label>
+      <label><input type="checkbox" name="overdue" [(ngModel)]="options.includeOverdue" (ngModelChange)="invalidate()" /> Incluir atrasadas</label>
+      <label><input type="checkbox" name="subtasks" [(ngModel)]="options.includeSubtasks" (ngModelChange)="invalidate()" /> Incluir subtarefas</label>
+      <label><input type="checkbox" name="notes" [(ngModel)]="options.includeNotes" (ngModelChange)="invalidate()" /> Anotações</label>
+      <label><input type="checkbox" name="binding" [(ngModel)]="options.binding" (ngModelChange)="invalidate()" /> Margem de encadernação</label>
     </fieldset>
     <div class="actions">
-      <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Gerando…' : 'Gerar prévia' }}</button>
+      <button mat-flat-button type="submit" [disabled]="busy() || outputBusy()">{{ busy() ? 'Gerando…' : 'Gerar prévia' }}</button>
       <button mat-stroked-button type="button" [disabled]="!ready() || busy() || outputBusy()" (click)="print()">{{ nativeOutput ? 'Imprimir' : 'Imprimir / salvar PDF' }}</button>
+      <button mat-button type="button" [disabled]="busy() || outputBusy()" (click)="saveFavorite()">Salvar favorito</button>
+      <button mat-button type="button" [disabled]="busy() || outputBusy()" (click)="restoreDefaults()">Restaurar padrão</button>
       @if (nativeOutput) {
         <button mat-stroked-button type="button" [disabled]="!ready() || busy() || outputBusy()" (click)="print('pdf')">Salvar PDF</button>
       }
     </div>
   </form>
   @if (error()) { <p role="alert">{{ error() }}</p> }
+  @if (notice()) { <p role="status">{{ notice() }}</p> }
+  @if (options.template === 'finance' && financeProtected()) { <p>Finanças protegidas por PIN: somente o modelo vazio pode ser gerado aqui.</p> }
   <iframe #preview title="Prévia do documento" sandbox="allow-same-origin allow-modals" (load)="previewLoaded()"></iframe>
 </div>

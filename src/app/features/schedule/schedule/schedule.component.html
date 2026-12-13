@@ -144,6 +144,11 @@
     </button>
   </div>
 
+  <a mat-icon-button routerLink="/print-studio"
+    [queryParams]="{ template: isMonthView() ? 'monthly' : isDayView() ? 'daily' : 'weekly', date: printReferenceDate() }"
+    aria-label="Imprimir agenda" matTooltip="Imprimir agenda">
+    <mat-icon>print</mat-icon>
+  </a>
   <div class="title">{{ headerTitle() }}</div>
 </div>
 

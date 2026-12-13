@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { firstValueFrom, timeout } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
 import { DateService } from '../../core/date/date.service';
 import { GlobalConfigService } from '../config/global-config.service';
-import { HiddenCalendarProvidersService } from '../calendar-integration/hidden-calendar-providers.service';
-import { PlannerService } from '../planner/planner.service';
-import { getPrintDates, normalizePrintDays, PrintOptions, renderPrintDocument } from './print-document';
+import { getPrintDates, isPrintTemplate, PRINT_TEMPLATE_TITLES, PrintOptions, PrintTemplate, renderPrintDocument } from './print-document';
+import { PrintDataService } from './print-data.service';
+import { defaultPrintOptions, loadPrintPreset, savePrintPreset } from './print-presets';
 
 @Component({
   selector: 'print-studio',
@@ -18,38 +18,55 @@ import { getPrintDates, normalizePrintDays, PrintOptions, renderPrintDocument } 
 })
 export class PrintStudioComponent {
   private readonly _date = inject(DateService);
-  private readonly _planner = inject(PlannerService);
+  private readonly _route = inject(ActivatedRoute);
   private readonly _config = inject(GlobalConfigService);
-  private readonly _hidden = inject(HiddenCalendarProvidersService);
+  private readonly _data = inject(PrintDataService);
   private readonly _preview = viewChild.required<ElementRef<HTMLIFrameElement>>('preview');
 
-  options: PrintOptions = {
-    template: 'daily',
-    date: this._date.todayStr(),
-    mode: 'hybrid',
-    paper: 'A4',
-    orientation: 'portrait',
-    style: 'minimal',
-    includeCompleted: false,
-    includeCalendar: true,
-    firstDayOfWeek: 1,
-    marginMm: 12,
-  };
+  readonly templates = Object.entries(PRINT_TEMPLATE_TITLES);
+  readonly projects = this._data.projects;
+  readonly financeProtected = this._data.financeProtected;
+  options: PrintOptions = this._initialOptions();
   readonly nativeOutput = typeof window.ea?.printStudioOutput === 'function';
   readonly outputBusy = signal(false);
   readonly busy = signal(false);
   readonly ready = signal(false);
   readonly error = signal('');
+  readonly notice = signal('');
   private _document = '';
 
-  setTemplate(template: PrintOptions['template']): void {
-    this.options.template = template;
-    this.options.orientation = template === 'monthly' || template === 'weekly' ? 'landscape' : 'portrait';
+  private _initialOptions(): PrintOptions {
+    const query = this._route.snapshot.queryParamMap;
+    const rawTemplate = query.get('template');
+    const template = isPrintTemplate(rawTemplate) ? rawTemplate : 'daily';
+    const options = defaultPrintOptions(template, query.get('date') ?? this._date.todayStr());
+    const result = { ...options, ...loadPrintPreset(template) };
+    if (!getPrintDates(result).length) result.date = this._date.todayStr();
+    return result;
+  }
+
+  setTemplate(template: PrintTemplate): void {
+    this.options = { ...defaultPrintOptions(template, this.options.date), ...loadPrintPreset(template) };
     this.invalidate();
+  }
+
+  restoreDefaults(): void {
+    this.options = defaultPrintOptions(this.options.template, this.options.date);
+    this.invalidate();
+  }
+
+  saveFavorite(): void {
+    try {
+      savePrintPreset(this.options);
+      this.notice.set('Preferências salvas neste dispositivo.');
+    } catch {
+      this.error.set('Não foi possível salvar as preferências.');
+    }
   }
 
   invalidate(): void {
     this.ready.set(false);
+    this.notice.set('');
     this._document = '';
     this._preview().nativeElement.srcdoc = '';
   }
@@ -69,16 +86,24 @@ export class PrintStudioComponent {
         this.error.set('Selecione uma data válida.');
         return;
       }
-      const days = options.mode === 'blank' ? [] :
-        await firstValueFrom(this._planner.getDays$(dates).pipe(timeout(10000)));
-      this._document = renderPrintDocument(
-        normalizePrintDays(dates, days, options, this._hidden.hiddenProviderIds()),
-        options,
-      );
-      // The sandbox has no scripts or network; the renderer escapes all titles.
+      if (options.mode !== 'blank' && ['studies', 'projects'].includes(options.template) && !options.projectId) {
+        this.error.set('Selecione um projeto para preencher o documento.');
+        return;
+      }
+      if (options.mode !== 'blank' && options.template === 'finance' && this.financeProtected()) {
+        this.error.set('Finanças protegidas por PIN: utilize o modelo vazio nesta central.');
+        return;
+      }
+      const snapshot = await this._data.snapshot(dates, options);
+      this._document = renderPrintDocument(snapshot.days, options, snapshot.supplement);
+      if (new TextEncoder().encode(this._document).length > 1024 * 1024) {
+        this._document = '';
+        this.error.set('Documento muito grande. Reduza o período ou escolha um modelo com menos páginas.');
+        return;
+      }
       this._preview().nativeElement.srcdoc = this._document;
     } catch {
-      this.error.set('Não foi possível gerar a prévia. Tente novamente.');
+      this.error.set('Não foi possível gerar a prévia. Verifique os dados e tente novamente.');
     } finally {
       this.busy.set(false);
     }
@@ -91,12 +116,20 @@ export class PrintStudioComponent {
 
   async print(action: 'print' | 'pdf' = 'print'): Promise<void> {
     if (!this.ready() || this.outputBusy()) return;
+    if (this.options.template === 'finance' && this.options.mode !== 'blank' && this.financeProtected()) {
+      this.invalidate();
+      this.error.set('Finanças protegidas por PIN.');
+      return;
+    }
     this.error.set('');
     if (this.nativeOutput) {
       this.outputBusy.set(true);
       try {
-        const result = await window.ea.printStudioOutput({ html: this._document, action, paper: this.options.paper, orientation: this.options.orientation });
+        const result = await window.ea.printStudioOutput({
+          html: this._document, action, paper: this.options.paper, orientation: this.options.orientation,
+        });
         if (result === 'error') this.error.set('Não foi possível concluir a impressão ou exportação.');
+        if (result === 'success') this.notice.set(action === 'pdf' ? 'PDF salvo.' : 'Documento enviado para impressão.');
       } catch {
         this.error.set('Não foi possível concluir a impressão ou exportação.');
       } finally {
