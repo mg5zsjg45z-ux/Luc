@@ -5,6 +5,17 @@ name: Luc - instalador Windows
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.husky/**'
+      - '.github/workflows/luc-validation.yml'
+      - '.github/workflows/luc-web.yml'
+      - '.github/workflows/luc-auto-merge.yml'
+      - '.github/workflows-upstream-disabled/**'
 
 concurrency:
   group: luc-windows-installer-${{ github.ref }}
