@@ -130,7 +130,7 @@ describe('FileImexComponent', () => {
       } as any);
       await component.importProtectedBackup(protectedData);
       expect(mockBackupService.importCompleteBackup).toHaveBeenCalledWith(
-        mockAppData,
+        JSON.parse(JSON.stringify(mockAppData)),
         false,
         true,
         true,
@@ -503,6 +503,7 @@ describe('FileImexComponent', () => {
       expect(backup).toEqual([
         'FILE_IMEX.GROUP_BACKUP_RESTORE',
         'FILE_IMEX.EXPORT_DATA',
+        'Exportar backup protegido',
         'FILE_IMEX.IMPORT_FROM_FILE',
         'FILE_IMEX.OPEN_IMPORT_FROM_URL_DIALOG',
         'GCF.AUTO_BACKUPS.BROWSE',

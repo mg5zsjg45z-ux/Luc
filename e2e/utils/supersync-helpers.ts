@@ -363,6 +363,8 @@ export const createSimulatedClient = async (
   testPrefix: string,
   options: {
     allowExampleTasks?: boolean;
+    /** Override the expected boot route for clients testing non-task pages. */
+    readyRouteRegex?: RegExp;
     /**
      * Keep the first-run hints, as on a real new install (skipped by default).
      * Needs `isNewInstallAppFeatures` too: the flag it leaves unset also ends hints.
@@ -498,7 +500,7 @@ export const createSimulatedClient = async (
     await page.reload({ waitUntil: 'domcontentloaded' });
   }
 
-  await waitForAppReady(page);
+  await waitForAppReady(page, { routeRegex: options.readyRouteRegex });
 
   const workView = new WorkViewPage(page, `${clientName}-${testPrefix}`);
   const sync = new SuperSyncPage(page);

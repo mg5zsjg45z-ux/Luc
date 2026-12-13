@@ -559,8 +559,8 @@ export class SuperSyncPage extends BasePage {
     // IMPORTANT: The baseUrl field is now inside the "Advanced Config" collapsible section.
     // We need to expand it first to access the field.
     const advancedCollapsible = this.page.locator(
-      '.collapsible-header:has-text("Advanced")',
-    );
+      '.collapsible-header',
+    ).filter({ hasText: /Advanced|Avançad/i });
     await advancedCollapsible.waitFor({ state: 'visible', timeout: 5000 });
 
     // Check if already expanded (baseUrl input is visible)
@@ -1720,8 +1720,8 @@ export class SuperSyncPage extends BasePage {
 
     // Last resort: try expanding Advanced section
     const advancedCollapsible = this.page.locator(
-      '.collapsible-header:has-text("Advanced")',
-    );
+      '.collapsible-header',
+    ).filter({ hasText: /Advanced|Avançad/i });
     if (await advancedCollapsible.isVisible().catch(() => false)) {
       await advancedCollapsible.click();
       const found = await this.enableEncryptionBtn
