@@ -232,6 +232,8 @@ export class ShortcutService {
       return;
     }
 
+    // Built-in shortcuts take precedence over plugins and Electron fallbacks.
+    let handled = true;
     if (
       checkKeyCombo(ev, keys.toggleBacklog) &&
       this._workContextService.activeWorkContextType === WorkContextType.PROJECT
@@ -354,18 +356,25 @@ export class ShortcutService {
       document.activeElement.getAttribute('routerlink') === '/procrastination'
     ) {
       throw new Error('Intentional Error Fun (dont worry)');
+    } else {
+      handled = false;
     }
+    if (handled) return;
 
     // special hidden dev tools combo to use them for production
     if (IS_ELECTRON) {
       if (checkKeyCombo(ev, 'Ctrl+Shift+J')) {
         window.ea.openDevTools();
+        return;
       } else if (checkKeyCombo(ev, keys.zoomIn)) {
         this._uiHelperService.zoomBy(0.05);
+        return;
       } else if (checkKeyCombo(ev, keys.zoomOut)) {
         this._uiHelperService.zoomBy(-0.05);
+        return;
       } else if (checkKeyCombo(ev, keys.zoomDefault)) {
         this._uiHelperService.zoomTo(1);
+        return;
       }
     }
 
