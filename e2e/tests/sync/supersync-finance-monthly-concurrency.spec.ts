@@ -10,6 +10,8 @@ import {
 import { blockBackgroundSync } from '../../utils/time-preserving-resolution-helpers';
 import { waitForAppReady } from '../../utils/waits';
 
+const bootRoute = /#\/(planner|(?:tag|project)\/.+\/tasks|financas)(?:[/?#]|$)/;
+
 const openFinance = async (client: SimulatedE2EClient): Promise<void> => {
   await client.page.goto('/#/financas');
   await expect(client.page.locator('finance-page input[name="quick"]')).toBeVisible();
@@ -51,7 +53,9 @@ test.describe('@supersync finance concurrent monthly expenses', () => {
           isEncryptionEnabled: false,
           enableWebSocket: false,
         };
-        const a = await createSimulatedClient(browser, baseURL!, 'A', testRunId);
+        const a = await createSimulatedClient(browser, baseURL!, 'A', testRunId, {
+          readyRouteRegex: bootRoute,
+        });
         clients.push(a);
         await a.sync.setupSuperSync(config);
         await a.page.addInitScript(blockBackgroundSync);
@@ -59,7 +63,9 @@ test.describe('@supersync finance concurrent monthly expenses', () => {
         await addExpense(a, 'sincronizacao base');
         await a.sync.syncAndWait();
 
-        const b = await createSimulatedClient(browser, baseURL!, 'B', testRunId);
+        const b = await createSimulatedClient(browser, baseURL!, 'B', testRunId, {
+          readyRouteRegex: bootRoute,
+        });
         clients.push(b);
         await b.sync.setupSuperSync(config);
         await b.page.addInitScript(blockBackgroundSync);
@@ -82,7 +88,7 @@ test.describe('@supersync finance concurrent monthly expenses', () => {
         // finance service's local echo window.
         for (const client of clients) {
           await client.page.reload({ waitUntil: 'domcontentloaded' });
-          await waitForAppReady(client.page);
+          await waitForAppReady(client.page, { routeRegex: bootRoute });
           await openFinance(client);
           for (const desc of [
             'sincronizacao base',
