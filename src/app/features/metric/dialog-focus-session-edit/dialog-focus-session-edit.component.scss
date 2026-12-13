@@ -28,13 +28,13 @@
 
   .total-info {
     .label {
-      font-size: 0.875rem;
-      opacity: 0.8;
+      font-size: var(--font-size-md);
+      color: var(--text-color-muted);
       margin-bottom: var(--s-half);
     }
 
     .value {
-      font-size: 1.125rem;
+      font-size: var(--font-size-xl);
     }
   }
 }
@@ -43,16 +43,17 @@
   margin-bottom: var(--s3);
 
   h3 {
-    margin-bottom: 12px;
-    font-size: 1rem;
-    font-weight: 600;
+    margin-bottom: calc(var(--s) + var(--s-half));
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
   }
 
   .empty-state {
     text-align: center;
     padding: var(--s4);
-    opacity: 0.6;
-    font-style: italic;
+    color: var(--text-color-muted);
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-normal);
   }
 
   mat-list {
@@ -67,12 +68,12 @@
   .session-item {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: calc(var(--s) + var(--s-half));
     width: 100%;
 
     .session-number {
       min-width: 32px;
-      font-weight: 600;
+      font-weight: var(--font-weight-semibold);
     }
 
     .session-duration-field {
@@ -85,18 +86,21 @@
   margin-bottom: var(--s2);
 
   h3 {
-    margin-bottom: 12px;
-    font-size: 1rem;
-    font-weight: 600;
+    margin-bottom: calc(var(--s) + var(--s-half));
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
   }
 
   .add-session-form {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: calc(var(--s) + var(--s-half));
+
+    flex-wrap: wrap;
 
     .add-session-field {
-      flex: 1;
+      flex: 1 1 12em;
+      min-width: 0;
     }
   }
 }
