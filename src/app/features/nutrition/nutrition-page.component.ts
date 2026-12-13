@@ -14,6 +14,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { T } from '../../t.const';
 import { LocaleDatePipe } from '../../ui/pipes/locale-date.pipe';
 import { NutritionService } from './nutrition.service';
+import { NutritionMealTaskService } from './nutrition-meal-task.service';
 import { addDays } from './nutrition-calc.util';
 import {
   NUTRITION_MEAL_TYPES,
@@ -54,6 +55,7 @@ export class NutritionPageComponent {
   private _nutrition = inject(NutritionService);
   private _dialog = inject(MatDialog);
   private _snack = inject(SnackService);
+  private _mealTasks = inject(NutritionMealTaskService);
 
   readonly T = T;
   readonly meals = NUTRITION_MEAL_TYPES;
@@ -99,6 +101,19 @@ export class NutritionPageComponent {
   copyYesterday(meal: NutritionMealType): void {
     const date = this.date();
     this._nutrition.copyMeal(addDays(date, -1), date, meal);
+  }
+
+  async createMealTask(meal: NutritionMealType): Promise<void> {
+    const result = await this._mealTasks.create(this.date(), meal);
+    this._snack.open({
+      type: result === 'unavailable' ? 'WARNING' : 'SUCCESS',
+      msg:
+        result === 'created'
+          ? T.NUTRITION.MEAL_TASK_CREATED
+          : result === 'exists'
+            ? T.NUTRITION.MEAL_TASK_EXISTS
+            : T.NUTRITION.MEAL_TASK_UNAVAILABLE,
+    });
   }
 
   openAddFood(meal: NutritionMealType): void {
