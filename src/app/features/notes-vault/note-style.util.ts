@@ -85,12 +85,38 @@ export const stepFontSize = (current: number, dir: 1 | -1): number => {
 const escapeHtml = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+/**
+ * Prepare already sanitized Markdown for the standalone print document.
+ * The iframe does not load the app's KaTeX stylesheet: keep native MathML
+ * rather than printing both KaTeX's visual and accessibility representations.
+ */
+export const prepareNotePrintBody = (html: string, doc: Document): string => {
+  const template = doc.createElement('template');
+  template.innerHTML = html;
+  for (const formula of Array.from(template.content.querySelectorAll('.katex'))) {
+    const math = formula.querySelector('.katex-mathml math');
+    if (math) formula.replaceWith(math);
+  }
+  for (const image of Array.from(template.content.querySelectorAll('img'))) {
+    const src = image.getAttribute('src') ?? '';
+    if (/^(?:unsafe:)?indexeddb:\/\/clipboard-images\//.test(src) ||
+        /^(?:unsafe:)?file:\/\/\/.*\/clipboard-images\//.test(src)) {
+      const missing = doc.createElement('span');
+      missing.textContent = '[' + (image.alt || 'Imagem') + ': indisponível neste dispositivo]';
+      image.replaceWith(missing);
+    } else {
+      image.loading = 'eager';
+    }
+  }
+  return template.innerHTML;
+};
+
 /** Standalone HTML page of a rendered note, used to print / save as PDF. */
 export const buildPrintHtml = (title: string, bodyHtml: string, s: NoteStyle): string =>
   `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
 <style>
 body{margin:24px;font-family:${s.fontFamily || 'system-ui, sans-serif'};font-size:${s.fontSize}px;line-height:${s.lineHeight};text-align:${s.align};color:#000;}
-img{max-width:100%}pre,code{font-family:monospace;white-space:pre-wrap}
+img{max-width:100%;height:auto;break-inside:avoid}math[display="block"]{display:block;text-align:center;margin:0.75em 0}pre,code{font-family:monospace;white-space:pre-wrap}
 table{border-collapse:collapse}td,th{border:1px solid #888;padding:4px 8px}
 blockquote{border-left:3px solid #888;margin-left:0;padding-left:12px}
 </style></head><body>${bodyHtml}</body></html>`;
