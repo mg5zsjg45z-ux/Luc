@@ -464,14 +464,21 @@ export class SearchPageComponent implements OnInit {
     const lowerSearchTerm = searchTerm.toLowerCase();
     // Deleted items are mapped as not done and not archived, so they show
     // without "include completed".
-    const result = searchableItems.filter(
-      (task) =>
-        (includeCompleted || (!task.isDone && !task.isArchiveTask)) &&
-        task.searchText.includes(lowerSearchTerm),
-    );
-
-    const deleted = result.filter((item) => item.deletedEntry);
-    const rest = result.filter((item) => !item.deletedEntry);
+    const deleted: SearchItem[] = [];
+    const rest: SearchItem[] = [];
+    // Keep only candidates that could appear in the capped result. Preserve
+    // input order and the reserved slots for recently deleted matches.
+    for (const item of searchableItems) {
+      const bucket = item.deletedEntry ? deleted : rest;
+      if (bucket.length === MAX_RESULTS) continue;
+      if (
+        (includeCompleted || (!item.isDone && !item.isArchiveTask)) &&
+        item.searchText.includes(lowerSearchTerm)
+      ) {
+        bucket.push(item);
+        if (deleted.length === MAX_RESULTS && rest.length === MAX_RESULTS) break;
+      }
+    }
     const head = rest.slice(
       0,
       MAX_RESULTS - Math.min(deleted.length, MIN_DELETED_RESULTS),
