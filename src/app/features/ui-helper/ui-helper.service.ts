@@ -1,4 +1,5 @@
-import { Injectable, inject } from '@angular/core';
+import { DestroyRef, Injectable, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { loadFromRealLs, saveToRealLs } from '../../core/persistence/local-storage';
 import { LS } from '../../core/persistence/storage-keys.const';
 import { DOCUMENT } from '@angular/common';
@@ -11,6 +12,7 @@ import { Log } from '../../core/log';
 
 @Injectable({ providedIn: 'root' })
 export class UiHelperService {
+  private readonly _destroyRef = inject(DestroyRef);
   private _document = inject<Document>(DOCUMENT);
   private _isElectron = inject(IS_ELECTRON_TOKEN);
 
@@ -101,9 +103,9 @@ export class UiHelperService {
     // set initial zoom
     this.zoomTo(this._getLocalUiHelperSettings().zoomFactor);
 
-    fromEvent(this._document, 'mousewheel')
-      .pipe(throttleTime(20))
-      .subscribe((event: any) => {
+    fromEvent<WheelEvent>(this._document, 'mousewheel')
+      .pipe(throttleTime(20), takeUntilDestroyed(this._destroyRef))
+      .subscribe((event) => {
         if (event && event.ctrlKey) {
           // this does not prevent scrolling unfortunately
           // event.preventDefault();

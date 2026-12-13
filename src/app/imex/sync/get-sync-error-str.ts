@@ -16,43 +16,55 @@ export const getSyncErrorStr = (err: unknown): string => {
     return 'Unknown sync error';
   }
 
-  const errAny = err as any;
+  const errObj = err as {
+    [key: string]: unknown;
+    message?: unknown;
+    response?: { data?: unknown };
+    name?: unknown;
+    statusText?: unknown;
+    toString?: () => unknown;
+  };
+  const data = errObj.response?.data;
+  const dataMessage =
+    data !== null && typeof data === 'object'
+      ? (data as { message?: unknown }).message
+      : undefined;
 
   // Check for handled error marker first (highest priority)
-  if (errAny[HANDLED_ERROR_PROP_STR]) {
-    return truncate(String(errAny[HANDLED_ERROR_PROP_STR]), 400);
+  if (errObj[HANDLED_ERROR_PROP_STR]) {
+    return truncate(String(errObj[HANDLED_ERROR_PROP_STR]), 400);
   }
 
   // Check message property (standard Error objects)
-  if (typeof errAny.message === 'string' && errAny.message) {
-    return truncate(errAny.message, 400);
+  if (typeof errObj.message === 'string' && errObj.message) {
+    return truncate(errObj.message, 400);
   }
 
   // Check response.data (Axios-style errors)
-  if (typeof errAny.response?.data === 'string' && errAny.response.data) {
-    return truncate(errAny.response.data, 400);
+  if (typeof data === 'string' && data) {
+    return truncate(data, 400);
   }
 
   // Check response.data.message (nested API error)
-  if (typeof errAny.response?.data?.message === 'string') {
-    return truncate(errAny.response.data.message, 400);
+  if (typeof dataMessage === 'string') {
+    return truncate(dataMessage, 400);
   }
 
   // Check for name property
-  if (typeof errAny.name === 'string' && errAny.name) {
-    return truncate(errAny.name, 400);
+  if (typeof errObj.name === 'string' && errObj.name) {
+    return truncate(errObj.name, 400);
   }
 
   // Check for statusText (HTTP errors)
-  if (typeof errAny.statusText === 'string' && errAny.statusText) {
-    return truncate(errAny.statusText, 400);
+  if (typeof errObj.statusText === 'string' && errObj.statusText) {
+    return truncate(errObj.statusText, 400);
   }
 
   // Try toString() but check for [object Object]
-  if (typeof errAny.toString === 'function') {
+  if (typeof errObj.toString === 'function') {
     try {
-      const str = errAny.toString();
-      if (str && str !== OBJECT_OBJECT_STR) {
+      const str = errObj.toString();
+      if (typeof str === 'string' && str && str !== OBJECT_OBJECT_STR) {
         return truncate(str, 400);
       }
     } catch {

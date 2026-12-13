@@ -97,13 +97,13 @@ export class WorklogService {
   archiveUpdateManualTrigger$: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(
     true,
   );
-  _archiveUpdateTrigger$: Observable<any> =
+  _archiveUpdateTrigger$: Observable<boolean | NavigationEnd> =
     this._dataInitStateService.isAllDataLoadedInitially$.pipe(
       concatMap(() =>
         merge(
           this.archiveUpdateManualTrigger$,
           this._router.events.pipe(
-            filter((event: any) => event instanceof NavigationEnd),
+            filter((event): event is NavigationEnd => event instanceof NavigationEnd),
             filter(
               ({ urlAfterRedirects }: NavigationEnd) =>
                 // 'history' also matches the legacy 'quick-history' substring
@@ -130,7 +130,7 @@ export class WorklogService {
   worklogData$: Observable<{
     worklog: Worklog;
     totalTimeSpent: number;
-  }> = this._archiveUpdateTrigger$.pipe(
+  } | null> = this._archiveUpdateTrigger$.pipe(
     switchMap(() =>
       this._workContextService.activeWorkContext$.pipe(
         distinctUntilChanged((a, b) => a.id === b.id),
@@ -142,7 +142,7 @@ export class WorklogService {
           Log.err('WorklogService: Failed to load worklog data', e);
           return { worklog: {} as Worklog, totalTimeSpent: 0 };
         }),
-      ).pipe(startWith<any, any>(null)),
+      ).pipe(startWith(null)),
     ),
     shareReplay({ bufferSize: 1, refCount: true }),
   );
@@ -226,7 +226,7 @@ export class WorklogService {
 
         if (isFilterOutTimeSpentOnOtherDays) {
           tasks = tasks.map((task): WorklogTask => {
-            const timeSpentOnDay: any = {};
+            const timeSpentOnDay: Record<string, number> = {};
             Object.keys(task.timeSpentOnDay || {}).forEach((dateStr) => {
               // Use date string comparison instead of Date object comparison
               // to avoid timezone issues

@@ -384,7 +384,7 @@ export class PluginManagementComponent {
   }
 
   getNodeExecutionMessage(): string {
-    return this._translateService.instant('PLUGINS.NODE_EXECUTION_REQUIRED');
+    return this._translateService.instant(T.PLUGINS.NODE_EXECUTION_REQUIRED);
   }
 
   async onFileSelected(event: Event): Promise<void> {

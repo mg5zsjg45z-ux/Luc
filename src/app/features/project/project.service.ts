@@ -122,7 +122,7 @@ const hasUnfinishedWork = (
 })
 export class ProjectService {
   private readonly _workContextService = inject(WorkContextService);
-  private readonly _store$ = inject<Store<any>>(Store);
+  private readonly _store$ = inject(Store);
   private readonly _actions$ = inject(LOCAL_ACTIONS);
   private readonly _timeTrackingService = inject(TimeTrackingService);
   private readonly _taskService = inject(TaskService);
@@ -164,7 +164,7 @@ export class ProjectService {
       shareReplay(1),
     );
 
-  onMoveToBacklog$: Observable<any> = this._actions$.pipe(
+  onMoveToBacklog$: Observable<ReturnType<typeof moveProjectTaskToBacklogList>> = this._actions$.pipe(
     ofType(moveProjectTaskToBacklogList),
   );
 
