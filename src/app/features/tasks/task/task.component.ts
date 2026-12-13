@@ -369,9 +369,10 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
     getSubTaskTimeLeftForDisplay(this.task().subTasks),
   );
 
-  // Checklist progress derived from markdown checklist in task notes (null = no checklist)
+  // Reparse markdown only when notes change, not on time-tracking updates.
+  private readonly _checklistNotes = computed(() => this.task().notes);
   checklistProgress = computed<ChecklistProgress | null>(() =>
-    getChecklistProgress(this.task().notes),
+    getChecklistProgress(this._checklistNotes()),
   );
 
   // Done/total badge on the toggle while sub tasks are collapsed (null = not shown). #7057
