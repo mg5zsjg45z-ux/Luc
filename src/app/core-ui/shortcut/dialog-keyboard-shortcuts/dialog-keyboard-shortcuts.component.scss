@@ -57,6 +57,13 @@
     white-space: nowrap;
   }
 
+  .shortcut-conflict {
+    color: var(--text-color);
+    font-size: var(--font-size-xs);
+    margin-top: var(--s-quarter);
+    white-space: normal;
+  }
+
   .shortcut-key {
     display: inline-flex;
     align-items: center;
@@ -71,6 +78,10 @@
     border-radius: var(--radius-xs);
     font-size: var(--font-size-xs);
     min-width: var(--s3);
+
+    &.has-conflict {
+      border-color: var(--color-warning);
+    }
   }
 }
 

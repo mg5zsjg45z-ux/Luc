@@ -35,6 +35,50 @@ describe('DialogKeyboardShortcutsComponent', () => {
     expect(rows).toContain({ label: T.GCF.KEYBOARD.SHOW_HELP, combo: '?' });
   });
 
+  it('flags app and plugin shortcuts with the same modifiers in different order', () => {
+    const rows = setup(
+      {
+        addNewTask: 'Ctrl+Shift+A',
+        'plugin_my-plugin:doIt': 'shift+ctrl+a',
+        taskEditTitle: 'Ctrl+Shift+A',
+      },
+      [{ pluginId: 'my-plugin', id: 'doIt', label: 'Do it', onExec: () => undefined }],
+    ).rows();
+
+    expect(rows).toContain({
+      label: T.GCF.KEYBOARD.ADD_NEW_TASK,
+      combo: 'Ctrl+Shift+A',
+      conflicts: ['Do it (my-plugin)'],
+    });
+    expect(rows).toContain({
+      label: 'Do it (my-plugin)',
+      combo: 'shift+ctrl+a',
+      conflicts: [T.GCF.KEYBOARD.ADD_NEW_TASK],
+    });
+    expect(rows).toContain({
+      label: T.GCF.KEYBOARD.TASK_EDIT_TITLE,
+      combo: 'Ctrl+Shift+A',
+    });
+  });
+
+  it('distinguishes a literal plus from other keys', () => {
+    const rows = setup({
+      addNewTask: 'Ctrl++',
+      addNewNote: 'ctrl++',
+      addNewProject: 'Ctrl+-',
+    }).rows();
+
+    expect(rows).toContain({
+      label: T.GCF.KEYBOARD.ADD_NEW_TASK,
+      combo: 'Ctrl++',
+      conflicts: [T.GCF.KEYBOARD.ADD_NEW_NOTE],
+    });
+    expect(rows).toContain({
+      label: T.GCF.KEYBOARD.ADD_NEW_PROJECT,
+      combo: 'Ctrl+-',
+    });
+  });
+
   it('should include registered plugin shortcuts', () => {
     const pluginKey = 'plugin_my-plugin:doIt';
     const rows = setup({ [pluginKey]: 'Ctrl+P' }, [
