@@ -180,33 +180,54 @@ export class NutritionPageComponent {
 
   saveWeight(value: string, badInput = false): void {
     if (badInput) return;
-    if (!value.trim()) {
-      this._nutrition.setWeight(this.date(), undefined);
-      return;
-    }
-    const n = Number(value.replace(',', '.'));
-    if (Number.isFinite(n)) this._nutrition.setWeight(this.date(), n);
+    const n = value.trim() ? Number(value.replace(',', '.')) : undefined;
+    if (n !== undefined && (!Number.isFinite(n) || n < 20 || n > 400)) return;
+    this._editMetric('weightKg', (date) => this._nutrition.setWeight(date, n));
   }
 
   addWater(ml: number): void {
-    this._nutrition.addWater(this.date(), ml);
+    this._editMetric('waterMl', (date) => this._nutrition.addWater(date, ml));
   }
 
-  saveExerciseKcal(value: string): void {
-    const n = parseFloat(value);
-    this._nutrition.setExerciseKcal(this.date(), Number.isFinite(n) ? n : undefined);
+  saveExerciseKcal(value: string, badInput = false): void {
+    if (badInput) return;
+    const n = value.trim() ? Number(value.replace(',', '.')) : undefined;
+    if (n !== undefined && (!Number.isFinite(n) || n < 0)) return;
+    this._editMetric('exerciseKcal', (date) =>
+      this._nutrition.setExerciseKcal(date, n),
+    );
   }
 
   estimateExercise(): void {
     const weight = this._nutrition.weightOnOrBefore(this.date());
     const minutes = this.exerciseMinutes();
     const type = this.exerciseTypes.find((t) => t.id === this.exerciseType());
-    if (!weight || !minutes || !type) return;
+    if (!weight || !minutes || !Number.isFinite(minutes) || minutes < 1 || !type) return;
     // MET líquido (MET − 1): o gasto de repouso já está na TMB do dia.
-    this._nutrition.setExerciseKcal(
-      this.date(),
-      calcExerciseKcal(type.met - 1, weight, minutes),
+    const kcal = calcExerciseKcal(type.met - 1, weight, minutes);
+    this._editMetric('exerciseKcal', (date) =>
+      this._nutrition.setExerciseKcal(date, kcal),
     );
+  }
+
+  private _editMetric(
+    field: 'weightKg' | 'waterMl' | 'exerciseKcal',
+    edit: (date: string) => void,
+  ): void {
+    const date = this.date();
+    const previous = this._nutrition.getDay(date)?.[field];
+    edit(date);
+    const expected = this._nutrition.getDay(date)?.[field];
+    if (previous === expected) return;
+    this._snack.open({
+      msg: T.NUTRITION.METRIC_UPDATED,
+      actionStr: T.G.UNDO,
+      actionFn: () => {
+        if (!this._nutrition.restoreDayMetric(date, field, previous, expected)) {
+          this._snack.open({ type: 'WARNING', msg: T.NUTRITION.UNDO_CHANGED });
+        }
+      },
+    });
   }
 
   setEntryGrams(meal: NutritionMealType, entry: NutritionMealEntry, value: string): void {

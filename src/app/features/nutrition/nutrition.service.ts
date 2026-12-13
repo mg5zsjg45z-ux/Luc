@@ -171,6 +171,7 @@ export class NutritionService {
   }
 
   addWater(date: string, deltaMl: number): void {
+    if (!Number.isFinite(deltaMl)) return;
     this._updateDay(date, (d) => ({
       ...d,
       waterMl: Math.max(0, (d.waterMl ?? 0) + deltaMl),
@@ -178,10 +179,23 @@ export class NutritionService {
   }
 
   setExerciseKcal(date: string, kcal: number | undefined): void {
+    if (kcal !== undefined && !Number.isFinite(kcal)) return;
     this._updateDay(date, (d) => ({
       ...d,
       exerciseKcal: kcal && kcal > 0 ? Math.round(kcal) : undefined,
     }));
+  }
+
+  /** Undo only while the field still has the value written by this action. */
+  restoreDayMetric(
+    date: string,
+    field: 'weightKg' | 'waterMl' | 'exerciseKcal',
+    previous: number | undefined,
+    expected: number | undefined,
+  ): boolean {
+    if (previous === expected || this.getDay(date)?.[field] !== expected) return false;
+    this._updateDay(date, (day) => ({ ...day, [field]: previous }));
+    return true;
   }
 
   addEntry(
