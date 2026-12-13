@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * stdio → HTTP bridge for Super Productivity's assistant (MCP) access.
+ * stdio → HTTP bridge for Luc's assistant (MCP) access.
  *
  * Claude Desktop only launches local MCP servers over stdio, so this script —
  * packaged as a .mcpb Desktop Extension and run by Claude Desktop's own Node —
@@ -68,15 +68,15 @@ const post = (body) =>
 
 const explainStatus = (status, parsed) => {
   if (status === 401) {
-    return 'Super Productivity rejected the access key. Generate a new one in Settings → Misc → Assistant access and update this extension.';
+    return 'Luc rejected the access key. Generate a new one in Settings → Misc → Assistant access and update this extension.';
   }
   if (status === 503) {
-    return 'Assistant access is switched off in Super Productivity (Settings → Misc).';
+    return 'Assistant access is switched off in Luc (Settings → Misc).';
   }
   const detail = parsed && parsed.error && parsed.error.message;
   return detail
-    ? `Super Productivity: ${detail}`
-    : `Super Productivity answered HTTP ${status}.`;
+    ? `Luc: ${detail}`
+    : `Luc answered HTTP ${status}.`;
 };
 
 const forward = async (line) => {
@@ -105,8 +105,8 @@ const forward = async (line) => {
     if (isRequest(message)) {
       const reason =
         error && error.code === 'ECONNREFUSED'
-          ? 'Super Productivity is not running, or its assistant access is switched off.'
-          : 'Super Productivity did not answer.';
+          ? 'Luc is not running, or its assistant access is switched off.'
+          : 'Luc did not answer.';
       write(errorFor(message.id, reason));
     }
     return;

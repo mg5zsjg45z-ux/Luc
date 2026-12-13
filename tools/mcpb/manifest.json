@@ -1,10 +1,10 @@
 {
   "manifest_version": "0.3",
   "name": "super-productivity",
-  "display_name": "Super Productivity",
+  "display_name": "Luc",
   "version": "1.0.0",
-  "description": "Lets Claude read your Super Productivity tasks or add tasks to your Inbox, limited to the permissions you grant in the app.",
-  "long_description": "Connects Claude Desktop to the Super Productivity desktop app running on this computer (Settings → Misc → Enable assistant access). The app decides what Claude may do: read task summaries, also read notes, and/or add tasks to the Inbox. This extension only relays messages to http://127.0.0.1:3876/mcp; it stores no data. Super Productivity must be running.",
+  "description": "Lets Claude read your Luc tasks or add tasks to your Inbox, limited to the permissions you grant in the app.",
+  "long_description": "Connects Claude Desktop to the Luc desktop app running on this computer (Settings → Misc → Enable assistant access). The app decides what Claude may do: read task summaries, also read notes, and/or add tasks to the Inbox. This extension only relays messages to http://127.0.0.1:3876/mcp; it stores no data. Luc must be running.",
   "author": {
     "name": "Super Productivity",
     "url": "https://super-productivity.com"
@@ -27,7 +27,7 @@
     "access_key": {
       "type": "string",
       "title": "Access key",
-      "description": "Generate it in Super Productivity: Settings → Misc → Assistant access → Generate access key.",
+      "description": "Generate it in Luc: Settings → Misc → Assistant access → Generate access key.",
       "sensitive": true,
       "required": true
     }

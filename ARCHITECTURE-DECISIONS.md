@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-This document tracks significant architectural decisions and patterns in the Super Productivity codebase. When making changes that affect these patterns, reference this document and update it if needed.
+This document tracks significant architectural decisions and patterns in the Luc codebase. When making changes that affect these patterns, reference this document and update it if needed.
 
 It is also the **index** of accepted decisions: a decision recorded somewhere else — because it is long enough to stand alone, or because it is enforced as a contributor rule — must still be listed under [Decisions Recorded Elsewhere](#decisions-recorded-elsewhere).
 
@@ -492,7 +492,7 @@ a shipped precedent.
 
 **Status**: ✅ Active (recorded 2026-08; describes the boundary that shipped 2026-03 in `3e2265fa57` / `020fd56504`)
 
-**Decision**: Super Productivity is never the authority for calendar state. It
+**Decision**: Luc is never the authority for calendar state. It
 reads calendars to show the day's commitments, and it may write a _mirror_ of a
 scheduled task back — but only through a **plugin issue provider** that opts into
 the `timeBlock` contract, and only when the user has enabled that provider's

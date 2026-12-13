@@ -15,7 +15,7 @@ win:
 
 appx:
   applicationId: SuperProductivity
-  displayName: Super Productivity
+  displayName: Luc
   publisherDisplayName: johannesjo
   publisher: CN=AC30A249-AFE7-4B23-AE54-A95B4FDF8928
   identityName: 53707johannesjo.SuperProductivity
@@ -37,6 +37,6 @@ appx:
 # without this manifest entry the OneDrive OAuth callback
 # (superproductivity://oauth-callback/onedrive) never reaches the app.
 protocols:
-  - name: Super Productivity
+  - name: Luc
     schemes:
       - superproductivity
