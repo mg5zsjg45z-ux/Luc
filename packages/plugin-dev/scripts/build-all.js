@@ -122,14 +122,7 @@ const plugins = [
     path: 'sync-md',
     copyToAssets: true,
     buildCommand: async (pluginPath) => {
-      try {
-        // Try normal build first
-        await execAsync(`cd ${pluginPath} && npm run build`);
-      } catch (buildError) {
-        // If normal build fails, try emergency build
-        console.log('  Normal build failed, trying emergency build...');
-        await execAsync(`cd ${pluginPath} && node scripts/emergency-build.js`);
-      }
+      await execAsync(`cd ${pluginPath} && npm run build`);
 
       // Copy to assets directory
       const targetDir = path.join(
