@@ -137,7 +137,9 @@ export const agendaItemsForDay = (
           }
           @for (due of day.dues; track due.key) {
             <li>
-              <span class="agenda-time">{{ T.F.SCHEDULE.AGENDA_FINANCE | translate }}</span>
+              <span class="agenda-time">{{
+                T.F.SCHEDULE.AGENDA_FINANCE | translate
+              }}</span>
               <a class="agenda-title" routerLink="/financas">
                 {{ due.label }} · {{ brl(due.amountCents) }}
               </a>
@@ -216,6 +218,9 @@ export class ScheduleAgendaComponent {
       weekday: 'long',
       month: 'short',
       day: 'numeric',
+      ...(this._format.isoTextLocale()
+        ? { calendar: 'gregory', numberingSystem: 'latn' }
+        : {}),
     });
     const timeFormat = new Intl.DateTimeFormat(this._format.currentLocale(), {
       hour: 'numeric',
