@@ -4,7 +4,7 @@
   //--mat-fab-small-container-elevation-shadow: var(--whiteframe-shadow-4dp);
   --mat-dialog-container-small-max-width: 94vw;
   --mat-dialog-container-max-width: 85vw;
-  --mat-menu-item-label-text-size: 14px;
+  --mat-menu-item-label-text-size: var(--font-size-md);
 
   --calendar-hover-bg: color-mix(in srgb, var(--c-primary) 35%, transparent);
 }
@@ -580,7 +580,7 @@ body .mat-mdc-button-base .mat-icon {
 // label in `.menuItemLeft`. Quiet 20px icons (same as the quick-access row) let
 // the labels lead; Material's default tracking is wider than the app's text.
 .mat-mdc-menu-panel.mat-menu-grouped {
-  --mat-menu-item-label-text-tracking: normal;
+  --mat-menu-item-label-text-tracking: var(--letter-spacing-normal);
   --mat-menu-item-icon-color: var(--text-color-muted);
 
   .menuItemLeft > .mat-icon {
