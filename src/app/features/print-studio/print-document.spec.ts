@@ -54,6 +54,15 @@ describe('Print Studio document', () => {
     expect(html).toContain('1 atividades');
   });
 
+  it('renders a weekly overview and keeps the detailed task list', () => {
+    const result = normalizePrintDays([options.date], [day], options, []);
+    const html = renderPrintDocument(result, { ...options, template: 'weekly', marginMm: 16 });
+    expect(html).toContain('week-grid');
+    expect(html).toContain('Atividades da semana');
+    expect(html).toContain('margin:16mm');
+    expect(html).toContain('&lt;img');
+  });
+
   it('omits hidden provider events and completed tasks by default', () => {
     const hiddenDay: PlannerDay = {
       ...day, tasks: [{ ...task, isDone: true }], deadlineTasks: [],

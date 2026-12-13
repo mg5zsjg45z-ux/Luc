@@ -1,7 +1,7 @@
 <div class="studio">
   <h1>Print Studio</h1>
   <form (ngSubmit)="generate()">
-    <fieldset [disabled]="busy()">
+    <fieldset [disabled]="busy() || outputBusy()">
       <label>Modelo
         <select name="template" [ngModel]="options.template" (ngModelChange)="setTemplate($event)">
           <option value="daily">Planner diário</option>
@@ -30,6 +30,11 @@
           <option value="portrait">Retrato</option><option value="landscape">Paisagem</option>
         </select>
       </label>
+      <label>Margens
+        <select name="margin" [(ngModel)]="options.marginMm" (ngModelChange)="invalidate()">
+          <option [ngValue]="8">8 mm</option><option [ngValue]="12">12 mm</option><option [ngValue]="16">16 mm</option>
+        </select>
+      </label>
       <label>Estilo
         <select name="style" [(ngModel)]="options.style" (ngModelChange)="invalidate()">
           <option value="minimal">Minimalista</option><option value="editorial">Editorial</option>
@@ -41,7 +46,10 @@
     </fieldset>
     <div class="actions">
       <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Gerando…' : 'Gerar prévia' }}</button>
-      <button mat-stroked-button type="button" [disabled]="!ready() || busy()" (click)="print()">Imprimir / salvar PDF</button>
+      <button mat-stroked-button type="button" [disabled]="!ready() || busy() || outputBusy()" (click)="print()">{{ nativeOutput ? 'Imprimir' : 'Imprimir / salvar PDF' }}</button>
+      @if (nativeOutput) {
+        <button mat-stroked-button type="button" [disabled]="!ready() || busy() || outputBusy()" (click)="print('pdf')">Salvar PDF</button>
+      }
     </div>
   </form>
   @if (error()) { <p role="alert">{{ error() }}</p> }

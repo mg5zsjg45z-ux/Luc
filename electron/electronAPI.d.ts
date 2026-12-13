@@ -163,6 +163,8 @@ export interface ElectronAPI {
 
   openExternalUrl(url: string): void;
 
+  printStudioOutput(request: { html: string; action: 'print' | 'pdf' }): Promise<'success' | 'cancelled' | 'error'>;
+
   saveFileDialog(
     filename: string,
     data: string,
