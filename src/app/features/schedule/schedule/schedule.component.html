@@ -39,8 +39,8 @@
       [class.active]="isAgendaView()"
       [attr.aria-pressed]="isAgendaView()"
       (click)="showAgenda()"
-      [matTooltip]="'F.SCHEDULE.VIEW_AGENDA' | translate"
-      [attr.aria-label]="'F.SCHEDULE.VIEW_AGENDA' | translate"
+      [matTooltip]="T.F.SCHEDULE.VIEW_AGENDA | translate"
+      [attr.aria-label]="T.F.SCHEDULE.VIEW_AGENDA | translate"
     >
       <mat-icon>view_list</mat-icon>
     </button>
@@ -162,6 +162,7 @@
       [days]="scheduleDays()"
       [dates]="daysToShow()"
       [today]="_todayDateStr()"
+      [deadlineTasksByDay]="deadlineTasksByDay()"
       (openDay)="openDayView($event)"
     ></schedule-agenda>
   } @else if (isMonthView()) {
