@@ -120,6 +120,28 @@ describe('NutritionService', () => {
     expect(service.recentFoodIds('2026-12-01')).toEqual([egg.id, rice.id]);
   });
 
+  it('desfaz peso, água e exercício sem alterar os outros campos do dia', () => {
+    const date = '2026-12-01';
+    service.setWeight(date, 80);
+    service.addWater(date, 500);
+    service.setExerciseKcal(date, 150);
+    expect(service.restoreDayMetric(date, 'waterMl', undefined, 500)).toBeTrue();
+    expect(service.getDay(date)).toEqual({ date, weightKg: 80, exerciseKcal: 150 });
+    expect(service.restoreDayMetric(date, 'weightKg', 79, 80)).toBeTrue();
+    expect(service.restoreDayMetric(date, 'exerciseKcal', undefined, 150)).toBeTrue();
+    expect(service.getDay(date)).toEqual({ date, weightKg: 79 });
+  });
+
+  it('não desfaz uma métrica que já recebeu um valor diferente', () => {
+    const date = '2026-12-01';
+    service.addWater(date, 250);
+    service.addWater(date, 500);
+    const count = persist.calls.count();
+    expect(service.restoreDayMetric(date, 'waterMl', undefined, 250)).toBeFalse();
+    expect(service.getDay(date)?.waterMl).toBe(750);
+    expect(persist.calls.count()).toBe(count);
+  });
+
   it('registra refeição, soma o dia e grava no mês certo', () => {
     const rice = foods.search('arroz tipo 1 cozido')[0];
     service.addEntry('2026-12-01', 'lunch', rice, 150);
