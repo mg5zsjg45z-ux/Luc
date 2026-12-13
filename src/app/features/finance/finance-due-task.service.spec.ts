@@ -6,7 +6,11 @@ import { DEFAULT_TASK, Task } from '../tasks/task.model';
 import { TaskService } from '../tasks/task.service';
 import { selectIsTaskDataLoaded } from '../tasks/store/task.selectors';
 import { FinanceLockService } from './finance-lock.service';
-import { financeDueTaskId, FinanceDueTaskService } from './finance-due-task.service';
+import {
+  financeDueReminderAt,
+  financeDueTaskId,
+  FinanceDueTaskService,
+} from './finance-due-task.service';
 
 describe('FinanceDueTaskService', () => {
   const key = 'series|2026-12-10';
@@ -66,6 +70,32 @@ describe('FinanceDueTaskService', () => {
     );
     expect(await service.create(key, date)).toBe('exists');
     expect(add).toHaveBeenCalledTimes(1);
+  });
+
+  it('creates an optional deadline notification at 9am local time', async () => {
+    const due = '2099-01-02';
+    const id = await financeDueTaskId(key);
+    expect(financeDueReminderAt(due, 3)).toBe(
+      new Date('2098-12-30T09:00:00').getTime(),
+    );
+    expect(await service.create(key, due, 3)).toBe('created');
+    expect(add).toHaveBeenCalledOnceWith(
+      'Verificar compromisso financeiro',
+      false,
+      {
+        id,
+        dueDay: due,
+        deadlineDay: due,
+        deadlineRemindAt: financeDueReminderAt(due, 3),
+      },
+      false,
+      true,
+    );
+  });
+
+  it('rejects an expired notification instead of firing immediately', async () => {
+    expect(await service.create(key, '2000-01-01', 7)).toBe('past');
+    expect(add).not.toHaveBeenCalled();
   });
 
   it('does not recreate an archived reminder', async () => {
