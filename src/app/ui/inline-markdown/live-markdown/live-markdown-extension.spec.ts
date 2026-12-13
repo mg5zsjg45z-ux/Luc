@@ -1,5 +1,6 @@
 import { EditorState } from '@codemirror/state';
-import { EditorView } from '@codemirror/view';
+import { EditorView, placeholder } from '@codemirror/view';
+import { liveMarkdownTheme } from './live-markdown-theme';
 import { liveMarkdown } from './live-markdown-extension';
 
 describe('liveMarkdown interactions', () => {
@@ -14,6 +15,31 @@ describe('liveMarkdown interactions', () => {
       state: EditorState.create({ doc, extensions: [liveMarkdown()] }),
     });
   };
+
+  for (const align of ['left', 'center', 'right']) {
+    it('keeps the empty editor hint at full line width with ' + align + ' alignment', () => {
+      host = document.createElement('div');
+      host.style.width = '400px';
+      host.style.setProperty('--note-align', align);
+      document.body.appendChild(host);
+      view = new EditorView({
+        parent: host,
+        state: EditorState.create({
+          doc: '',
+          extensions: [
+            EditorView.lineWrapping,
+            liveMarkdownTheme,
+            placeholder('Título da nota\nEscreva em Markdown'),
+          ],
+        }),
+      });
+      const line = view.contentDOM.querySelector<HTMLElement>('.cm-line')!;
+      const hint = line.querySelector<HTMLElement>('.cm-placeholder')!;
+      expect(getComputedStyle(line).textAlign).toBe(align);
+      expect(line.getBoundingClientRect().width).toBeGreaterThan(300);
+      expect(hint.getBoundingClientRect().width).toBeCloseTo(line.getBoundingClientRect().width, 0);
+    });
+  }
 
   const clickLink = (): void => {
     const link = view.contentDOM.querySelector('.cm-md-link')!;
