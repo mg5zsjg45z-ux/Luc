@@ -20,6 +20,32 @@
 | Custom z-index values                | Z-index variables (`--z-main-header`, `--z-backdrop`, etc.)               |
 | New styled elements without checking | Check `src/app/ui/` for existing reusable components first                |
 
+## Dialog focus and touch keyboards
+
+The default is implemented in [dialog-auto-focus.ts](../src/app/util/dialog-auto-focus.ts)
+and registered through `MAT_DIALOG_DEFAULT_OPTIONS`. It copies all
+`MatDialogConfig` defaults (including the dialog role and focus restoration),
+then reads input intent when each dialog opens, not at startup.
+
+- Touch input focuses the dialog container, avoiding an unsolicited soft
+  keyboard while preserving keyboard navigation and screen-reader announcements.
+- Mouse/keyboard input retains Material's first-tabbable default, regardless
+  of viewport width.
+- Only dialogs whose first step is typing should explicitly pass
+  `autoFocus: DIALOG_AUTO_FOCUS_TYPING` (e.g. creating a project or tag).
+  Editing existing values and unsolicited sync password prompts retain the default.
+  Explicit field selectors for note-editing dialogs remain valid.
+- Do not replace the entire Material config with a partial defaults object, or
+  use a default selector that can fail to match. Both can break accessibility.
+- If a dialog is opened inside a reactive effect, avoid tracking changes in
+  input intent through the autofocus getter; otherwise an input change may
+  reopen the dialog. Prefer opening in response to explicit user actions.
+
+Regression checks: [unit tests](../src/app/util/dialog-auto-focus.spec.ts) and
+[mobile E2E tests](../e2e/tests/mobile/dialog-auto-focus-touch.spec.ts).
+Actual Android IME and iOS keyboard behavior still need device verification;
+see [Android keyboard guidance](android-edge-to-edge-keyboard.md).
+
 ## Dialog action buttons
 
 One treatment per role so dialogs feel consistent. Classify by **function, not label** ("Close" that dismisses a read-only view is secondary; "Close" that commits is primary).
