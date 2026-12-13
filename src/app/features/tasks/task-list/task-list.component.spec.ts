@@ -154,6 +154,20 @@ describe('TaskListComponent', () => {
     fixture.detectChanges();
   });
 
+  it('keeps small-list animations and skips staggered animations for large lists', () => {
+    const tasks = Array.from({ length: 31 }, (_, i) => ({
+      id: `task-${i}`,
+    })) as TaskWithSubTasks[];
+    fixture.componentRef.setInput('tasks', tasks.slice(0, 30));
+    expect(component.listAnimationState()).toBe(30);
+    fixture.componentRef.setInput('tasks', tasks);
+    expect(component.listAnimationState()).toBe('BLOCK');
+    expect(component.filteredTasks()).toBe(tasks);
+    fixture.componentRef.setInput('tasks', tasks.slice(0, 2));
+    expect(component.listAnimationState()).toBe(2);
+    fixture.componentRef.setInput('tasks', []);
+  });
+
   it('filters shared subtask rows without changing the full tree used by native actions', () => {
     const own = { id: 'own-child' } as TaskWithSubTasks;
     const foreign = { id: 'foreign-child', isDone: true } as TaskWithSubTasks;

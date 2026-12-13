@@ -33,7 +33,7 @@
   [@taskList]="
     (dropListService.isBlockAniAfterDrop$ | async)
       ? 'BLOCK'
-      : $safeNavigationMigration(filteredTasks()?.length)
+      : listAnimationState()
   "
   [attr.data-id]="listModelId()"
   [class.is-multi-dragging]="!isInView && multiDrag.isListGroupDrag()"

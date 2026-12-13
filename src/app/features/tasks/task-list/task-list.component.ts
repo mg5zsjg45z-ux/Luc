@@ -19,7 +19,7 @@ import { isWontDoTask } from '../util/is-wont-do-task';
 import { expandFadeFastAnimation } from '../../../ui/animations/expand.ani';
 import { filterDoneTasks } from '../filter-done-tasks.pipe';
 import { T } from '../../../t.const';
-import { taskListAnimation } from './task-list-ani';
+import { MAX_ANIMATED_TASK_LIST_SIZE, taskListAnimation } from './task-list-ani';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   CdkDrag,
@@ -196,6 +196,11 @@ export class TaskListComponent implements OnDestroy, AfterViewInit {
     // Only the hide-all mode depends on the active timer/task.
     const currentId = !isHideDone && isHideAll ? this.currentTaskId() || null : null;
     return filterDoneTasks(tasks, currentId, isHideDone, isHideAll);
+  });
+
+  readonly listAnimationState = computed(() => {
+    const length = this.filteredTasks().length;
+    return length > MAX_ANIMATED_TASK_LIST_SIZE ? 'BLOCK' : length;
   });
 
   doneTasksLength = computed(() => {
