@@ -1,6 +1,6 @@
 :host {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 
 th {
@@ -14,9 +14,14 @@ td {
 
 mat-card {
   margin: var(--s);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 mat-card-header {
+  flex-wrap: wrap;
+  row-gap: var(--s-half);
+
   mat-slide-toggle {
     margin-left: auto;
   }
@@ -25,19 +30,20 @@ mat-card-header {
     display: flex;
     align-items: center;
     gap: var(--s);
-    margin-left: auto;
+    margin-inline-start: auto;
+    flex-shrink: 0;
   }
 }
 
 plugin-icon {
   width: 40px;
   height: 40px;
-  margin-right: var(--s);
+  margin-inline-end: var(--s);
 }
 
 .label {
-  font-weight: bold;
-  margin-top: 12px;
+  font-weight: var(--font-weight-bold);
+  margin-top: calc(var(--s) + var(--s-half));
 }
 
 mat-card-subtitle {
@@ -58,13 +64,15 @@ mat-card-subtitle {
 .empty-state {
   text-align: center;
   padding: var(--s6) var(--s3);
+  color: var(--text-color-muted);
+  line-height: var(--line-height-normal);
 
   mat-icon {
     font-size: 48px;
     width: 48px;
     height: 48px;
     margin-bottom: var(--s2);
-    opacity: 0.5;
+    color: var(--text-color-muted);
   }
 }
 
@@ -127,7 +135,7 @@ mat-error {
 
 .community-plugins-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
   gap: var(--s2);
   margin-top: var(--s2);
 }
@@ -143,8 +151,8 @@ mat-error {
 
   .plugin-name {
     margin: 0;
-    font-size: 16px;
-    font-weight: bold;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
 
     a {
       color: var(--c-primary);
@@ -158,7 +166,7 @@ mat-error {
 
   .plugin-author {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--text-color-muted);
     display: flex;
     align-items: center;
@@ -196,7 +204,7 @@ mat-error {
 
   .plugin-desc {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     color: var(--text-color-muted);
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -221,6 +229,6 @@ mat-error {
 
 collapsible {
   ::ng-deep .collapsible-title {
-    font-size: 14px;
+    font-size: var(--font-size-md);
   }
 }
