@@ -1,5 +1,24 @@
 # Apple (iOS & macOS) release automation
 
+> **Status in Luc (2026-12-12): suspended upstream automation.**
+> The Apple release and TestFlight workflow files are retained under
+> [workflows-upstream-disabled](../.github/workflows-upstream-disabled/);
+> none of them are active in Luc. No tag, label or release event currently
+> invokes these Apple pipelines in Luc. Existing external store listings
+> and signing credentials have not been verified.
+
+Use the [Luc release runbook](release-and-publishing.md#luc--current-release-process)
+for the active channels and [rollback runbook](rollback-runbook.md) for
+incidents. Do not enable Apple publishing or configure credentials solely
+on the basis of this historical guide; the owner must approve channel
+activation, identifiers, signing, secret scope, review gates and a
+non-production validation first.
+
+## Historical upstream reference (inactive in Luc)
+
+The following instructions describe upstream Super Productivity automation,
+not the currently enabled Luc release process.
+
 See the [release and publishing runbook](release-and-publishing.md) for version
 preparation, the draft-release gate, and non-Apple distribution channels.
 
