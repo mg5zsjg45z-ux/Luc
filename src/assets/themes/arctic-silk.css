@@ -118,7 +118,7 @@ body.isLightTheme :is(button, a, task, planner-task):focus-visible {
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   html:not(.sp-reduce-motion) body.isLightTheme :is(.mat-mdc-card, planner-task, nav-item) {
-    transition: background-color var(--transition-duration-fast, 150ms) ease, box-shadow var(--transition-duration-fast, 150ms) ease;
+    transition: background-color var(--transition-duration-s) ease, box-shadow var(--transition-duration-s) ease;
   }
   body.isLightTheme :is(.mat-mdc-card, planner-task):hover {
     box-shadow: var(--card-shadow), 0 0 14px var(--luc-premium-glow);
