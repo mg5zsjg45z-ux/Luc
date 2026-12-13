@@ -1,3 +1,5 @@
+@use './nutrition-fields';
+
 :host {
   display: block;
   --nutrition-protein: var(--color-success);
@@ -216,32 +218,6 @@
   margin-top: var(--s2);
 }
 
-.field {
-  box-sizing: border-box;
-  padding: var(--s-half) var(--s);
-  border: 1px solid var(--input-border-color);
-  border-radius: var(--input-border-radius);
-  background: var(--input-bg);
-  color: var(--text-color);
-  font: inherit;
-
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 1px;
-    border-color: var(--input-border-color-focus);
-  }
-
-  &.num {
-    width: 7ch;
-    text-align: right;
-  }
-}
-
-.unit {
-  color: var(--text-color-muted);
-  font-size: var(--font-size-sm);
-}
-
 .exercise select {
   flex: 1 1 100%;
 }
@@ -334,61 +310,6 @@
   }
 }
 
-.meal-head {
-  display: flex;
-  align-items: center;
-  gap: var(--s);
-
-  h3 {
-    margin: 0;
-    color: var(--text-color);
-    font-size: var(--font-size-lg);
-  }
-}
-
-.meal-kcal {
-  flex: 1;
-  color: var(--text-color-muted);
-  font-size: var(--font-size-sm);
-}
-
-.empty {
-  margin-top: var(--s-half);
-}
-
-.entries {
-  list-style: none;
-  margin: var(--s) 0 0;
-  padding: 0;
-
-  li {
-    display: grid;
-    grid-template-columns: 1fr auto auto auto auto auto;
-    align-items: center;
-    gap: var(--s);
-    padding: var(--s-half) 0;
-    border-top: 1px solid var(--separator-color);
-  }
-}
-
-.e-name {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.e-macros {
-  color: var(--text-color-muted);
-  font-size: var(--font-size-sm);
-  white-space: nowrap;
-}
-
-.e-kcal {
-  min-width: 8ch;
-  text-align: right;
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-}
-
 @media (max-width: 640px) {
   .two-col {
     grid-template-columns: 1fr;
@@ -398,11 +319,4 @@
     gap: var(--s2);
   }
 
-  .entries li {
-    grid-template-columns: 1fr auto auto auto auto;
-  }
-
-  .e-macros {
-    display: none;
-  }
 }

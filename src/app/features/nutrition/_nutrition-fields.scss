@@ -1,0 +1,26 @@
+.field {
+  box-sizing: border-box;
+  padding: var(--s-half) var(--s);
+  border: 1px solid var(--input-border-color);
+  border-radius: var(--input-border-radius);
+  background: var(--input-bg);
+  color: var(--text-color);
+  font: inherit;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: 1px;
+    border-color: var(--input-border-color-focus);
+  }
+
+  &.num {
+    width: 7ch;
+    text-align: right;
+  }
+}
+
+.unit {
+  color: var(--text-color-muted);
+  font-size: var(--font-size-sm);
+}
+

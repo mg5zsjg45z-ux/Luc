@@ -1,0 +1,62 @@
+<header class="meal-head">
+  <h3>{{ mealLabel() | translate }}</h3>
+  <span class="meal-kcal">
+    @if (total().kcal) {
+      {{ total().kcal | nutNumber: 0 : 0 }} kcal
+    }
+  </span>
+  <button
+    mat-button
+    type="button"
+    (click)="addFood.emit()"
+  >
+    <mat-icon>add</mat-icon>
+    {{ T.NUTRITION.ADD_FOOD | translate }}
+  </button>
+</header>
+
+@if (!entries().length) {
+  <p class="hint empty">{{ T.NUTRITION.EMPTY_MEAL | translate }}</p>
+  @if (canCopyYesterday()) {
+    <button
+      mat-button
+      type="button"
+      (click)="copyYesterday.emit()"
+    >
+      <mat-icon>content_copy</mat-icon>
+      {{ T.NUTRITION.COPY_YESTERDAY | translate }}
+    </button>
+  }
+}
+<ul class="entries">
+  @for (e of entries(); track e.id) {
+    <li>
+      <span class="e-name">{{ e.name }}</span>
+      <span class="e-macros">
+        P {{ e.protein | nutNumber: 0 : 0 }} · C {{ e.carbs | nutNumber: 0 : 0 }} ·
+        G
+        {{ e.fat | nutNumber: 0 : 0 }}
+      </span>
+      <input
+        class="field num e-grams"
+        type="number"
+        inputmode="decimal"
+        min="1"
+        #g
+        [value]="e.grams"
+        (change)="gramsChanged.emit({ entry: e, value: g.value })"
+        [attr.aria-label]="T.NUTRITION.GRAMS | translate"
+      />
+      <span class="unit">g</span>
+      <span class="e-kcal">{{ e.kcal | nutNumber: 0 : 0 }} kcal</span>
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="T.NUTRITION.REMOVE | translate"
+        (click)="entryRemoved.emit(e)"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </li>
+  }
+</ul>
