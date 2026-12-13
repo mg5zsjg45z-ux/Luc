@@ -523,15 +523,48 @@ describe('NotesVaultPageComponent', () => {
     TestBed.tick();
     fixture.detectChanges();
     expect(page.tabItems().map((t) => t.note.id)).toEqual(['pcr', 'diario']);
-    expect(fixture.nativeElement.querySelectorAll('.tab').length).toBe(2);
-    page.closeTab('diario');
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelectorAll('.tab').length).toBe(2);
+    element.querySelectorAll<HTMLButtonElement>('.tab-close')[1].click();
     TestBed.tick();
+    fixture.detectChanges();
     expect(page.selectedId()).toBe('pcr');
     expect(page.tabItems().map((t) => t.note.id)).toEqual(['pcr']);
+    expect(element.querySelectorAll('.tab').length).toBe(1);
+    expect(element.querySelector('.tab-title')?.textContent).toContain('PCR');
     expect(page.items().some((i) => i.note.id === 'diario')).toBe(true);
-    page.closeTab('pcr');
+
+    element.querySelector<HTMLButtonElement>('.tab-close')!.click();
+    TestBed.tick();
+    fixture.detectChanges();
     expect(page.selectedId()).toBeNull();
+    expect(page.tabItems()).toEqual([]);
+    expect(element.querySelector('.tabs')).toBeNull();
+    expect(page.items().length).toBe(2);
     localStorage.removeItem('caderno.tabs');
+  });
+
+  it('abas: fechar a aba inativa mantém a última aba ativa visível', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.select('pcr');
+    TestBed.tick();
+    page.select('diario');
+    TestBed.tick();
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    element.querySelectorAll<HTMLButtonElement>('.tab-close')[0].click();
+    TestBed.tick();
+    fixture.detectChanges();
+
+    expect(page.selectedId()).toBe('diario');
+    expect(page.tabItems().map((t) => t.note.id)).toEqual(['diario']);
+    expect(element.querySelectorAll('.tab').length).toBe(1);
+    expect(element.querySelector('.tab-title')?.textContent).toContain('Diário');
+    expect(element.querySelector('.tab-close')).not.toBeNull();
+    expect(page.items().length).toBe(2);
   });
 
   it('guarda a versão anterior ao salvar e permite restaurar sem perder o texto atual', fakeAsync(() => {
