@@ -7,6 +7,7 @@ import {
   inject,
   input,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 import { EditorState, type Extension, type StateEffect } from '@codemirror/state';
@@ -14,7 +15,6 @@ import {
   EditorView,
   KeyBinding,
   keymap,
-  placeholder as cmPlaceholder,
 } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, redo, undo } from '@codemirror/commands';
 import { liveMarkdown, type ResolveImageSrc } from './live-markdown-extension';
@@ -38,7 +38,14 @@ import { DateService } from '../../../core/date/date.service';
  */
 @Component({
   selector: 'live-markdown-editor',
-  template: '<div #hostEl class="cm-host"></div>',
+  template: `
+    <div class="editor-surface">
+      <div #hostEl class="cm-host"></div>
+      @if (isEmpty() && !hasFocus() && placeholderTxt()) {
+        <div class="editor-hint" aria-hidden="true">{{ placeholderTxt() }}</div>
+      }
+    </div>
+  `,
   styleUrls: ['./live-markdown-editor.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -70,6 +77,8 @@ export class LiveMarkdownEditorComponent {
   readonly blurred = output<void>();
   readonly focused = output<void>();
   readonly pasted = output<ClipboardEvent>();
+  readonly isEmpty = signal(true);
+  readonly hasFocus = signal(false);
 
   private readonly _hostEl = viewChild.required<ElementRef<HTMLElement>>('hostEl');
   private _view: EditorView | undefined;
@@ -83,6 +92,7 @@ export class LiveMarkdownEditorComponent {
       const host = this._hostEl().nativeElement;
       const model = this.model();
       if (!this._view) {
+        this.isEmpty.set(model.length === 0);
         this._view = this._createView(host, model);
         this._lastEmitted = model;
         if (this.autoFocus()) {
@@ -197,7 +207,6 @@ export class LiveMarkdownEditorComponent {
         extensions: [
           history(),
           EditorView.lineWrapping,
-          cmPlaceholder(this.placeholderTxt()),
           liveMarkdown(this.resolveImageSrc()),
           liveMarkdownTheme,
           ...this.extraExtensions(),
@@ -220,12 +229,14 @@ export class LiveMarkdownEditorComponent {
           }),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) {
+              this.isEmpty.set(update.state.doc.length === 0);
               this.docChanged.emit(update.state.doc.toString());
             }
             if (update.docChanged || update.selectionSet) {
               this.caretMoved.emit(update.state.selection.main.from);
             }
             if (update.focusChanged) {
+              this.hasFocus.set(update.view.hasFocus);
               if (update.view.hasFocus) {
                 this.focused.emit();
               } else {
