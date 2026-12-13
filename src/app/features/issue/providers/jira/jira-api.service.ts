@@ -174,7 +174,7 @@ export class JiraApiService {
       // switchMap((res) =>
       //   res.length > 0 ? of(res) : this.issuePicker$(searchTerm, cfg),
       // ),
-      catchError((err) => {
+      catchError<unknown, Observable<unknown>>((err: unknown) => {
         const code = extractHttpStatus(err);
         if (code === 404) {
           // Fallback for Server/DC: /search?jql=...
@@ -190,7 +190,8 @@ export class JiraApiService {
         }
         return throwError(() => err);
       }),
-    ) as Observable<SearchResultItem[]>;
+      map((res) => res as SearchResultItem[]),
+    );
   }
 
   issuePicker$(searchTerm: string, cfg: JiraCfg): Observable<SearchResultItem[]> {
