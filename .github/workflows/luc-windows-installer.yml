@@ -60,8 +60,12 @@ jobs:
       - name: Build frontend and Electron code
         run: |
           npm run env
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run buildFrontend:prod:es6
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path '.tmp/angular-dist/browser/index.html' -PathType Leaf)) { throw 'Frontend index.html ausente' }
           npm run electron:build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Package installer
         shell: bash
