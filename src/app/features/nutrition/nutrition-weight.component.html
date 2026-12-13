@@ -1,0 +1,103 @@
+<details open>
+  <summary>{{ T.NUTRITION.WEIGHT | translate }}</summary>
+  <div class="weight-head">
+    <div class="weight-input">
+      <input
+        class="field num"
+        type="number"
+        inputmode="decimal"
+        min="20"
+        max="400"
+        step="0.1"
+        #w
+        [value]="weightKg() ?? ''"
+        (change)="weightChanged.emit({ value: w.value, badInput: w.validity.badInput })"
+        [attr.aria-label]="T.NUTRITION.WEIGHT_KG | translate"
+      />
+      <span class="unit">kg</span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div>
+      <strong>
+        @if (latest(); as l) {
+          {{ l.trend | nutNumber: 1 : 1 }} kg
+        } @else {
+          –
+        }
+      </strong>
+      <span>{{ T.NUTRITION.WEIGHT_AVG_7D | translate }}</span>
+    </div>
+    <div>
+      <strong>
+        @if (weeklyChange() !== null) {
+          @let c = weeklyChange() ?? 0;
+          {{ c > 0 ? '+' : '' }}{{ c | nutNumber: 1 : 1 }} kg
+        } @else {
+          –
+        }
+      </strong>
+      <span>{{ T.NUTRITION.WEIGHT_PER_WEEK | translate }}</span>
+    </div>
+    <div>
+      <strong>
+        @if (bmi(); as b) {
+          {{ b | nutNumber: 1 : 1 }}
+        } @else {
+          –
+        }
+      </strong>
+      <span>
+        {{ T.NUTRITION.BMI | translate }}
+        @if (bmiLabel(); as lbl) {
+          · {{ lbl | translate }}
+        }
+      </span>
+    </div>
+  </div>
+
+  <button
+    mat-button
+    type="button"
+    class="chart-toggle"
+    [attr.aria-expanded]="isChartOpen()"
+    (click)="toggleChart()"
+  >
+    <mat-icon>{{ isChartOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+    {{ (isChartOpen() ? T.NUTRITION.CHART_HIDE : T.NUTRITION.CHART_SHOW) | translate }}
+  </button>
+  @if (isChartOpen()) {
+    @if (chartPoints().length >= 2) {
+      <nutrition-weight-chart [points]="chartPoints()" />
+    } @else {
+      <p class="hint">{{ T.NUTRITION.WEIGHT_EMPTY | translate }}</p>
+    }
+    <div
+      class="ranges"
+      role="group"
+    >
+      <button
+        type="button"
+        [class.is-active]="chartRange() === 30"
+        (click)="chartRange.set(30)"
+      >
+        {{ T.NUTRITION.RANGE_30 | translate }}
+      </button>
+      <button
+        type="button"
+        [class.is-active]="chartRange() === 90"
+        (click)="chartRange.set(90)"
+      >
+        {{ T.NUTRITION.RANGE_90 | translate }}
+      </button>
+      <button
+        type="button"
+        [class.is-active]="chartRange() === 0"
+        (click)="chartRange.set(0)"
+      >
+        {{ T.NUTRITION.RANGE_ALL | translate }}
+      </button>
+    </div>
+  }
+</details>
