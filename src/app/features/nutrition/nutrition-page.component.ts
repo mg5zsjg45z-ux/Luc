@@ -92,6 +92,7 @@ export class NutritionPageComponent {
   readonly isToday = computed(() => this.date() === this.today);
 
   readonly profile = this._nutrition.profile;
+  readonly hasPersistenceError = this._nutrition.hasPersistenceError;
   readonly day = computed(() => this._nutrition.logs()[this.date()]);
   readonly totals = computed(() => this._nutrition.totalsFor(this.date()));
   readonly targets = computed(() => this._nutrition.targetsFor(this.date()));

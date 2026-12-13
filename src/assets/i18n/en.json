@@ -3392,6 +3392,7 @@
     "TODAY": "Today",
     "PREV_DAY": "Previous day",
     "NEXT_DAY": "Next day",
+    "PERSIST_FAILED": "A nutrition change could not be submitted for saving. Keep this page open and check your records before editing or restarting.",
     "SETUP_TITLE": "Set up your profile",
     "SETUP_TEXT": "Add your sex, date of birth, height and weight to calculate your calorie and macro targets.",
     "SETUP_BTN": "Set up",

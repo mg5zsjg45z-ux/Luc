@@ -30,6 +30,28 @@ describe('NutritionService', () => {
     foods = TestBed.inject(NutritionFoodsService);
   });
 
+  it('mantém o dado visível e sinaliza erro síncrono de persistência', () => {
+    persist.and.throwError('size limit');
+    expect(() => service.setWeight('2026-12-01', 80)).not.toThrow();
+    expect(service.getDay('2026-12-01')?.weightKg).toBe(80);
+    expect(service.hasPersistenceError()).toBeTrue();
+  });
+
+  it('sinaliza rejeição assíncrona sem apagar alimento próprio', async () => {
+    persist.and.rejectWith(new Error('write failed'));
+    const food = service.addCustomFood({
+      name: 'Teste',
+      kcal: 100,
+      protein: 1,
+      carbs: 20,
+      fat: 1,
+      fiber: 0,
+    });
+    await Promise.resolve();
+    expect(service.customFoods().some((item) => item.id === food.id)).toBeTrue();
+    expect(service.hasPersistenceError()).toBeTrue();
+  });
+
   it('gera UUIDs distintos e mantém as chaves de persistência', () => {
     const rice = foods.search('arroz tipo 1 cozido')[0];
     const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

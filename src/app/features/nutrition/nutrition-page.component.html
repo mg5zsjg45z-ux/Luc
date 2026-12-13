@@ -40,6 +40,10 @@
     </button>
   </header>
 
+  @if (hasPersistenceError()) {
+    <p class="card" role="alert">{{ T.NUTRITION.PERSIST_FAILED | translate }}</p>
+  }
+
   @if (!profile()) {
     <section class="card setup">
       <mat-icon aria-hidden="true">restaurant</mat-icon>
