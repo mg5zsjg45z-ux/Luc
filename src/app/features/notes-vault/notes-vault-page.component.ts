@@ -417,14 +417,19 @@ export class NotesVaultPageComponent {
       this._snack.open({ type: 'ERROR', msg: 'Formato de imagem não suportado.' });
       return;
     }
+    if (file.size === 0 || file.size > 2 * 1024 * 1024) {
+      this._snack.open({ type: 'ERROR', msg: 'A imagem deve ter até 2 MB.' });
+      return;
+    }
     const original = editor.value;
     const from = editor.selectionStart;
     const to = editor.selectionEnd;
     this.imageSaving.set(true);
     try {
-      const url = await this._images.saveImage(file);
+      const imageId = 'clip-' + nanoid();
+      const saved = await this._images.saveImage(file, imageId);
       if (this._destroyed) return;
-      if (!url) {
+      if (!saved) {
         this._snack.open({ type: 'ERROR', msg: 'Não foi possível guardar a imagem.' });
         return;
       }
@@ -435,11 +440,12 @@ export class NotesVaultPageComponent {
         this._snack.open({ type: 'WARNING', msg: 'A nota mudou. Selecione a imagem novamente.' });
         return;
       }
-      const markdown = '![Imagem local](' + url + ')';
-      editor.applyTransform((text, start, end) => ({
-        text: text.slice(0, start) + markdown + text.slice(end),
-        selectionStart: start + markdown.length,
-        selectionEnd: start + markdown.length,
+      // Store the same opaque ID on Windows and web, not a Windows filesystem path.
+      const markdown = '![Imagem local](' + this._images.getImageUrl(imageId) + ')';
+      editor.applyTransform((text, _start, end) => ({
+        text: text.slice(0, end) + markdown + text.slice(end),
+        selectionStart: end + markdown.length,
+        selectionEnd: end + markdown.length,
       }));
       this._snack.open({ type: 'SUCCESS', msg: 'Imagem guardada neste dispositivo.' });
     } catch {
@@ -447,6 +453,12 @@ export class NotesVaultPageComponent {
     } finally {
       if (!this._destroyed) this.imageSaving.set(false);
     }
+  }
+
+  onImageFileSelected(input: HTMLInputElement): void {
+    const file = input.files?.item(0);
+    input.value = '';
+    if (file) void this.insertLocalImage(file);
   }
 
   onImagePaste(ev: ClipboardEvent): void {
