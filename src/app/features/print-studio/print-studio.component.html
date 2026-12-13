@@ -1,0 +1,49 @@
+<div class="studio">
+  <h1>Print Studio</h1>
+  <form (ngSubmit)="generate()">
+    <fieldset [disabled]="busy()">
+      <label>Modelo
+        <select name="template" [(ngModel)]="options.template" (ngModelChange)="invalidate()">
+          <option value="daily">Planner diário</option>
+          <option value="weekly">Planner semanal</option>
+          <option value="monthly">Planner mensal</option>
+          <option value="checklist">Checklist</option>
+        </select>
+      </label>
+      <label>Data de referência
+        <input type="date" name="date" [(ngModel)]="options.date" (ngModelChange)="invalidate()" required />
+      </label>
+      <label>Preenchimento
+        <select name="mode" [(ngModel)]="options.mode" (ngModelChange)="invalidate()">
+          <option value="blank">Vazio</option>
+          <option value="filled">Preenchido</option>
+          <option value="hybrid">Híbrido</option>
+        </select>
+      </label>
+      <label>Papel
+        <select name="paper" [(ngModel)]="options.paper" (ngModelChange)="invalidate()">
+          <option>A4</option><option>A5</option><option>Letter</option>
+        </select>
+      </label>
+      <label>Orientação
+        <select name="orientation" [(ngModel)]="options.orientation" (ngModelChange)="invalidate()">
+          <option value="portrait">Retrato</option><option value="landscape">Paisagem</option>
+        </select>
+      </label>
+      <label>Estilo
+        <select name="style" [(ngModel)]="options.style" (ngModelChange)="invalidate()">
+          <option value="minimal">Minimalista</option><option value="editorial">Editorial</option>
+          <option value="classic">Clássico</option><option value="modern">Moderno</option>
+        </select>
+      </label>
+      <label><input type="checkbox" name="calendar" [(ngModel)]="options.includeCalendar" (ngModelChange)="invalidate()" /> Incluir compromissos</label>
+      <label><input type="checkbox" name="completed" [(ngModel)]="options.includeCompleted" (ngModelChange)="invalidate()" /> Incluir concluídas</label>
+    </fieldset>
+    <div class="actions">
+      <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Gerando…' : 'Gerar prévia' }}</button>
+      <button mat-stroked-button type="button" [disabled]="!ready() || busy()" (click)="print()">Imprimir / salvar PDF</button>
+    </div>
+  </form>
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+  <iframe #preview title="Prévia do documento" sandbox="allow-same-origin allow-modals" (load)="previewLoaded()"></iframe>
+</div>
