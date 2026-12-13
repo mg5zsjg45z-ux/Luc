@@ -1,23 +1,23 @@
 name: Luc - merge automático
 
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: ['Luc - sinal de PR próprio']
+    types: [completed]
 
 permissions: {}
 
 concurrency:
-  group: luc-auto-merge-${{ github.event.pull_request.number }}
+  group: luc-auto-merge-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 
 jobs:
   merge:
     if: >-
-      github.actor == github.repository_owner &&
-      github.event.pull_request.user.login == github.repository_owner &&
-      github.event.pull_request.draft == false &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == github.repository_owner &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -32,8 +32,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
-          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         shell: bash
         run: |
           set -euo pipefail

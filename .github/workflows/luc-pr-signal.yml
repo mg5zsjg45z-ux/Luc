@@ -1,0 +1,21 @@
+name: Luc - sinal de PR próprio
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+jobs:
+  eligible:
+    if: >-
+      github.actor == 'mg5zsjg45z-ux' &&
+      github.event.pull_request.user.login == 'mg5zsjg45z-ux' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Sinalizar PR elegível
+        run: echo "PR elegível para avaliação no workflow da main."
