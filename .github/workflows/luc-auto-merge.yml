@@ -2,7 +2,7 @@ name: Luc - merge automático
 
 on:
   workflow_run:
-    workflows: ['Luc - sinal de PR próprio']
+    workflows: ['Luc - validação pessoal']
     types: [completed]
 
 permissions: {}
@@ -49,12 +49,18 @@ jobs:
             echo "Nenhum PR elegível para esta revisão."
             exit 0
           fi
+          # Include the previous path of renamed files.
+          changed="$(gh api --paginate "repos/$REPO/pulls/$number/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')"
+          deploy=true
+          if [[ -n "$changed" ]] && ! grep -Ev '^(docs/|\.husky/|\.github/workflows/(luc-validation|luc-auto-merge|luc-windows-installer)\.yml$|\.github/workflows-upstream-disabled/)|\.md$' <<< "$changed" > /dev/null; then
+            deploy=false
+          fi
           result="$(gh api --method PUT "repos/$REPO/pulls/$number/merge" \
             -f merge_method=squash -f sha="$HEAD_SHA")"
           jq -e '.merged == true' <<< "$result" > /dev/null
 
           # GITHUB_TOKEN merges do not trigger ordinary push workflows.
-          status=0
-          gh workflow run luc-windows-installer.yml --repo "$REPO" --ref main || status=1
-          gh workflow run luc-web.yml --repo "$REPO" --ref main || status=1
-          exit "$status"
+          # Windows releases are manual.
+          if [[ "$deploy" == true ]]; then
+            gh workflow run luc-web.yml --repo "$REPO" --ref main
+          fi
