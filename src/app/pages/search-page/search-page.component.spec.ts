@@ -196,6 +196,7 @@ describe('SearchPageComponent', () => {
       desc: 'Farmácia',
       kind: 'out',
       accountId: 'pix',
+      categoryId: 'outros',
       amountCents: 5000,
     };
     financeTxs.set([tx]);
