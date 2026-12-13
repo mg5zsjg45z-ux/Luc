@@ -270,6 +270,41 @@ describe('ShortcutService', () => {
       );
     });
 
+    it('prioritizes an enabled built-in shortcut over a matching plugin', async () => {
+      mockConfigService.cfg.set({
+        keyboard: {
+          goToScheduledView: 'Ctrl+Shift+U',
+          [PLUGIN_SHORTCUT_CFG_KEY]: 'Ctrl+Shift+U',
+        },
+      });
+
+      await pressPluginCombo();
+
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/schedule']);
+      expect(mockPluginBridgeService.executeShortcut).not.toHaveBeenCalled();
+    });
+
+    it('allows a plugin shortcut when the matching built-in feature is disabled', async () => {
+      mockConfigService.cfg.set({
+        keyboard: {
+          goToScheduledView: 'Ctrl+Shift+U',
+          [PLUGIN_SHORTCUT_CFG_KEY]: 'Ctrl+Shift+U',
+        },
+      });
+      mockConfigService.appFeatures.set({
+        isFocusModeEnabled: true,
+        isSchedulerEnabled: false,
+        isSearchEnabled: true,
+      });
+
+      await pressPluginCombo();
+
+      expect(mockRouter.navigate).not.toHaveBeenCalled();
+      expect(mockPluginBridgeService.executeShortcut).toHaveBeenCalledWith(
+        'automations:r1',
+      );
+    });
+
     it('should NOT execute a plugin shortcut on key auto-repeat', async () => {
       await pressPluginCombo(true);
 
