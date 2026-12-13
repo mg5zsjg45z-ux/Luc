@@ -660,6 +660,23 @@
                 [style]="styleVars()"
               >
                 <note-format-toolbar [editor]="editor" />
+                <input
+                  #localImage
+                  type="file"
+                  accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp"
+                  hidden
+                  (change)="onImageFileSelected(localImage)"
+                />
+                <button
+                  mat-button
+                  type="button"
+                  [disabled]="imageSaving()"
+                  (mousedown)="$event.preventDefault()"
+                  (click)="localImage.click()"
+                >
+                  <mat-icon>add_photo_alternate</mat-icon>
+                  Imagem neste dispositivo
+                </button>
                 <live-markdown-editor
                   #editor
                   class="editor fill-height"
@@ -667,6 +684,8 @@
                   [placeholderTxt]="T.NOTES_VAULT.EDITOR_HINT | translate"
                   [extraKeymap]="formatKeymap"
                   [extraExtensions]="colorExtensions"
+                  [resolveImageSrc]="resolveImageSrc"
+                  (pasted)="onImagePaste($event)"
                   (docChanged)="onBodyChange($event)"
                   (caretMoved)="onCaretMoved($event)"
                 />
@@ -681,7 +700,7 @@
             >
               <markdown
                 class="markdown-parsed markdown"
-                [data]="rendered()"
+                [data]="previewWithImages()"
                 (ready)="onPreviewReady()"
               ></markdown>
             </div>
@@ -714,7 +733,7 @@
             >
               <markdown
                 class="markdown-parsed markdown"
-                [data]="splitRendered()"
+                [data]="splitWithImages()"
                 (ready)="onPreviewReady()"
               ></markdown>
             </div>

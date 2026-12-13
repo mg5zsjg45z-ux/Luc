@@ -3,6 +3,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { SnackService } from '../../core/snack/snack.service';
+import { ClipboardImageService } from '../../core/clipboard-image/clipboard-image.service';
 import { provideMarkdown } from 'ngx-markdown';
 import { BehaviorSubject } from 'rxjs';
 import { TaskService } from '../tasks/task.service';
@@ -31,6 +32,7 @@ describe('NotesVaultPageComponent', () => {
     makeNote('pcr', 'pasta: Medicina\n# PCR'),
     makeNote('diario', '# Diário'),
   ];
+  let images: jasmine.SpyObj<ClipboardImageService>;
   let update: jasmine.Spy;
   let add: jasmine.Spy;
   let addTask: jasmine.Spy;
@@ -43,6 +45,16 @@ describe('NotesVaultPageComponent', () => {
     localStorage.removeItem('caderno.tabs');
     localStorage.removeItem('luc.notes-versions');
     localStorage.removeItem('luc.notes-trash');
+    images = jasmine.createSpyObj<ClipboardImageService>('ClipboardImageService', [
+      'saveImage', 'hasResolvableImages', 'resolveMarkdownImages', 'resolveClipboardImageUrl', 'getImageUrl',
+    ]);
+    images.hasResolvableImages.and.callFake((source) => source.includes('indexeddb://'));
+    images.resolveMarkdownImages.and.callFake(async (source) =>
+      source.replaceAll('indexeddb://clipboard-images/test', 'blob:local-test'),
+    );
+    images.resolveClipboardImageUrl.and.resolveTo(null);
+    images.saveImage.and.resolveTo('indexeddb://clipboard-images/test');
+    images.getImageUrl.and.returnValue('indexeddb://clipboard-images/test');
     update = jasmine.createSpy('update');
     add = jasmine.createSpy('add');
     let n = 0;
@@ -52,6 +64,7 @@ describe('NotesVaultPageComponent', () => {
       imports: [NotesVaultPageComponent, TranslateModule.forRoot()],
       providers: [
         provideMarkdown(),
+        { provide: ClipboardImageService, useValue: images },
         { provide: SnackService, useValue: { open: jasmine.createSpy('open') } },
         provideMockStore({ selectors: [{ selector: selectAllProjects, value: [] }] }),
         { provide: TaskService, useValue: { add: addTask } },
@@ -67,6 +80,48 @@ describe('NotesVaultPageComponent', () => {
         { provide: VoiceDictationService, useValue: { isAvailable: false } },
       ],
     });
+  });
+
+  it('inserts a permanent local image reference without storing a blob URL', async () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    const cmp = fixture.componentInstance;
+    fixture.detectChanges();
+    cmp.select('pcr');
+    fixture.detectChanges();
+    await cmp.insertLocalImage(new Blob(['image'], { type: 'image/png' }));
+    expect(cmp.body()).toContain('indexeddb://clipboard-images/test');
+    expect(cmp.body()).toContain('# PCR');
+    expect(cmp.body()).not.toContain('blob:');
+    fixture.destroy();
+  });
+
+  it('never inserts a pending image into a different note', async () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    const cmp = fixture.componentInstance;
+    fixture.detectChanges();
+    cmp.select('pcr');
+    fixture.detectChanges();
+    let complete!: (url: string) => void;
+    images.saveImage.and.returnValue(new Promise<string>((resolve) => { complete = resolve; }));
+    const pending = cmp.insertLocalImage(new Blob(['image'], { type: 'image/png' }));
+    cmp.select('diario');
+    fixture.detectChanges();
+    complete('indexeddb://clipboard-images/test');
+    await pending;
+    expect(cmp.body()).toBe('# Diário');
+    fixture.destroy();
+  });
+
+  it('rejects active image formats without altering the note', async () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    const cmp = fixture.componentInstance;
+    fixture.detectChanges();
+    cmp.select('pcr');
+    fixture.detectChanges();
+    await cmp.insertLocalImage(new Blob(['<svg/>'], { type: 'image/svg+xml' }));
+    expect(images.saveImage).not.toHaveBeenCalled();
+    expect(cmp.body()).toBe('# PCR');
+    fixture.destroy();
   });
 
   it('renders Medicina and its note separately from the root note', () => {

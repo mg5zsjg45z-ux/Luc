@@ -29,6 +29,8 @@ import { WindowFullscreenService } from '../../ui/fullscreen/window-fullscreen.s
 import { NoteService } from '../note/note.service';
 import { DateService } from '../../core/date/date.service';
 import { SnackService } from '../../core/snack/snack.service';
+import { ClipboardImageService } from '../../core/clipboard-image/clipboard-image.service';
+import { clipboardHasText } from '../../util/clipboard-has-text';
 import { Note } from '../note/note.model';
 import { selectAllProjects } from '../project/store/project.selectors';
 import { NotesGraphComponent } from './notes-graph.component';
@@ -155,6 +157,11 @@ export class NotesVaultPageComponent {
   private _matDialog = inject(MatDialog);
   private _translate = inject(TranslateService);
   private _snack = inject(SnackService);
+  private readonly _images = inject(ClipboardImageService);
+  private _destroyed = false;
+  readonly imageSaving = signal(false);
+  readonly resolveImageSrc = async (src: string): Promise<string> =>
+    (await this._images.resolveClipboardImageUrl(src)) ?? src;
   private _host = inject(ElementRef);
   private _dateService = inject(DateService);
   private _taskService = inject(TaskService);
@@ -388,6 +395,81 @@ export class NotesVaultPageComponent {
   );
 
   rendered = computed(() => renderWikiLinks(this.body()));
+  private readonly _mainImages = signal<{ source: string; resolved: string } | null>(null);
+  private readonly _splitImages = signal<{ source: string; resolved: string } | null>(null);
+  readonly previewWithImages = computed(() => {
+    const source = this.rendered();
+    const result = this._mainImages();
+    return result?.source === source ? result.resolved : source;
+  });
+  readonly splitWithImages = computed(() => {
+    const source = this.splitRendered();
+    const result = this._splitImages();
+    return result?.source === source ? result.resolved : source;
+  });
+
+  /** The saved note always retains the permanent reference, never a blob URL. */
+  async insertLocalImage(file: Blob): Promise<void> {
+    const editor = this._editor();
+    const id = this.selectedId();
+    if (!editor || !id || this.imageSaving()) return;
+    if (!/^image\/(png|jpeg|gif|webp|avif|bmp)$/i.test(file.type)) {
+      this._snack.open({ type: 'ERROR', msg: 'Formato de imagem não suportado.' });
+      return;
+    }
+    if (file.size === 0 || file.size > 2 * 1024 * 1024) {
+      this._snack.open({ type: 'ERROR', msg: 'A imagem deve ter até 2 MB.' });
+      return;
+    }
+    const original = editor.value;
+    const from = editor.selectionStart;
+    const to = editor.selectionEnd;
+    this.imageSaving.set(true);
+    try {
+      const imageId = 'clip-' + nanoid();
+      const saved = await this._images.saveImage(file, imageId);
+      if (this._destroyed) return;
+      if (!saved) {
+        this._snack.open({ type: 'ERROR', msg: 'Não foi possível guardar a imagem.' });
+        return;
+      }
+      // Do not replace a different selection or insert into a different note.
+      if (this.selectedId() !== id || this._editor() !== editor ||
+          this.conflictRemote() !== null || editor.value !== original ||
+          editor.selectionStart !== from || editor.selectionEnd !== to) {
+        this._snack.open({ type: 'WARNING', msg: 'A nota mudou. Selecione a imagem novamente.' });
+        return;
+      }
+      // Store the same opaque ID on Windows and web, not a Windows filesystem path.
+      const markdown = '![Imagem local](' + this._images.getImageUrl(imageId) + ')';
+      editor.applyTransform((text, _start, end) => ({
+        text: text.slice(0, end) + markdown + text.slice(end),
+        selectionStart: end + markdown.length,
+        selectionEnd: end + markdown.length,
+      }));
+      this._snack.open({ type: 'SUCCESS', msg: 'Imagem guardada neste dispositivo.' });
+    } catch {
+      if (!this._destroyed) this._snack.open({ type: 'ERROR', msg: 'Não foi possível guardar a imagem.' });
+    } finally {
+      if (!this._destroyed) this.imageSaving.set(false);
+    }
+  }
+
+  onImageFileSelected(input: HTMLInputElement): void {
+    const file = input.files?.item(0);
+    input.value = '';
+    if (file) void this.insertLocalImage(file);
+  }
+
+  onImagePaste(ev: ClipboardEvent): void {
+    const data = ev.clipboardData;
+    if (!data || clipboardHasText(data)) return;
+    const file = Array.from(data.files).find((f) => f.type.startsWith('image/')) ??
+      Array.from(data.items).find((i) => i.type.startsWith('image/'))?.getAsFile();
+    if (!file) return;
+    ev.preventDefault();
+    void this.insertLocalImage(file);
+  }
 
   backlinks = computed<VaultItem[]>(() => {
     const sel = this.selected();
@@ -416,6 +498,26 @@ export class NotesVaultPageComponent {
   );
 
   constructor() {
+    effect((onCleanup) => {
+      const source = this.rendered();
+      let active = true;
+      onCleanup(() => { active = false; });
+      if (this._images.hasResolvableImages(source)) {
+        void this._images.resolveMarkdownImages(source).then((resolved) => {
+          if (active) this._mainImages.set({ source, resolved });
+        }).catch(() => {});
+      }
+    });
+    effect((onCleanup) => {
+      const source = this.splitRendered();
+      let active = true;
+      onCleanup(() => { active = false; });
+      if (this._images.hasResolvableImages(source)) {
+        void this._images.resolveMarkdownImages(source).then((resolved) => {
+          if (active) this._splitImages.set({ source, resolved });
+        }).catch(() => {});
+      }
+    });
     // Focus the inline folder name field when it appears (the `autofocus`
     // attribute is ignored for fields added later, notably on iPhone).
     effect(() => {
@@ -453,6 +555,7 @@ export class NotesVaultPageComponent {
       untracked(() => this._onExternalChange(id, sel?.note.content ?? null));
     });
     inject(DestroyRef).onDestroy(() => {
+      this._destroyed = true;
       this._flush();
       if (this._enteredFullscreen) void this._windowFullscreen.exit();
       document.body.classList.remove(BODY_FULL_CLASS);
