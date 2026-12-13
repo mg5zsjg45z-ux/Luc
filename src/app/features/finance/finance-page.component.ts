@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -113,6 +114,7 @@ const pct = (v: number, total: number): number =>
 })
 export class FinancePageComponent implements OnInit, OnDestroy {
   private _fin = inject(FinanceService);
+  private readonly _route = inject(ActivatedRoute);
   readonly lock = inject(FinanceLockService);
   private _att = inject(FinanceAttachmentService);
   readonly photoIds = this._att.ids;
@@ -387,6 +389,7 @@ export class FinancePageComponent implements OnInit, OnDestroy {
   });
 
   // ---- filtros, seleção e desfazer ----
+  readonly focusedTxId = signal<string | null>(null);
   readonly filtersOpen = signal(false);
   readonly txFilter = signal<TxFilter>({});
   readonly hasTxFilter = computed(() => !isFilterEmpty(this.txFilter()));
@@ -404,6 +407,7 @@ export class FinancePageComponent implements OnInit, OnDestroy {
   }
 
   clearFilters(): void {
+    this.focusedTxId.set(null);
     this.txFilter.set({});
     this.filter.set(null);
   }
@@ -445,7 +449,9 @@ export class FinancePageComponent implements OnInit, OnDestroy {
     const adv = this.txFilter();
     const catName = (id: string): string =>
       this.cfg().categories.find((c) => c.id === id)?.name ?? '';
+    const focused = this.focusedTxId();
     return [...this.txs()]
+      .filter((t) => !focused || t.id === focused)
       .filter((t) => matchesFilter(t, adv, catName))
       .filter(
         (t) =>
@@ -464,6 +470,14 @@ export class FinancePageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    const params = this._route.snapshot.queryParamMap;
+    const month = params.get('month');
+    const id = params.get('financeTx');
+    if (!this.lock.hasPin() && month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && id) {
+      this.month.set(month);
+      this.focusedTxId.set(id);
+      this.viewMode.set('list');
+    }
     void this._att.load(new Set(this._fin.allTxs().map((t) => t.id)));
   }
 
@@ -480,6 +494,7 @@ export class FinancePageComponent implements OnInit, OnDestroy {
   // ---- navegação ----
   shiftMonth(delta: number): void {
     this.month.set(addMonths(this.month(), delta));
+    this.focusedTxId.set(null);
     this.filter.set(null);
     this.selected.set(new Set());
   }
