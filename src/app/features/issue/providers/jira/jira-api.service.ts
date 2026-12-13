@@ -154,7 +154,7 @@ export class JiraApiService {
   }
 
   search$(searchTermJQL: string, cfg: JiraCfg): Observable<SearchResultItem[]> {
-    return this._sendRequest$({
+    const result$ = this._sendRequest$({
       jiraReqCfg: {
         pathname: 'search/jql',
         followAllRedirects: true,
@@ -170,7 +170,8 @@ export class JiraApiService {
       },
       cfg,
       suppressErrorSnack: true,
-    }).pipe(
+    }) as Observable<SearchResultItem[]>;
+    return result$.pipe(
       // switchMap((res) =>
       //   res.length > 0 ? of(res) : this.issuePicker$(searchTerm, cfg),
       // ),
@@ -186,11 +187,11 @@ export class JiraApiService {
               transform: asJiraTransform(mapToSearchResultsForJQL),
             },
             cfg,
-          });
+          }) as Observable<SearchResultItem[]>;
         }
         return throwError(() => err);
       }),
-    ) as Observable<SearchResultItem[]>;
+    );
   }
 
   issuePicker$(searchTerm: string, cfg: JiraCfg): Observable<SearchResultItem[]> {

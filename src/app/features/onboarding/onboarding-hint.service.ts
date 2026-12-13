@@ -222,7 +222,10 @@ export class OnboardingHintService {
     // The last tip is done once the user moves on to any page, e.g. the Inbox;
     // the tour is offered there once more, and leaving again ends it.
     this._navigationSub = this._router.events
-      .pipe(filter((event) => event instanceof NavigationEnd), takeUntilDestroyed())
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
       .subscribe(() => {
         const phase = this._phase();
         if (phase === 'today-and-inbox') {

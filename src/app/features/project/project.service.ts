@@ -164,9 +164,8 @@ export class ProjectService {
       shareReplay(1),
     );
 
-  onMoveToBacklog$: Observable<ReturnType<typeof moveProjectTaskToBacklogList>> = this._actions$.pipe(
-    ofType(moveProjectTaskToBacklogList),
-  );
+  onMoveToBacklog$: Observable<ReturnType<typeof moveProjectTaskToBacklogList>> =
+    this._actions$.pipe(ofType(moveProjectTaskToBacklogList));
 
   getProjectsWithoutId$(projectId: string | null): Observable<Project[]> {
     return this._store$.pipe(
