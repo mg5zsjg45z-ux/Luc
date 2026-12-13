@@ -33,6 +33,17 @@
     >
       <mat-icon>calendar_month</mat-icon>
     </button>
+    <button
+      mat-icon-button
+      class="time-view-btn"
+      [class.active]="isAgendaView()"
+      [attr.aria-pressed]="isAgendaView()"
+      (click)="showAgenda()"
+      [matTooltip]="'F.SCHEDULE.VIEW_AGENDA' | translate"
+      [attr.aria-label]="'F.SCHEDULE.VIEW_AGENDA' | translate"
+    >
+      <mat-icon>view_list</mat-icon>
+    </button>
   </div>
 
   @if (showCalFilterBtn()) {
@@ -144,7 +155,14 @@
   [attr.data-horizontal-scroll]="shouldEnableHorizontalScroll() || null"
   (scroll)="onScrollWrapperScroll($event)"
 >
-  @if (isMonthView()) {
+  @if (isAgendaView()) {
+    <schedule-agenda
+      [days]="scheduleDays()"
+      [dates]="daysToShow()"
+      [today]="_todayDateStr()"
+      (openDay)="openDayView($event)"
+    ></schedule-agenda>
+  } @else if (isMonthView()) {
     <schedule-month
       [events]="monthEvents()"
       [daysToShow]="daysToShow()"
