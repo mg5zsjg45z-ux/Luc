@@ -173,9 +173,14 @@ export class NutritionPageComponent {
     );
   }
 
-  saveWeight(value: string): void {
-    const n = parseFloat(value.replace(',', '.'));
-    this._nutrition.setWeight(this.date(), Number.isFinite(n) ? n : undefined);
+  saveWeight(value: string, badInput = false): void {
+    if (badInput) return;
+    if (!value.trim()) {
+      this._nutrition.setWeight(this.date(), undefined);
+      return;
+    }
+    const n = Number(value.replace(',', '.'));
+    if (Number.isFinite(n)) this._nutrition.setWeight(this.date(), n);
   }
 
   addWater(ml: number): void {

@@ -30,6 +30,50 @@ describe('NutritionService', () => {
     foods = TestBed.inject(NutritionFoodsService);
   });
 
+  it('gera UUIDs distintos e mantém as chaves de persistência', () => {
+    const rice = foods.search('arroz tipo 1 cozido')[0];
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    service.addEntry('2026-12-01', 'lunch', rice, 100);
+    service.addEntry('2026-12-01', 'lunch', rice, 100);
+    const entries = service.getDay('2026-12-01')!.meals!.lunch!;
+    expect(entries.length).toBe(2);
+    expect(entries.every((entry) => uuid.test(entry.id))).toBeTrue();
+    expect(entries[0].id).not.toBe(entries[1].id);
+    expect(persist.calls.mostRecent().args[0]).toBe('luc-nutrition:log:2026-12');
+    const custom = service.addCustomFood({
+      name: 'Teste',
+      kcal: 100,
+      protein: 1,
+      carbs: 20,
+      fat: 1,
+      fiber: 0,
+    });
+    expect(custom.id.startsWith('c')).toBeTrue();
+    expect(uuid.test(custom.id.slice(1))).toBeTrue();
+    expect(persist.calls.mostRecent().args[0]).toBe('luc-nutrition:foods');
+  });
+
+  it('preserva o peso registrado diante de valores inválidos', () => {
+    service.setWeight('2026-12-01', 75.5);
+    for (const invalid of [NaN, Infinity, 0, 19, 401]) {
+      service.setWeight('2026-12-01', invalid);
+    }
+    expect(service.getDay('2026-12-01')?.weightKg).toBe(75.5);
+    expect(persist.calls.count()).toBe(1);
+  });
+
+  it('não grava quantidades não finitas ou menores que um grama', () => {
+    const rice = foods.search('arroz tipo 1 cozido')[0];
+    service.addEntry('2026-12-01', 'lunch', rice, Infinity);
+    service.addEntry('2026-12-01', 'lunch', rice, 0.1);
+    expect(service.getDay('2026-12-01')).toBeUndefined();
+    service.addEntry('2026-12-01', 'lunch', rice, 100);
+    const entry = service.getDay('2026-12-01')!.meals!.lunch![0];
+    service.setEntryGrams('2026-12-01', 'lunch', entry.id, Infinity);
+    expect(service.getDay('2026-12-01')!.meals!.lunch![0].grams).toBe(100);
+    expect(persist.calls.count()).toBe(1);
+  });
+
   it('registra refeição, soma o dia e grava no mês certo', () => {
     const rice = foods.search('arroz tipo 1 cozido')[0];
     service.addEntry('2026-12-01', 'lunch', rice, 150);
@@ -93,10 +137,12 @@ describe('NutritionService', () => {
     expect(foods.search('vovo')[0].isCustom).toBeTrue();
   });
 
-  it('arredonda o peso e ignora peso ou exercício zerados', () => {
+  it('arredonda o peso, preserva peso inválido e ignora exercício zerado', () => {
     service.setWeight('2026-12-02', 80.26);
     expect(service.getDay('2026-12-02')?.weightKg).toBe(80.3);
     service.setWeight('2026-12-02', 0);
+    expect(service.getDay('2026-12-02')?.weightKg).toBe(80.3);
+    service.setWeight('2026-12-02', undefined);
     expect(service.getDay('2026-12-02')).toBeUndefined();
     service.setExerciseKcal('2026-12-02', 250.6);
     expect(service.getDay('2026-12-02')?.exerciseKcal).toBe(251);
