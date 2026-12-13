@@ -64,7 +64,7 @@ jobs:
           select_check nutrition "$shared|$policy|^src/app/features/(nutrition|stats)/"
           select_check nutrition_sync '^src/app/(features/nutrition/nutrition\.service\.ts|plugins/|op-log/|imex/sync/)|^packages/(sync-core|sync-providers|shared-schema)/|^e2e/tests/sync/supersync-nutrition-monthly-concurrency\.spec\.ts$'
           select_check finance_unit "$shared|^src/app/features/finance/"
-          select_check agenda "$shared|^src/app/features/(schedule|planner|print-studio)/"
+          select_check agenda "$shared|^src/app/features/(schedule|planner|print-studio)/|^electron/print-studio|^tools/print-studio-smoke"
           select_check notes "$shared|^src/app/features/notes-vault/"
           select_check build "$shared|$policy|^src/|^electron/"
 
@@ -135,6 +135,11 @@ jobs:
           --include=src/app/features/schedule/schedule.service.spec.ts
           --include='src/app/features/print-studio/**/*.spec.ts'
           --include=src/app/features/finance/finance-schedule-dues.component.spec.ts
+      - name: Print Studio — PDF real no Electron
+        if: needs.scope.outputs.agenda == 'true'
+        env:
+          TS_NODE_COMPILER_OPTIONS: '{"module":"commonjs","moduleResolution":"node","ignoreDeprecations":"6.0","rootDir":"."}'
+        run: xvfb-run -a npx --no-install electron --no-sandbox tools/print-studio-smoke.cjs
       - name: Testes de Alimentação e Estatísticas
         if: needs.scope.outputs.nutrition == 'true'
         run: npm run quiet -- test:fast -- --include='src/app/features/nutrition/**/*.spec.ts' --include='src/app/features/stats/**/*.spec.ts'
