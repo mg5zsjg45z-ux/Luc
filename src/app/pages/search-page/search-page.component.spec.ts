@@ -7,6 +7,9 @@ import { LayoutService } from '../../core-ui/layout/layout.service';
 import { MenuTreeService } from '../../features/menu-tree/menu-tree.service';
 
 import { SearchPageComponent } from './search-page.component';
+import { FinanceService } from '../../features/finance/finance.service';
+import { FinanceLockService } from '../../features/finance/finance-lock.service';
+import { DEFAULT_FINANCE_CFG, FinanceTx } from '../../features/finance/finance.model';
 import { TaskService } from '../../features/tasks/task.service';
 import { TaskArchiveOrchestratorService } from '../../features/tasks/task-archive-orchestrator.service';
 import { ProjectService } from '../../features/project/project.service';
@@ -76,8 +79,14 @@ describe('SearchPageComponent', () => {
   let layoutServiceSpy: jasmine.SpyObj<LayoutService>;
   let deletedEntries: RecentlyDeletedEntry[];
   let recentlyDeletedSpy: jasmine.SpyObj<RecentlyDeletedService>;
+  const financePin = signal(false);
+  const financeLoaded = signal(true);
+  const financeTxs = signal<FinanceTx[]>([]);
 
   beforeEach(async () => {
+    financePin.set(false);
+    financeLoaded.set(true);
+    financeTxs.set([]);
     allTasks$ = new BehaviorSubject<Task[]>([]);
     archivedTasks = [];
     projectList$ = new BehaviorSubject<Project[]>([createProject()]);
@@ -119,6 +128,15 @@ describe('SearchPageComponent', () => {
     await TestBed.configureTestingModule({
       imports: [SearchPageComponent, NoopAnimationsModule, TranslateModule.forRoot()],
       providers: [
+        {
+          provide: FinanceService,
+          useValue: {
+            allTxs: financeTxs,
+            cfg: signal(DEFAULT_FINANCE_CFG),
+            isLoaded: financeLoaded,
+          },
+        },
+        { provide: FinanceLockService, useValue: { hasPin: financePin } },
         { provide: TaskService, useValue: taskServiceSpy },
         { provide: TaskArchiveOrchestratorService, useValue: taskArchiveOrchestrator },
         {
@@ -170,6 +188,32 @@ describe('SearchPageComponent', () => {
     component.searchForm.setValue(term);
     tick(150);
   };
+
+  it('finds financial transactions and hides them when the PIN is configured', fakeAsync(() => {
+    const tx: FinanceTx = {
+      id: 'finance-test',
+      date: '2026-12-10',
+      desc: 'Farmácia',
+      kind: 'out',
+      accountId: 'pix',
+      categoryId: 'outros',
+      amountCents: 5000,
+    };
+    financeTxs.set([tx]);
+    initAndFlush();
+    typeAndFlush('farmacia');
+    expect(component.financeResults()).toEqual([tx]);
+    component.openFinanceResult(tx);
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/financas'], {
+      queryParams: { month: '2026-12', financeTx: tx.id },
+    });
+    financePin.set(true);
+    expect(component.financeResults()).toEqual([]);
+    routerSpy.navigate.calls.reset();
+    component.openFinanceResult(tx);
+    expect(routerSpy.navigate).not.toHaveBeenCalled();
+    tick(100);
+  }));
 
   // --- Behavioral tests ---
 

@@ -35,6 +35,7 @@
   <div class="search-results">
     @let results = filteredResults$ | async;
     @let hasHiddenCompleted = hasHiddenCompleted$ | async;
+    @let finance = financeResults();
     @if (results && results.length > 0) {
       <mat-list>
         @for (item of results; track trackByFn($index, item)) {
@@ -115,7 +116,7 @@
           </mat-list-item>
         }
       </mat-list>
-    } @else if (searchForm.value && searchForm.value.trim()) {
+    } @else if (!finance.length && searchForm.value && searchForm.value.trim()) {
       <div class="no-results">
         <mat-icon>search_off</mat-icon>
         @if (hasHiddenCompleted) {
@@ -126,11 +127,31 @@
           <p>{{ T.F.SEARCH_BAR.NO_RESULTS | translate }}</p>
         }
       </div>
-    } @else {
+    } @else if (!finance.length) {
       <div class="search-prompt">
         <mat-icon>search</mat-icon>
         <p>{{ T.F.SEARCH_BAR.INFO | translate }}</p>
       </div>
+    }
+    @if (finance.length) {
+      <mat-list>
+        @for (tx of finance; track tx.id) {
+          <button
+            mat-list-item
+            (click)="openFinanceResult(tx)"
+          >
+            <div class="search-result-content">
+              <div class="task-info">
+                <div class="task-title">{{ tx.desc }}</div>
+                <div class="task-icons">
+                  <mat-icon class="issue-icon">account_balance_wallet</mat-icon>
+                  <span>Finanças · {{ tx.date }} · {{ financeBrl(tx.amountCents) }}</span>
+                </div>
+              </div>
+            </div>
+          </button>
+        }
+      </mat-list>
     }
   </div>
 </div>
