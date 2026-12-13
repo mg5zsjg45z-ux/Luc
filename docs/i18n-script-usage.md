@@ -89,3 +89,16 @@ This updates all `{lang}.json` files to include any new keys from `en.json`, pla
 - The script preserves the order of keys to match `en.json`.
 - An empty string (`""`) in a translation file renders as blank text, not as the English fallback; leave untranslated keys out instead.
 - WIP files are temporary and will be deleted by the merge command.
+
+## Removing obsolete translation keys
+
+Run `npm run int:unused` to obtain candidates for review, not a deletion list.
+Check actual references, including dynamically selected keys and plural forms.
+Once a key is proven obsolete, remove it from the canonical English catalog,
+regenerate the translation constants with `npm run int`, and use
+`npm run clean:translations` to reconcile locale files. Validate with
+`npm run int:test`.
+
+The old hard-coded cleanup script was retired because its deletion list
+included active keys (such as `G.NEXT` and `F.TASK.CMP.MARK_UNDONE`).
+Do not restore or run it against current catalogs.
