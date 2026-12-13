@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FinanceScheduleDuesComponent } from './finance-schedule-dues.component';
 import { ScheduleAgendaComponent } from '../schedule/schedule-agenda/schedule-agenda.component';
@@ -74,7 +74,7 @@ describe('FinanceScheduleDuesComponent', () => {
     });
   });
 
-  const create = (days: string[]) => {
+  const create = (days: string[]): ComponentFixture<FinanceScheduleDuesComponent> => {
     const fixture = TestBed.createComponent(FinanceScheduleDuesComponent);
     fixture.componentRef.setInput('days', days);
     fixture.detectChanges();
