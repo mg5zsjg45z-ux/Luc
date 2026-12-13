@@ -3455,6 +3455,8 @@
       "SUPPER": "Evening snack"
     },
     "ADD_FOOD": "Add food",
+    "COPY_YESTERDAY": "Copy yesterday’s meal",
+    "RECENT_FOODS": "Recently logged foods",
     "EMPTY_MEAL": "Nothing logged",
     "REMOVE": "Remove",
     "SEARCH_PLACEHOLDER": "Search food (e.g. rice, chicken)",

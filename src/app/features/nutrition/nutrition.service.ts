@@ -14,6 +14,7 @@ import {
 } from './nutrition-calc.util';
 import {
   DEFAULT_NUTRITION_PROFILE,
+  NUTRITION_MEAL_TYPES,
   NutritionDayLog,
   NutritionFood,
   NutritionMealEntry,
@@ -115,6 +116,40 @@ export class NutritionService {
 
   totalsFor(date: string): NutritionTotals {
     return sumDay(this._logs()[date]);
+  }
+
+  /** Recent food IDs from logged days, newest day and meal first. */
+  recentFoodIds(date: string, limit = 8): string[] {
+    const ids = new Set<string>();
+    const days = Object.keys(this._logs())
+      .filter((key) => key <= date)
+      .sort()
+      .reverse();
+    for (const day of days) {
+      for (const meal of [...NUTRITION_MEAL_TYPES].reverse()) {
+        for (const entry of [...(this._logs()[day].meals?.[meal] ?? [])].reverse()) {
+          ids.add(entry.foodId);
+          if (ids.size >= limit) return [...ids];
+        }
+      }
+    }
+    return [...ids];
+  }
+
+  /** Copy a meal snapshot only into an empty destination, in one monthly write. */
+  copyMeal(from: string, to: string, meal: NutritionMealType): boolean {
+    const source = this.getDay(from)?.meals?.[meal] ?? [];
+    if (from === to || !source.length || this.getDay(to)?.meals?.[meal]?.length) {
+      return false;
+    }
+    this._updateDay(to, (day) => ({
+      ...day,
+      meals: {
+        ...day.meals,
+        [meal]: source.map((entry) => ({ ...entry, id: newId() })),
+      },
+    }));
+    return true;
   }
 
   // ---- escrita -------------------------------------------------------

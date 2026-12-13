@@ -96,6 +96,30 @@ describe('NutritionService', () => {
     expect(persist.calls.count()).toBe(1);
   });
 
+  it('copia refeição com novos IDs, sem sobrescrever nem duplicar', () => {
+    const rice = foods.search('arroz tipo 1 cozido')[0];
+    service.addEntry('2026-11-30', 'lunch', rice, 150);
+    const original = service.getDay('2026-11-30')!.meals!.lunch![0];
+    const before = persist.calls.count();
+    expect(service.copyMeal('2026-11-30', '2026-12-01', 'lunch')).toBeTrue();
+    const copied = service.getDay('2026-12-01')!.meals!.lunch![0];
+    expect(copied.id).not.toBe(original.id);
+    expect({ ...copied, id: original.id }).toEqual(original);
+    expect(service.copyMeal('2026-11-30', '2026-12-01', 'lunch')).toBeFalse();
+    expect(persist.calls.count()).toBe(before + 1);
+    expect(persist.calls.mostRecent().args[0]).toBe('luc-nutrition:log:2026-12');
+  });
+
+  it('lista alimentos recentes sem duplicatas nem registros futuros', () => {
+    const rice = foods.search('arroz tipo 1 cozido')[0];
+    const egg = foods.search('ovo galinha inteiro cozido')[0];
+    service.addEntry('2026-11-30', 'lunch', rice, 100);
+    service.addEntry('2026-12-01', 'breakfast', egg, 100);
+    service.addEntry('2026-12-01', 'dinner', egg, 100);
+    expect(service.recentFoodIds('2026-11-30')).toEqual([rice.id]);
+    expect(service.recentFoodIds('2026-12-01')).toEqual([egg.id, rice.id]);
+  });
+
   it('registra refeição, soma o dia e grava no mês certo', () => {
     const rice = foods.search('arroz tipo 1 cozido')[0];
     service.addEntry('2026-12-01', 'lunch', rice, 150);

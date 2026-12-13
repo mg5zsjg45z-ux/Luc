@@ -419,6 +419,16 @@
 
       @if (!entries()[meal].length) {
         <p class="hint empty">{{ T.NUTRITION.EMPTY_MEAL | translate }}</p>
+        @if (previousDayMeals()[meal]?.length) {
+          <button
+            mat-button
+            type="button"
+            (click)="copyYesterday(meal)"
+          >
+            <mat-icon>content_copy</mat-icon>
+            {{ T.NUTRITION.COPY_YESTERDAY | translate }}
+          </button>
+        }
       }
       <ul class="entries">
         @for (e of entries()[meal]; track e.id) {

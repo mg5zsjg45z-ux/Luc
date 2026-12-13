@@ -30,6 +30,7 @@ import {
   NutritionMealEntry,
   NutritionMealType,
 } from './nutrition.model';
+import { MEAL_LABELS } from './nutrition-meals.const';
 import { NUTRITION_EXERCISE_TYPES } from './nutrition-exercise.const';
 import { NutritionWeightChartComponent } from './weight-chart/nutrition-weight-chart.component';
 import { DialogNutritionProfileComponent } from './dialog-nutrition-profile/dialog-nutrition-profile.component';
@@ -37,14 +38,6 @@ import {
   DialogNutritionAddFoodComponent,
   DialogNutritionAddFoodData,
 } from './dialog-nutrition-add-food/dialog-nutrition-add-food.component';
-
-const MEAL_LABELS: Record<NutritionMealType, string> = {
-  breakfast: T.NUTRITION.MEAL.BREAKFAST,
-  lunch: T.NUTRITION.MEAL.LUNCH,
-  snack: T.NUTRITION.MEAL.SNACK,
-  dinner: T.NUTRITION.MEAL.DINNER,
-  supper: T.NUTRITION.MEAL.SUPPER,
-};
 
 const BMI_LABELS = {
   underweight: T.NUTRITION.BMI_CLASS.UNDERWEIGHT,
@@ -99,6 +92,10 @@ export class NutritionPageComponent {
   readonly waterMl = computed(() => this.day()?.waterMl ?? 0);
   readonly weightKg = computed(() => this.day()?.weightKg ?? null);
   readonly exerciseKcal = computed(() => this.day()?.exerciseKcal ?? null);
+
+  readonly previousDayMeals = computed(
+    () => this._nutrition.getDay(addDays(this.date(), -1))?.meals ?? {},
+  );
 
   readonly remainingKcal = computed(() => {
     const t = this.targets();
@@ -165,6 +162,11 @@ export class NutritionPageComponent {
 
   openProfile(): void {
     this._dialog.open(DialogNutritionProfileComponent, { autoFocus: 'first-tabbable' });
+  }
+
+  copyYesterday(meal: NutritionMealType): void {
+    const date = this.date();
+    this._nutrition.copyMeal(addDays(date, -1), date, meal);
   }
 
   openAddFood(meal: NutritionMealType): void {

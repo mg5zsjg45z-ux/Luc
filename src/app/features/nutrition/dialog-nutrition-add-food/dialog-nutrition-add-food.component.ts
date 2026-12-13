@@ -17,6 +17,7 @@ import { T } from '../../../t.const';
 import { NutritionFoodsService } from '../nutrition-foods.service';
 import { NutritionService } from '../nutrition.service';
 import { calcEntryValues } from '../nutrition-calc.util';
+import { MEAL_LABELS } from '../nutrition-meals.const';
 import { NutritionFood, NutritionMealType } from '../nutrition.model';
 
 export interface DialogNutritionAddFoodData {
@@ -25,14 +26,6 @@ export interface DialogNutritionAddFoodData {
 }
 
 type Step = 'search' | 'amount' | 'custom';
-
-const MEAL_LABELS: Record<NutritionMealType, string> = {
-  breakfast: T.NUTRITION.MEAL.BREAKFAST,
-  lunch: T.NUTRITION.MEAL.LUNCH,
-  snack: T.NUTRITION.MEAL.SNACK,
-  dinner: T.NUTRITION.MEAL.DINNER,
-  supper: T.NUTRITION.MEAL.SUPPER,
-};
 
 @Component({
   selector: 'dialog-nutrition-add-food',
@@ -66,8 +59,15 @@ export class DialogNutritionAddFoodComponent {
   readonly selected = signal<NutritionFood | null>(null);
   readonly grams = signal<number | null>(100);
 
+  readonly recent = computed(() =>
+    this._nutrition
+      .recentFoodIds(this.data.date, 24)
+      .map((id) => this._foods.getById(id))
+      .filter((food): food is NutritionFood => food !== undefined)
+      .slice(0, 8),
+  );
   readonly results = computed(() =>
-    this.query().trim().length >= 2 ? this._foods.search(this.query()) : [],
+    this.query().trim().length >= 2 ? this._foods.search(this.query()) : this.recent(),
   );
   readonly hasQuery = computed(() => this.query().trim().length >= 2);
 
