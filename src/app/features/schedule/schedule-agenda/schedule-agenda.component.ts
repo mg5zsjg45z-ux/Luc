@@ -39,7 +39,7 @@ export const agendaItemsForDay = (day: ScheduleDay): AgendaItem[] => {
       !previous ||
       (start !== null && (previous.start === null || start < previous.start))
     ) {
-      items.set(key, { key, title: data.title, start });
+      items.set(key, { key, title: data.title ?? '', start });
     }
   }
   for (const task of [...day.beyondBudgetTasks, ...(day.tray?.tasks ?? [])]) {
@@ -48,7 +48,7 @@ export const agendaItemsForDay = (day: ScheduleDay): AgendaItem[] => {
   }
   for (const repeat of day.tray?.repeatCfgs ?? []) {
     const key = 'item:' + repeat.id;
-    if (!items.has(key)) items.set(key, { key, title: repeat.title, start: null });
+    if (!items.has(key)) items.set(key, { key, title: repeat.title ?? '', start: null });
   }
   return [...items.values()].sort((a, b) => {
     if (a.start === null) return b.start === null ? 0 : 1;
