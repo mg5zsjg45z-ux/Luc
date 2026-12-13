@@ -70,6 +70,15 @@
   @include extraBorder('-top');
   @include extraBorder('-bottom');
 
+  @include mq(xs, max) {
+    flex-wrap: wrap;
+    gap: var(--s-half);
+
+    .title {
+      flex: 1 1 100%;
+    }
+  }
+
   .title {
     margin-left: auto;
     padding-right: var(--s);
