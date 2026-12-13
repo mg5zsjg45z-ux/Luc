@@ -1,5 +1,69 @@
 # Release and publishing runbook
 
+> **Status:** Luc operational guidance; historical upstream reference below.
+>
+> **Last verified against workflow definitions:** 2026-12-12, commit `e1eb26e5684e88e14cca2d34cda16af6c82075e4`.
+> Execution history, credentials and actual external-store availability were not verified.
+
+## Luc — current release process
+
+The executable source of truth is the four YAML files in
+[.github/workflows](../.github/workflows/). The 42 files in
+[.github/workflows-upstream-disabled](../.github/workflows-upstream-disabled/)
+are retained for reference and do **not** run as GitHub Actions workflows.
+Do not restore upstream release or security triggers without owner approval.
+
+| Workflow | Trigger in Luc | Purpose |
+| --- | --- | --- |
+| [luc-windows-installer.yml](../.github/workflows/luc-windows-installer.yml) | Push to main; manual dispatch | Electron tests, Windows x64 unsigned installer, clean Windows smoke test, GitHub release only from main |
+| [luc-web.yml](../.github/workflows/luc-web.yml) | Push to main excluding documentation-only changes; manual dispatch | Build web artifact and deploy to Cloudflare Pages when configured |
+| [luc-notes-board-tests.yml](../.github/workflows/luc-notes-board-tests.yml) | Matching PR paths targeting main; manual dispatch | Caderno tests and typecheck; no publishing |
+| [codeql.yml](../.github/workflows/codeql.yml) | Manual dispatch only | Code scanning; automatic triggers paused at owner request |
+
+A push to main, including documentation-only commits, can trigger a
+Windows release; the web workflow ignores docs-only changes. Review a PR
+before merging. Do not use upstream `v*` tags or release publication
+events as a Luc release trigger: the active Windows workflow creates its
+own `luc-v<version>-build<run-number>` release after tests and smoke
+validation. Its assets are `Luc-Setup.exe` and `luc-latest.json`; the latter
+contains the tag and installer SHA-256. The release is marked latest.
+The updater accepts a strictly newer build number.
+
+The web workflow builds an artifact and uses `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` for deployment. Check the deployment result and
+production URL explicitly; a skipped deploy is not a publication.
+A manual web run is production-affecting: the deploy command targets main
+even when another ref is selected. Do not dispatch it from an unreviewed ref.
+
+Android/Play, iOS/TestFlight, Mac App Store/direct macOS, Snap, Microsoft Store,
+and upstream SuperSync publishing are not automated by the active Luc
+workflows. External channel availability is unverified; do not assume
+that these channels are operating.
+
+### Pre-release verification
+
+- Confirm the intended commit, changes, tests and release channel.
+- Run the relevant local checks from [AGENTS.md](../AGENTS.md#core-commands).
+- Before any persisted-model change, run a clean dependency install and cold
+  build, and run `npm run quiet -- test:file src/app/op-log/validation/frozen-state.spec.ts`
+  locally and in CI. New persisted fields must be optional with runtime
+  defaults; never edit the frozen fixture to make the test pass.
+- CI currently does not enforce that frozen-state gate across all PRs.
+  Establish and verify it before merging a persisted-model change; do not
+  mistake the Caderno-only workflow for full CI.
+- Check that any failed or skipped test is investigated before publishing.
+
+For incident recovery use the [Luc rollback runbook](rollback-runbook.md).
+For Apple channels see the [inactive upstream reference](apple-release-automation.md).
+
+---
+
+## Historical upstream reference (inactive in Luc)
+
+The following text is preserved for upstream compatibility and reference.
+Its triggers, branches, signing and store instructions are **not** the
+current Luc operational procedure.
+
 > **Status:** Maintained
 >
 > **Last verified against workflows:** 2026-09-12
