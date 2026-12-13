@@ -10,6 +10,8 @@
       <div
         class="day"
         [class.drag-over]="dragOverTrayDay() === day"
+        [class.is-today]="day === todayDateStr()"
+        [attr.aria-current]="day === todayDateStr() ? 'date' : null"
         [attr.data-tray-day]="trays() ? day : null"
       >
         @if (day === todayDateStr()) {
