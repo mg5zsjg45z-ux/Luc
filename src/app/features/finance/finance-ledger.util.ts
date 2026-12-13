@@ -43,10 +43,20 @@ export const netWorthCents = (
   accounts: FinanceAccount[],
   txs: FinanceTx[],
   upTo?: string,
-): number =>
-  accounts
-    .filter((a) => !a.archived)
-    .reduce((s, a) => s + accountBalance(a, txs, upTo), 0);
+): number => {
+  const active = accounts.filter((a) => !a.archived);
+  const byAccount = new Map<string, FinanceTx[]>(active.map((a) => [a.id, []]));
+  for (const t of txs) {
+    byAccount.get(t.accountId)?.push(t);
+    if (t.kind === 'transfer' && t.toAccountId && t.toAccountId !== t.accountId) {
+      byAccount.get(t.toAccountId)?.push(t);
+    }
+  }
+  return active.reduce(
+    (s, a) => s + accountBalance(a, byAccount.get(a.id) ?? [], upTo),
+    0,
+  );
+};
 
 /** Limite disponível = limite - fatura em aberto (saldo negativo do cartão). */
 export const cardAvailableLimit = (
@@ -74,8 +84,11 @@ export const splitByWeights = (totalCents: number, weights: number[]): number[] 
   if (!weights.length || sum <= 0) return weights.map(() => 0);
   const parts = weights.map((w) => Math.floor((totalCents * w) / sum));
   let rest = totalCents - parts.reduce((s, p) => s + p, 0);
-  for (let i = 0; rest > 0; i = (i + 1) % parts.length, rest--) {
-    if (weights[i] > 0) parts[i]++;
+  for (let i = 0; rest > 0; i = (i + 1) % parts.length) {
+    if (weights[i] > 0) {
+      parts[i]++;
+      rest--;
+    }
   }
   return parts;
 };

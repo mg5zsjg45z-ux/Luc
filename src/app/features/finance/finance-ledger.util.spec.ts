@@ -58,6 +58,8 @@ describe('finance ledger', () => {
     const p = splitByWeights(10_001, [1, 1, 1]);
     expect(p.reduce((a, b) => a + b, 0)).toBe(10_001);
     expect(splitByWeights(100, [])).toEqual([]);
+    expect(splitByWeights(1, [0, 1, 1])).toEqual([0, 1, 0]);
+    expect(splitByWeights(5, [0, 1, 0, 1])).toEqual([0, 3, 0, 2]);
   });
 
   it('transferência entre contas próprias não altera o patrimônio', () => {
@@ -73,6 +75,29 @@ describe('finance ledger', () => {
     expect(netWorthCents(accounts, [t])).toBe(before);
     expect(accountBalance(bank, [t])).toBe(95_000);
     expect(accountBalance(other, [t])).toBe(5000);
+  });
+
+  it('patrimônio equivale à soma dos saldos individuais em cada data', () => {
+    const archived: FinanceAccount = {
+      id: 'old',
+      name: 'Antiga',
+      type: 'pix',
+      archived: true,
+    };
+    const accounts = [bank, card, archived];
+    const entries = [
+      tx({ date: '2025-12-31', amountCents: 999 }),
+      tx({ date: '2026-02-03', accountId: 'c', amountCents: 5000 }),
+      tx({ kind: 'transfer', toAccountId: 'c', amountCents: 2000 }),
+      tx({ kind: 'transfer', toAccountId: 'old', amountCents: 1000 }),
+      tx({ date: '2026-03-01', kind: 'in', amountCents: 3000 }),
+    ];
+    for (const date of ['2025-12-31', '2026-02-10', '2026-03-01']) {
+      const expected = accounts
+        .filter((a) => !a.archived)
+        .reduce((total, a) => total + accountBalance(a, entries, date), 0);
+      expect(netWorthCents(accounts, entries, date)).toBe(expected);
+    }
   });
 
   it('pagar a fatura não duplica a despesa', () => {
