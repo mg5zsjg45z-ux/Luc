@@ -612,6 +612,7 @@ describe('ScheduleService', () => {
       const build = (
         timelineCfg: ScheduleConfig,
         isAutoPlacementOnly?: boolean,
+        forceTray?: boolean,
       ): ReturnType<ScheduleService['buildScheduleDays']> =>
         service.buildScheduleDays({
           now: NOON,
@@ -623,6 +624,7 @@ describe('ScheduleService', () => {
           plannerDayMap: {},
           timelineCfg,
           isAutoPlacementOnly,
+          forceTray,
         });
 
       it('are placed in the grid while the setting is missing', () => {
@@ -637,6 +639,12 @@ describe('ScheduleService', () => {
 
         expect(day.tray).toBeUndefined();
         expect(day.entries.map((entry) => entry.id)).toEqual(['A']);
+      });
+
+      it('keeps assigned days in Agenda even when the grid uses auto placement', () => {
+        const [day] = build(cfg({ untimedTaskPlacement: 'auto' }), false, true);
+        expect(day.entries).toEqual([]);
+        expect(day.tray?.tasks.map((t) => t.id)).toEqual(['A']);
       });
 
       it('are kept in the tray with the setting on tray', () => {
