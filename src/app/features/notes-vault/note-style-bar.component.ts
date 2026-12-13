@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  Injector,
   input,
   output,
   signal,
@@ -15,6 +16,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import type { StateEffect } from '@codemirror/state';
 import { MarkdownService } from 'ngx-markdown';
 import { SnackService } from '../../core/snack/snack.service';
+import { ClipboardImageService } from '../../core/clipboard-image/clipboard-image.service';
 import { T } from '../../t.const';
 import { download } from '../../util/download';
 import { plainTypingEffect } from './note-color.extension';
@@ -22,6 +24,7 @@ import type { FormatTarget } from './note-format-toolbar.component';
 import { Log } from '../../core/log';
 import {
   buildPrintHtml,
+  prepareNotePrintBody,
   markdownToPlainText,
   NOTE_ALIGNS,
   NOTE_FONT_SIZES,
@@ -116,6 +119,8 @@ export class NoteStyleBarComponent {
   readonly shownColor = computed(() => this.caretColor() || this.lastColor());
 
   private readonly _md = inject(MarkdownService);
+  private readonly _injector = inject(Injector);
+  private readonly _printing = signal(false);
   private readonly _snack = inject(SnackService);
 
   patch(partial: Partial<NoteStyle>): void {
@@ -151,17 +156,44 @@ export class NoteStyleBarComponent {
   }
 
   async print(): Promise<void> {
-    const html = await this._md.parse(this.content());
+    if (this._printing()) return;
+    this._printing.set(true);
+    const title = this.title();
+    const style = this.style();
+    const content = this.content();
+    let html: string;
+    try {
+      let source = content;
+      // Resolve only for export; never write temporary blob URLs into the note.
+      if (source.includes('indexeddb://clipboard-images/') ||
+          source.includes('/clipboard-images/')) {
+        const images = this._injector.get(ClipboardImageService);
+        source = await images.resolveMarkdownImages(source);
+      }
+      html = prepareNotePrintBody(await this._md.parse(source), document);
+    } catch (error) {
+      Log.err(error);
+      this._snack.open({ type: 'ERROR', msg: 'Não foi possível preparar o PDF.' });
+      this._printing.set(false);
+      return;
+    }
     const iframe = document.createElement('iframe');
     iframe.setAttribute('aria-hidden', 'true');
     iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
-    iframe.srcdoc = buildPrintHtml(this.title(), html, this.style());
+    iframe.srcdoc = buildPrintHtml(title, html, style);
     iframe.onload = (): void => {
       const win = iframe.contentWindow;
-      if (!win) return;
-      win.focus();
-      win.print();
-      setTimeout(() => iframe.remove(), 60_000);
+      this._printing.set(false);
+      if (!win) {
+        iframe.remove();
+        return;
+      }
+      try {
+        win.focus();
+        win.print();
+      } finally {
+        setTimeout(() => iframe.remove(), 60_000);
+      }
     };
     document.body.appendChild(iframe);
   }
