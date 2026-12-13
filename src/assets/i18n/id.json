@@ -3352,7 +3352,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Klaim",
-    "CLAIM_FAILED": "Tidak dapat mengklaim tugas ini — tugas mungkin baru saja diklaim oleh orang lain, atau Anda sedang offline.",
     "CLAIM_POOL_TITLE": "Tersedia untuk diklaim",
     "CLAIM_SUCCESS": "Tugas diklaim dan ditambahkan ke daftar Anda.",
     "CONNECT": {

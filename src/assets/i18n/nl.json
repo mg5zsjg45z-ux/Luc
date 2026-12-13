@@ -3354,7 +3354,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Oppakken",
-    "CLAIM_FAILED": "Deze taak kon niet worden opgepakt — mogelijk heeft iemand anders dit net gedaan of ben je offline.",
     "CLAIM_POOL_TITLE": "Beschikbaar om op te pakken",
     "CLAIM_SUCCESS": "Taak opgepakt en aan je lijst toegevoegd.",
     "CONNECT": {

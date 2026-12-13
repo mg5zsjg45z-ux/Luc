@@ -3353,7 +3353,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Převzít",
-    "CLAIM_FAILED": "Úkol se nepodařilo převzít — možná jej právě převzal někdo jiný nebo jste offline.",
     "CLAIM_POOL_TITLE": "K dispozici k převzetí",
     "CLAIM_SUCCESS": "Úkol byl převzat a přidán do vašeho seznamu.",
     "CONNECT": {

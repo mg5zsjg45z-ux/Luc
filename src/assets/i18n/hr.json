@@ -3352,7 +3352,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Preuzmi",
-    "CLAIM_FAILED": "Ovaj se zadatak nije mogao preuzeti — možda ga je upravo preuzeo netko drugi ili nemaš vezu s internetom.",
     "CLAIM_POOL_TITLE": "Dostupno za preuzimanje",
     "CLAIM_SUCCESS": "Zadatak je preuzet i dodan na tvoj popis.",
     "CONNECT": {

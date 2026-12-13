@@ -442,8 +442,6 @@ export class AndroidFocusModeEffects {
                 }
                 if (serviceCall === 'start') {
                   DroidLog.log('AndroidFocusModeEffects: Starting focus mode service', {
-                    // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-                    title,
                     duration: timer.duration,
                     remaining: remainingMs,
                     isBreak: isBreakActive,
@@ -465,8 +463,6 @@ export class AndroidFocusModeEffects {
                 } else if (serviceCall === 'update') {
                   // Only update if something significant changed
                   DroidLog.log('AndroidFocusModeEffects: Updating focus mode service', {
-                    // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-                    title,
                     remaining: remainingMs,
                     isPaused: !timer.isRunning,
                     isBreak: isBreakActive,
@@ -797,8 +793,6 @@ export class AndroidFocusModeEffects {
     const title = this._getNotificationTitle(mode, isBreakActive, isLongBreak);
     const remainingMs = timer.duration > 0 ? timeRemaining : timer.elapsed; // Flowtime shows elapsed
     DroidLog.log('AndroidFocusModeEffects: Re-posting notification after grant', {
-      // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-      title,
       remaining: remainingMs,
     });
     this._safeNativeCall(

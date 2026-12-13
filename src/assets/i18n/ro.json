@@ -3353,7 +3353,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Revendică",
-    "CLAIM_FAILED": "Nu s-a putut revendica această sarcină — este posibil ca ea să fi fost revendicată de cineva altcineva, sau ești offline.",
     "CLAIM_POOL_TITLE": "Disponibil pentru revendicare",
     "CLAIM_SUCCESS": "Sarcina a fost revendicată și adăugată la lista ta.",
     "CONNECT": {

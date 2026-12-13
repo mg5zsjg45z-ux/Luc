@@ -1129,8 +1129,8 @@
       "VIEW_WEEK": "Vis uke",
       "NO_TASKS": "Det er ingen oppgaver for øyeblikket. Legg til oppgaver via pluss-knappen (+) i topplinjen.",
       "NOW": "Nå",
-      "PLAN_END_DAY": "Plan ved dagens slutt",
-      "PLAN_START_DAY": "Planlegg ved dagens begynnelse",
+      "PLAN_END_DAY": "Slutten av {{date}}",
+      "PLAN_START_DAY": "Begynnelsen av {{date}}",
       "SCHEDULE_TASK_PLACEHOLDER": "Planlegg oppgave ...",
       "SHIFT_KEY_INFO": "Hold Shift for å bytte dagplanleggingsmodus",
       "START": "Start på arbeidet",
@@ -2194,7 +2194,7 @@
         "MOVED_TO_PROJECT": "Flyttet oppgave \"{{taskTitle}}\" til prosjekt \"{{projectTitle}}\"",
         "NOT_FOUND_VIA_APP_URI": "Fant ingen oppgave som samsvarer med «{{title}}»",
         "PROJECT_NOT_FOUND_VIA_APP_URI": "Fant ikke prosjektet — oppgaven «{{title}}» ble ikke lagt til",
-        "REMINDER_ADDED": "Planlagt oppgave \"{{title}}\"",
+        "REMINDER_ADDED": "Oppgave <strong>«{{title}}»</strong> planlagt til <strong>{{date}}</strong>",
         "REMINDER_DELETED": "Slettet påminnelse for oppgaven",
         "REMINDER_UPDATED": "Oppdatert påminnelse for oppgaven \"{{title}}\"",
         "TASK_ALREADY_EXISTS": "Oppgave <strong>{{title}}</strong> finnes allerede",
@@ -3352,7 +3352,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Ta oppgaven",
-    "CLAIM_FAILED": "Kunne ikke ta denne oppgaven — den kan nettopp ha blitt tatt av noen andre, eller du er frakoblet.",
     "CLAIM_POOL_TITLE": "Tilgjengelige oppgaver",
     "CLAIM_SUCCESS": "Oppgaven ble tatt og lagt til i listen din.",
     "CONNECT": {

@@ -7,12 +7,12 @@ import { TourId } from './shepherd-steps.const';
 import { Log } from '../../core/log';
 
 export const nextOnObs = (
-  obs: Observable<any>,
+  obs: Observable<unknown>,
   shepherdService: ShepherdService,
   additionalOnShow?: () => void,
   debugTitle?: string,
 ): StepOptionsWhen => {
-  let _onDestroy$;
+  let _onDestroy$: Subject<void>;
   return {
     show: () => {
       if (additionalOnShow) {
@@ -21,10 +21,9 @@ export const nextOnObs = (
       _onDestroy$ = new Subject<void>();
       obs
         .pipe(
-          tap((v) => {
+          tap(() => {
             if (debugTitle) {
-              // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-              Log.log('nextOnObs', v, debugTitle);
+              Log.log('nextOnObs');
             }
           }),
           first(),
@@ -41,33 +40,31 @@ export const nextOnObs = (
 
 export const twoWayObs = (
   fwd: {
-    obs: Observable<any>;
+    obs: Observable<unknown>;
     cbAfter?: () => void;
   },
   back: {
-    obs: Observable<any>;
+    obs: Observable<unknown>;
     cbAfter?: () => void;
     backToId?: TourId;
   },
   shepherdService: ShepherdService,
   debugTitle?: string,
 ): StepOptionsWhen => {
-  let onDestroy$;
+  let onDestroy$: Subject<void>;
   return {
     show: () => {
-      onDestroy$ = new Subject();
-      fwd.obs.pipe(first(), takeUntil(onDestroy$)).subscribe((v) => {
+      onDestroy$ = new Subject<void>();
+      fwd.obs.pipe(first(), takeUntil(onDestroy$)).subscribe(() => {
         if (debugTitle) {
-          // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-          Log.log(debugTitle, 'fwd', v);
+          Log.log('Shepherd navigation: fwd');
         }
         fwd.cbAfter?.();
         shepherdService.next();
       });
-      back.obs.pipe(first(), takeUntil(onDestroy$)).subscribe((v) => {
+      back.obs.pipe(first(), takeUntil(onDestroy$)).subscribe(() => {
         if (debugTitle) {
-          // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-          Log.log(debugTitle, 'back', v);
+          Log.log('Shepherd navigation: back');
         }
         back.cbAfter?.();
         if (back.backToId) {

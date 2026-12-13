@@ -1129,8 +1129,8 @@
       "VIEW_WEEK": "Visa vecka",
       "NO_TASKS": "Det finns inga uppgifter för närvarande. Lägg till uppgifter via plusknappen (+) i toppfältet.",
       "NOW": "Nu",
-      "PLAN_END_DAY": "Planera vid dagens slut",
-      "PLAN_START_DAY": "Planera i början av dagen",
+      "PLAN_END_DAY": "Slutet av {{date}}",
+      "PLAN_START_DAY": "Början av {{date}}",
       "SCHEDULE_TASK_PLACEHOLDER": "Schemalägg uppgift…",
       "SHIFT_KEY_INFO": "Håll Shift intryckt för att växla till dagplaneringsläge",
       "START": "Arbetsstart",
@@ -3352,7 +3352,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Ta uppgift",
-    "CLAIM_FAILED": "Det gick inte att ta uppgiften. Den kan precis ha tagits av någon annan, eller så är du offline.",
     "CLAIM_POOL_TITLE": "Tillgängliga att ta",
     "CLAIM_SUCCESS": "Uppgiften togs och lades till i din lista.",
     "CONNECT": {
