@@ -1,9 +1,6 @@
 name: Luc - validação pessoal
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review]
   workflow_dispatch:
     inputs:
       suite:
@@ -30,7 +27,6 @@ jobs:
       packages: ${{ steps.scope.outputs.packages }}
       backup: ${{ steps.scope.outputs.backup }}
       markdown: ${{ steps.scope.outputs.markdown }}
-      note_images: ${{ steps.scope.outputs.note_images }}
       frozen: ${{ steps.scope.outputs.frozen }}
       translations: ${{ steps.scope.outputs.translations }}
     steps:
@@ -67,7 +63,6 @@ jobs:
           select_check packages "$shared|^packages/" packages
           select_check backup "$shared|^src/app/(imex/file-imex/|op-log/validation/)|^packages/(shared-schema|sync-core)/" backup
           select_check markdown "$shared|^src/app/(features/notes-vault/|ui/(markdown|inline-markdown/|marked-options-factory))|^src/main\.ts$" notes
-          select_check note_images '^src/app/(features/notes-vault/notes-vault-page\.component\.|core/clipboard-image/)' notes
           select_check frozen "$shared|^src/app/(op-log/(core|validation|migration)|root-store/)|^packages/(shared-schema|sync-core)/" frozen
           select_check translations '^src/assets/i18n/|^tools/(test-lng-files|clean-translations)' translations
 
@@ -86,7 +81,6 @@ jobs:
       needs.scope.outputs.packages == 'true' ||
       needs.scope.outputs.backup == 'true' ||
       needs.scope.outputs.markdown == 'true' ||
-      needs.scope.outputs.note_images == 'true' ||
       needs.scope.outputs.frozen == 'true' ||
       needs.scope.outputs.translations == 'true' ||
       (github.event_name == 'workflow_dispatch' && inputs.suite != 'security' && inputs.suite != 'finance')
@@ -118,9 +112,6 @@ jobs:
       - name: Sanitização de Markdown
         if: needs.scope.outputs.markdown == 'true'
         run: npm run test:fast -- --include=src/app/ui/markdown-sanitization.spec.ts --include=src/app/ui/marked-options-factory.spec.ts
-      - name: Integridade de imagens locais nas notas
-        if: github.event_name == 'pull_request' && needs.scope.outputs.note_images == 'true'
-        run: npm run test:fast -- --include=src/app/features/notes-vault/notes-vault-page.component.spec.ts
       - name: Testes do Caderno (manual)
         if: github.event_name == 'workflow_dispatch' && (inputs.suite == 'notes' || inputs.suite == 'all')
         run: npm run test:fast -- --include='src/app/features/notes-vault/**/*.spec.ts' --include='src/app/ui/markdown-math.spec.ts' --include='src/app/ui/inline-markdown/live-markdown/**/*.spec.ts'

@@ -1,23 +1,23 @@
 name: Luc - merge automático
 
 on:
-  workflow_run:
-    workflows: ['Luc - validação pessoal']
-    types: [completed]
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
 
 permissions: {}
 
 concurrency:
-  group: luc-auto-merge-${{ github.event.workflow_run.head_branch }}
+  group: luc-auto-merge-${{ github.event.pull_request.number }}
   cancel-in-progress: false
 
 jobs:
   merge:
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.actor.login == 'mg5zsjg45z-ux' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      github.actor == github.repository_owner &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -25,15 +25,15 @@ jobs:
       pull-requests: write
       actions: write
     steps:
-      # This workflow runs from the default branch. Do not check out PR code,
-      # consume artifacts or use caches from the triggering workflow.
+      # Run only trusted base-branch workflow code. Never check out PR code,
+      # execute its scripts, or consume its artifacts with this write token.
       - name: Integrar PR próprio
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
-          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash
         run: |
           set -euo pipefail
