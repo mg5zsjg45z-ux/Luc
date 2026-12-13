@@ -27,7 +27,18 @@
           <tr>
             <td class="action-name">{{ row.label | translate }}</td>
             <td class="shortcut-cell">
-              <kbd class="shortcut-key">{{ row.combo }}</kbd>
+              <kbd
+                class="shortcut-key"
+                [class.has-conflict]="row.conflicts?.length"
+              >{{ row.combo }}</kbd>
+              @for (label of row.conflicts ?? []; track $index) {
+                <div class="shortcut-conflict">
+                  {{
+                    T.F.BOARDS.EDITOR.CONFLICTS_WITH
+                      | translate: { rule: (label | translate) }
+                  }}
+                </div>
+              }
             </td>
           </tr>
         }

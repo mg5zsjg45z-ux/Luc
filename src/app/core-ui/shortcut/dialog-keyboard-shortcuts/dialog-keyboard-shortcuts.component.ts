@@ -17,7 +17,17 @@ interface ShortcutRow {
   heading?: string;
   label?: string;
   combo?: string;
+  conflicts?: string[];
 }
+
+// Match the configured key and modifiers, ignoring case and modifier order.
+// Preserve the literal plus key, including combinations such as Ctrl++.
+const comboIdentity = (combo: string): string => {
+  const lower = combo.toLowerCase();
+  const parts = lower.split('+').filter(Boolean);
+  const key = lower === '+' || lower.endsWith('++') ? '+' : parts.pop();
+  return JSON.stringify([parts.sort(), key]);
+};
 
 @Component({
   selector: 'dialog-keyboard-shortcuts',
@@ -56,17 +66,40 @@ export class DialogKeyboardShortcutsComponent {
     ];
 
     const rows: ShortcutRow[] = [];
+    const groups = new Map<string, ShortcutRow[]>();
+    let scope = '';
     for (const item of items) {
       if (item.type === 'tpl') {
         // only headings start a group – the explanatory paragraphs are not shown here
         if (item.templateOptions?.['tag'] === 'h3') {
-          rows.push({ heading: item.templateOptions?.['text'] as string | undefined });
+          const heading = item.templateOptions?.['text'] as string | undefined;
+          rows.push({ heading });
+          // Plugins and app commands compete in the same dispatcher. Task
+          // shortcuts can intentionally reuse app bindings in focused rows.
+          scope =
+            heading === T.GCF.KEYBOARD.PLUGIN_SHORTCUTS
+              ? T.GCF.KEYBOARD.APP_WIDE_SHORTCUTS
+              : (heading ?? '');
         }
       } else if (item.key) {
         const combo = keyboard[item.key as string];
         if (combo) {
-          rows.push({ label: item.templateOptions?.label, combo });
+          const row: ShortcutRow = { label: item.templateOptions?.label, combo };
+          rows.push(row);
+          const identity = JSON.stringify([scope, comboIdentity(combo)]);
+          const group = groups.get(identity) ?? [];
+          group.push(row);
+          groups.set(identity, group);
         }
+      }
+    }
+
+    for (const group of groups.values()) {
+      if (group.length < 2) continue;
+      for (const row of group) {
+        row.conflicts = group
+          .filter((other) => other !== row)
+          .map((other) => other.label ?? other.combo ?? '');
       }
     }
 
