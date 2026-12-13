@@ -1,0 +1,29 @@
+name: Luc - testes do backup protegido
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/app/imex/file-imex/**'
+      - '.github/workflows/luc-protected-backup-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  protected-backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-deps
+      - run: npm run env
+      - name: Test protected export and restore
+        run: >-
+          npm run test:fast --
+          --include=src/app/imex/file-imex/protected-backup.util.spec.ts
+          --include=src/app/imex/file-imex/file-imex.component.spec.ts
+      - name: Verify types
+        run: npm run typecheck
