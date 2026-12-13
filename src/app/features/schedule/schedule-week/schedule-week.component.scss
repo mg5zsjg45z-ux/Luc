@@ -286,6 +286,10 @@ schedule-tray {
     line-height: 16px;
   }
 
+  &.is-today {
+    box-shadow: inset 0 -2px var(--c-primary);
+  }
+
   &.drag-over {
     background: mat-css-vars.mat-css-color-primary($opacity: 0.05);
   }
