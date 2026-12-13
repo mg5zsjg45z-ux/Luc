@@ -1,12 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   inject,
   OnInit,
   viewChild,
 } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { T } from '../../t.const';
 import { ReactiveFormsModule, UntypedFormControl } from '@angular/forms';
 import { BehaviorSubject, combineLatest, from, Observable } from 'rxjs';
@@ -19,6 +20,11 @@ import {
   switchMap,
 } from 'rxjs/operators';
 import { TaskService } from '../../features/tasks/task.service';
+import { FinanceService } from '../../features/finance/finance.service';
+import { FinanceLockService } from '../../features/finance/finance-lock.service';
+import { FinanceTx } from '../../features/finance/finance.model';
+import { matchesFilter } from '../../features/finance/finance-filter.util';
+import { formatBRL, monthOf } from '../../features/finance/finance-calc.util';
 import { TaskArchiveOrchestratorService } from '../../features/tasks/task-archive-orchestrator.service';
 import { DEFAULT_TAG, TODAY_TAG } from '../../features/tag/tag.const';
 import { NoteService } from '../../features/note/note.service';
@@ -82,6 +88,8 @@ const MIN_DELETED_RESULTS = 5;
 })
 export class SearchPageComponent implements OnInit {
   private _taskService = inject(TaskService);
+  private readonly _finance = inject(FinanceService);
+  private readonly _financeLock = inject(FinanceLockService);
   private _taskArchiveOrchestrator = inject(TaskArchiveOrchestratorService);
   private _projectService = inject(ProjectService);
   private _tagService = inject(TagService);
@@ -98,6 +106,31 @@ export class SearchPageComponent implements OnInit {
   T: typeof T = T;
   searchForm: UntypedFormControl = new UntypedFormControl('');
   includeCompletedForm: UntypedFormControl = new UntypedFormControl(false);
+
+  private readonly _financeTerm = toSignal(
+    this.searchForm.valueChanges.pipe(debounceTime(150)),
+    { initialValue: '' },
+  );
+  readonly financeBrl = formatBRL;
+  readonly financeResults = computed(() => {
+    if (this._financeLock.hasPin() || !this._finance.isLoaded()) return [];
+    const term = this._financeTerm();
+    if (typeof term !== 'string' || term.trim().length < 2) return [];
+    const categories = new Map(this._finance.cfg().categories.map((c) => [c.id, c.name]));
+    const categoryName = (id: string): string => categories.get(id) ?? '';
+    return this._finance
+      .allTxs()
+      .filter((tx) => matchesFilter(tx, { text: term }, categoryName))
+      .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
+      .slice(0, 15);
+  });
+
+  openFinanceResult(tx: FinanceTx): void {
+    if (this._financeLock.hasPin()) return;
+    void this._router.navigate(['/financas'], {
+      queryParams: { month: monthOf(tx.date), financeTx: tx.id },
+    });
+  }
   filteredResults$: Observable<SearchItem[]> = new Observable();
   /**
    * Whether done or archived tasks match the term but are left out by the
