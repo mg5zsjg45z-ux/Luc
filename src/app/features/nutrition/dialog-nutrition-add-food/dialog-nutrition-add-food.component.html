@@ -21,6 +21,9 @@
 
       @if (!hasQuery()) {
         <p class="muted">{{ T.NUTRITION.SEARCH_HINT | translate }}</p>
+        @if (recent().length) {
+          <h3>{{ T.NUTRITION.RECENT_FOODS | translate }}</h3>
+        }
       } @else if (!results().length) {
         <p class="muted">{{ T.NUTRITION.NO_RESULTS | translate }}</p>
       }

@@ -30,6 +30,28 @@ describe('NutritionService', () => {
     foods = TestBed.inject(NutritionFoodsService);
   });
 
+  it('mantém o dado visível e sinaliza erro síncrono de persistência', () => {
+    persist.and.throwError('size limit');
+    expect(() => service.setWeight('2026-12-01', 80)).not.toThrow();
+    expect(service.getDay('2026-12-01')?.weightKg).toBe(80);
+    expect(service.hasPersistenceError()).toBeTrue();
+  });
+
+  it('sinaliza rejeição assíncrona sem apagar alimento próprio', async () => {
+    persist.and.rejectWith(new Error('write failed'));
+    const food = service.addCustomFood({
+      name: 'Teste',
+      kcal: 100,
+      protein: 1,
+      carbs: 20,
+      fat: 1,
+      fiber: 0,
+    });
+    await Promise.resolve();
+    expect(service.customFoods().some((item) => item.id === food.id)).toBeTrue();
+    expect(service.hasPersistenceError()).toBeTrue();
+  });
+
   it('gera UUIDs distintos e mantém as chaves de persistência', () => {
     const rice = foods.search('arroz tipo 1 cozido')[0];
     const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -72,6 +94,52 @@ describe('NutritionService', () => {
     service.setEntryGrams('2026-12-01', 'lunch', entry.id, Infinity);
     expect(service.getDay('2026-12-01')!.meals!.lunch![0].grams).toBe(100);
     expect(persist.calls.count()).toBe(1);
+  });
+
+  it('copia refeição com novos IDs, sem sobrescrever nem duplicar', () => {
+    const rice = foods.search('arroz tipo 1 cozido')[0];
+    service.addEntry('2026-11-30', 'lunch', rice, 150);
+    const original = service.getDay('2026-11-30')!.meals!.lunch![0];
+    const before = persist.calls.count();
+    expect(service.copyMeal('2026-11-30', '2026-12-01', 'lunch')).toBeTrue();
+    const copied = service.getDay('2026-12-01')!.meals!.lunch![0];
+    expect(copied.id).not.toBe(original.id);
+    expect({ ...copied, id: original.id }).toEqual(original);
+    expect(service.copyMeal('2026-11-30', '2026-12-01', 'lunch')).toBeFalse();
+    expect(persist.calls.count()).toBe(before + 1);
+    expect(persist.calls.mostRecent().args[0]).toBe('luc-nutrition:log:2026-12');
+  });
+
+  it('lista alimentos recentes sem duplicatas nem registros futuros', () => {
+    const rice = foods.search('arroz tipo 1 cozido')[0];
+    const egg = foods.search('ovo galinha inteiro cozido')[0];
+    service.addEntry('2026-11-30', 'lunch', rice, 100);
+    service.addEntry('2026-12-01', 'breakfast', egg, 100);
+    service.addEntry('2026-12-01', 'dinner', egg, 100);
+    expect(service.recentFoodIds('2026-11-30')).toEqual([rice.id]);
+    expect(service.recentFoodIds('2026-12-01')).toEqual([egg.id, rice.id]);
+  });
+
+  it('desfaz peso, água e exercício sem alterar os outros campos do dia', () => {
+    const date = '2026-12-01';
+    service.setWeight(date, 80);
+    service.addWater(date, 500);
+    service.setExerciseKcal(date, 150);
+    expect(service.restoreDayMetric(date, 'waterMl', undefined, 500)).toBeTrue();
+    expect(service.getDay(date)).toEqual({ date, weightKg: 80, exerciseKcal: 150 });
+    expect(service.restoreDayMetric(date, 'weightKg', 79, 80)).toBeTrue();
+    expect(service.restoreDayMetric(date, 'exerciseKcal', undefined, 150)).toBeTrue();
+    expect(service.getDay(date)).toEqual({ date, weightKg: 79 });
+  });
+
+  it('não desfaz uma métrica que já recebeu um valor diferente', () => {
+    const date = '2026-12-01';
+    service.addWater(date, 250);
+    service.addWater(date, 500);
+    const count = persist.calls.count();
+    expect(service.restoreDayMetric(date, 'waterMl', undefined, 250)).toBeFalse();
+    expect(service.getDay(date)?.waterMl).toBe(750);
+    expect(persist.calls.count()).toBe(count);
   });
 
   it('registra refeição, soma o dia e grava no mês certo', () => {

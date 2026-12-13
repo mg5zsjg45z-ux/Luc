@@ -14,6 +14,7 @@ import {
 } from './nutrition-calc.util';
 import {
   DEFAULT_NUTRITION_PROFILE,
+  NUTRITION_MEAL_TYPES,
   NutritionDayLog,
   NutritionFood,
   NutritionMealEntry,
@@ -71,6 +72,10 @@ export class NutritionService {
   private _lastRaw = new Map<string, string>();
   private _lastLocalWrite = new Map<string, number>();
   private _decodeSeq = 0;
+  private _writeSequence = 0;
+  private _latestWrite = new Map<string, number>();
+  private _failedWrites = signal<ReadonlySet<string>>(new Set());
+  readonly hasPersistenceError = computed(() => this._failedWrites().size > 0);
 
   constructor() {
     effect(() => {
@@ -113,6 +118,40 @@ export class NutritionService {
     return sumDay(this._logs()[date]);
   }
 
+  /** Recent food IDs from logged days, newest day and meal first. */
+  recentFoodIds(date: string, limit = 8): string[] {
+    const ids = new Set<string>();
+    const days = Object.keys(this._logs())
+      .filter((key) => key <= date)
+      .sort()
+      .reverse();
+    for (const day of days) {
+      for (const meal of [...NUTRITION_MEAL_TYPES].reverse()) {
+        for (const entry of [...(this._logs()[day].meals?.[meal] ?? [])].reverse()) {
+          ids.add(entry.foodId);
+          if (ids.size >= limit) return [...ids];
+        }
+      }
+    }
+    return [...ids];
+  }
+
+  /** Copy a meal snapshot only into an empty destination, in one monthly write. */
+  copyMeal(from: string, to: string, meal: NutritionMealType): boolean {
+    const source = this.getDay(from)?.meals?.[meal] ?? [];
+    if (from === to || !source.length || this.getDay(to)?.meals?.[meal]?.length) {
+      return false;
+    }
+    this._updateDay(to, (day) => ({
+      ...day,
+      meals: {
+        ...day.meals,
+        [meal]: source.map((entry) => ({ ...entry, id: newId() })),
+      },
+    }));
+    return true;
+  }
+
   // ---- escrita -------------------------------------------------------
 
   saveProfile(profile: NutritionProfile): void {
@@ -132,6 +171,7 @@ export class NutritionService {
   }
 
   addWater(date: string, deltaMl: number): void {
+    if (!Number.isFinite(deltaMl)) return;
     this._updateDay(date, (d) => ({
       ...d,
       waterMl: Math.max(0, (d.waterMl ?? 0) + deltaMl),
@@ -139,10 +179,23 @@ export class NutritionService {
   }
 
   setExerciseKcal(date: string, kcal: number | undefined): void {
+    if (kcal !== undefined && !Number.isFinite(kcal)) return;
     this._updateDay(date, (d) => ({
       ...d,
       exerciseKcal: kcal && kcal > 0 ? Math.round(kcal) : undefined,
     }));
+  }
+
+  /** Undo only while the field still has the value written by this action. */
+  restoreDayMetric(
+    date: string,
+    field: 'weightKg' | 'waterMl' | 'exerciseKcal',
+    previous: number | undefined,
+    expected: number | undefined,
+  ): boolean {
+    if (previous === expected || this.getDay(date)?.[field] !== expected) return false;
+    this._updateDay(date, (day) => ({ ...day, [field]: previous }));
+    return true;
   }
 
   addEntry(
@@ -274,13 +327,33 @@ export class NutritionService {
   }
 
   private _persist(id: string, json: string): void {
+    const sequence = ++this._writeSequence;
+    this._latestWrite.set(id, sequence);
     this._lastLocalWrite.set(id, Date.now());
-    this._persistence.persistPluginUserData(id, json).catch((err: unknown) => {
+    const onFailure = (err: unknown): void => {
       Log.err('NutritionService: could not persist', {
         id,
         errName: (err as Error)?.name,
       });
-    });
+      if (this._latestWrite.get(id) !== sequence) return;
+      this._failedWrites.update((failed) => new Set([...failed, id]));
+    };
+    try {
+      void this._persistence.persistPluginUserData(id, json).then(
+        () => {
+          if (this._latestWrite.get(id) !== sequence) return;
+          this._failedWrites.update((failed) => {
+            if (!failed.has(id)) return failed;
+            const next = new Set(failed);
+            next.delete(id);
+            return next;
+          });
+        },
+        onFailure,
+      );
+    } catch (err) {
+      onFailure(err);
+    }
   }
 
   private async _syncFromState(

@@ -40,6 +40,10 @@
     </button>
   </header>
 
+  @if (hasPersistenceError()) {
+    <p class="card" role="alert">{{ T.NUTRITION.PERSIST_FAILED | translate }}</p>
+  }
+
   @if (!profile()) {
     <section class="card setup">
       <mat-icon aria-hidden="true">restaurant</mat-icon>
@@ -58,10 +62,22 @@
     </section>
   }
 
+  <a
+    mat-button
+    routerLink="/stats"
+    [queryParams]="{ tab: 'nutrition' }"
+  >
+    <mat-icon>bar_chart</mat-icon>
+    {{ T.NUTRITION.VIEW_STATS | translate }}
+  </a>
+
   <section class="card summary">
     @let t = targets();
+    @if (!t) {
+      <p class="hint">{{ T.NUTRITION.NO_TARGETS | translate }}</p>
+    }
     <div class="kcal">
-      <div class="kcal-main">
+      <div class="kcal-main" aria-live="polite">
         <strong>{{ totals().kcal | nutNumber: 0 : 0 }}</strong>
         @if (t) {
           <span class="of">/ {{ t.kcal | nutNumber: 0 : 0 }} kcal</span>
@@ -69,7 +85,8 @@
           <span class="of">kcal</span>
         }
       </div>
-      @if (remainingKcal(); as left) {
+      @if (remainingKcal() !== null) {
+        @let left = remainingKcal() ?? 0;
         <div
           class="left"
           [class.is-over]="left < 0"
@@ -118,12 +135,8 @@
         </div>
         <div
           class="bar"
-          role="progressbar"
+          aria-hidden="true"
           [class.is-over]="isOver(totals().protein, t?.protein)"
-          [attr.aria-valuenow]="totals().protein"
-          aria-valuemin="0"
-          [attr.aria-valuemax]="t?.protein"
-          [attr.aria-label]="T.NUTRITION.PROTEIN | translate"
         >
           <div
             class="fill protein-fill"
@@ -150,12 +163,8 @@
         </div>
         <div
           class="bar"
-          role="progressbar"
+          aria-hidden="true"
           [class.is-over]="isOver(totals().carbs, t?.carbs)"
-          [attr.aria-valuenow]="totals().carbs"
-          aria-valuemin="0"
-          [attr.aria-valuemax]="t?.carbs"
-          [attr.aria-label]="T.NUTRITION.CARBS | translate"
         >
           <div
             class="fill carbs-fill"
@@ -180,12 +189,8 @@
         </div>
         <div
           class="bar"
-          role="progressbar"
+          aria-hidden="true"
           [class.is-over]="isOver(totals().fat, t?.fat)"
-          [attr.aria-valuenow]="totals().fat"
-          aria-valuemin="0"
-          [attr.aria-valuemax]="t?.fat"
-          [attr.aria-label]="T.NUTRITION.FAT | translate"
         >
           <div
             class="fill fat-fill"
@@ -206,7 +211,7 @@
       <h3>{{ T.NUTRITION.WATER | translate }}</h3>
       @let wt = targets()?.waterMl ?? 0;
       <div class="macro-head">
-        <span class="luc-big">{{ waterMl() | nutNumber: 0 : 0 }} ml</span>
+        <span class="luc-big" aria-live="polite">{{ waterMl() | nutNumber: 0 : 0 }} ml</span>
         @if (wt) {
           <span>/ {{ wt | nutNumber: 0 : 0 }} ml</span>
         }
@@ -231,11 +236,11 @@
           mat-icon-button
           type="button"
           [disabled]="!waterMl()"
-          [matTooltip]="T.NUTRITION.WATER_UNDO | translate"
-          [attr.aria-label]="T.NUTRITION.WATER_UNDO | translate"
+          [matTooltip]="T.NUTRITION.WATER_REMOVE | translate"
+          [attr.aria-label]="T.NUTRITION.WATER_REMOVE | translate"
           (click)="addWater(-250)"
         >
-          <mat-icon>undo</mat-icon>
+          <mat-icon>remove</mat-icon>
         </button>
       </div>
     </section>
@@ -282,7 +287,7 @@
           step="10"
           #ex
           [value]="exerciseKcal() ?? ''"
-          (change)="saveExerciseKcal(ex.value)"
+          (change)="saveExerciseKcal(ex.value, ex.validity.badInput)"
           [attr.aria-label]="T.NUTRITION.EXERCISE_KCAL | translate"
         />
         <span class="unit">{{ T.NUTRITION.EXERCISE_KCAL | translate }}</span>
@@ -415,6 +420,16 @@
 
       @if (!entries()[meal].length) {
         <p class="hint empty">{{ T.NUTRITION.EMPTY_MEAL | translate }}</p>
+        @if (previousDayMeals()[meal]?.length) {
+          <button
+            mat-button
+            type="button"
+            (click)="copyYesterday(meal)"
+          >
+            <mat-icon>content_copy</mat-icon>
+            {{ T.NUTRITION.COPY_YESTERDAY | translate }}
+          </button>
+        }
       }
       <ul class="entries">
         @for (e of entries()[meal]; track e.id) {
