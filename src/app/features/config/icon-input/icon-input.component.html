@@ -19,7 +19,7 @@
   (optionSelected)="onIconSelect($event.option.value)"
   [autoActiveFirstOption]="false"
 >
-  @for (icon of filteredIcons(); track trackByIndex($index, icon)) {
+  @for (icon of filteredIcons(); track icon) {
     <mat-option [value]="icon">
       <mat-icon>{{ icon }}</mat-icon>
       <span>{{ icon }}</span>
