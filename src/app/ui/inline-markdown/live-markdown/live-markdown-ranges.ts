@@ -14,7 +14,8 @@ import type { Tree } from '@lezer/common';
 export interface LiveMarkdownRange {
   readonly from: number;
   readonly to: number;
-  readonly type: 'hide' | 'mark' | 'line' | 'checkbox' | 'image';
+  readonly type: 'hide' | 'mark' | 'line' | 'checkbox' | 'image' | 'math';
+  readonly formula?: string;
   readonly cls?: string;
   /** Only set for `checkbox` ranges. */
   readonly isChecked?: boolean;
@@ -248,6 +249,13 @@ export const buildLiveMarkdownRanges = ({
       }
       const line = doc.lineAt(from);
       const isRevealed = revealedLines.has(line.number);
+
+      if (name === 'LucInlineMath') {
+        if (!isRevealed && to <= line.to) {
+          ranges.push({ from, to, type: 'math', formula: doc.sliceString(from + 1, to - 1) });
+        }
+        return false;
+      }
 
       const headingMatch = HEADING_NODE_RE.exec(name);
       if (headingMatch) {

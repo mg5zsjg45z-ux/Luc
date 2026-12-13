@@ -1,5 +1,6 @@
 import { defineLanguageFacet, Language, languageDataProp } from '@codemirror/language';
-import { GFM, parser as baseMarkdownParser } from '@lezer/markdown';
+import { GFM, parser as baseMarkdownParser, type MarkdownConfig } from '@lezer/markdown';
+import { matchInlineMath, MAX_FORMULA_LENGTH } from '../../markdown-math-syntax';
 
 /**
  * A CodeMirror `Language` over the raw @lezer/markdown parser.
@@ -15,12 +16,29 @@ import { GFM, parser as baseMarkdownParser } from '@lezer/markdown';
  * lang-markdown (`insertNewlineContinueMarkup`) are unavailable — we already
  * have equivalents in `markdown-toolbar.util.ts`.
  */
+export const inlineMathSyntax: MarkdownConfig = {
+  defineNodes: ['LucInlineMath'],
+  parseInline: [
+    {
+      name: 'LucInlineMath',
+      parse: (cx, next, pos) => {
+        if (next !== 36 || cx.char(pos - 1) === 36) return -1;
+        const match = matchInlineMath(
+          cx.slice(pos, Math.min(cx.end, pos + MAX_FORMULA_LENGTH + 3)),
+        );
+        return match ? cx.addElement(cx.elt('LucInlineMath', pos, pos + match[0].length)) : -1;
+      },
+    },
+  ],
+};
+
 const markdownFacet = defineLanguageFacet({});
 
 export const markdownLanguage = new Language(
   markdownFacet,
   baseMarkdownParser.configure([
     GFM,
+    inlineMathSyntax,
     { props: [languageDataProp.add(() => markdownFacet)] },
   ]),
   [],

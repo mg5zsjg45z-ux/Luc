@@ -5,15 +5,14 @@ import katex from 'luc-katex';
 import type { RendererExtensionFunction, TokenizerExtensionFunction } from 'marked';
 import { escapeHtml } from '../util/escape-html';
 
-const MAX_FORMULA_LENGTH = 4000;
+import { matchInlineMath, MAX_FORMULA_LENGTH } from './markdown-math-syntax';
+
 const MAX_FORMULAS = 200;
 
 // Tokens are plain escaped text until the whole Markdown output is sanitized.
 export const tokenizeInlineMath: TokenizerExtensionFunction = (src) => {
-  const match = /^\$(?![\s$])((?:\\[^\n]|[^\\$\n])+?)\$(?![\d$])/.exec(src);
-  if (!match || /\s$/.test(match[1]) || match[1].length > MAX_FORMULA_LENGTH) {
-    return undefined;
-  }
+  const match = matchInlineMath(src);
+  if (!match) return undefined;
   return { type: 'lucMathInline', raw: match[0], text: match[1] };
 };
 
@@ -28,6 +27,30 @@ export const renderMathToken: RendererExtensionFunction = (token) => {
   const tag = display ? 'div' : 'span';
   const cls = display ? 'luc-math-block' : 'luc-math-inline';
   return '<' + tag + ' class="' + cls + '">' + escapeHtml(String(token['text'])) + '</' + tag + '>';
+};
+
+/** Render only formula text, never note HTML, with the same limits in every editor. */
+export const renderFormula = (
+  el: HTMLElement,
+  formula: string,
+  displayMode = false,
+): void => {
+  const fallback = displayMode ? '$$\n' + formula + '\n$$' : '$' + formula + '$';
+  if (formula.length > MAX_FORMULA_LENGTH) {
+    el.textContent = fallback;
+    return;
+  }
+  try {
+    katex.render(formula, el, {
+      displayMode,
+      trust: false,
+      throwOnError: true,
+      maxExpand: 100,
+      maxSize: 10,
+    });
+  } catch {
+    el.textContent = fallback;
+  }
 };
 
 /**
@@ -55,17 +78,7 @@ export const sanitizeMarkdownMath = (
       el.textContent = fallback;
       continue;
     }
-    try {
-      katex.render(formula, el, {
-        displayMode,
-        trust: false,
-        throwOnError: true,
-        maxExpand: 100,
-        maxSize: 10,
-      });
-    } catch {
-      el.textContent = fallback;
-    }
+    renderFormula(el, formula, displayMode);
   }
   return template.innerHTML;
 };

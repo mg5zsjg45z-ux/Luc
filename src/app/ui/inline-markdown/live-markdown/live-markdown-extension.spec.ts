@@ -29,6 +29,17 @@ describe('liveMarkdown interactions', () => {
     host?.remove();
   });
 
+  it('renders inline math without changing the source', () => {
+    mount('Dose: $x^2$');
+    expect(view.contentDOM.querySelector('.cm-md-math .katex')).not.toBeNull();
+    expect(view.state.doc.toString()).toBe('Dose: $x^2$');
+  });
+
+  it('leaves code and ordinary prices alone', () => {
+    mount('`$x$` R$ 25 e R$ 30');
+    expect(view.contentDOM.querySelector('.cm-md-math')).toBeNull();
+  });
+
   for (const button of [1, 2]) {
     it(`does not toggle a checkbox with mouse button ${button}`, () => {
       mount('- [ ] task');
