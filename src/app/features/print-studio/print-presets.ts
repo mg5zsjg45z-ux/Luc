@@ -34,7 +34,7 @@ export const sanitizePreset = (value: unknown, template: PrintTemplate): Preset 
     includeNotes: raw.includeNotes !== false,
     marginMm: oneOf(raw.marginMm, [8, 12, 16] as const, 12),
     notebookDays: oneOf(raw.notebookDays, [7, 30, 90, 365] as const, 30),
-    notebookLayout: oneOf(raw.notebookLayout, ['weekly', 'daily'], 'weekly'),
+    notebookLayout: oneOf<'weekly' | 'daily'>(raw.notebookLayout, ['weekly', 'daily'], 'weekly'),
     notePages: oneOf(raw.notePages, [1, 5, 10] as const, 1),
     cover: raw.cover !== false,
     binding: raw.binding === true,
