@@ -5,9 +5,6 @@ name: Luc - instalador Windows
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 concurrency:
   group: luc-windows-installer-${{ github.ref }}
@@ -59,8 +56,6 @@ jobs:
 
       - name: Build frontend and Electron code
         run: |
-          npm run env
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run buildFrontend:prod:es6
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path '.tmp/angular-dist/browser/index.html' -PathType Leaf)) { throw 'Frontend index.html ausente' }

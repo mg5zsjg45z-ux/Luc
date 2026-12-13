@@ -10,6 +10,11 @@ on:
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
+      - '.husky/**'
+      - '.github/workflows/luc-validation.yml'
+      - '.github/workflows/luc-auto-merge.yml'
+      - '.github/workflows/luc-windows-installer.yml'
+      - '.github/workflows-upstream-disabled/**'
 
 # A newer push to main supersedes an in-progress deploy.
 concurrency:
@@ -31,9 +36,6 @@ jobs:
 
       - name: Setup Node Dependencies
         uses: ./.github/actions/setup-deps
-
-      - name: Generate environment file
-        run: npm run env
 
       - name: Build frontend for web
         run: npm run buildFrontend:prodWeb

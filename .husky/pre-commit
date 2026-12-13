@@ -1,6 +1,6 @@
 npx --no-install pretty-quick --staged
 # Lint only staged files: a full `npm run lint` took ~70s per commit (measured
-# 2026-11). CI still runs the full lint.
+# 2026-11). CI uses selective checks; full lint is available on demand.
 staged() { git diff --cached --name-only --diff-filter=ACMR -- "$@"; }
 if staged '*.ts' '*.html' | grep -q .; then
   git diff --cached --name-only --diff-filter=ACMR -z -- '*.ts' '*.html' |
@@ -10,4 +10,7 @@ if staged '*.scss' | grep -q .; then
   git diff --cached --name-only --diff-filter=ACMR -z -- '*.scss' |
     xargs -0 npx --no-install stylelint
 fi
-npm run lint:css-vars
+# CSS custom properties may appear in inline TS/HTML and theme CSS as well.
+if git diff --cached --name-only --diff-filter=ACDMRT -- src/ tools/check-css-vars.js | grep -E '\.(ts|html|scss|css)$|^tools/check-css-vars\.js$' > /dev/null; then
+  npm run lint:css-vars
+fi
