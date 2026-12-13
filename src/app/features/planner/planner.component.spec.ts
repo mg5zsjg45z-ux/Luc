@@ -172,6 +172,20 @@ describe('PlannerComponent', () => {
       expect(secondResult).toBe(firstResult);
     });
 
+    it('keeps the same reference when dates are reordered, but detects replacements', () => {
+      const first = makePlannerDay('2026-02-16', 2);
+      const second = makePlannerDay('2026-02-17', 1);
+      days$.next([first, second]);
+      const initial = component.daysWithTasks();
+
+      days$.next([second, first]);
+      expect(component.daysWithTasks()).toBe(initial);
+
+      days$.next([first, makePlannerDay('2026-02-18', 1)]);
+      expect(component.daysWithTasks()).not.toBe(initial);
+      expect([...component.daysWithTasks()]).toEqual(['2026-02-16', '2026-02-18']);
+    });
+
     it('should return a new Set reference when day dates change', () => {
       days$.next([makePlannerDay('2026-02-16', 2), makePlannerDay('2026-02-17', 0)]);
       fixture.detectChanges();
