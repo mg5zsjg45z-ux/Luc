@@ -46,7 +46,7 @@ describe('NotesVaultPageComponent', () => {
     localStorage.removeItem('luc.notes-versions');
     localStorage.removeItem('luc.notes-trash');
     images = jasmine.createSpyObj<ClipboardImageService>('ClipboardImageService', [
-      'saveImage', 'hasResolvableImages', 'resolveMarkdownImages', 'resolveClipboardImageUrl',
+      'saveImage', 'hasResolvableImages', 'resolveMarkdownImages', 'resolveClipboardImageUrl', 'getImageUrl',
     ]);
     images.hasResolvableImages.and.callFake((source) => source.includes('indexeddb://'));
     images.resolveMarkdownImages.and.callFake(async (source) =>
@@ -54,6 +54,7 @@ describe('NotesVaultPageComponent', () => {
     );
     images.resolveClipboardImageUrl.and.resolveTo(null);
     images.saveImage.and.resolveTo('indexeddb://clipboard-images/test');
+    images.getImageUrl.and.returnValue('indexeddb://clipboard-images/test');
     update = jasmine.createSpy('update');
     add = jasmine.createSpy('add');
     let n = 0;
