@@ -52,6 +52,12 @@ To change this, open **Settings → Time & Tracking** and go to **Schedule**:
 
 Open **Schedule** in the side menu, and switch between the day, week, and month views to see the coming days.
 
+## See upcoming items as a list
+
+In Luc, open **Schedule** and choose **Agenda** (the list icon). The list groups the next seven days by date, with all-day events first, timed items in chronological order, and tasks without a fixed time below them.
+
+Select a task to open its details, or select a date to return to the day grid. Deadlines and outstanding financial payments appear on their dates; financial details are hidden when a finance PIN is configured. Opening Agenda does not change the saved day, week, or month preference.
+
 ## Check the result
 
 The time grid shows each of today's tasks as a block as long as its estimate.
