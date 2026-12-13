@@ -170,8 +170,7 @@ export class PluginAPI implements PluginAPIInterface {
   registerWorkContextHeaderButton(
     cfg: Omit<PluginWorkContextHeaderBtnCfg, 'pluginId'>,
   ): void {
-    // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-    PluginLog.log(`Plugin ${this.#pluginId} registered work-context header button`, cfg);
+    PluginLog.log(`Plugin ${this.#pluginId} registered work-context header button`);
     this.#boundMethods.registerWorkContextHeaderButton(cfg);
   }
 
@@ -563,11 +562,7 @@ export class PluginAPI implements PluginAPIInterface {
    * @param updates Partial updates.
    */
   async updateSimpleCounter(id: string, updates: Partial<any>): Promise<void> {
-    PluginLog.log(
-      `Plugin ${this.#pluginId} requested to update simple counter ${id}`,
-      // eslint-disable-next-line local-rules/no-user-content-in-logs -- grandfathered log baseline (2026-09), not yet triaged
-      updates,
-    );
+    PluginLog.log(`Plugin ${this.#pluginId} requested to update simple counter ${id}`);
     return this.#pluginBridge.updateSimpleCounter(id, updates);
   }
 

@@ -3354,7 +3354,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Przypisz sobie",
-    "CLAIM_FAILED": "Nie udało się przypisać Ci tego zadania — ktoś mógł właśnie przypisać je sobie albo jesteś offline.",
     "CLAIM_POOL_TITLE": "Dostępne do przypisania",
     "CLAIM_SUCCESS": "Zadanie przypisano do Ciebie i dodano do Twojej listy.",
     "CONNECT": {

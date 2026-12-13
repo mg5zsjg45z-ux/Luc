@@ -1130,8 +1130,8 @@
       "VIEW_WEEK": "Zobraziť týždeň",
       "NO_TASKS": "Momentálne nemáte žiadne úlohy. Pridajte úlohy pomocou tlačidla plus (+) v hornom paneli.",
       "NOW": "Teraz",
-      "PLAN_END_DAY": "Plán na konci dňa",
-      "PLAN_START_DAY": "Plán na začiatku dňa",
+      "PLAN_END_DAY": "Koniec dňa {{date}}",
+      "PLAN_START_DAY": "Začiatok dňa {{date}}",
       "SCHEDULE_TASK_PLACEHOLDER": "Naplánovať úlohu...",
       "SHIFT_KEY_INFO": "Podržte Shift pre prepnutie režimu plánovania dňa",
       "START": "Začiatok práce",
@@ -2195,7 +2195,7 @@
         "MOVED_TO_PROJECT": "Presunul úlohu \"{{taskTitle}}\" do projektu \"{{projectTitle}}\"",
         "NOT_FOUND_VIA_APP_URI": "Nenašla sa žiadna úloha zodpovedajúca \"{{title}}\"",
         "PROJECT_NOT_FOUND_VIA_APP_URI": "Projekt sa nenašiel — úloha \"{{title}}\" nebola pridaná",
-        "REMINDER_ADDED": "Scheduled task \"{{title}}\"",
+        "REMINDER_ADDED": "Úloha <strong>„{{title}}“</strong> naplánovaná na <strong>{{date}}</strong>",
         "REMINDER_DELETED": "Deleted reminder for task",
         "REMINDER_UPDATED": "Updated reminder for task \"{{title}}\"",
         "TASK_ALREADY_EXISTS": "Úloha <strong>{{title}}</strong> už existuje",
@@ -3353,7 +3353,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Prevziať",
-    "CLAIM_FAILED": "Úlohu sa nepodarilo prevziať — možno ju práve prevzal niekto iný alebo ste offline.",
     "CLAIM_POOL_TITLE": "K dispozícii na prevzatie",
     "CLAIM_SUCCESS": "Úloha bola prevzatá a pridaná do vášho zoznamu.",
     "CONNECT": {

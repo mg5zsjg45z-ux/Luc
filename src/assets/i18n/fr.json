@@ -3352,7 +3352,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "S'attribuer la tâche",
-    "CLAIM_FAILED": "Impossible de vous attribuer cette tâche — elle vient peut-être d'être attribuée à quelqu'un d'autre, ou vous êtes hors ligne.",
     "CLAIM_POOL_TITLE": "Tâches disponibles",
     "CLAIM_SUCCESS": "Tâche attribuée et ajoutée à votre liste.",
     "CONNECT": {

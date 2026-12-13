@@ -3583,7 +3583,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Assumir",
-    "CLAIM_FAILED": "Não foi possível assumir esta tarefa — talvez outra pessoa tenha acabado de assumi-la ou você esteja offline.",
     "CLAIM_POOL_TITLE": "Disponíveis para assumir",
     "CLAIM_SUCCESS": "Tarefa assumida e adicionada à sua lista.",
     "CONNECT": {

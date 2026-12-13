@@ -3352,7 +3352,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Übernehmen",
-    "CLAIM_FAILED": "Die Aufgabe konnte nicht übernommen werden – möglicherweise wurde sie gerade von jemand anderem übernommen oder du bist offline.",
     "CLAIM_POOL_TITLE": "Zur Übernahme verfügbar",
     "CLAIM_SUCCESS": "Aufgabe übernommen und deiner Liste hinzugefügt.",
     "CONNECT": {

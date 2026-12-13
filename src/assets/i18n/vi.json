@@ -1216,7 +1216,7 @@
         "GET_AUTH_CODE": "Lấy mã xác thực",
         "L_AUTH_CODE": "Nhập mã xác thực",
         "MANUAL_URL_HINT": "Trình duyệt không mở? Sao chép thủ công:",
-        "TITLE": "Cấu hình đồng bộ",
+        "TITLE": "Đăng nhập: {{provider}}",
         "WAITING_FOR_AUTH": "Đang chờ xác thực..."
       },
       "D_CONFLICT": {
@@ -1255,7 +1255,7 @@
         "TITLE": "Cấu hình đồng bộ"
       },
       "D_DATA_REPAIRED": {
-        "MSG": "Dữ liệu không nhất quán. Dọn dẹp tự động?",
+        "MSG": "Dọn dẹp đồng bộ: đã xử lý {{count}} tham chiếu không nhất quán. Điều này có thể xảy ra sau khi chỉnh sửa đồng thời trên nhiều thiết bị. Vui lòng báo cáo nếu xảy ra thường xuyên.",
         "TITLE": "Cấu hình đồng bộ",
         "UNKNOWN_ERROR": "Lỗi không xác định: {{err}}"
       },
@@ -1760,7 +1760,7 @@
         "UPLOAD_ERROR": "Lỗi tải lên: {{err}}",
         "UPLOAD_REJECTED_REPEATEDLY": "Các thay đổi của bạn không thể tải lên trong nhiều lần đồng bộ liên tiếp. Chúng vẫn ở trên thiết bị này và đồng bộ tiếp tục thử lại. Nếu tình trạng này tiếp diễn, hãy kiểm tra máy chủ đồng bộ hoặc cài đặt proxy.",
         "UPLOAD_OPS_REJECTED": "{{count}} thao tác bị từ chối.",
-        "VECTOR_CLOCK_LIMIT_REACHED": "Quá nhiều thiết bị. Đã dọn.",
+        "VECTOR_CLOCK_LIMIT_REACHED": "Đồng bộ đã dọn các mục thiết bị cũ ({{originalSize}} → {{maxSize}}). Đây là hiện tượng bình thường. Để xóa hẳn, hãy đồng bộ tất cả thiết bị, sau đó xuất và nhập lại bản sao lưu (Cài đặt → Nhập/Xuất).",
         "VERSION_TOO_OLD": "Phiên bản quá cũ. Cập nhật!",
         "VERSION_UNSUPPORTED": "Cần phiên bản mới hơn.",
         "WEB_CRYPTO_NOT_AVAILABLE": "Mã hóa không khả dụng."
@@ -1826,7 +1826,7 @@
       }
     },
     "TAG_FOLDER": {
-      "CONFIRM_DELETE": "Xóa thư mục? Các nhãn sẽ chuyển lên đầu.",
+      "CONFIRM_DELETE": "Bạn có chắc chắn muốn xóa thư mục \"{{title}}\" không? Tất cả nhãn trong thư mục này sẽ được chuyển lên cấp cao nhất.",
       "DIALOG": {
         "CREATE_TITLE": "Tạo thư mục",
         "EDIT_TITLE": "Sửa thư mục",
@@ -3352,7 +3352,6 @@
   },
   "PLAINSPACE": {
     "CLAIM": "Nhận việc",
-    "CLAIM_FAILED": "Không thể nhận công việc này — có thể công việc vừa được người khác nhận, hoặc bạn đang ngoại tuyến.",
     "CLAIM_POOL_TITLE": "Công việc có thể nhận",
     "CLAIM_SUCCESS": "Đã nhận công việc và thêm vào danh sách của bạn.",
     "CONNECT": {
