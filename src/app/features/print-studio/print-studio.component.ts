@@ -55,7 +55,7 @@ export class PrintStudioComponent {
   }
 
   async generate(): Promise<void> {
-    if (this.busy()) return;
+    if (this.busy() || this.outputBusy()) return;
     this.invalidate();
     this.error.set('');
     this.busy.set(true);
@@ -95,7 +95,7 @@ export class PrintStudioComponent {
     if (this.nativeOutput) {
       this.outputBusy.set(true);
       try {
-        const result = await window.ea.printStudioOutput({ html: this._document, action });
+        const result = await window.ea.printStudioOutput({ html: this._document, action, paper: this.options.paper, orientation: this.options.orientation });
         if (result === 'error') this.error.set('Não foi possível concluir a impressão ou exportação.');
       } catch {
         this.error.set('Não foi possível concluir a impressão ou exportação.');
