@@ -20,7 +20,7 @@ export const mapToScheduleDays = (
   scheduledTaskRepeatCfgs: TaskRepeatCfg[],
   unScheduledTaskRepeatCfgs: TaskRepeatCfg[],
   // TODO replace with no schedule type
-  calenderWithItems: ScheduleCalendarMapEntry[],
+  calendarWithItems: ScheduleCalendarMapEntry[],
   currentId: string | null,
   plannerDayMap: PlannerDayMap,
   workStartEndCfg: ScheduleWorkStartEndCfg = {
@@ -35,38 +35,14 @@ export const mapToScheduleDays = (
   // day as `ScheduleDay.tray`. Unset = auto-placement.
   trayCfg?: ScheduleTrayCfg,
 ): ScheduleDay[] => {
-  // NOTE to use for failing test cases
-  // const params = {
-  //   now,
-  //   dayDates,
-  //   tasks,
-  //   scheduledTasks,
-  //   scheduledTaskRepeatCfgs,
-  //   unScheduledTaskRepeatCfgs,
-  //   calenderWithItems,
-  //   currentId,
-  //   plannerDayMap,
-  //   workStartEndCfg,
-  //   lunchBreakCfg,
-  // };
-  // Log.log(JSON.stringify(params));
-
   const plannerDayKeys = Object.keys(plannerDayMap);
-  // const plannerDayTasks = plannerDayKeys
-  //   .map((key) => {
-  //     return plannerDayMap[key];
-  //       // .map(
-  //       // (t) => ({ ...t, plannedForDay: key }) as TaskWithPlannedForDayIndication,
-  //     // );
-  //   })
-  //   .flat();
 
   if (
     !tasks.length &&
     !scheduledTasks.length &&
     !scheduledTaskRepeatCfgs.length &&
     !unScheduledTaskRepeatCfgs.length &&
-    !calenderWithItems.length &&
+    !calendarWithItems.length &&
     !plannerDayKeys.length
   ) {
     return [];
@@ -90,7 +66,7 @@ export const mapToScheduleDays = (
   const blockerBlocksDayMap = createBlockedBlocksByDayMap(
     scheduledTasks,
     scheduledTaskRepeatCfgs,
-    calenderWithItems,
+    calendarWithItems,
     workStartEndCfg,
     lunchBreakCfg,
     now,
