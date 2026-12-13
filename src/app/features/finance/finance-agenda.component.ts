@@ -9,7 +9,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { FinanceService } from './finance.service';
-import { FinanceDueTaskService } from './finance-due-task.service';
+import { FinanceDueTaskService, FinanceReminderDays } from './finance-due-task.service';
 import { FinanceLockService } from './finance-lock.service';
 import { RecurrenceEvery } from './finance.model';
 import { cardBill, daysInMonth, formatBRL, parseMoneyToCents } from './finance-calc.util';
@@ -153,6 +153,20 @@ interface AgendaItem {
         <mat-icon>{{ calOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
       </button>
       @if (calOpen()) {
+        @if (!lock.hasPin() && pendingCount()) {
+          <label class="small">
+            Aviso do lembrete (às 9h):
+            <select
+              [value]="noticeDays()"
+              (change)="setNoticeDays($any($event.target).value)"
+            >
+              <option value="0">Sem notificação</option>
+              <option value="1">1 dia antes</option>
+              <option value="3">3 dias antes</option>
+              <option value="7">7 dias antes</option>
+            </select>
+          </label>
+        }
         <div class="grid">
           @for (c of cells(); track c.key) {
             <button
@@ -307,6 +321,7 @@ export class FinanceAgendaComponent {
   private readonly _dueTasks = inject(FinanceDueTaskService);
   readonly lock = inject(FinanceLockService);
   readonly creatingTask = signal(false);
+  readonly noticeDays = signal<FinanceReminderDays>(0);
   readonly taskMsg = signal('');
   readonly subsOpen = signal(false);
   readonly calOpen = signal(false);
@@ -430,18 +445,27 @@ export class FinanceAgendaComponent {
     return [...blanks, ...days];
   });
 
+  setNoticeDays(raw: string): void {
+    const value = Number(raw);
+    if (value === 0 || value === 1 || value === 3 || value === 7) {
+      this.noticeDays.set(value);
+    }
+  }
+
   async createTask(it: AgendaItem): Promise<void> {
     if (this.creatingTask() || it.paid || it.kind !== 'out' || this.lock.hasPin()) return;
     this.creatingTask.set(true);
     this.taskMsg.set('');
     try {
-      const result = await this._dueTasks.create(it.key, it.date);
+      const result = await this._dueTasks.create(it.key, it.date, this.noticeDays());
       this.taskMsg.set(
         result === 'created'
           ? 'Lembrete criado em Tarefas, sem valores ou descrições.'
           : result === 'exists'
             ? 'Já existe um lembrete para este vencimento.'
-            : 'Não foi possível criar o lembrete.',
+            : result === 'past'
+              ? 'Horário do aviso já passou. Escolha outra antecedência ou sem notificação.'
+              : 'Não foi possível criar o lembrete.',
       );
     } catch {
       this.taskMsg.set('Não foi possível criar o lembrete.');
