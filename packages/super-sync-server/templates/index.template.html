@@ -501,25 +501,24 @@
             id="muse-section"
           >
             <h3>Integração com o Muse (WhatsApp)</h3>
-            <p><strong>Leitura</strong></p>
             <p id="muse-status">Carregando...</p>
             <p>
-              O token de leitura só lê: tarefas de hoje, atrasadas e lembretes (título e
-              horário). Notas e finanças nunca são enviadas. O app Luc manda esse resumo
-              ao servidor enquanto a leitura estiver ligada.
+              O Muse só lê: tarefas de hoje, atrasadas e lembretes (título e horário).
+              Notas e finanças nunca são enviadas. O app Luc manda esse resumo ao servidor
+              enquanto a integração estiver ligada.
             </p>
             <div class="action-buttons">
               <button
                 id="muse-create-btn"
                 class="btn primary"
               >
-                Gerar token de leitura
+                Gerar token
               </button>
               <button
                 id="muse-revoke-btn"
                 class="btn secondary hidden"
               >
-                Revogar leitura
+                Desligar e revogar
               </button>
             </div>
             <div
@@ -533,44 +532,6 @@
               <pre id="muse-token"></pre>
               <button
                 id="muse-copy-btn"
-                class="btn secondary"
-              >
-                Copiar token
-              </button>
-            </div>
-            <p><strong>Escrita</strong></p>
-            <p id="muse-write-status">Carregando...</p>
-            <p>
-              O token de escrita é separado e permite ao Muse criar, editar e concluir
-              tarefas. Nada é apagado. Cada comando fica pendente até o app Luc aplicar e
-              confirmar — só então a mudança vale. Revogar a escrita cancela os comandos
-              ainda pendentes e não afeta a leitura.
-            </p>
-            <div class="action-buttons">
-              <button
-                id="muse-write-create-btn"
-                class="btn primary"
-              >
-                Gerar token de escrita
-              </button>
-              <button
-                id="muse-write-revoke-btn"
-                class="btn secondary hidden"
-              >
-                Revogar escrita
-              </button>
-            </div>
-            <div
-              id="muse-write-token-box"
-              class="hidden"
-            >
-              <p>
-                Copie agora. Ele não aparece de novo. Entregue só pelo link seguro do
-                Muse, nunca no chat.
-              </p>
-              <pre id="muse-write-token"></pre>
-              <button
-                id="muse-write-copy-btn"
                 class="btn secondary"
               >
                 Copiar token
