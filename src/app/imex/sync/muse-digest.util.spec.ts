@@ -25,6 +25,17 @@ describe('buildMuseDigest', () => {
     expect(Object.keys(item).sort()).toEqual(['dueDay', 'id', 'title']);
   });
 
+  it('includes modified only when present and positive', () => {
+    const out = buildMuseDigest([
+      task({ id: '1', dueDay: '2026-12-12', modified: 1234 }),
+      task({ id: '2', dueDay: '2026-12-12' }),
+      task({ id: '3', dueDay: '2026-12-12', modified: 0 }),
+    ]);
+    expect(out[0].modified).toBe(1234);
+    expect('modified' in out[1]).toBeFalse();
+    expect('modified' in out[2]).toBeFalse();
+  });
+
   it('cuts long titles', () => {
     const [item] = buildMuseDigest([
       task({ dueDay: '2026-12-12', title: 'x'.repeat(1000) }),

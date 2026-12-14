@@ -40,6 +40,9 @@ import {
   type SuperSyncCaptureTokenResult,
   type SuperSyncCaptureConnectCodeResult,
   type SuperSyncDeviceListResponse,
+  type SuperSyncMuseCommandAck,
+  type SuperSyncMusePendingCommand,
+  type SuperSyncMuseStatus,
   type SuperSyncPrivateCfg,
   type SuperSyncWebSocketAccess,
 } from './super-sync.model';
@@ -682,15 +685,89 @@ export class SuperSyncProvider
   }
 
   /**
+   * Muse integration switches for this account. A server without the
+   * integration (404), or one predating write commands, counts as off.
+   */
+  async getMuseStatus(): Promise<SuperSyncMuseStatus> {
+    const cfg = await this._cfgOrError();
+    const response = await this._ignoreNotFound(
+      this._fetchApi<{ enabled?: unknown; write_enabled?: unknown }>(
+        cfg,
+        '/api/muse/status',
+        { method: 'GET' },
+      ),
+    );
+    return {
+      enabled: response?.enabled === true,
+      writeEnabled: response?.write_enabled === true,
+    };
+  }
+
+  /**
    * Whether the Muse integration (read-only task digest for the WhatsApp
    * assistant) is switched on for this account. A server without it (404) counts as off.
    */
   async getMuseEnabled(): Promise<boolean> {
+    return (await this.getMuseStatus()).enabled;
+  }
+
+  /**
+   * Queued Muse task write commands, oldest first. A server without write
+   * commands (404) has none. Entries without a string `command_id` are
+   * dropped (they could never be acknowledged); the rest of each entry is
+   * left unvalidated for the host, which acks malformed commands `invalid`.
+   */
+  async getMusePendingCommands(): Promise<SuperSyncMusePendingCommand[]> {
     const cfg = await this._cfgOrError();
     const response = await this._ignoreNotFound(
-      this._fetchApi<{ enabled?: unknown }>(cfg, '/api/muse/status', { method: 'GET' }),
+      this._fetchApi<{ commands?: unknown }>(cfg, '/api/muse/commands/pending', {
+        method: 'GET',
+      }),
     );
-    return response?.enabled === true;
+    if (!response || !Array.isArray(response.commands)) return [];
+    const commands: SuperSyncMusePendingCommand[] = [];
+    for (const entry of response.commands) {
+      if (!entry || typeof entry !== 'object') continue;
+      const command = entry as Record<string, unknown>;
+      if (typeof command.command_id !== 'string' || command.command_id === '') {
+        continue;
+      }
+      commands.push({
+        command_id: command.command_id,
+        type: command.type,
+        task_id: command.task_id,
+        payload: command.payload,
+        created_at: command.created_at,
+        expires_at: command.expires_at,
+      });
+    }
+    return commands;
+  }
+
+  /**
+   * Reports a consumed Muse command. A repeated ack answers 200 with the
+   * recorded status. A 404 (server without write commands, or command gone)
+   * and a 409 (command expired before the ack landed) resolve silently:
+   * neither can be retried into a different outcome, and an expired command
+   * must not be applied on a later pass.
+   */
+  async ackMuseCommand(commandId: string, ack: SuperSyncMuseCommandAck): Promise<void> {
+    const cfg = await this._cfgOrError();
+    try {
+      await this._fetchApi<unknown>(
+        cfg,
+        `/api/muse/commands/${encodeURIComponent(commandId)}/ack`,
+        { method: 'POST', body: JSON.stringify(ack) },
+      );
+    } catch (error) {
+      if (
+        error instanceof SuperSyncHttpStatusError &&
+        (error.status === 404 || error.status === 409)
+      ) {
+        return;
+      }
+      throw error;
+    }
   }
 
   /** Sends the digest. The server answers 409 when the integration is off. */
