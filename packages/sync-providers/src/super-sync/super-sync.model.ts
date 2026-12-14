@@ -168,3 +168,32 @@ export interface SuperSyncCaptureConnectCodeResult {
   code: string;
   expiresAt: number;
 }
+
+/** Muse assistant integration switches for this account. */
+export interface SuperSyncMuseStatus {
+  /** The read-only task digest is switched on. */
+  enabled: boolean;
+  /** Task write commands may be queued for the app to apply. */
+  writeEnabled: boolean;
+}
+
+/**
+ * One queued Muse task write command, as listed by
+ * `GET /api/muse/commands/pending`. Only `command_id` is validated by this
+ * package (an entry without one cannot be acknowledged and is dropped);
+ * every other field stays `unknown` so the host can reject a malformed
+ * command with an `invalid` ack instead of silently losing it.
+ */
+export interface SuperSyncMusePendingCommand {
+  command_id: string;
+  type: unknown;
+  task_id: unknown;
+  payload: unknown;
+  created_at: unknown;
+  expires_at: unknown;
+}
+
+/** How the app reports a Muse command it consumed. There is no delete in v1. */
+export type SuperSyncMuseCommandAck =
+  | { status: 'applied'; task_id: string }
+  | { status: 'rejected'; reason: 'conflict' | 'not_found' | 'invalid' };

@@ -49,6 +49,7 @@ import { UpdateCheckService } from '../update-check/update-check.service';
 import { JiraElectronBridgeService } from '../../features/issue/providers/jira/jira-electron-bridge.service';
 import { LucWebUpdateService } from '../update-check/luc-web-update.service';
 import { MuseDigestService } from '../../imex/sync/muse-digest.service';
+import { MuseCommandsService } from '../../imex/sync/muse-commands.service';
 import { MatDialog } from '@angular/material/dialog';
 import { openSyncSettingsDialog } from '../../imex/sync/open-sync-settings-dialog';
 
@@ -157,6 +158,7 @@ export class StartupService {
       this._trackingReminderService.init();
       this._updateCheckService.init();
       this._injector.get(MuseDigestService).init();
+      this._injector.get(MuseCommandsService).init();
       this._checkAvailableStorage();
       this._initOfflineBanner();
 
