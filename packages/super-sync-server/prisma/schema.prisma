@@ -52,7 +52,6 @@ model User {
   captureConnectCode          CaptureConnectCode?
   captureAuthorizations       CaptureAuth[]
   connectRequests             ConnectRequest[]
-  museCommands                MuseCommand[]
 
   @@index([verificationToken])
   @@index([resetPasswordToken])
@@ -291,22 +290,17 @@ model ConnectRequest {
   @@map("connect_requests")
 }
 
-// Integration for the Muse assistant (WhatsApp). Only a hash of each token
-// is stored; read (tasks:read) and write (tasks:write) tokens are separate
-// rows so each can be revoked on its own. The digest is a small list of open
-// tasks with a due date or reminder that the app pushes while reading is on;
-// the server cannot rebuild tasks from the op log (payloads are action
-// payloads, and E2E encryption would hide them anyway). Write commands are
-// queued here for the app to apply and ack — the app stays the source of
-// truth, and the command row doubles as the audit record.
+// Read-only integration for the Muse assistant (WhatsApp). Only a hash of the
+// token is stored. The digest is a small list of open tasks with a due date or
+// reminder that the app pushes while the integration is on; the server cannot
+// rebuild tasks from the op log (payloads are action payloads, and E2E
+// encryption would hide them anyway).
 model MuseToken {
-  userId     Int     @map("user_id")
-  scope      String  @default("tasks:read")
+  userId     Int     @id @map("user_id")
   tokenHash  String  @map("token_hash")
   createdAt  BigInt  @map("created_at")
   lastUsedAt BigInt? @map("last_used_at")
 
-  @@id([userId, scope])
   @@map("muse_tokens")
 }
 
@@ -316,26 +310,4 @@ model MuseDigest {
   updatedAt BigInt @map("updated_at")
 
   @@map("muse_digests")
-}
-
-model MuseCommand {
-  id             String  @id
-  userId         Int     @map("user_id")
-  idempotencyKey String  @map("idempotency_key")
-  payloadHash    String  @map("payload_hash")
-  type           String
-  targetTaskId   String? @map("target_task_id")
-  resultTaskId   String? @map("result_task_id")
-  payload        Json
-  status         String
-  reason         String?
-  createdAt      BigInt  @map("created_at")
-  expiresAt      BigInt  @map("expires_at")
-  appliedAt      BigInt? @map("applied_at")
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, idempotencyKey])
-  @@index([userId, status, createdAt])
-  @@map("muse_commands")
 }

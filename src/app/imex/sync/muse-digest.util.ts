@@ -7,8 +7,6 @@ export interface MuseDigestTask {
   dueWithTime?: number;
   remindAt?: number;
   priority?: 'high' | 'medium' | 'low';
-  /** Last-modified epoch ms, so a write command can detect a conflict. */
-  modified?: number;
 }
 
 export const MUSE_TITLE_MAX_CHARS = 300;
@@ -43,7 +41,6 @@ export const buildMuseDigest = (tasks: Task[]): MuseDigestTask[] => {
     if (remindAt) item.remindAt = remindAt;
     const priority = toPriority(task.priority);
     if (priority) item.priority = priority;
-    if (task.modified && task.modified > 0) item.modified = task.modified;
     out.push(item);
     if (out.length >= MUSE_MAX_TASKS) break;
   }
