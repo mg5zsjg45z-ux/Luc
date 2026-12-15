@@ -686,4 +686,27 @@ describe('NotesVaultPageComponent', () => {
     page.splitId.set('diario');
     expect(page.splitItem()).toBeNull();
   });
+
+  it('"Notas que citam esta" fica abaixo da nota longa, sem cobrir o texto', () => {
+    const fixture = TestBed.createComponent(NotesVaultPageComponent);
+    const root: HTMLElement = fixture.nativeElement;
+    root.style.height = '400px';
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.select('pcr');
+    page.toggleEdit();
+    fixture.detectChanges();
+    expect(page.isEditing()).toBe(false);
+    // A note much taller than the window, like the PCR class notes.
+    const tall = document.createElement('div');
+    tall.style.height = '2000px';
+    root.querySelector('.preview')!.appendChild(tall);
+
+    const note = root.querySelector('.pane-main')!.getBoundingClientRect();
+    const sections = root.querySelectorAll('section.links');
+    const backlinks = sections[sections.length - 1].getBoundingClientRect();
+    expect(note.height).toBeGreaterThan(2000);
+    expect(backlinks.top).toBeGreaterThanOrEqual(note.bottom - 1);
+    fixture.destroy();
+  });
 });
