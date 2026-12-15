@@ -85,7 +85,7 @@ describe('NutritionService', () => {
     });
     expect(custom.id.startsWith('c')).toBeTrue();
     expect(uuid.test(custom.id.slice(1))).toBeTrue();
-    expect(persist.calls.mostRecent().args[0]).toBe('luc-nutrition:foods');
+    expect(persist.calls.mostRecent().args[0]).toBe(`luc-nutrition:food:${custom.id}`);
   });
 
   it('preserva o peso registrado diante de valores inválidos', () => {
@@ -174,6 +174,68 @@ describe('NutritionService', () => {
     service.setWeight('2026-12-01', undefined);
     expect(service.getDay('2026-12-01')).toBeUndefined();
     expect(remove).toHaveBeenCalledWith('luc-nutrition:day:2026-12-01:weightKg');
+  });
+
+  describe('sincronização de alimentos próprios', () => {
+    const food = {
+      name: 'Base',
+      kcal: 100,
+      protein: 1,
+      carbs: 20,
+      fat: 1,
+      fiber: 0,
+    };
+    const legacy = { ...food, id: 'c-antigo', isCustom: true, measures: [] };
+    const legacyItem = {
+      id: 'luc-nutrition:foods',
+      data: JSON.stringify([legacy]),
+    };
+
+    it('junta alimentos antigos, locais e remotos sem regravar a lista antiga', async () => {
+      await setStored([legacyItem]);
+      const local = service.addCustomFood({ ...food, name: 'Local' });
+      const remote = { ...legacy, id: 'c-remoto', name: 'Remoto' };
+      const localItem = {
+        id: `luc-nutrition:food:${local.id}`,
+        data: JSON.stringify(local),
+      };
+      await setStored([
+        legacyItem,
+        localItem,
+        { id: 'luc-nutrition:food:c-remoto', data: JSON.stringify(remote) },
+      ]);
+      expect(service.customFoods().map((f) => f.name).sort()).toEqual([
+        'Base',
+        'Local',
+        'Remoto',
+      ]);
+      expect(persist.calls.allArgs()).toEqual([[localItem.id, localItem.data]]);
+    });
+
+    it('mantém a remoção mesmo quando a lista antiga chega depois', async () => {
+      const tombstone = {
+        id: 'luc-nutrition:food:c-antigo',
+        data: JSON.stringify({ deleted: true }),
+      };
+      await setStored([tombstone]);
+      await setStored([tombstone, legacyItem]);
+      expect(service.customFoods()).toEqual([]);
+      expect(persist).not.toHaveBeenCalled();
+    });
+
+    it('remove alimento antigo sem alterar a lista legada', async () => {
+      await setStored([legacyItem]);
+      service.removeCustomFood(legacy.id);
+      expect(service.customFoods()).toEqual([]);
+      expect(persist.calls.allArgs()).toEqual([
+        ['luc-nutrition:food:c-antigo', JSON.stringify({ deleted: true })],
+      ]);
+      await setStored([
+        legacyItem,
+        { id: 'luc-nutrition:food:c-antigo', data: JSON.stringify({ deleted: true }) },
+      ]);
+      expect(service.customFoods()).toEqual([]);
+    });
   });
 
   describe('sincronização entre aparelhos', () => {
