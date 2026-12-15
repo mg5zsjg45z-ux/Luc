@@ -97,6 +97,16 @@ export const prepareNotePrintBody = (html: string, doc: Document): string => {
     const math = formula.querySelector('.katex-mathml math');
     if (math) formula.replaceWith(math);
   }
+  // Task-list boxes are Material Icons ligatures; the print page has no icon
+  // font, so they would print as the words "check_box_outline_blank".
+  for (const box of Array.from(
+    template.content.querySelectorAll('li.checkbox-wrapper > .checkbox.material-icons'),
+  )) {
+    const mark = doc.createElement('span');
+    mark.className = 'print-checkbox';
+    mark.textContent = box.textContent?.trim() === 'check_box' ? '☑' : '☐';
+    box.replaceWith(mark);
+  }
   for (const image of Array.from(template.content.querySelectorAll('img'))) {
     const src = image.getAttribute('src') ?? '';
     if (/^(?:unsafe:)?indexeddb:\/\/clipboard-images\//.test(src) ||
@@ -119,16 +129,22 @@ body{margin:24px;font-family:${s.fontFamily || 'system-ui, sans-serif'};font-siz
 img{max-width:100%;height:auto;break-inside:avoid}math[display="block"]{display:block;text-align:center;margin:0.75em 0}pre,code{font-family:monospace;white-space:pre-wrap}
 table{border-collapse:collapse}td,th{border:1px solid #888;padding:4px 8px}
 blockquote{border-left:3px solid #888;margin-left:0;padding-left:12px}
+li.checkbox-wrapper{list-style:none}li.checkbox-wrapper.done .checkbox-label{text-decoration:line-through;color:#555}.print-checkbox{margin-left:-1.2em;display:inline-block;width:1.2em}
 </style></head><body>${bodyHtml}</body></html>`;
 
-/** A safe file name from the note title. */
+/** Names Windows refuses for a file, even with an extension ("con.md"). */
+const WINDOWS_RESERVED_NAME = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/i;
+
+/** A safe file name from the note title (also valid on Windows). */
 export const noteFileName = (title: string, ext: string): string => {
-  const base =
-    (title || 'nota')
-      .replace(/[\\/:*?"<>|\n\r]+/g, ' ')
-      .trim()
-      .slice(0, 60) || 'nota';
-  return `${base}.${ext}`;
+  let base = (title || 'nota')
+    .replace(/[\\/:*?"<>|\p{Cc}]+/gu, ' ')
+    .trim()
+    .slice(0, 60)
+    // Windows drops trailing dots and spaces, which can change the name.
+    .replace(/[. ]+$/, '');
+  if (WINDOWS_RESERVED_NAME.test(base)) base = `${base}_`;
+  return `${base || 'nota'}.${ext}`;
 };
 
 /** Markdown as plain text: syntax characters removed, links keep their label. */

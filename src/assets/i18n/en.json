@@ -4185,6 +4185,7 @@
       "REDO": "Redo",
       "SAVED": "Saved to {{path}}",
       "OPEN_FOLDER": "Open folder",
+      "SAVE_FAILED": "Could not save the file. Close it in other programs or pick another folder.",
       "COLOR_MORE": "More colors",
       "COLOR_AUTO": "Automatic",
       "COLOR_CUSTOM": "More colors…"

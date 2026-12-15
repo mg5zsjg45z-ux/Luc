@@ -200,9 +200,17 @@ export class NoteStyleBarComponent {
 
   async save(kind: 'md' | 'txt'): Promise<void> {
     const text = kind === 'md' ? this.content() : markdownToPlainText(this.content());
-    const result = await download(noteFileName(this.title(), kind), text, {
-      askWhere: true,
-    });
+    let result: Awaited<ReturnType<typeof download>>;
+    try {
+      result = await download(noteFileName(this.title(), kind), text, {
+        askWhere: true,
+      });
+    } catch (error) {
+      // e.g. the file is open in another program or the folder is read-only.
+      Log.err(error);
+      this._snack.open({ type: 'ERROR', msg: T.NOTES_VAULT.STYLE.SAVE_FAILED });
+      return;
+    }
     if (result.path) {
       const path = result.path;
       this._snack.open({

@@ -428,6 +428,25 @@ test('themes with glass effects provide solid accessibility and compatibility mo
     'rainbow-floresta.css': [/--neon-blur:\s*none/, /--neon-pane:\s*#/],
     'rainbow-sakura.css': [/--neon-blur:\s*none/, /--neon-pane:\s*#/],
     'velvet.css': [/--velvet-frost:\s*none/, /--velvet-pane-1:\s*var\(/],
+    'rainbow-ametista.css': [/--neon-blur:\s*none/, /--neon-pane:\s*#/],
+    'rainbow-eclipse.css': [/--neon-blur:\s*none/, /--neon-pane:\s*#/],
+    'rainbow-imperial.css': [/--neon-blur:\s*none/, /--neon-pane:\s*#/],
+    'rainbow-rubi.css': [/--neon-blur:\s*none/, /--neon-pane:\s*#/],
+    'rainbow-titanium.css': [/--neon-blur:\s*none/, /--neon-pane:\s*#/],
+  };
+  // Themes that only blur inside `@supports (backdrop-filter: …)`: their base
+  // rules are already the solid fallback, so no `@supports not` block is needed.
+  const guardedMarkers = [/backdrop-filter\s*:\s*none/];
+  const withoutSupportsBlocks = (css) => {
+    let rest = css;
+    for (;;) {
+      const match = /@supports\s*\(\s*backdrop-filter\s*:/i.exec(rest);
+      if (!match) return rest;
+      const body = extractAtRuleBody(rest, /@supports\s*\(\s*backdrop-filter\s*:/i);
+      if (body === undefined) return rest;
+      const end = rest.indexOf(body, match.index) + body.length + 1;
+      rest = rest.slice(0, match.index) + rest.slice(end);
+    }
   };
 
   for (const file of themeFiles) {
@@ -439,6 +458,16 @@ test('themes with glass effects provide solid accessibility and compatibility mo
     );
     const unsupported = extractAtRuleBody(css, /@supports\s+not\s*\(backdrop-filter:/i);
     assert.ok(reduced, `${file} needs a reduced-transparency fallback`);
+    if (
+      !unsupported &&
+      !fallbackMarkers[file] &&
+      !/backdrop-filter\s*:(?!\s*none)/i.test(withoutSupportsBlocks(css))
+    ) {
+      for (const marker of guardedMarkers) {
+        assert.match(reduced, marker, `${file} reduced mode is not solid`);
+      }
+      continue;
+    }
     assert.ok(unsupported, `${file} needs a no-backdrop-filter fallback`);
     assert.ok(fallbackMarkers[file], `${file} needs explicit fallback assertions`);
     for (const marker of fallbackMarkers[file]) {
