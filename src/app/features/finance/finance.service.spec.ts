@@ -22,6 +22,7 @@ describe('FinanceService (lote e desfazer)', () => {
               persisted.push(id);
               return Promise.resolve();
             },
+            removePluginUserData: () => Promise.resolve(),
           },
         },
         { provide: DateService, useValue: { todayStr: () => '2026-12-04' } },

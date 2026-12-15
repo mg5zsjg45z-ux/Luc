@@ -35,7 +35,19 @@ import {
   reconciliationDelta,
   txFingerprint,
 } from './finance-ledger.util';
-import { migrateCfg, sanitizeMonthTxs } from './finance-migrate.util';
+import { migrateCfg } from './finance-migrate.util';
+import {
+  buildTxByMonth,
+  decodeEntry,
+  decodeLegacyMonth,
+  emptyFinanceRecords,
+  encodeEntry,
+  encodeEntryTombstone,
+  entryRecordId,
+  FINANCE_OWNER,
+  legacyTxIds,
+  parseFinanceRecordId,
+} from './finance-records.util';
 import { amountOn, dueToAutoPost } from './finance-recurring.util';
 
 /**
@@ -43,15 +55,26 @@ import { amountOn, dueToAutoPost } from './finance-recurring.util';
  * dos plugins e da aba Alimentação), então vão junto com o backup e a
  * sincronização sem um novo formato de dados:
  *   luc-finance:cfg          contas, cartões, categorias, pessoas, tags, fixas
- *   luc-finance:tx:AAAA-MM   lançamentos do mês (pela data da compra)
+ *   luc-finance:entry:<id>   um registro por lançamento (ver finance-records.util)
+ *   luc-finance:tx:AAAA-MM   formato antigo, um registro por mês, só lido
+ *                            (base do mês; os registros por lançamento valem mais)
  */
-const OWNER = 'luc-finance';
+const OWNER = FINANCE_OWNER;
 const CFG_ID = `${OWNER}:cfg`;
-const TX_PREFIX = `${OWNER}:tx:`;
+/** Janela em que o estado ainda pode trazer valores antigos de uma gravação local. */
 const OWN_WRITE_ECHO_MS = 6000;
+/** Quantas gravações recentes por registro são reconhecidas como eco local. */
+const OWN_WRITE_MEMORY = 20;
 
 /** Id resistente a colisão (vários aparelhos sincronizando criam lançamentos ao mesmo tempo). */
 export const newFinanceId = (): string => crypto.randomUUID();
+
+/**
+ * Id fixo do lançamento de uma conta fixa num dia: dois aparelhos que lançam
+ * a mesma ocorrência antes de sincronizar gravam o mesmo registro, e não dois.
+ */
+export const recurringOccurrenceId = (recurringId: string, date: string): string =>
+  `rec-${recurringId}-${date}`;
 
 export interface NewTxInput {
   date: string;
@@ -89,8 +112,11 @@ export class FinanceService {
   readonly isLoaded = this._isLoaded.asReadonly();
   readonly allTxs = computed(() => Object.values(this._txByMonth()).flat());
 
+  private _records = emptyFinanceRecords();
   private _lastRaw = new Map<string, string>();
   private _lastLocalWrite = new Map<string, number>();
+  /** Últimos valores gravados aqui por registro: reconhecer o próprio eco. */
+  private _ownWrites = new Map<string, string[]>();
   private _decodeSeq = 0;
 
   constructor() {
@@ -150,7 +176,7 @@ export class FinanceService {
   updateTx(tx: FinanceTx, opts: { learn?: boolean } = {}): void {
     const old = this.allTxs().find((t) => t.id === tx.id);
     if (old) this._pushUndo('Lançamento alterado', [old], []);
-    if (old && monthOf(old.date) !== monthOf(tx.date)) this._removeTxs([old.id]);
+    // O registro é do lançamento, não do mês: mudar a data só regrava ele.
     this._upsertTxs([tx]);
     if (opts.learn && old && old.categoryId !== tx.categoryId && tx.desc) {
       this.learn(tx.desc, tx.categoryId);
@@ -303,7 +329,10 @@ export class FinanceService {
     const last = this._undoStack.pop();
     this.undoLabel.set(this._undoStack.at(-1)?.label ?? null);
     if (!last) return;
-    this._removeTxs([...last.created, ...last.before.map((t) => t.id)]);
+    // Só some o que a ação criou; o que existia antes volta por cima (mesmo
+    // registro), sem apagar e regravar o mesmo lançamento.
+    const restored = new Set(last.before.map((t) => t.id));
+    this._removeTxs(last.created.filter((id) => !restored.has(id)));
     if (last.before.length) this._upsertTxs(last.before);
   }
 
@@ -505,7 +534,7 @@ export class FinanceService {
     amountCents: number,
   ): FinanceTx {
     return {
-      id: newFinanceId(),
+      id: recurringOccurrenceId(r.id, date),
       date,
       desc: r.desc,
       amountCents,
@@ -604,7 +633,6 @@ export class FinanceService {
         personId: p.id,
         tagIds: tagIds.length ? tagIds : undefined,
       };
-      if (prev && monthOf(prev.date) !== monthOf(tx.date)) this._removeTxs([prev.id]);
       if (prev) updated++;
       else added++;
       out.push(tx);
@@ -624,47 +652,90 @@ export class FinanceService {
   // ---- interno -------------------------------------------------------
 
   private _upsertTxs(txs: FinanceTx[]): void {
-    const byMonth = { ...this._txByMonth() };
-    const touched = new Set<string>();
+    if (!txs.length) return;
     for (const tx of txs) {
-      const m = monthOf(tx.date);
       const clean = Object.fromEntries(
         Object.entries(tx).filter(([, v]) => v !== undefined),
       ) as unknown as FinanceTx;
-      byMonth[m] = [...(byMonth[m] ?? []).filter((t) => t.id !== tx.id), clean];
-      touched.add(m);
+      this._records.entries.set(clean.id, clean);
+      this._records.deleted.delete(clean.id);
+      this._persist(entryRecordId(clean.id), encodeEntry(clean));
     }
-    this._txByMonth.set(byMonth);
-    touched.forEach((m) => this._persistMonth(m));
+    this._rebuild();
   }
 
+  /**
+   * Apagar um lançamento do mês antigo grava uma remoção, para a base não
+   * reaparecer; um que só existe no registro próprio tem o registro apagado.
+   */
   private _removeTxs(ids: string[]): void {
-    const set = new Set(ids);
-    const byMonth = { ...this._txByMonth() };
-    const touched = new Set<string>();
-    for (const [m, list] of Object.entries(byMonth)) {
-      if (list.some((t) => set.has(t.id))) {
-        byMonth[m] = list.filter((t) => !set.has(t.id));
-        touched.add(m);
+    if (!ids.length) return;
+    const legacyIds = legacyTxIds(this._records);
+    for (const id of new Set(ids)) {
+      this._records.entries.delete(id);
+      if (legacyIds.has(id)) {
+        this._records.deleted.add(id);
+        this._persist(entryRecordId(id), encodeEntryTombstone());
+      } else {
+        this._records.deleted.delete(id);
+        this._remove(entryRecordId(id));
       }
     }
-    this._txByMonth.set(byMonth);
-    touched.forEach((m) => this._persistMonth(m));
+    this._rebuild();
   }
 
-  private _persistMonth(month: string): void {
-    const txs = [...this.txsOf(month)].sort((a, b) => a.date.localeCompare(b.date));
-    this._persist(`${TX_PREFIX}${month}`, JSON.stringify({ txs }));
+  private _rebuild(): void {
+    this._txByMonth.set(buildTxByMonth(this._records));
+  }
+
+  private _rememberOwnWrite(id: string, json: string): void {
+    const recent = [...(this._ownWrites.get(id) ?? []), json];
+    this._ownWrites.set(id, recent.slice(-OWN_WRITE_MEMORY));
+    this._lastLocalWrite.set(id, Date.now());
+  }
+
+  /**
+   * A última gravação local é sempre eco. Uma gravação local anterior só é
+   * eco logo depois de feita: mais tarde, o mesmo valor vindo do estado é
+   * outro aparelho que venceu e voltou o registro para ele.
+   */
+  private _isOwnEcho(id: string, text: string): boolean {
+    const recent = this._ownWrites.get(id);
+    if (!recent?.length) return false;
+    if (recent[recent.length - 1] === text) return true;
+    const isFresh = Date.now() - (this._lastLocalWrite.get(id) ?? 0) < OWN_WRITE_ECHO_MS;
+    return isFresh && recent.includes(text);
   }
 
   private _persist(id: string, json: string): void {
-    this._lastLocalWrite.set(id, Date.now());
-    this._persistence.persistPluginUserData(id, json).catch((err: unknown) => {
+    this._rememberOwnWrite(id, json);
+    const onFailure = (err: unknown): void => {
       Log.err('FinanceService: could not persist', {
         id,
         errName: (err as Error)?.name,
       });
-    });
+    };
+    try {
+      void this._persistence.persistPluginUserData(id, json).catch(onFailure);
+    } catch (err) {
+      onFailure(err);
+    }
+  }
+
+  private _remove(id: string): void {
+    this._ownWrites.delete(id);
+    this._lastLocalWrite.set(id, Date.now());
+    const onFailure = (err: unknown): void => {
+      Log.err('FinanceService: could not remove', {
+        id,
+        errName: (err as Error)?.name,
+      });
+    };
+    try {
+      void this._persistence.removePluginUserData(id).catch(onFailure);
+    } catch (err) {
+      onFailure(err);
+    }
   }
 
   private async _syncFromState(
@@ -673,20 +744,22 @@ export class FinanceService {
     const seq = ++this._decodeSeq;
     const mine = raw.filter((r) => r.id.startsWith(`${OWNER}:`));
     const seenIds = new Set(mine.map((r) => r.id));
+    let txsChanged = false;
 
     for (const item of mine) {
       if (this._lastRaw.get(item.id) === item.data) continue;
       this._lastRaw.set(item.id, item.data);
-      const wroteLocally =
-        Date.now() - (this._lastLocalWrite.get(item.id) ?? 0) < OWN_WRITE_ECHO_MS;
-      if (wroteLocally) continue;
       try {
-        const json = JSON.parse(await decodeFromPersist(item.data));
-        if (seq !== this._decodeSeq) {
-          this._lastRaw.delete(item.id);
-          continue;
-        }
-        this._applyRemote(item.id, json);
+        const text = await decodeFromPersist(item.data);
+        // Uma leitura mais nova já marcou outro valor deste registro; ela aplica.
+        if (this._lastRaw.get(item.id) !== item.data) continue;
+        // Eco de uma gravação feita aqui: o valor local já está aplicado (e
+        // pode haver um mais novo a caminho).
+        if (this._isOwnEcho(item.id, text)) continue;
+        // Valor de outro aparelho: daqui em diante, voltar a um valor que este
+        // aparelho já gravou também é mudança remota.
+        this._ownWrites.delete(item.id);
+        txsChanged = this._applyRemote(item.id, JSON.parse(text)) || txsChanged;
       } catch (err) {
         Log.err('FinanceService: could not read stored data', {
           id: item.id,
@@ -694,23 +767,46 @@ export class FinanceService {
         });
       }
     }
-
-    for (const id of [...this._lastRaw.keys()]) {
-      if (!seenIds.has(id) && !this._lastLocalWrite.has(id)) {
-        this._lastRaw.delete(id);
-        this._applyRemote(id, null);
-      }
+    if (seq !== this._decodeSeq) {
+      // A leitura mais nova cuida das remoções; o que foi aplicado aqui entra já.
+      if (txsChanged) this._rebuild();
+      return;
     }
-    if (seq === this._decodeSeq) this._isLoaded.set(true);
+
+    // Registro apagado em outro aparelho. Uma gravação local recente ainda pode
+    // estar a caminho do estado; nesse caso ela vale.
+    for (const id of [...this._lastRaw.keys()]) {
+      if (seenIds.has(id)) continue;
+      this._lastRaw.delete(id);
+      const recentLocal =
+        Date.now() - (this._lastLocalWrite.get(id) ?? 0) < OWN_WRITE_ECHO_MS;
+      if (recentLocal && this._ownWrites.has(id)) continue;
+      this._ownWrites.delete(id);
+      txsChanged = this._applyRemote(id, null) || txsChanged;
+    }
+    if (txsChanged) this._rebuild();
+    this._isLoaded.set(true);
   }
 
-  private _applyRemote(id: string, json: unknown): void {
+  /** Aplica um registro vindo do estado. Devolve true se os lançamentos mudaram. */
+  private _applyRemote(id: string, json: unknown): boolean {
     if (id === CFG_ID) {
       this._cfg.set(json ? migrateCfg(json) : DEFAULT_FINANCE_CFG);
-    } else if (id.startsWith(TX_PREFIX)) {
-      const month = id.slice(TX_PREFIX.length);
-      const txs = sanitizeMonthTxs(json);
-      this._txByMonth.set({ ...this._txByMonth(), [month]: txs });
+      return false;
     }
+    const parsed = parseFinanceRecordId(id);
+    if (!parsed) return false;
+    if (parsed.kind === 'legacy') {
+      const txs = json === null ? [] : decodeLegacyMonth(json);
+      if (txs.length) this._records.legacy.set(parsed.month, txs);
+      else this._records.legacy.delete(parsed.month);
+    } else {
+      const decoded = json === null ? undefined : decodeEntry(parsed.txId, json);
+      this._records.entries.delete(parsed.txId);
+      this._records.deleted.delete(parsed.txId);
+      if (decoded?.kind === 'tx') this._records.entries.set(parsed.txId, decoded.tx);
+      else if (decoded?.kind === 'deleted') this._records.deleted.add(parsed.txId);
+    }
+    return true;
   }
 }
