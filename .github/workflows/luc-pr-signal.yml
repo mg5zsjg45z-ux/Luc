@@ -29,6 +29,7 @@ jobs:
       finance_unit: ${{ steps.scope.outputs.finance_unit }}
       agenda: ${{ steps.scope.outputs.agenda }}
       notes: ${{ steps.scope.outputs.notes }}
+      reminders: ${{ steps.scope.outputs.reminders }}
       build: ${{ steps.scope.outputs.build }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -66,6 +67,7 @@ jobs:
           select_check finance_unit "$shared|^src/app/features/finance/"
           select_check agenda "$shared|^src/app/features/(schedule|planner)/"
           select_check notes "$shared|^src/app/features/notes-vault/"
+          select_check reminders "$shared|$policy|^src/app/features/reminder/|^src/app/features/tasks/local-rest-api-task-routes\.service"
           select_check build "$shared|$policy|^src/|^electron/"
 
       - name: Impedir novos resíduos versionados
@@ -114,6 +116,12 @@ jobs:
       - name: Validar traduções
         if: needs.scope.outputs.translations == 'true'
         run: npm run int:test
+      - name: Testes de lembretes independentes e API de tarefas
+        if: needs.scope.outputs.reminders == 'true'
+        run: >-
+          npm run quiet -- test:fast --
+          --include='src/app/features/reminder/standalone-*.spec.ts'
+          --include=src/app/features/tasks/local-rest-api-task-routes.service.spec.ts
       - name: Testar backup protegido
         if: needs.scope.outputs.backup == 'true'
         run: >-
