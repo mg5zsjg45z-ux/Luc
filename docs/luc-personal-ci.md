@@ -1,6 +1,6 @@
 # CI pessoal do Luc
 
-- Pull requests: validação automática por escopo (`luc-pr-signal.yml`); o merge automático só ocorre de PRs próprios, não rascunhos, depois que o job "Required validation" passa na revisão exata. Mudanças nos próprios workflows de validação/merge exigem merge manual.
+- Pull requests: validação automática por escopo (`luc-pr-signal.yml`); o merge automático só ocorre de PRs próprios, não rascunhos, depois que o job "Required validation" passa na revisão exata. Os testes do Electron (`npm run test:electron`, os mesmos do instalador do Windows) rodam em paralelo em todo PR que mexe em `electron/`, `src/`, `packages/`, `tools/` ou nas dependências. Mudanças nos próprios workflows de validação/merge exigem merge manual.
 - Actions → Luc - validação pessoal → Run workflow: suítes manuais (Agenda, Caderno, backup, finance, nutrition, frozen, security ou all).
 - Site: publicação automática na main para mudanças relevantes; execução manual disponível.
 - Windows: geração e publicação automáticas após alterações relevantes na main, inclusive merges feitos pelo workflow de merge automático. Novas execuções substituem as anteriores em andamento. A execução manual continua disponível em Actions → Luc - instalador Windows → Run workflow (main). Os testes Electron, instalação real, inicialização, licença e SHA-256 permanecem; a publicação só ocorre se as etapas obrigatórias passarem.
