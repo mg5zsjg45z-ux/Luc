@@ -38,7 +38,7 @@ translated on screen; verify the changed UI as well.
 
 ### Fallback Language
 
-**English (`en.json`) is the fallback language.** If a key is missing from a locale file, the app displays the English text.
+**Brazilian Portuguese (`pt-br.json`) is the Luc fallback language.** If a key is missing from a locale file, the app displays the Brazilian Portuguese text. English remains the source catalogue for translation key generation.
 An empty string (`""`) is not missing: it is shown as blank text, so leave untranslated keys out of the file instead.
 
 ### Suffixes for Inflected/Dative Forms (`_NTH`)
@@ -51,7 +51,7 @@ Some keys have duplicates with an `_NTH` suffix (e.g., `ORD_FIRST` vs `ORD_FIRST
 
 ### Untranslated Keys
 
-Leave a key out of the locale file until you have a translation for it; it then falls back to English. Do not set it to an empty string (`""`): that renders as blank text in the app, and `npm run int:test` fails on it. Do not copy the English text into the locale file either, unless it is the actual translation.
+Leave a key out of the locale file until you have a translation for it; it then falls back to Brazilian Portuguese. Do not set it to an empty string (`""`): that renders as blank text in the app, and `npm run int:test` fails on it. Do not copy the English text into the locale file either, unless it is the actual translation.
 
 ### File Format
 

@@ -8,8 +8,8 @@ import {
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Log } from '../log';
-import { DEFAULT_LANGUAGE } from '../locale.constants';
-import EN_TRANSLATIONS from '../../../assets/i18n/en.json';
+import { LanguageCode } from '../locale.constants';
+import PT_BR_TRANSLATIONS from '../../../assets/i18n/pt-br.json';
 
 /**
  * Config for `TRANSLATE_HTTP_LOADER_CONFIG`. `failOnError` must stay on: the
@@ -33,7 +33,7 @@ export const TRANSLATE_HTTP_LOADER_CFG: Partial<TranslateMultiHttpLoaderConfig> 
  * `failOnError` it fails the language load (the app keeps raw keys), and
  * without it every failure silently becomes an empty translation map.
  *
- * On a status-0 failure we fall back to the English translations bundled at
+ * On a status-0 failure we fall back to the Brazilian Portuguese translations bundled at
  * build time so the app boots with readable text rather than a crash card or
  * raw translation keys, and self-heals once a cached or online copy is
  * available. Any other failure (e.g. a 404 or a JSON parse error, which
@@ -55,8 +55,8 @@ export class TranslateHttpLoaderWithFallback implements TranslateLoader {
         if (err instanceof HttpErrorResponse && err.status === 0) {
           // Expected, recoverable offline degrade — warn, don't err.
           Log.warn(
-            `Translation file for "${lang}" could not be loaded (offline?). ` +
-              `Falling back to bundled English translations so the app can still boot.`,
+            `Não foi possível carregar o arquivo de tradução "${lang}" (sem conexão?). ` +
+              `Usando as traduções em português brasileiro incluídas no aplicativo.`,
           );
           return of(this._getFallbackTranslations(lang));
         }
@@ -66,17 +66,16 @@ export class TranslateHttpLoaderWithFallback implements TranslateLoader {
   }
 
   /**
-   * Bundled English baseline for the offline fallback. For non-English
-   * languages we still return English (the only language bundled): English is
-   * the source language with complete key coverage, so it is the best readable
-   * fallback. An empty map for `en` itself would only ever yield raw keys.
+   * Bundled Brazilian Portuguese baseline for the offline fallback. For other
+   * languages we still return Brazilian Portuguese, the bundled catalogue
+   * with complete key coverage, so the app remains readable offline.
    */
   private _getFallbackTranslations(lang: string): TranslationObject {
-    if (lang !== DEFAULT_LANGUAGE) {
+    if (lang !== LanguageCode.pt_br) {
       Log.warn(
-        `No bundled translations for "${lang}"; using bundled "${DEFAULT_LANGUAGE}" as fallback.`,
+        `Não há traduções incorporadas para "${lang}"; usando "${LanguageCode.pt_br}".`,
       );
     }
-    return EN_TRANSLATIONS as TranslationObject;
+    return PT_BR_TRANSLATIONS as TranslationObject;
   }
 }

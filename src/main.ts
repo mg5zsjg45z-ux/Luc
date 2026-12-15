@@ -13,7 +13,7 @@ import { registerLocaleData } from '@angular/common';
 
 import { environment } from './environments/environment';
 import { IS_ELECTRON } from './app/app.constants';
-import { DEFAULT_LANGUAGE, LocaleImportFns } from './app/core/locale.constants';
+import { DEFAULT_LANGUAGE, LanguageCode, LocaleImportFns } from './app/core/locale.constants';
 import {
   registerDefaultLocale,
   registerNavigatorLocale,
@@ -167,7 +167,7 @@ bootstrapApplication(AppComponent, {
     // Provide configuration for TranslateHttpLoader
     { provide: TRANSLATE_HTTP_LOADER_CONFIG, useValue: TRANSLATE_HTTP_LOADER_CFG },
     provideTranslateService({
-      fallbackLang: DEFAULT_LANGUAGE,
+      fallbackLang: LanguageCode.pt_br,
       loader: provideTranslateLoader(TranslateHttpLoaderWithFallback),
     }),
     importProvidersFrom(
