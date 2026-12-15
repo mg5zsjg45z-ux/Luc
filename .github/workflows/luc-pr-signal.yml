@@ -66,7 +66,7 @@ jobs:
           select_check nutrition "$shared|$policy|^src/app/features/(nutrition|stats)/"
           select_check nutrition_sync '^src/app/(features/nutrition/nutrition\.service\.ts|plugins/|op-log/|imex/sync/)|^packages/(sync-core|sync-providers|shared-schema)/|^e2e/tests/sync/supersync-nutrition-monthly-concurrency\.spec\.ts$'
           select_check finance_unit "$shared|^src/app/features/finance/"
-          select_check finance_sync '^src/app/(features/finance/finance(\.service|-records\.util|-migrate\.util)\.ts|plugins/|op-log/|imex/sync/)|^packages/(sync-core|sync-providers|shared-schema)/|^e2e/tests/sync/supersync-finance-monthly-concurrency\.spec\.ts$|^\.github/workflows/luc-pr-signal\.yml$'
+          select_check finance_sync '^src/app/(features/finance/finance(\.service|\.model|-records\.util|-migrate\.util|-calc\.util|-recurring\.util)\.ts|plugins/|op-log/|imex/sync/)|^packages/(sync-core|sync-providers|shared-schema)/|^e2e/(tests/sync/supersync-finance-monthly-concurrency\.spec\.ts|utils/supersync-helpers\.ts)$|^\.github/workflows/luc-pr-signal\.yml$'
           select_check agenda "$shared|^src/app/features/(schedule|planner)/"
           select_check notes "$shared|^src/app/features/notes-vault/"
           select_check reminders "$shared|$policy|^src/app/features/reminder/|^src/app/features/tasks/local-rest-api-task-routes\.service"
