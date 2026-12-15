@@ -26,6 +26,7 @@ jobs:
       translations: ${{ steps.scope.outputs.translations }}
       nutrition: ${{ steps.scope.outputs.nutrition }}
       nutrition_sync: ${{ steps.scope.outputs.nutrition_sync }}
+      finance_sync: ${{ steps.scope.outputs.finance_sync }}
       finance_unit: ${{ steps.scope.outputs.finance_unit }}
       agenda: ${{ steps.scope.outputs.agenda }}
       notes: ${{ steps.scope.outputs.notes }}
@@ -65,6 +66,7 @@ jobs:
           select_check nutrition "$shared|$policy|^src/app/features/(nutrition|stats)/"
           select_check nutrition_sync '^src/app/(features/nutrition/nutrition\.service\.ts|plugins/|op-log/|imex/sync/)|^packages/(sync-core|sync-providers|shared-schema)/|^e2e/tests/sync/supersync-nutrition-monthly-concurrency\.spec\.ts$'
           select_check finance_unit "$shared|^src/app/features/finance/"
+          select_check finance_sync '^src/app/(features/finance/finance(\.service|-records\.util|-migrate\.util)\.ts|plugins/|op-log/|imex/sync/)|^packages/(sync-core|sync-providers|shared-schema)/|^e2e/tests/sync/supersync-finance-monthly-concurrency\.spec\.ts$|^\.github/workflows/luc-pr-signal\.yml$'
           select_check agenda "$shared|^src/app/features/(schedule|planner)/"
           select_check notes "$shared|^src/app/features/notes-vault/"
           select_check reminders "$shared|$policy|^src/app/features/reminder/|^src/app/features/tasks/local-rest-api-task-routes\.service"
@@ -168,6 +170,21 @@ jobs:
       - name: Two-client nutrition persistence
         run: npm run quiet -- e2e:supersync:file e2e/tests/sync/supersync-nutrition-monthly-concurrency.spec.ts -- --retries=0 --workers=1
 
+  finance-sync:
+    needs: scope
+    if: needs.scope.outputs.finance_sync == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-deps
+      - run: npx playwright install --with-deps chromium
+      - run: npm run buildFrontend:e2e
+      - name: Two-client finance persistence
+        run: npm run quiet -- e2e:supersync:file e2e/tests/sync/supersync-finance-monthly-concurrency.spec.ts -- --retries=0 --workers=1
+
   cold-production-build:
     needs: scope
     if: needs.scope.outputs.build == 'true'
@@ -185,7 +202,7 @@ jobs:
 
   merge-gate:
     name: Required validation
-    needs: [scope, selective, nutrition-sync, cold-production-build]
+    needs: [scope, selective, nutrition-sync, finance-sync, cold-production-build]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -194,9 +211,11 @@ jobs:
       SCOPE: ${{ needs.scope.result }}
       SELECTIVE: ${{ needs.selective.result }}
       NUTRITION_SYNC: ${{ needs.nutrition-sync.result }}
+      FINANCE_SYNC: ${{ needs.finance-sync.result }}
       BUILD: ${{ needs.cold-production-build.result }}
       NEED_SELECTIVE: ${{ needs.scope.outputs.types == 'true' || needs.scope.outputs.css == 'true' || needs.scope.outputs.packages == 'true' || needs.scope.outputs.backup == 'true' || needs.scope.outputs.markdown == 'true' || needs.scope.outputs.frozen == 'true' || needs.scope.outputs.translations == 'true' || needs.scope.outputs.nutrition == 'true' || needs.scope.outputs.finance_unit == 'true' || needs.scope.outputs.agenda == 'true' || needs.scope.outputs.notes == 'true' }}
       NEED_SYNC: ${{ needs.scope.outputs.nutrition_sync }}
+      NEED_FINANCE_SYNC: ${{ needs.scope.outputs.finance_sync }}
       NEED_BUILD: ${{ needs.scope.outputs.build }}
     steps:
       - name: Require successful applicable checks
@@ -204,7 +223,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$SCOPE" == success ]]
-          for pair in "$NEED_SELECTIVE:$SELECTIVE" "$NEED_SYNC:$NUTRITION_SYNC" "$NEED_BUILD:$BUILD"; do
+          for pair in "$NEED_SELECTIVE:$SELECTIVE" "$NEED_SYNC:$NUTRITION_SYNC" "$NEED_FINANCE_SYNC:$FINANCE_SYNC" "$NEED_BUILD:$BUILD"; do
             case "$pair" in
               true:success|false:skipped|false:success) ;;
               *) echo "::error::Validation incomplete or failed: $pair"; exit 1 ;;
