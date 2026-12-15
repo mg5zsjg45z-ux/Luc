@@ -21,6 +21,7 @@ const empty = (): NutritionRecords => ({
   legacy: new Map(),
   metrics: new Map(),
   entries: new Map(),
+  deletedEntries: new Map(),
 });
 
 describe('nutrition-records.util', () => {
