@@ -52,7 +52,8 @@ describe('FinanceScheduleDuesComponent', () => {
         FinanceScheduleDuesComponent,
         ScheduleAgendaComponent,
       ],
-      providers: [provideTranslateService(), 
+      providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: TaskService, useValue: {} },
         {

@@ -19,7 +19,8 @@ describe('LucDefaultColorsButtonComponent', () => {
         LucDefaultColorsButtonComponent,
         NoopAnimationsModule,
       ],
-      providers: [provideTranslateService(), 
+      providers: [
+        provideTranslateService(),
         { provide: LucDefaultColorsService, useValue: colors },
         { provide: SnackService, useValue: snack },
       ],

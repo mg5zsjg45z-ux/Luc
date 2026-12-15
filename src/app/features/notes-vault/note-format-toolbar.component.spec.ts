@@ -22,7 +22,8 @@ describe('NoteFormatToolbarComponent', () => {
         NoteFormatToolbarComponent,
         NoopAnimationsModule,
       ],
-      providers: [provideTranslateService(), 
+      providers: [
+        provideTranslateService(),
         { provide: MatDialog, useValue: { open: jasmine.createSpy('open') } },
         // Dictation only exists in the Windows desktop app: hide the mic here.
         { provide: VoiceDictationService, useValue: { isAvailable: false } },

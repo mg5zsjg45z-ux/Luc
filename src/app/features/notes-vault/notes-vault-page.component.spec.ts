@@ -62,7 +62,8 @@ describe('NotesVaultPageComponent', () => {
     notes$ = new BehaviorSubject<Note[]>(notes);
     TestBed.configureTestingModule({
       imports: [NotesVaultPageComponent],
-      providers: [provideTranslateService(), 
+      providers: [
+        provideTranslateService(),
         provideMarkdown(),
         { provide: ClipboardImageService, useValue: images },
         { provide: SnackService, useValue: { open: jasmine.createSpy('open') } },
