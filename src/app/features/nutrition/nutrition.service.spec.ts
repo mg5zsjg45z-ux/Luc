@@ -307,7 +307,6 @@ describe('NutritionService', () => {
       expect(service.getDay(date)?.waterMl).toBe(250);
     });
   });
-  });
 
   it('água não fica negativa e usa o peso mais recente nas metas', () => {
     service.addWater('2026-12-01', -250);
