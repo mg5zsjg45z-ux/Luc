@@ -1,40 +1,46 @@
 import { Routes } from '@angular/router';
-import { HistoryComponent } from '../features/history/history.component';
-import { DailySummaryComponent } from '../pages/daily-summary/daily-summary.component';
-import { MetricPageComponent } from '../pages/metric-page/metric-page.component';
-import { ProjectTaskPageComponent } from '../pages/project-task-page/project-task-page.component';
 
 const SHARED_CONTEXT_ROUTES: Routes = [
   {
     path: 'history',
-    component: HistoryComponent,
-    data: { page: 'history' },
+    loadComponent: () =>
+      import('../features/history/history.component').then((m) => m.HistoryComponent),
+    data: { page: 'history', preload: false },
   },
   // legacy routes: both old pages now redirect to the unified History view
   {
     path: 'worklog',
-    component: HistoryComponent,
-    data: { page: 'history' },
+    loadComponent: () =>
+      import('../features/history/history.component').then((m) => m.HistoryComponent),
+    data: { page: 'history', preload: false },
   },
   {
     path: 'quick-history',
-    component: HistoryComponent,
-    data: { page: 'history' },
+    loadComponent: () =>
+      import('../features/history/history.component').then((m) => m.HistoryComponent),
+    data: { page: 'history', preload: false },
   },
   {
     path: 'daily-summary',
-    component: DailySummaryComponent,
-    data: { page: 'daily-summary' },
+    loadComponent: () =>
+      import('../pages/daily-summary/daily-summary.component').then(
+        (m) => m.DailySummaryComponent,
+      ),
+    data: { page: 'daily-summary', preload: false },
   },
   {
     path: 'daily-summary/:dayStr',
-    component: DailySummaryComponent,
-    data: { page: 'daily-summary' },
+    loadComponent: () =>
+      import('../pages/daily-summary/daily-summary.component').then(
+        (m) => m.DailySummaryComponent,
+      ),
+    data: { page: 'daily-summary', preload: false },
   },
   {
     path: 'metrics',
-    component: MetricPageComponent,
-    data: { page: 'metrics' },
+    loadComponent: () =>
+      import('../pages/metric-page/metric-page.component').then((m) => m.MetricPageComponent),
+    data: { page: 'metrics', preload: false },
   },
 ];
 
@@ -43,7 +49,10 @@ export const TAG_CHILD_ROUTES: Routes = [...SHARED_CONTEXT_ROUTES];
 export const PROJECT_CHILD_ROUTES: Routes = [
   {
     path: 'tasks',
-    component: ProjectTaskPageComponent,
+    loadComponent: () =>
+      import('../pages/project-task-page/project-task-page.component').then(
+        (m) => m.ProjectTaskPageComponent,
+      ),
     data: { page: 'project-tasks' },
   },
   ...SHARED_CONTEXT_ROUTES,

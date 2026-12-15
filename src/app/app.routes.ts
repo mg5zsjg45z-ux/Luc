@@ -31,7 +31,7 @@ export const APP_ROUTES: Routes = [
     loadChildren: () => import('./routes/context.routes').then((m) => m.TAG_CHILD_ROUTES),
   },
   // Project routes (tasks, worklog, history, summary, metrics)
-  // Shares one chunk with tag routes via context.routes.ts
+  // Shares route definitions (not eager history/metrics components) with tag routes.
   {
     path: 'project/:id',
     canActivate: [ValidProjectIdGuard],
@@ -39,7 +39,7 @@ export const APP_ROUTES: Routes = [
     loadChildren: () =>
       import('./routes/context.routes').then((m) => m.PROJECT_CHILD_ROUTES),
   },
-  // Frequently used standalone pages share a preloaded chunk; occasional pages load on demand.
+  // Load standalone pages independently; do not parse unrelated feature code on navigation.
   {
     path: 'config',
     loadComponent: () =>
@@ -58,42 +58,54 @@ export const APP_ROUTES: Routes = [
   {
     path: 'scheduled-list',
     loadComponent: () =>
-      import('./routes/pages.routes').then((m) => m.ScheduledListPageComponent),
+      import('./pages/scheduled-list-page/scheduled-list-page.component').then(
+        (m) => m.ScheduledListPageComponent,
+      ),
     data: { page: 'scheduled-list' },
     canActivate: [FocusOverlayOpenGuard],
   },
   {
     path: 'planner',
-    loadComponent: () => import('./routes/pages.routes').then((m) => m.PlannerComponent),
+    loadComponent: () =>
+      import('./features/planner/planner.component').then((m) => m.PlannerComponent),
     data: {
       page: 'planner',
+      preload: false,
       featureConfigKey: 'isPlannerEnabled',
     },
     canActivate: [FeatureEnabledGuard, FocusOverlayOpenGuard],
   },
   {
     path: 'schedule',
-    loadComponent: () => import('./routes/pages.routes').then((m) => m.ScheduleComponent),
+    loadComponent: () =>
+      import('./features/schedule/schedule/schedule.component').then(
+        (m) => m.ScheduleComponent,
+      ),
     data: {
       page: 'schedule',
+      preload: false,
       featureConfigKey: 'isSchedulerEnabled',
     },
     canActivate: [FeatureEnabledGuard, FocusOverlayOpenGuard],
   },
   {
     path: 'boards',
-    loadComponent: () => import('./routes/pages.routes').then((m) => m.BoardsComponent),
+    loadComponent: () =>
+      import('./features/boards/boards.component').then((m) => m.BoardsComponent),
     data: {
       page: 'boards',
+      preload: false,
       featureConfigKey: 'isBoardsEnabled',
     },
     canActivate: [FeatureEnabledGuard, FocusOverlayOpenGuard, BoardRouteGuard],
   },
   {
     path: 'boards/:boardId',
-    loadComponent: () => import('./routes/pages.routes').then((m) => m.BoardsComponent),
+    loadComponent: () =>
+      import('./features/boards/boards.component').then((m) => m.BoardsComponent),
     data: {
       page: 'boards',
+      preload: false,
       featureConfigKey: 'isBoardsEnabled',
     },
     canActivate: [FeatureEnabledGuard, FocusOverlayOpenGuard, BoardRouteGuard],
@@ -101,22 +113,23 @@ export const APP_ROUTES: Routes = [
   {
     path: 'habits',
     loadComponent: () =>
-      import('./routes/pages.routes').then((m) => m.HabitPageComponent),
+      import('./pages/habit-page/habit-page.component').then((m) => m.HabitPageComponent),
     data: {
       page: 'habits',
+      preload: false,
       featureConfigKey: 'isHabitsEnabled',
     },
     canActivate: [FeatureEnabledGuard, FocusOverlayOpenGuard],
   },
-  // Keep Luc-specific feature pages in separate lazy entry points so opening
-  // a common page does not evaluate the editor, food catalog or finance UI.
+  // Keep expensive feature pages out of the startup preload pass. They load
+  // on first use and Angular caches the loaded component for later visits.
   {
     path: 'nutrition',
     loadComponent: () =>
       import('./features/nutrition/nutrition-page.component').then(
         (m) => m.NutritionPageComponent,
       ),
-    data: { page: 'nutrition' },
+    data: { page: 'nutrition', preload: false },
     canActivate: [FocusOverlayOpenGuard],
   },
   {
@@ -125,7 +138,7 @@ export const APP_ROUTES: Routes = [
       import('./features/notes-vault/notes-vault-page.component').then(
         (m) => m.NotesVaultPageComponent,
       ),
-    data: { page: 'notes' },
+    data: { page: 'notes', preload: false },
     canActivate: [FocusOverlayOpenGuard],
   },
   {
@@ -134,7 +147,7 @@ export const APP_ROUTES: Routes = [
       import('./features/finance/finance-page.component').then(
         (m) => m.FinancePageComponent,
       ),
-    data: { page: 'financas' },
+    data: { page: 'financas', preload: false },
     canActivate: [FocusOverlayOpenGuard],
   },
   {
@@ -143,7 +156,7 @@ export const APP_ROUTES: Routes = [
       import('./features/stats/stats-page.component').then(
         (m) => m.StatsPageComponent,
       ),
-    data: { page: 'stats' },
+    data: { page: 'stats', preload: false },
     canActivate: [FocusOverlayOpenGuard],
   },
   {
@@ -179,8 +192,10 @@ export const APP_ROUTES: Routes = [
   {
     path: 'plugins/:pluginId/index',
     loadComponent: () =>
-      import('./routes/pages.routes').then((m) => m.PluginIndexComponent),
-    data: { page: 'plugin-index' },
+      import('./plugins/ui/plugin-index/plugin-index.component').then(
+        (m) => m.PluginIndexComponent,
+      ),
+    data: { page: 'plugin-index', preload: false },
     canActivate: [FocusOverlayOpenGuard],
   },
   {
