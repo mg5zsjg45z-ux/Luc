@@ -13,6 +13,26 @@ import {
   buildWeightSeries,
 } from './nutrition-calc.util';
 import {
+  buildNutritionLogs,
+  compactDay,
+  decodeEntryRecord,
+  decodeLegacyMonth,
+  decodeMetric,
+  diffDay,
+  encodeEntryRecord,
+  encodeMetric,
+  entryRecordId,
+  isEmptyDay,
+  legacyMonthToRecords,
+  legacyRecordId,
+  metricRecordId,
+  monthOf,
+  NUTRITION_OWNER,
+  NutritionRecordChanges,
+  NutritionRecords,
+  parseNutritionRecordId,
+} from './nutrition-records.util';
+import {
   DEFAULT_NUTRITION_PROFILE,
   NUTRITION_MEAL_TYPES,
   NutritionDayLog,
@@ -27,19 +47,22 @@ import {
 /**
  * Os dados da Alimentação ficam no armazenamento sincronizado do Luc (o mesmo
  * dos plugins), então vão junto com o backup e a sincronização do Dropbox sem
- * precisar de um novo formato de dados. Três tipos de registro:
+ * precisar de um novo formato de dados:
  *   luc-nutrition:profile        perfil e metas
  *   luc-nutrition:foods          alimentos próprios
- *   luc-nutrition:log:AAAA-MM    dias do mês (peso, água, refeições)
+ *   luc-nutrition:day:… / meal:… peso, água, exercício e alimentos de cada dia,
+ *                                um registro por fato (ver nutrition-records.util)
+ *   luc-nutrition:log:AAAA-MM    formato antigo, um registro por mês (só leitura
+ *                                até a primeira edição daquele mês)
  */
-const OWNER = 'luc-nutrition';
+const OWNER = NUTRITION_OWNER;
 const PROFILE_ID = `${OWNER}:profile`;
 const FOODS_ID = `${OWNER}:foods`;
-const LOG_PREFIX = `${OWNER}:log:`;
-/** Janela em que uma mudança vinda do estado é tratada como eco da gravação local. */
+/** Janela em que o estado ainda pode trazer valores antigos de uma gravação local. */
 const OWN_WRITE_ECHO_MS = 6000;
+/** Quantas gravações recentes por registro são reconhecidas como eco local. */
+const OWN_WRITE_MEMORY = 5;
 
-const monthOf = (date: string): string => date.slice(0, 7);
 const newId = (): string => crypto.randomUUID();
 
 @Injectable({ providedIn: 'root' })
@@ -69,8 +92,17 @@ export class NutritionService {
     ),
   );
 
+  private _records: NutritionRecords = {
+    legacy: new Map(),
+    metrics: new Map(),
+    entries: new Map(),
+  };
+  /** Posição de alimentos removidos aqui, para o desfazer voltar ao mesmo lugar. */
+  private _removedAt = new Map<string, number>();
   private _lastRaw = new Map<string, string>();
   private _lastLocalWrite = new Map<string, number>();
+  /** Últimos valores gravados aqui por registro: reconhecer o próprio eco. */
+  private _ownWrites = new Map<string, string[]>();
   private _decodeSeq = 0;
   private _writeSequence = 0;
   private _latestWrite = new Map<string, number>();
@@ -136,7 +168,7 @@ export class NutritionService {
     return [...ids];
   }
 
-  /** Copy a meal snapshot only into an empty destination, in one monthly write. */
+  /** Copy a meal snapshot only into an empty destination, with new entry ids. */
   copyMeal(from: string, to: string, meal: NutritionMealType): boolean {
     const source = this.getDay(from)?.meals?.[meal] ?? [];
     if (from === to || !source.length || this.getDay(to)?.meals?.[meal]?.length) {
@@ -294,63 +326,130 @@ export class NutritionService {
   // ---- interno -------------------------------------------------------
 
   private _updateDay(date: string, fn: (d: NutritionDayLog) => NutritionDayLog): void {
-    const next = fn(this._logs()[date] ?? { date });
-    const logs = { ...this._logs() };
-    if (this._isEmptyDay(next)) delete logs[date];
-    else logs[date] = this._compactDay(next);
-    this._logs.set(logs);
-    this._persistMonth(monthOf(date));
+    this._migrateLegacyMonth(monthOf(date));
+    const prev = this._logs()[date];
+    const result = fn(prev ?? { date });
+    const next = isEmptyDay(result) ? undefined : compactDay(result);
+    const changes = diffDay(
+      date,
+      prev,
+      next,
+      (id) => this._records.entries.get(id)?.at ?? this._removedAt.get(id),
+      Date.now(),
+    );
+    this._applyLocalChanges(changes);
+    this._rebuildLogs();
   }
 
-  private _compactDay(d: NutritionDayLog): NutritionDayLog {
-    const meals = Object.fromEntries(
-      Object.entries(d.meals ?? {}).filter(([, v]) => v && v.length),
-    ) as NutritionDayLog['meals'];
-    const out: NutritionDayLog = { date: d.date };
-    if (d.weightKg) out.weightKg = d.weightKg;
-    if (d.waterMl) out.waterMl = d.waterMl;
-    if (d.exerciseKcal) out.exerciseKcal = d.exerciseKcal;
-    if (meals && Object.keys(meals).length) out.meals = meals;
-    return out;
+  /** Primeira edição de um mês no formato antigo: vira registros por fato. */
+  private _migrateLegacyMonth(month: string): void {
+    const days = this._records.legacy.get(month);
+    if (!days) return;
+    this._applyLocalChanges(legacyMonthToRecords(days, this._records));
+    this._records.legacy.delete(month);
+    this._remove(legacyRecordId(month));
   }
 
-  private _isEmptyDay(d: NutritionDayLog): boolean {
-    const c = this._compactDay(d);
-    return Object.keys(c).length <= 1;
+  private _applyLocalChanges(changes: NutritionRecordChanges): void {
+    for (const { date, metric, value } of changes.metrics) {
+      const metrics = { ...this._records.metrics.get(date) };
+      const id = metricRecordId(date, metric);
+      if (value === undefined) {
+        delete metrics[metric];
+        this._remove(id);
+      } else {
+        metrics[metric] = value;
+        this._persist(id, encodeMetric(value));
+      }
+      if (Object.keys(metrics).length) this._records.metrics.set(date, metrics);
+      else this._records.metrics.delete(date);
+    }
+    for (const record of changes.upsertEntries) {
+      this._records.entries.set(record.entry.id, record);
+      this._removedAt.delete(record.entry.id);
+      this._persist(entryRecordId(record.entry.id), encodeEntryRecord(record));
+    }
+    for (const entryId of changes.deleteEntryIds) {
+      const record = this._records.entries.get(entryId);
+      if (record) this._removedAt.set(entryId, record.at);
+      this._records.entries.delete(entryId);
+      this._remove(entryRecordId(entryId));
+    }
   }
 
-  private _persistMonth(month: string): void {
-    const days = Object.values(this._logs())
-      .filter((d) => monthOf(d.date) === month)
-      .sort((a, b) => a.date.localeCompare(b.date));
-    this._persist(`${LOG_PREFIX}${month}`, JSON.stringify({ days }));
+  private _rebuildLogs(): void {
+    this._logs.set(buildNutritionLogs(this._records));
+  }
+
+  private _rememberOwnWrite(id: string, json: string): void {
+    const recent = [...(this._ownWrites.get(id) ?? []), json];
+    this._ownWrites.set(id, recent.slice(-OWN_WRITE_MEMORY));
+    this._lastLocalWrite.set(id, Date.now());
+  }
+
+  /**
+   * A última gravação local é sempre eco. Uma gravação local anterior só é
+   * eco logo depois de feita: mais tarde, o mesmo valor vindo do estado é
+   * outro aparelho que venceu e voltou o registro para ele.
+   */
+  private _isOwnEcho(id: string, text: string): boolean {
+    const recent = this._ownWrites.get(id);
+    if (!recent?.length) return false;
+    if (recent[recent.length - 1] === text) return true;
+    const isFresh = Date.now() - (this._lastLocalWrite.get(id) ?? 0) < OWN_WRITE_ECHO_MS;
+    return isFresh && recent.includes(text);
+  }
+
+  private _remove(id: string): void {
+    const sequence = ++this._writeSequence;
+    this._latestWrite.set(id, sequence);
+    this._ownWrites.delete(id);
+    this._lastLocalWrite.set(id, Date.now());
+    const done = (ok: boolean, err?: unknown): void => {
+      if (!ok) {
+        Log.err('NutritionService: could not remove', {
+          id,
+          errName: (err as Error)?.name,
+        });
+      }
+      this._markWriteResult(id, sequence, ok);
+    };
+    try {
+      void this._persistence.removePluginUserData(id).then(
+        () => done(true),
+        (err: unknown) => done(false, err),
+      );
+    } catch (err) {
+      done(false, err);
+    }
+  }
+
+  private _markWriteResult(id: string, sequence: number, ok: boolean): void {
+    if (this._latestWrite.get(id) !== sequence) return;
+    this._failedWrites.update((failed) => {
+      if (ok === !failed.has(id)) return failed;
+      const next = new Set(failed);
+      if (ok) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   }
 
   private _persist(id: string, json: string): void {
     const sequence = ++this._writeSequence;
     this._latestWrite.set(id, sequence);
-    this._lastLocalWrite.set(id, Date.now());
+    this._rememberOwnWrite(id, json);
     const onFailure = (err: unknown): void => {
       Log.err('NutritionService: could not persist', {
         id,
         errName: (err as Error)?.name,
       });
-      if (this._latestWrite.get(id) !== sequence) return;
-      this._failedWrites.update((failed) => new Set([...failed, id]));
+      this._markWriteResult(id, sequence, false);
     };
     try {
-      void this._persistence.persistPluginUserData(id, json).then(
-        () => {
-          if (this._latestWrite.get(id) !== sequence) return;
-          this._failedWrites.update((failed) => {
-            if (!failed.has(id)) return failed;
-            const next = new Set(failed);
-            next.delete(id);
-            return next;
-          });
-        },
-        onFailure,
-      );
+      void this._persistence
+        .persistPluginUserData(id, json)
+        .then(() => this._markWriteResult(id, sequence, true), onFailure);
     } catch (err) {
       onFailure(err);
     }
@@ -362,21 +461,22 @@ export class NutritionService {
     const seq = ++this._decodeSeq;
     const mine = raw.filter((r) => r.id.startsWith(`${OWNER}:`));
     const seenIds = new Set(mine.map((r) => r.id));
+    let logsChanged = false;
 
     for (const item of mine) {
       if (this._lastRaw.get(item.id) === item.data) continue;
       this._lastRaw.set(item.id, item.data);
-      const wroteLocally =
-        Date.now() - (this._lastLocalWrite.get(item.id) ?? 0) < OWN_WRITE_ECHO_MS;
-      if (wroteLocally) continue;
       try {
-        const json = JSON.parse(await decodeFromPersist(item.data));
+        const text = await decodeFromPersist(item.data);
         if (seq !== this._decodeSeq) {
           // Chegou estado mais novo enquanto decodificava; força nova leitura deste item.
           this._lastRaw.delete(item.id);
           continue;
         }
-        this._applyRemote(item.id, json);
+        // Eco de uma gravação feita aqui: o valor local já está aplicado (e
+        // pode haver um mais novo a caminho).
+        if (this._isOwnEcho(item.id, text)) continue;
+        logsChanged = this._applyRemote(item.id, JSON.parse(text)) || logsChanged;
       } catch (err) {
         Log.err('NutritionService: could not read stored data', {
           id: item.id,
@@ -384,31 +484,58 @@ export class NutritionService {
         });
       }
     }
-
-    // Registro apagado em outro aparelho.
-    for (const id of [...this._lastRaw.keys()]) {
-      if (!seenIds.has(id) && !this._lastLocalWrite.has(id)) {
-        this._lastRaw.delete(id);
-        this._applyRemote(id, null);
-      }
+    if (seq !== this._decodeSeq) {
+      // A leitura mais nova pula o que já foi aplicado aqui; os dias precisam
+      // refletir isso agora.
+      if (logsChanged) this._rebuildLogs();
+      return;
     }
+
+    // Registro apagado em outro aparelho. Uma gravação local recente ainda pode
+    // estar a caminho do estado; nesse caso ela vale.
+    for (const id of [...this._lastRaw.keys()]) {
+      if (seenIds.has(id)) continue;
+      this._lastRaw.delete(id);
+      const recentLocal =
+        Date.now() - (this._lastLocalWrite.get(id) ?? 0) < OWN_WRITE_ECHO_MS;
+      if (recentLocal && this._ownWrites.has(id)) continue;
+      this._ownWrites.delete(id);
+      logsChanged = this._applyRemote(id, null) || logsChanged;
+    }
+    if (logsChanged) this._rebuildLogs();
   }
 
-  private _applyRemote(id: string, json: unknown): void {
+  /** Aplica um registro vindo do estado. Devolve true se os dias mudaram. */
+  private _applyRemote(id: string, json: unknown): boolean {
     if (id === PROFILE_ID) {
       this._profile.set(
         json ? { ...DEFAULT_NUTRITION_PROFILE, ...(json as object) } : null,
       );
-    } else if (id === FOODS_ID) {
-      this._customFoods.set(Array.isArray(json) ? (json as NutritionFood[]) : []);
-    } else if (id.startsWith(LOG_PREFIX)) {
-      const month = id.slice(LOG_PREFIX.length);
-      const logs = Object.fromEntries(
-        Object.entries(this._logs()).filter(([date]) => monthOf(date) !== month),
-      );
-      const days = (json as { days?: NutritionDayLog[] } | null)?.days ?? [];
-      for (const d of days) logs[d.date] = d;
-      this._logs.set(logs);
+      return false;
     }
+    if (id === FOODS_ID) {
+      this._customFoods.set(Array.isArray(json) ? (json as NutritionFood[]) : []);
+      return false;
+    }
+    const parsed = parseNutritionRecordId(id);
+    if (!parsed) return false;
+    if (parsed.kind === 'legacy') {
+      const days = json === null ? [] : decodeLegacyMonth(json);
+      if (days.length) this._records.legacy.set(parsed.month, days);
+      else this._records.legacy.delete(parsed.month);
+    } else if (parsed.kind === 'metric') {
+      const metrics = { ...this._records.metrics.get(parsed.date) };
+      const value = json === null ? undefined : decodeMetric(json);
+      if (value === undefined) delete metrics[parsed.metric];
+      else metrics[parsed.metric] = value;
+      if (Object.keys(metrics).length) this._records.metrics.set(parsed.date, metrics);
+      else this._records.metrics.delete(parsed.date);
+    } else {
+      const record =
+        json === null ? undefined : decodeEntryRecord(parsed.entryId, json);
+      if (record) this._records.entries.set(parsed.entryId, record);
+      else this._records.entries.delete(parsed.entryId);
+    }
+    return true;
   }
 }
