@@ -15,7 +15,7 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { nanoid } from 'nanoid';
 import { T } from '../../t.const';
 import { MatDialog } from '@angular/material/dialog';
@@ -97,7 +97,7 @@ const VIEW_MARGIN = 40;
   templateUrl: './notes-board.component.html',
   styleUrl: './notes-board.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatIconModule, MatButtonModule, MatTooltipModule, TranslateModule],
+  imports: [MatIconModule, MatButtonModule, MatTooltipModule, TranslatePipe],
 })
 export class NotesBoardComponent implements OnInit {
   private _matDialog = inject(MatDialog);

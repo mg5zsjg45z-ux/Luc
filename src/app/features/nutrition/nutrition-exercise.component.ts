@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, output, signal } fro
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../t.const';
 import { calcExerciseKcal } from './nutrition-calc.util';
 import { NUTRITION_EXERCISE_TYPES } from './nutrition-exercise.const';
@@ -12,7 +12,7 @@ import { NutritionService } from './nutrition.service';
   selector: 'nutrition-exercise',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, MatButtonModule, MatIconModule, TranslateModule],
+  imports: [FormsModule, MatButtonModule, MatIconModule, TranslatePipe],
   templateUrl: './nutrition-exercise.component.html',
   styleUrl: './nutrition-exercise.component.scss',
 })

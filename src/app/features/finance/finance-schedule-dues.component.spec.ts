@@ -5,7 +5,7 @@ import { FinanceScheduleDuesComponent } from './finance-schedule-dues.component'
 import { ScheduleAgendaComponent } from '../schedule/schedule-agenda/schedule-agenda.component';
 import { DateTimeFormatService } from '../../core/date-time-format/date-time-format.service';
 import { TaskService } from '../tasks/task.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { FinanceLockService } from './finance-lock.service';
 import { FinanceService } from './finance.service';
 import { DEFAULT_FINANCE_CFG, FinanceCfg, FinanceTx } from './finance.model';
@@ -51,9 +51,9 @@ describe('FinanceScheduleDuesComponent', () => {
       imports: [
         FinanceScheduleDuesComponent,
         ScheduleAgendaComponent,
-        TranslateModule.forRoot(),
       ],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: TaskService, useValue: {} },
         {

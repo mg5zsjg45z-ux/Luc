@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { SnackService } from '../../core/snack/snack.service';
 import { ClipboardImageService } from '../../core/clipboard-image/clipboard-image.service';
 import { provideMarkdown } from 'ngx-markdown';
@@ -61,8 +61,9 @@ describe('NotesVaultPageComponent', () => {
     addTask = jasmine.createSpy('addTask').and.callFake(() => `t${++n}`);
     notes$ = new BehaviorSubject<Note[]>(notes);
     TestBed.configureTestingModule({
-      imports: [NotesVaultPageComponent, TranslateModule.forRoot()],
+      imports: [NotesVaultPageComponent],
       providers: [
+        provideTranslateService(),
         provideMarkdown(),
         { provide: ClipboardImageService, useValue: images },
         { provide: SnackService, useValue: { open: jasmine.createSpy('open') } },

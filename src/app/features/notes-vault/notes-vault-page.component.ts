@@ -17,7 +17,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Store } from '@ngrx/store';
 import { MarkdownComponent } from 'ngx-markdown';
 import { nanoid } from 'nanoid';
@@ -142,7 +142,7 @@ export const BODY_FULL_CLASS = 'isCadernoFull';
     MatIconModule,
     MatButtonModule,
     MatTooltipModule,
-    TranslateModule,
+    TranslatePipe,
     MarkdownComponent,
     NotesGraphComponent,
     NotesBoardComponent,

@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../t.const';
 import { sumEntries } from './nutrition-calc.util';
 import { MEAL_LABELS } from './nutrition-meals.const';
@@ -18,7 +18,7 @@ import { NutritionNumberPipe } from './nutrition-number.pipe';
   selector: 'nutrition-meal-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIconModule, TranslateModule, NutritionNumberPipe],
+  imports: [MatButtonModule, MatIconModule, TranslatePipe, NutritionNumberPipe],
   templateUrl: './nutrition-meal-list.component.html',
   styleUrl: './nutrition-meal-list.component.scss',
 })

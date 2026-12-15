@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { TextTransformResult } from '../../ui/inline-markdown/markdown-toolbar.util';
@@ -20,10 +20,10 @@ describe('NoteFormatToolbarComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         NoteFormatToolbarComponent,
-        TranslateModule.forRoot(),
         NoopAnimationsModule,
       ],
       providers: [
+        provideTranslateService(),
         { provide: MatDialog, useValue: { open: jasmine.createSpy('open') } },
         // Dictation only exists in the Windows desktop app: hide the mic here.
         { provide: VoiceDictationService, useValue: { isAvailable: false } },

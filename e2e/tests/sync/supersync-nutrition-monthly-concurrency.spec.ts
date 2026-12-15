@@ -91,7 +91,8 @@ test.describe('@supersync nutrition concurrent monthly logs', () => {
 
         for (const client of clients) {
           await client.page.reload({ waitUntil: 'domcontentloaded' });
-          await waitForAppReady(client.page);
+          // The reload keeps the Nutrition route, so only wait for the app shell.
+          await waitForAppReady(client.page, { ensureRoute: false });
           await openNutrition(client);
           await expect(weight(client)).toHaveValue('80');
           await expect(water(client)).toHaveText('250 ml');

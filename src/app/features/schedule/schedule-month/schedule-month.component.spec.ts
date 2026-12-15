@@ -11,7 +11,7 @@ import { parseDbDateStr } from '../../../util/parse-db-date-str';
 import { ScheduleEventComponent } from '../schedule-event/schedule-event.component';
 import { ScheduleEvent } from '../schedule.model';
 import { SVEType } from '../schedule.const';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { DEFAULT_TASK, TaskCopy } from '../../tasks/task.model';
 
@@ -39,8 +39,9 @@ describe('ScheduleMonthComponent', () => {
     registerLocaleData(localeSv, 'sv');
 
     await TestBed.configureTestingModule({
-      imports: [ScheduleMonthComponent, TranslateModule.forRoot()],
+      imports: [ScheduleMonthComponent],
       providers: [
+        provideTranslateService(),
         { provide: ScheduleService, useValue: mockScheduleService },
         { provide: DateTimeFormatService, useValue: mockDateTimeFormatService },
       ],
@@ -624,8 +625,9 @@ describe('ScheduleMonthComponent dayNumberByDay (SPAP-26)', () => {
     ]);
 
     await TestBed.configureTestingModule({
-      imports: [ScheduleMonthComponent, TranslateModule.forRoot()],
+      imports: [ScheduleMonthComponent],
       providers: [
+        provideTranslateService(),
         { provide: ScheduleService, useValue: scheduleServiceStub },
         {
           provide: DateTimeFormatService,
@@ -740,8 +742,9 @@ describe('ScheduleMonthComponent deadline badges', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [ScheduleMonthComponent, TranslateModule.forRoot()],
+      imports: [ScheduleMonthComponent],
       providers: [
+        provideTranslateService(),
         { provide: ScheduleService, useValue: mockScheduleService },
         { provide: DateTimeFormatService, useValue: mockDateTimeFormatService },
       ],

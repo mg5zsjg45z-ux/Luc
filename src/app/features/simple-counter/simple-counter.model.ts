@@ -23,6 +23,8 @@ export interface SimpleCounterCfgFields {
   streakWeeklyFrequency?: number;
   /** Dias de folga por semana que não quebram a sequência (padrão 0). */
   streakRestDaysPerWeek?: number;
+  // 'avoid': a day is met when its value stays below streakMinValue (undefined = 'build')
+  streakDirection?: 'build' | 'avoid';
 
   // adv cfg
   // repeated countdown reminder

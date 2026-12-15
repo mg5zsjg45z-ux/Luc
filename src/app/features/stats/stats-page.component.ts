@@ -12,7 +12,7 @@ import { ActivatedRoute } from '@angular/router';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { T } from '../../t.const';
 import { LocaleDatePipe } from '../../ui/pipes/locale-date.pipe';
 import { DateService } from '../../core/date/date.service';
@@ -84,7 +84,7 @@ const avg = (xs: readonly number[]): number =>
     MatTabsModule,
     MatIconModule,
     MatTooltipModule,
-    TranslateModule,
+    TranslatePipe,
     LocaleDatePipe,
     NutritionNumberPipe,
     StatsChartComponent,
