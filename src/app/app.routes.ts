@@ -108,31 +108,41 @@ export const APP_ROUTES: Routes = [
     },
     canActivate: [FeatureEnabledGuard, FocusOverlayOpenGuard],
   },
+  // Keep Luc-specific feature pages in separate lazy entry points so opening
+  // a common page does not evaluate the editor, food catalog or finance UI.
   {
     path: 'nutrition',
     loadComponent: () =>
-      import('./routes/pages.routes').then((m) => m.NutritionPageComponent),
+      import('./features/nutrition/nutrition-page.component').then(
+        (m) => m.NutritionPageComponent,
+      ),
     data: { page: 'nutrition' },
     canActivate: [FocusOverlayOpenGuard],
   },
   {
     path: 'notes',
     loadComponent: () =>
-      import('./routes/pages.routes').then((m) => m.NotesVaultPageComponent),
+      import('./features/notes-vault/notes-vault-page.component').then(
+        (m) => m.NotesVaultPageComponent,
+      ),
     data: { page: 'notes' },
     canActivate: [FocusOverlayOpenGuard],
   },
   {
     path: 'financas',
     loadComponent: () =>
-      import('./routes/pages.routes').then((m) => m.FinancePageComponent),
+      import('./features/finance/finance-page.component').then(
+        (m) => m.FinancePageComponent,
+      ),
     data: { page: 'financas' },
     canActivate: [FocusOverlayOpenGuard],
   },
   {
     path: 'stats',
     loadComponent: () =>
-      import('./routes/pages.routes').then((m) => m.StatsPageComponent),
+      import('./features/stats/stats-page.component').then(
+        (m) => m.StatsPageComponent,
+      ),
     data: { page: 'stats' },
     canActivate: [FocusOverlayOpenGuard],
   },

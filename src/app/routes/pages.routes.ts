@@ -4,10 +4,6 @@ export { PlannerComponent } from '../features/planner/planner.component';
 export { ScheduleComponent } from '../features/schedule/schedule/schedule.component';
 export { BoardsComponent } from '../features/boards/boards.component';
 export { HabitPageComponent } from '../pages/habit-page/habit-page.component';
-export { NutritionPageComponent } from '../features/nutrition/nutrition-page.component';
-export { NotesVaultPageComponent } from '../features/notes-vault/notes-vault-page.component';
-export { FinancePageComponent } from '../features/finance/finance-page.component';
-export { StatsPageComponent } from '../features/stats/stats-page.component';
 export { PluginIndexComponent } from '../plugins/ui/plugin-index/plugin-index.component';
 // Dialogs opened from always-rendered header buttons. Importing them through
 // this (preloaded) barrel keeps their code in the existing pages chunk; a
