@@ -427,7 +427,7 @@ test('Linux native autostart uses XDG config and the packaged launcher (#5572)',
   assert.equal(await set({}, true), true);
   assert.equal(
     fs.readFileSync(entryPath, 'utf8'),
-    `[Desktop Entry]\nType=Application\nName=Super Productivity\nExec="${wrapper}"\nTerminal=false\n`,
+    `[Desktop Entry]\nType=Application\nName=Luc\nExec="${wrapper}"\nTerminal=false\n`,
   );
   for (const disabled of [
     'Hidden=true',
