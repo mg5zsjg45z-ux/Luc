@@ -552,8 +552,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--s);
-  flex: 1;
-  min-height: 0;
+  // Fills the free space but never gets shorter than the note itself: `.main`
+  // is the one that scrolls. With `flex: 1; min-height: 0` the box shrank to
+  // the free space while the note kept its full height, so the text ran out
+  // of it and "Notas que citam esta", placed right after the box, covered it.
+  flex: 1 0 auto;
 
   .pane-main {
     flex: 1;
