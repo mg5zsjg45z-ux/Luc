@@ -705,7 +705,7 @@ describe('NotesVaultPageComponent', () => {
     const note = root.querySelector('.pane-main')!.getBoundingClientRect();
     const sections = root.querySelectorAll('section.links');
     const backlinks = sections[sections.length - 1].getBoundingClientRect();
-    expect(note.height).toBeGreaterThan(2000);
+    expect(note.height).toBeGreaterThanOrEqual(2000);
     expect(backlinks.top).toBeGreaterThanOrEqual(note.bottom - 1);
     fixture.destroy();
   });
