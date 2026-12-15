@@ -50,6 +50,8 @@ import { BackupRepairFailedError } from '../../op-log/core/errors/sync-errors';
 import { alertDialog } from '../../util/native-dialogs';
 import { PluginService } from '../../plugins/plugin.service';
 import { DIALOG_AUTO_FOCUS_TYPING } from '../../util/dialog-auto-focus';
+import { StandaloneReminderStore } from '../../features/reminder/standalone-reminder-store.service';
+import { parseStandaloneReminderBackup, StandaloneReminderBackup } from '../../features/reminder/standalone-reminder-backup';
 
 const TODOIST_IMPORT_PLUGIN_ID = 'todoist-import';
 const TICKTICK_IMPORT_PLUGIN_ID = 'ticktick-import';
@@ -72,6 +74,7 @@ export class FileImexComponent implements OnInit {
   private _http = inject(HttpClient);
   private _importEncryptionHandler = inject(ImportEncryptionHandlerService);
   private _pluginService = inject(PluginService);
+  private _standaloneReminders = inject(StandaloneReminderStore);
 
   readonly fileInputRef = viewChild<ElementRef>('fileInput');
   readonly protectedBackupBusy = signal(false);
@@ -192,9 +195,15 @@ export class FileImexComponent implements OnInit {
   private async _processAndImportData(dataString: string): Promise<void> {
     let data: AppDataComplete | undefined;
     let oldData: unknown; // For V1 legacy data format check
+    let reminderBackup: StandaloneReminderBackup | undefined;
 
     try {
       data = oldData = JSON.parse(dataString);
+      if (data && typeof data === 'object' && 'standaloneReminders' in data) {
+        const { standaloneReminders, ...coreData } = data;
+        reminderBackup = parseStandaloneReminderBackup(standaloneReminders);
+        data = oldData = coreData as AppDataComplete;
+      }
     } catch (e) {
       this._snackService.open({ type: 'ERROR', msg: T.FILE_IMEX.S_ERR_INVALID_DATA });
       return; // Exit if JSON parsing fails
@@ -268,6 +277,18 @@ export class FileImexComponent implements OnInit {
         // Don't fail the import, just warn - the next sync will handle it
       }
 
+      // The reminder database is separate from SUP_OPS. Never claim the
+      // core import failed after it committed; report a reminder-only failure.
+      if (reminderBackup) {
+        try {
+          const result = await this._standaloneReminders.restoreBackup(reminderBackup);
+          if (result.skipped) {
+            this._snackService.open({ type: 'WARNING', msg: T.INDEPENDENT.BACKUP_SKIPPED });
+          }
+        } catch {
+          this._snackService.open({ type: 'ERROR', msg: T.INDEPENDENT.BACKUP_RESTORE_FAILED });
+        }
+      }
       await this._router.navigate([`tag/${TODAY_TAG.id}/tasks`]);
     } catch (e) {
       Log.err('Import process failed', e);
@@ -293,7 +314,8 @@ export class FileImexComponent implements OnInit {
       const password = await this._backupPassword('export');
       if (!password) return;
       const data = await this._backupService.loadCompleteBackup(true);
-      const protectedData = await protectBackup(JSON.stringify(data), password);
+      const standaloneReminders = await this._standaloneReminders.exportBackup();
+      const protectedData = await protectBackup(JSON.stringify({ ...data, standaloneReminders }), password);
       const filename = `${BACKUP_FILENAME_PREFIX}_${getBackupTimestamp()}.lucbackup`;
       const result = await download(filename, protectedData);
       if (!result.wasCanceled) {
@@ -349,7 +371,8 @@ export class FileImexComponent implements OnInit {
   async downloadBackup(): Promise<void> {
     const data = await this._backupService.loadCompleteBackup(true);
     const fileName = `${BACKUP_FILENAME_PREFIX}_${getBackupTimestamp()}.json`;
-    const result = await download(fileName, JSON.stringify(data));
+    const standaloneReminders = await this._standaloneReminders.exportBackup();
+    const result = await download(fileName, JSON.stringify({ ...data, standaloneReminders }));
     if ((IS_NATIVE_PLATFORM && !result.wasCanceled) || result.isSnap) {
       this._snackService.open({
         type: 'SUCCESS',

@@ -10,6 +10,7 @@ import { of } from 'rxjs';
 import { provideTranslateService } from '@ngx-translate/core';
 
 import { FileImexComponent } from './file-imex.component';
+import { StandaloneReminderStore } from '../../features/reminder/standalone-reminder-store.service';
 import { protectBackup } from './protected-backup.util';
 import { SnackService } from '../../core/snack/snack.service';
 import { BackupService } from '../../op-log/backup/backup.service';
@@ -31,6 +32,7 @@ describe('FileImexComponent', () => {
   let mockSnackService: jasmine.SpyObj<SnackService>;
   let mockRouter: jasmine.SpyObj<Router>;
   let mockBackupService: jasmine.SpyObj<BackupService>;
+  let reminderStore: jasmine.SpyObj<StandaloneReminderStore>;
   let mockLocalDraftService: jasmine.SpyObj<LocalDraftService>;
   let mockActivatedRoute: any;
   let mockMatDialog: jasmine.SpyObj<MatDialog>;
@@ -51,6 +53,9 @@ describe('FileImexComponent', () => {
       'loadCompleteBackup',
     ]);
     backupServiceSpy.loadCompleteBackup.and.returnValue(Promise.resolve(mockAppData));
+    reminderStore = jasmine.createSpyObj('StandaloneReminderStore', ['exportBackup', 'restoreBackup']);
+    reminderStore.exportBackup.and.resolveTo({ version: 1, items: [], series: [] });
+    reminderStore.restoreBackup.and.resolveTo({ skipped: 0 });
     const localDraftServiceSpy = jasmine.createSpyObj('LocalDraftService', [
       'deleteAllDrafts',
     ]);
@@ -92,6 +97,7 @@ describe('FileImexComponent', () => {
         { provide: SnackService, useValue: snackServiceSpy },
         { provide: Router, useValue: routerSpy },
         { provide: BackupService, useValue: backupServiceSpy },
+        { provide: StandaloneReminderStore, useValue: reminderStore },
         { provide: LocalDraftService, useValue: localDraftServiceSpy },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: MatDialog, useValue: matDialogSpy },
@@ -136,6 +142,27 @@ describe('FileImexComponent', () => {
         true,
         true,
       );
+    }, 30000);
+
+    it('restores the reminder extension only after successful core import', async () => {
+      const standaloneReminders = { version: 1, items: [], series: [] };
+      const data = await protectBackup(JSON.stringify({ ...mockAppData, standaloneReminders }), password);
+      mockMatDialog.open.and.returnValue({ afterClosed: () => of(password) } as any);
+      await component.importProtectedBackup(data);
+      expect(mockBackupService.importCompleteBackup).toHaveBeenCalledWith(
+        JSON.parse(JSON.stringify(mockAppData)), false, true, true,
+      );
+      expect(reminderStore.restoreBackup).toHaveBeenCalledOnceWith(standaloneReminders);
+    }, 30000);
+
+    it('rejects an invalid reminder extension before importing core data', async () => {
+      const data = await protectBackup(JSON.stringify({
+        ...mockAppData, standaloneReminders: { version: 99, items: [], series: [] },
+      }), password);
+      mockMatDialog.open.and.returnValue({ afterClosed: () => of(password) } as any);
+      await component.importProtectedBackup(data);
+      expect(mockBackupService.importCompleteBackup).not.toHaveBeenCalled();
+      expect(reminderStore.restoreBackup).not.toHaveBeenCalled();
     }, 30000);
 
     it('does not restore with a wrong password or after cancellation', async () => {

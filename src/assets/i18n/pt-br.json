@@ -4113,7 +4113,7 @@
   "INDEPENDENT": {
     "TITLE": "Lembretes",
     "BODY": "{{label}}",
-    "LOCAL": "Salvos só neste dispositivo, fora da sincronização e dos backups. Mantenha o Luc aberto para receber alertas.",
+    "LOCAL": "Os lembretes ficam neste dispositivo e são incluídos nos backups manuais, mas não são sincronizados. Mantenha o Luc aberto para receber alertas.",
     "ENABLE": "Ativar notificações",
     "FOREGROUND": "Avisos disponíveis apenas dentro do aplicativo.",
     "NAME": "Lembrete",
@@ -4168,6 +4168,10 @@
     "EDIT_OCCURRENCE": "Editar ocorrência",
     "EDIT_SERIES": "Editar série",
     "DELETE_SERIES": "Encerrar série",
-    "ASK_SERIES": "Encerrar esta série e manter seu histórico?"
+    "ASK_SERIES": "Encerrar esta série e manter seu histórico?",
+    "CREATE_TASK": "Criar tarefa a partir do lembrete",
+    "TASK_CREATED": "Tarefa criada. O lembrete foi mantido.",
+    "BACKUP_SKIPPED": "Os lembretes e séries locais existentes foram preservados em vez de substituídos pelo backup.",
+    "BACKUP_RESTORE_FAILED": "Os dados do aplicativo foram importados, mas os lembretes não puderam ser recuperados. Seus lembretes existentes permanecem intactos."
   }
 }
