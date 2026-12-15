@@ -90,7 +90,10 @@ describe('FinanceService (um registro por lançamento)', () => {
     const a1 = svc.allTxs().find((t) => t.id === 'a1')!;
     svc.updateTx({ ...a1, desc: 'antigo 1 editado' });
     expect(persist.calls.allArgs()).toEqual([
-      ['luc-finance:entry:a1', JSON.stringify({ tx: { ...a1, desc: 'antigo 1 editado' } })],
+      [
+        'luc-finance:entry:a1',
+        JSON.stringify({ tx: { ...a1, desc: 'antigo 1 editado' } }),
+      ],
     ]);
 
     // Apagar lançamento da base grava remoção; a base continua intacta.
@@ -203,7 +206,9 @@ describe('FinanceService (um registro por lançamento)', () => {
     persist.calls.reset();
     svc.undo();
     expect(remove).not.toHaveBeenCalled();
-    expect(persist.calls.allArgs().map(([id]) => id)).toEqual([`luc-finance:entry:${a.id}`]);
+    expect(persist.calls.allArgs().map(([id]) => id)).toEqual([
+      `luc-finance:entry:${a.id}`,
+    ]);
     expect(descs()).toEqual(['a']);
   });
 
