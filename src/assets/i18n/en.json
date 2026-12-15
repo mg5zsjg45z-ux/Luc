@@ -4191,7 +4191,7 @@
   "INDEPENDENT": {
     "TITLE": "Reminders",
     "BODY": "{{label}}",
-    "LOCAL": "Saved only on this device, outside sync and backups. Keep Luc running for alerts.",
+    "LOCAL": "Reminders are stored on this device and included in manual backups, but not synced. Keep Luc running for alerts.",
     "ENABLE": "Enable notifications",
     "FOREGROUND": "Only in-app alerts are available.",
     "NAME": "Reminder",
@@ -4248,6 +4248,8 @@
     "DELETE_SERIES": "End series",
     "ASK_SERIES": "End this series and keep its history?",
     "CREATE_TASK": "Create task from reminder",
-    "TASK_CREATED": "Task created. The reminder was kept."
+    "TASK_CREATED": "Task created. The reminder was kept.",
+    "BACKUP_SKIPPED": "Existing local reminders and series were kept instead of overwritten by the backup.",
+    "BACKUP_RESTORE_FAILED": "App data imported, but reminders could not be recovered. Your existing reminders are unchanged."
   }
 }
