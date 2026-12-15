@@ -131,7 +131,7 @@ body.isDarkTheme {
   --palette-primary-500: #a6ce96;
   --palette-primary-600: #90b383;
   --palette-primary-700: #7d9b71;
-  --palette-primary-800: #67805d;
+  --palette-primary-800: #637b5a;
   --palette-primary-900: #53674b;
   /* The light peach shades need dark text (plainspace --color-on-primary). */
   --palette-primary-contrast-50: #111111;

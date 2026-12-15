@@ -50,6 +50,15 @@ describe('note-style.util', () => {
     expect(noteFileName('', 'txt')).toBe('nota.txt');
   });
 
+  it('makes file names Windows accepts', () => {
+    expect(noteFileName('CON', 'md')).toBe('CON_.md');
+    expect(noteFileName('com1', 'txt')).toBe('com1_.txt');
+    expect(noteFileName('Ideias...', 'md')).toBe('Ideias.md');
+    expect(noteFileName('a\tb', 'md')).toBe('a b.md');
+    expect(noteFileName('...', 'md')).toBe('nota.md');
+    expect(noteFileName('Console', 'md')).toBe('Console.md');
+  });
+
   it('strips markdown for plain text', () => {
     expect(markdownToPlainText('# Oi\n**negrito** e [[Nota]] [x](http://a)')).toBe(
       'Oi\nnegrito e Nota x',
@@ -70,6 +79,18 @@ describe('note-style.util', () => {
     expect(html).toContain('<math');
     expect(html).toContain('<mi>x</mi>');
     expect(html).not.toContain('duplicate');
+  });
+
+  it('prints task-list boxes as characters instead of icon names', () => {
+    const html = prepareNotePrintBody(
+      '<ul><li class="checkbox-wrapper undone"><span class="checkbox material-icons">check_box_outline_blank</span> <span class="checkbox-label">Comprar pão</span></li>' +
+        '<li class="checkbox-wrapper done"><span class="checkbox material-icons">check_box</span> <span class="checkbox-label">Pagar luz</span></li></ul>',
+      document,
+    );
+    expect(html).not.toContain('check_box');
+    expect(html).toContain('☐');
+    expect(html).toContain('☑');
+    expect(html).toContain('Comprar pão');
   });
 
   it('loads available images eagerly and labels missing local images', () => {
