@@ -25,7 +25,7 @@ export const migrateCfg = (json: unknown): FinanceCfg => {
   };
 };
 
-const isTx = (t: unknown): t is FinanceTx => {
+export const isFinanceTx = (t: unknown): t is FinanceTx => {
   const x = t as Partial<FinanceTx> | null;
   return (
     !!x &&
@@ -41,5 +41,5 @@ const isTx = (t: unknown): t is FinanceTx => {
 /** Descarta só entradas malformadas (nunca as válidas) ao ler um mês. */
 export const sanitizeMonthTxs = (json: unknown): FinanceTx[] => {
   const list = (json as { txs?: unknown } | null)?.txs;
-  return Array.isArray(list) ? list.filter(isTx) : [];
+  return Array.isArray(list) ? list.filter(isFinanceTx) : [];
 };
