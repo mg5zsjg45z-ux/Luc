@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { DBSchema, IDBPDatabase, openDB } from 'idb';
+import { parseStandaloneReminderBackup, StandaloneReminderBackup } from './standalone-reminder-backup';
 import { createStandaloneReminder, isStandaloneReminderDue, StandaloneReminder } from './standalone-reminder';
 import { advanceReminderSeries, nextOccurrence, ReminderRecurrence, ReminderSeries } from './standalone-recurrence';
 
@@ -25,6 +26,76 @@ export class StandaloneReminderStore {
   async list(): Promise<StandaloneReminder[]> {
     const entries = await (await this._db()).getAll('reminders');
     return entries.map(({ item }) => item);
+  }
+
+  /** A consistent read of both stores; notification claims are device-local. */
+  async exportBackup(): Promise<StandaloneReminderBackup> {
+    const tx = (await this._db()).transaction(['reminders', 'series'], 'readonly');
+    const [entries, series] = await Promise.all([
+      tx.objectStore('reminders').getAll(),
+      tx.objectStore('series').getAll(),
+      tx.done,
+    ]);
+    return { version: 1, items: entries.map(({ item }) => item), series };
+  }
+
+  /**
+   * Recovery is deliberately additive. A collision skips the entire series,
+   * not just a single occurrence: an older file must never roll back a newer
+   * confirmation or recreate a second active occurrence.
+   */
+  async restoreBackup(input: unknown): Promise<{ skipped: number }> {
+    const backup = parseStandaloneReminderBackup(input);
+    const tx = (await this._db()).transaction(['reminders', 'series'], 'readwrite');
+    const done = tx.done;
+    try {
+      const reminders = tx.objectStore('reminders');
+      const series = tx.objectStore('series');
+      const [localEntries, localSeries] = await Promise.all([
+        reminders.getAll(),
+        series.getAll(),
+      ]);
+      const localIds = new Set(localEntries.map(({ item }) => item.id));
+      const localSeriesIds = new Set(localSeries.map((definition) => definition.id));
+      const groups = new Map<string, StandaloneReminder[]>();
+      for (const item of backup.items) {
+        if (item.seriesId !== undefined) {
+          const group = groups.get(item.seriesId) ?? [];
+          group.push(item);
+          groups.set(item.seriesId, group);
+        }
+      }
+      let skipped = 0;
+      for (const definition of backup.series) {
+        const group = groups.get(definition.id) ?? [];
+        if (localSeriesIds.has(definition.id) || group.some((item) => localIds.has(item.id))) {
+          skipped++;
+          continue;
+        }
+        await series.add(definition, definition.id);
+        for (const item of group) {
+          await reminders.add({ item, claimed: false }, item.id);
+        }
+      }
+      for (const item of backup.items) {
+        if (item.seriesId !== undefined) continue;
+        if (localIds.has(item.id)) {
+          skipped++;
+          continue;
+        }
+        await reminders.add({ item, claimed: false }, item.id);
+      }
+      await done;
+      return { skipped };
+    } catch (error) {
+      try {
+        tx.abort();
+      } catch {
+        // Already finished.
+      }
+      await done.catch(() => undefined);
+      throw error;
+    }
   }
 
   async getSeries(id: string): Promise<ReminderSeries | undefined> {
