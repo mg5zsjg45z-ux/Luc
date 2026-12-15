@@ -9,7 +9,7 @@ import {
   TRANSLATE_HTTP_LOADER_CFG,
   TranslateHttpLoaderWithFallback,
 } from './translate-http-loader-with-fallback.class';
-import EN_TRANSLATIONS from '../../../assets/i18n/en.json';
+import PT_BR_TRANSLATIONS from '../../../assets/i18n/pt-br.json';
 
 describe('TranslateHttpLoaderWithFallback', () => {
   let loader: TranslateHttpLoaderWithFallback;
@@ -42,12 +42,12 @@ describe('TranslateHttpLoaderWithFallback', () => {
     httpMock.expectOne('./assets/i18n/en.json').flush({ HELLO: 'Hello' });
   });
 
-  it('falls back to bundled English on a status-0 (offline) error', (done) => {
+  it('falls back to bundled Brazilian Portuguese on a status-0 (offline) error', (done) => {
     loader.getTranslation('en').subscribe({
       next: (res: unknown) => {
-        // The whole bundled en.json is returned so the app boots with readable
+        // The whole bundled pt-br.json is returned so the app boots with readable
         // text rather than raw keys.
-        expect(res).toBe(EN_TRANSLATIONS as unknown as object);
+        expect(res).toBe(PT_BR_TRANSLATIONS as unknown as object);
         done();
       },
       error: () => done.fail('should not error on a status-0 failure'),
@@ -58,10 +58,10 @@ describe('TranslateHttpLoaderWithFallback', () => {
       .error(new ProgressEvent('error'), { status: 0, statusText: '' });
   });
 
-  it('falls back to bundled English even for a non-English language on a status-0 error', (done) => {
+  it('falls back to bundled Brazilian Portuguese even for a different language on a status-0 error', (done) => {
     loader.getTranslation('de').subscribe({
       next: (res: unknown) => {
-        expect(res).toBe(EN_TRANSLATIONS as unknown as object);
+        expect(res).toBe(PT_BR_TRANSLATIONS as unknown as object);
         done();
       },
       error: () => done.fail('should not error on a status-0 failure'),
