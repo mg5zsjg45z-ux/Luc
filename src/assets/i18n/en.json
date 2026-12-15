@@ -4246,6 +4246,8 @@
     "EDIT_OCCURRENCE": "Edit occurrence",
     "EDIT_SERIES": "Edit series",
     "DELETE_SERIES": "End series",
-    "ASK_SERIES": "End this series and keep its history?"
+    "ASK_SERIES": "End this series and keep its history?",
+    "CREATE_TASK": "Create task from reminder",
+    "TASK_CREATED": "Task created. The reminder was kept."
   }
 }

@@ -4152,6 +4152,8 @@
     "EDIT_OCCURRENCE": "Editar ocorrência",
     "EDIT_SERIES": "Editar série",
     "DELETE_SERIES": "Encerrar série",
-    "ASK_SERIES": "Encerrar esta série e manter seu histórico?"
+    "ASK_SERIES": "Encerrar esta série e manter seu histórico?",
+    "CREATE_TASK": "Criar tarefa a partir do lembrete",
+    "TASK_CREATED": "Tarefa criada. O lembrete foi mantido."
   }
 }
