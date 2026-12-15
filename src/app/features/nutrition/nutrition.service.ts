@@ -49,7 +49,8 @@ import {
  * dos plugins), então vão junto com o backup e a sincronização do Dropbox sem
  * precisar de um novo formato de dados:
  *   luc-nutrition:profile        perfil e metas
- *   luc-nutrition:foods          alimentos próprios
+ *   luc-nutrition:foods          alimentos próprios antigos (somente leitura)
+ *   luc-nutrition:food:…         um registro por alimento próprio ou remoção
  *   luc-nutrition:day:… / meal:… peso, água, exercício e alimentos de cada dia,
  *                                um registro por fato (ver nutrition-records.util)
  *   luc-nutrition:log:AAAA-MM    formato antigo, um registro por mês, só lido
@@ -58,6 +59,7 @@ import {
 const OWNER = NUTRITION_OWNER;
 const PROFILE_ID = `${OWNER}:profile`;
 const FOODS_ID = `${OWNER}:foods`;
+const FOOD_PREFIX = `${OWNER}:food:`;
 /** Janela em que o estado ainda pode trazer valores antigos de uma gravação local. */
 const OWN_WRITE_ECHO_MS = 6000;
 /** Quantas gravações recentes por registro são reconhecidas como eco local. */
@@ -77,6 +79,8 @@ export class NutritionService {
 
   private _profile = signal<NutritionProfile | null>(null);
   private _customFoods = signal<NutritionFood[]>([]);
+  private _legacyFoods: NutritionFood[] = [];
+  private _foodRecords = new Map<string, NutritionFood | null>();
   private _logs = signal<Record<string, NutritionDayLog>>({});
 
   readonly profile = this._profile.asReadonly();
@@ -314,14 +318,18 @@ export class NutritionService {
       isCustom: true,
       measures: [],
     };
-    this._customFoods.set([...this._customFoods(), created]);
-    this._persist(FOODS_ID, JSON.stringify(this._customFoods()));
+    this._foodRecords.set(created.id, created);
+    this._rebuildCustomFoods();
+    this._persist(`${FOOD_PREFIX}${created.id}`, JSON.stringify(created));
     return created;
   }
 
   removeCustomFood(id: string): void {
-    this._customFoods.set(this._customFoods().filter((f) => f.id !== id));
-    this._persist(FOODS_ID, JSON.stringify(this._customFoods()));
+    if (!this._customFoods().some((f) => f.id === id)) return;
+    // Keep a tombstone even if the legacy list has not been loaded yet.
+    this._foodRecords.set(id, null);
+    this._rebuildCustomFoods();
+    this._persist(`${FOOD_PREFIX}${id}`, JSON.stringify({ deleted: true }));
   }
 
   // ---- interno -------------------------------------------------------
@@ -386,6 +394,15 @@ export class NutritionService {
         this._remove(entryRecordId(id));
       }
     }
+  }
+
+  private _rebuildCustomFoods(): void {
+    const foods = new Map(this._legacyFoods.map((food) => [food.id, food]));
+    for (const [id, food] of this._foodRecords) {
+      if (food === null) foods.delete(id);
+      else foods.set(id, food);
+    }
+    this._customFoods.set([...foods.values()]);
   }
 
   private _rebuildLogs(): void {
@@ -524,7 +541,30 @@ export class NutritionService {
       return false;
     }
     if (id === FOODS_ID) {
-      this._customFoods.set(Array.isArray(json) ? (json as NutritionFood[]) : []);
+      this._legacyFoods = Array.isArray(json)
+        ? (json as NutritionFood[]).filter((food) => food && typeof food.id === 'string')
+        : [];
+      this._rebuildCustomFoods();
+      return false;
+    }
+    if (id.startsWith(FOOD_PREFIX)) {
+      const foodId = id.slice(FOOD_PREFIX.length);
+      if (!foodId) return false;
+      if (json === null) {
+        this._foodRecords.delete(foodId);
+      } else if (typeof json === 'object') {
+        if ('deleted' in json && json.deleted === true) {
+          this._foodRecords.set(foodId, null);
+        } else if (
+          'id' in json &&
+          json.id === foodId &&
+          'name' in json &&
+          typeof json.name === 'string'
+        ) {
+          this._foodRecords.set(foodId, json as NutritionFood);
+        }
+      }
+      this._rebuildCustomFoods();
       return false;
     }
     const parsed = parseNutritionRecordId(id);
