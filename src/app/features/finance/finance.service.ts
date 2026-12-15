@@ -35,7 +35,6 @@ import {
   reconciliationDelta,
   txFingerprint,
 } from './finance-ledger.util';
-import { migrateCfg } from './finance-migrate.util';
 import {
   buildTxByMonth,
   decodeEntry,
@@ -49,12 +48,22 @@ import {
   parseFinanceRecordId,
 } from './finance-records.util';
 import { amountOn, dueToAutoPost } from './finance-recurring.util';
+import {
+  applyCfgWrites,
+  buildCfg,
+  CFG_RECORD_PREFIX,
+  diffCfg,
+  emptyCfgRecords,
+  parseCfgRecordId,
+} from './finance-cfg-records.util';
 
 /**
  * Os dados de Finanças ficam no armazenamento sincronizado do Luc (o mesmo
  * dos plugins e da aba Alimentação), então vão junto com o backup e a
  * sincronização sem um novo formato de dados:
- *   luc-finance:cfg          contas, cartões, categorias, pessoas, tags, fixas
+ *   luc-finance:cfg:<...>    configurações, um registro por peça (contas,
+ *                            categorias, tags, fixas...; ver finance-cfg-records.util)
+ *   luc-finance:cfg          formato antigo das configurações, só lido (base)
  *   luc-finance:entry:<id>   um registro por lançamento (ver finance-records.util)
  *   luc-finance:tx:AAAA-MM   formato antigo, um registro por mês, só lido
  *                            (base do mês; os registros por lançamento valem mais)
@@ -113,6 +122,9 @@ export class FinanceService {
   readonly allTxs = computed(() => Object.values(this._txByMonth()).flat());
 
   private _records = emptyFinanceRecords();
+  private _cfgRecords = emptyCfgRecords();
+  /** Algum registro de configuração mudou na leitura em curso. */
+  private _cfgDirty = false;
   private _lastRaw = new Map<string, string>();
   private _lastLocalWrite = new Map<string, number>();
   /** Últimos valores gravados aqui por registro: reconhecer o próprio eco. */
@@ -644,9 +656,16 @@ export class FinanceService {
 
   // ---- configuração --------------------------------------------------
 
+  /**
+   * Grava só as peças da configuração que mudaram, cada uma no seu registro,
+   * para não desfazer o que outro aparelho mudou em outra peça.
+   */
   saveCfg(cfg: FinanceCfg): void {
-    this._cfg.set(cfg);
-    this._persist(CFG_ID, JSON.stringify(cfg));
+    const writes = diffCfg(this._cfgRecords, cfg);
+    applyCfgWrites(this._cfgRecords, writes);
+    for (const [id, json] of writes.persist) this._persist(id, json);
+    for (const id of writes.remove) this._remove(id);
+    this._cfg.set(buildCfg(this._cfgRecords));
   }
 
   // ---- interno -------------------------------------------------------
@@ -770,6 +789,7 @@ export class FinanceService {
     if (seq !== this._decodeSeq) {
       // A leitura mais nova cuida das remoções; o que foi aplicado aqui entra já.
       if (txsChanged) this._rebuild();
+      this._rebuildCfgIfDirty();
       return;
     }
 
@@ -785,13 +805,28 @@ export class FinanceService {
       txsChanged = this._applyRemote(id, null) || txsChanged;
     }
     if (txsChanged) this._rebuild();
+    this._rebuildCfgIfDirty();
     this._isLoaded.set(true);
+  }
+
+  private _rebuildCfgIfDirty(): void {
+    if (!this._cfgDirty) return;
+    this._cfgDirty = false;
+    this._cfg.set(buildCfg(this._cfgRecords));
   }
 
   /** Aplica um registro vindo do estado. Devolve true se os lançamentos mudaram. */
   private _applyRemote(id: string, json: unknown): boolean {
     if (id === CFG_ID) {
-      this._cfg.set(json ? migrateCfg(json) : DEFAULT_FINANCE_CFG);
+      this._cfgRecords.legacy = json ?? null;
+      this._cfgDirty = true;
+      return false;
+    }
+    if (id.startsWith(CFG_RECORD_PREFIX)) {
+      if (!parseCfgRecordId(id)) return false;
+      if (json === null) this._cfgRecords.overlays.delete(id);
+      else this._cfgRecords.overlays.set(id, json);
+      this._cfgDirty = true;
       return false;
     }
     const parsed = parseFinanceRecordId(id);
