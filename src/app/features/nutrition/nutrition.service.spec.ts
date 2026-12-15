@@ -11,9 +11,20 @@ describe('NutritionService', () => {
   let service: NutritionService;
   let foods: NutritionFoodsService;
   let persist: jasmine.Spy;
+  let remove: jasmine.Spy;
+  let store: MockStore;
+
+  /** Coloca registros no estado (como a sincronização faria) e espera a leitura. */
+  const setStored = async (items: { id: string; data: string }[]): Promise<void> => {
+    store.overrideSelector(selectPluginUserDataFeatureState, items);
+    store.refreshState();
+    TestBed.tick();
+    for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r));
+  };
 
   beforeEach(() => {
     persist = jasmine.createSpy('persist').and.resolveTo();
+    remove = jasmine.createSpy('remove').and.resolveTo();
     TestBed.configureTestingModule({
       providers: [
         provideMockStore({
@@ -21,11 +32,11 @@ describe('NutritionService', () => {
         }),
         {
           provide: PluginUserPersistenceService,
-          useValue: { persistPluginUserData: persist },
+          useValue: { persistPluginUserData: persist, removePluginUserData: remove },
         },
       ],
     });
-    TestBed.inject(MockStore);
+    store = TestBed.inject(MockStore);
     service = TestBed.inject(NutritionService);
     foods = TestBed.inject(NutritionFoodsService);
   });
@@ -61,7 +72,9 @@ describe('NutritionService', () => {
     expect(entries.length).toBe(2);
     expect(entries.every((entry) => uuid.test(entry.id))).toBeTrue();
     expect(entries[0].id).not.toBe(entries[1].id);
-    expect(persist.calls.mostRecent().args[0]).toBe('luc-nutrition:log:2026-12');
+    expect(persist.calls.mostRecent().args[0]).toBe(
+      `luc-nutrition:meal:${entries[1].id}`,
+    );
     const custom = service.addCustomFood({
       name: 'Teste',
       kcal: 100,
@@ -107,7 +120,7 @@ describe('NutritionService', () => {
     expect({ ...copied, id: original.id }).toEqual(original);
     expect(service.copyMeal('2026-11-30', '2026-12-01', 'lunch')).toBeFalse();
     expect(persist.calls.count()).toBe(before + 1);
-    expect(persist.calls.mostRecent().args[0]).toBe('luc-nutrition:log:2026-12');
+    expect(persist.calls.mostRecent().args[0]).toBe(`luc-nutrition:meal:${copied.id}`);
   });
 
   it('lista alimentos recentes sem duplicatas nem registros futuros', () => {
@@ -148,7 +161,11 @@ describe('NutritionService', () => {
     const day = service.getDay('2026-12-01')!;
     expect(day.meals!.lunch!.length).toBe(1);
     expect(service.totalsFor('2026-12-01').kcal).toBe(Math.round(rice.kcal * 1.5));
-    expect(persist.calls.mostRecent().args[0]).toBe('luc-nutrition:log:2026-12');
+    const [id, json] = persist.calls.mostRecent().args;
+    expect(id).toBe(`luc-nutrition:meal:${day.meals!.lunch![0].id}`);
+    expect(JSON.parse(json)).toEqual(
+      jasmine.objectContaining({ date: '2026-12-01', meal: 'lunch' }),
+    );
   });
 
   it('remove o dia do registro quando fica vazio', () => {
@@ -156,6 +173,139 @@ describe('NutritionService', () => {
     expect(service.getDay('2026-12-01')?.weightKg).toBe(80);
     service.setWeight('2026-12-01', undefined);
     expect(service.getDay('2026-12-01')).toBeUndefined();
+    expect(remove).toHaveBeenCalledWith('luc-nutrition:day:2026-12-01:weightKg');
+  });
+
+  describe('sincronização entre aparelhos', () => {
+    const date = '2026-12-01';
+    const metric = (m: string, v: number): { id: string; data: string } => ({
+      id: `luc-nutrition:day:${date}:${m}`,
+      data: JSON.stringify({ v }),
+    });
+
+    it('grava peso, água e exercício do mesmo dia em registros separados', () => {
+      service.setWeight(date, 80);
+      service.addWater(date, 250);
+      service.setExerciseKcal(date, 123);
+      expect(persist.calls.allArgs().map(([id]) => id)).toEqual([
+        `luc-nutrition:day:${date}:weightKg`,
+        `luc-nutrition:day:${date}:waterMl`,
+        `luc-nutrition:day:${date}:exerciseKcal`,
+      ]);
+    });
+
+    it('junta a edição de outro aparelho sem apagar a local', async () => {
+      service.setWeight(date, 80);
+      service.addWater(date, 250);
+      await setStored([metric('weightKg', 80), metric('waterMl', 250)]);
+      // O outro aparelho lançou exercício no mesmo dia.
+      await setStored([
+        metric('weightKg', 80),
+        metric('waterMl', 250),
+        metric('exerciseKcal', 123),
+      ]);
+      expect(service.getDay(date)).toEqual({
+        date,
+        weightKg: 80,
+        waterMl: 250,
+        exerciseKcal: 123,
+      });
+    });
+
+    it('aplica alimento adicionado e removido em outro aparelho', async () => {
+      const rice = foods.search('arroz tipo 1 cozido')[0];
+      service.addEntry(date, 'lunch', rice, 100);
+      const local = service.getDay(date)!.meals!.lunch![0];
+      const localItem = {
+        id: `luc-nutrition:meal:${local.id}`,
+        data: persist.calls.mostRecent().args[1] as string,
+      };
+      const remoteEntry = { ...local, id: 'remoto', grams: 50 };
+      const remoteItem = {
+        id: 'luc-nutrition:meal:remoto',
+        data: JSON.stringify({ date, meal: 'lunch', at: 1, entry: remoteEntry }),
+      };
+      await setStored([localItem, remoteItem]);
+      expect(service.getDay(date)!.meals!.lunch!.map((e) => e.id)).toEqual([
+        'remoto',
+        local.id,
+      ]);
+      await setStored([localItem]);
+      expect(service.getDay(date)!.meals!.lunch!.map((e) => e.id)).toEqual([local.id]);
+    });
+
+    it('ignora o próprio eco atrasado quando já há valor mais novo', async () => {
+      service.addWater(date, 250);
+      service.addWater(date, 250);
+      await setStored([metric('waterMl', 250)]);
+      expect(service.getDay(date)?.waterMl).toBe(500);
+    });
+
+    it('lê o mês antigo e grava só o que muda, sem regravar a base', async () => {
+      const rice = foods.search('arroz tipo 1 cozido')[0];
+      service.addEntry('2026-11-01', 'lunch', rice, 100);
+      const entry = service.getDay('2026-11-01')!.meals!.lunch![0];
+      persist.calls.reset();
+      const legacy = {
+        id: 'luc-nutrition:log:2026-12',
+        data: JSON.stringify({
+          days: [
+            {
+              date,
+              weightKg: 80,
+              meals: {
+                lunch: [
+                  { ...entry, id: 'antigo1' },
+                  { ...entry, id: 'antigo2' },
+                ],
+              },
+            },
+          ],
+        }),
+      };
+      await setStored([legacy]);
+      expect(service.getDay(date)?.weightKg).toBe(80);
+      expect(persist).not.toHaveBeenCalled();
+
+      service.addWater(date, 250);
+      expect(persist.calls.allArgs()).toEqual([
+        [`luc-nutrition:day:${date}:waterMl`, JSON.stringify({ v: 250 })],
+      ]);
+      expect(remove).not.toHaveBeenCalled();
+
+      // Apagar fatos da base grava remoções; a base continua intacta.
+      persist.calls.reset();
+      service.setWeight(date, undefined);
+      service.removeEntry(date, 'lunch', 'antigo1');
+      const written = new Map(
+        persist.calls
+          .allArgs()
+          .map(([id, json]) => [id, JSON.parse(json)] as [string, unknown]),
+      );
+      expect(written.get(`luc-nutrition:day:${date}:weightKg`)).toEqual({ v: null });
+      expect(written.get('luc-nutrition:meal:antigo1')).toEqual(
+        jasmine.objectContaining({ date, meal: 'lunch', deleted: true }),
+      );
+      expect(remove).not.toHaveBeenCalled();
+      expect(service.getDay(date)?.weightKg).toBeUndefined();
+      expect(service.getDay(date)!.meals!.lunch!.map((e) => e.id)).toEqual(['antigo2']);
+
+      // Desfazer devolve o alimento da base ao mesmo lugar.
+      service.restoreEntry(date, 'lunch', { ...entry, id: 'antigo1' }, 0);
+      expect(service.getDay(date)!.meals!.lunch!.map((e) => e.id)).toEqual([
+        'antigo1',
+        'antigo2',
+      ]);
+    });
+
+    it('aplica valor remoto que volta ao que este aparelho gravou antes', async () => {
+      service.addWater(date, 250);
+      await setStored([metric('waterMl', 250)]);
+      await setStored([metric('waterMl', 500)]);
+      expect(service.getDay(date)?.waterMl).toBe(500);
+      await setStored([metric('waterMl', 250)]);
+      expect(service.getDay(date)?.waterMl).toBe(250);
+    });
   });
 
   it('água não fica negativa e usa o peso mais recente nas metas', () => {
