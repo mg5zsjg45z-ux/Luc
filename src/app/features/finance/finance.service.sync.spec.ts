@@ -237,4 +237,62 @@ describe('FinanceService (um registro por lançamento)', () => {
     await setStored([entry({ ...posted[0], desc: 'Conta de luz (outro aparelho)' })]);
     expect(svc.allTxs().filter((t) => t.recurringId === 'luz').length).toBe(1);
   });
+
+  describe('configurações (um registro por peça)', () => {
+    const legacyCfg = {
+      id: 'luc-finance:cfg',
+      data: JSON.stringify({
+        tags: [{ id: 't1', name: 'Viagem', color: '#fff' }],
+        learned: { ifood: 'comer-fora' },
+      }),
+    };
+
+    it('lê o registro antigo e grava só a peça nova, nunca o registro antigo', async () => {
+      await setStored([legacyCfg]);
+      expect(svc.cfg().tags.map((t) => t.name)).toEqual(['Viagem']);
+      expect(svc.cfg().learned).toEqual({ ifood: 'comer-fora' });
+
+      svc.ensureTag('Festa');
+      const ids = persist.calls.allArgs().map(([id]) => id);
+      expect(ids.length).toBe(1);
+      expect(ids[0]).toMatch(/^luc-finance:cfg:item:tags:/);
+      expect(ids).not.toContain('luc-finance:cfg');
+      expect(svc.cfg().tags.map((t) => t.name)).toEqual(['Viagem', 'Festa']);
+    });
+
+    it('peça gravada em outro aparelho entra sem desfazer a daqui', async () => {
+      await setStored([legacyCfg]);
+      svc.ensureTag('Festa');
+      const mine = persist.calls.allArgs().map(([id, data]) => ({ id, data }));
+
+      // O outro aparelho criou uma pessoa ao mesmo tempo.
+      const other = {
+        id: 'luc-finance:cfg:item:people:p1',
+        data: JSON.stringify({
+          pos: 0,
+          item: { id: 'p1', name: 'Esposa', color: '#0f0' },
+        }),
+      };
+      await setStored([legacyCfg, ...mine, other]);
+      expect(svc.cfg().tags.map((t) => t.name)).toEqual(['Viagem', 'Festa']);
+      expect(svc.cfg().people.map((p) => p.name)).toEqual(['Esposa']);
+
+      // Remoção vinda do outro aparelho: a pessoa some.
+      await setStored([legacyCfg, ...mine]);
+      expect(svc.cfg().people).toEqual([]);
+      expect(svc.cfg().tags.map((t) => t.name)).toEqual(['Viagem', 'Festa']);
+    });
+
+    it('apagar categoria da base grava remoção só dela', async () => {
+      await setStored([legacyCfg]);
+      svc.saveCfg({
+        ...svc.cfg(),
+        categories: svc.cfg().categories.filter((c) => c.id !== 'lazer'),
+      });
+      expect(persist.calls.allArgs()).toEqual([
+        ['luc-finance:cfg:item:categories:lazer', JSON.stringify({ deleted: true })],
+      ]);
+      expect(svc.cfg().categories.some((c) => c.id === 'lazer')).toBeFalse();
+    });
+  });
 });

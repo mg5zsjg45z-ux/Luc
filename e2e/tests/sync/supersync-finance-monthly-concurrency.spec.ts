@@ -15,7 +15,9 @@ const bootRoute = /#\/(planner|(?:tag|project)\/.+\/tasks|financas)(?:[/?#]|$)/;
 const openFinance = async (client: SimulatedE2EClient): Promise<void> => {
   await client.page.goto('/#/financas');
   await expect(client.page.locator('finance-page input[name="quick"]')).toBeVisible();
-  const listToggle = client.page.getByRole('button', { name: 'Trocar para a visão em lista' });
+  const listToggle = client.page.getByRole('button', {
+    name: 'Trocar para a visão em lista',
+  });
   if (await listToggle.isVisible()) await listToggle.click();
 };
 
@@ -27,13 +29,18 @@ const unsyncedFinanceOps = async (client: SimulatedE2EClient): Promise<number> =
     (op) => op.entityType === 'PLUGIN_USER_DATA' && !op.isSynced,
   ).length;
 
+const tagChip = (client: SimulatedE2EClient, tag: string) =>
+  client.page.locator('finance-page .chips button', { hasText: `#${tag}` });
+
 const addExpense = async (
   client: SimulatedE2EClient,
   desc: string,
+  tag?: string,
 ): Promise<void> => {
   const before = await unsyncedFinanceOps(client);
   const input = client.page.locator('finance-page input[name="quick"]');
-  await input.fill(`10 ${desc}`);
+  // "#tag" creates the tag in the finance settings on the fly.
+  await input.fill(tag ? `10 ${desc} #${tag}` : `10 ${desc}`);
   await input.press('Enter');
   await expect(row(client, desc)).toBeVisible();
   // The UI is optimistic. Wait for the real plugin op to reach IndexedDB.
@@ -42,7 +49,7 @@ const addExpense = async (
 
 test.describe('@supersync finance concurrent monthly expenses', () => {
   for (const uploadOrder of ['A-first', 'B-first'] as const) {
-    test(`keeps both additions after sync and restart (${uploadOrder})`, async ({
+    test(`keeps both additions and both new tags after sync and restart (${uploadOrder})`, async ({
       browser,
       baseURL,
       testRunId,
@@ -75,8 +82,11 @@ test.describe('@supersync finance concurrent monthly expenses', () => {
 
         // setupSuperSync disables automatic upload and download: both edits
         // are based on the same persisted month until manual sync.
-        await addExpense(a, 'sincronizacao alfa');
-        await addExpense(b, 'sincronizacao beta');
+        // Each device also creates a new tag: the settings must keep both.
+        await addExpense(a, 'sincronizacao alfa', 'etiquetaalfa');
+        await addExpense(b, 'sincronizacao beta', 'etiquetabeta');
+        await expect(tagChip(a, 'etiquetaalfa')).toHaveCount(1);
+        await expect(tagChip(b, 'etiquetabeta')).toHaveCount(1);
         await expect(row(a, 'sincronizacao beta')).toHaveCount(0);
         await expect(row(b, 'sincronizacao alfa')).toHaveCount(0);
 
@@ -97,6 +107,9 @@ test.describe('@supersync finance concurrent monthly expenses', () => {
             'sincronizacao beta',
           ]) {
             await expect(row(client, desc)).toHaveCount(1);
+          }
+          for (const tag of ['etiquetaalfa', 'etiquetabeta']) {
+            await expect(tagChip(client, tag)).toHaveCount(1);
           }
         }
       } finally {
