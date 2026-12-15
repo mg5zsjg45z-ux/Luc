@@ -1,0 +1,66 @@
+form,
+nav,
+.actions,
+.bottom {
+  display: flex;
+  align-items: center;
+  gap: var(--s);
+  flex-wrap: wrap;
+}
+form {
+  align-items: end;
+  margin-block: var(--s2);
+}
+label {
+  display: grid;
+  gap: var(--s);
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+input,
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--surface-2);
+  padding: var(--s);
+  border: 1px solid var(--separator);
+  border-radius: var(--s);
+  min-width: 0;
+}
+article {
+  padding-block: var(--s2);
+  border-top: 1px solid var(--separator);
+  overflow-wrap: anywhere;
+}
+.actions,
+nav {
+  margin-block: var(--s);
+}
+.bottom {
+  justify-content: flex-end;
+  padding: var(--s);
+}
+nav button[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: var(--s);
+}
+
+.recurrence {
+  flex: 1 1 100%;
+  min-width: 0;
+  border: 1px solid var(--separator);
+  padding: var(--s);
+}
+.recurrence-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s);
+  margin-block: var(--s);
+  min-width: 0;
+}
+.check-label {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  margin-block: var(--s);
+}

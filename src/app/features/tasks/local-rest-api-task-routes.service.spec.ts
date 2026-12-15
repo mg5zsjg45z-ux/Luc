@@ -2125,6 +2125,48 @@ describe('LocalRestApiTaskRoutesService', () => {
         });
       });
 
+      for (const method of ['POST', 'PATCH'] as const) {
+        it('rejects competing dates on ' + method, async () => {
+          const response = await sendRequestAndWait(
+            createRequest(method, method === 'POST' ? '/tasks' : '/tasks/task-1', {
+              body: { title: 'Conflict', dueDay: '2026-12-15', dueWithTime: 123 },
+            }),
+          );
+          expect(response.status).toBe(400);
+          expect(taskServiceMock.update).not.toHaveBeenCalled();
+          expect(featureBridgeMock.updateTaskWithDueTime).not.toHaveBeenCalled();
+        });
+      }
+      for (const [existing, body, expected] of [
+        [
+          { dueDay: '2026-12-15' },
+          { dueWithTime: 123 },
+          { dueWithTime: 123, dueDay: null },
+        ],
+        [
+          { dueDay: '2026-12-15' },
+          { plannedAt: 123 },
+          { dueWithTime: 123, dueDay: null },
+        ],
+        [
+          { dueWithTime: 123 },
+          { dueDay: '2026-12-15' },
+          { dueDay: '2026-12-15', dueWithTime: null },
+        ],
+      ] as const) {
+        it('clears the other date when patching ' + Object.keys(body)[0], async () => {
+          const task = createMockTask('task-1', existing);
+          Object.defineProperty(taskServiceMock, 'getByIdOnce$', {
+            get: () => (_id: string) => of(task),
+          });
+          await sendRequestAndWait(createRequest('PATCH', '/tasks/task-1', { body }));
+          expect(featureBridgeMock.updateTaskWithDueTime).toHaveBeenCalledOnceWith(
+            task,
+            expected,
+          );
+        });
+      }
+
       it('should map plannedAt to dueWithTime when updating a task', async () => {
         const plannedAt = new Date('2026-07-13T09:30:00Z').getTime();
         const mockTask = createMockTask('task-1');

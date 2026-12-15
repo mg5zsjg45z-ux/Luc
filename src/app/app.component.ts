@@ -1,3 +1,4 @@
+import { StandaloneAlertsService } from './features/reminder/standalone-alerts.service';
 import { CalendarFeedService } from './features/calendar-feed/calendar-feed.service';
 import { AppLockOverlayComponent } from './features/app-lock/app-lock-overlay.component';
 import {
@@ -588,7 +589,9 @@ export class AppComponent implements OnDestroy, AfterViewInit {
   private _isEntranceEndScheduled = false;
   private readonly _mainContent = viewChild<ElementRef<HTMLElement>>('mainContent');
 
+  private readonly _standaloneAlerts = inject(StandaloneAlertsService);
   ngAfterViewInit(): void {
+    this._standaloneAlerts.start();
     this._ngZone.runOutsideAngular(() => {
       const doc = this._document!;
       // Handle global document events outside Angular to avoid change detection churn.
