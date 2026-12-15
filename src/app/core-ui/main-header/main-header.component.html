@@ -121,6 +121,18 @@
           }
         </div>
 
+        <button
+          mat-icon-button
+          class="secondary-header-action"
+          [attr.aria-label]="T.INDEPENDENT.TITLE | translate"
+          [matTooltip]="T.INDEPENDENT.TITLE | translate"
+          (click)="openIndependentReminders()"
+          data-testid="independent-reminders"
+        >
+          <mat-icon>{{
+            independentAlerts.due().length ? 'notifications_active' : 'notifications_none'
+          }}</mat-icon>
+        </button>
         @if (isSyncIconEnabled()) {
           <button
             class="sync-btn secondary-header-action"

@@ -1,0 +1,227 @@
+<h2 mat-dialog-title>{{ labels.TITLE | translate }}</h2>
+<mat-dialog-content>
+  <p>{{ labels.LOCAL | translate }}</p>
+  @if (permission() === 'default') {
+    <button
+      mat-button
+      (click)="allow()"
+    >
+      {{ labels.ENABLE | translate }}
+    </button>
+  }
+  @if (permission() === 'denied' || permission() === 'unsupported') {
+    <p>{{ labels.FOREGROUND | translate }}</p>
+  }
+  <form (ngSubmit)="save()">
+    <label
+      >{{ labels.NAME | translate
+      }}<input
+        name="title"
+        [(ngModel)]="title"
+        maxlength="180"
+        required
+    /></label>
+    <label
+      >{{ labels.WHEN | translate
+      }}<input
+        type="datetime-local"
+        name="when"
+        [(ngModel)]="when"
+        required
+    /></label>
+    @if (!editing() || seriesEditing()) {
+      <fieldset class="recurrence">
+        <legend>{{ labels.RECURRENCE | translate }}</legend>
+        @if (!seriesEditing()) {
+          <label class="check-label">
+            <input type="checkbox" name="repeat" [(ngModel)]="repeat" />
+            {{ labels.REPEAT | translate }}
+          </label>
+        }
+        @if (repeat) {
+          @if (seriesEditing()) {
+            <p>{{ labels.REANCHOR | translate }}</p>
+          }
+          <div class="recurrence-row">
+            <label>{{ labels.EVERY | translate }}
+              <input type="number" name="interval" min="1" max="10000" step="1" [(ngModel)]="interval" required />
+            </label>
+            <label>{{ labels.UNIT | translate }}
+              <select name="unit" [(ngModel)]="unit">
+                @for (u of units; track u) {
+                  <option [value]="u">{{ unitLabels[u] | translate }}</option>
+                }
+              </select>
+            </label>
+            <label>{{ labels.BASIS | translate }}
+              <select name="basis" [(ngModel)]="basis">
+                <option value="schedule">{{ labels.BASIS_SCHEDULE | translate }}</option>
+                <option value="confirmation">{{ labels.BASIS_CONFIRMATION | translate }}</option>
+              </select>
+            </label>
+          </div>
+          <fieldset class="recurrence-row">
+            <legend>{{ labels.WEEKDAYS | translate }}</legend>
+            @for (day of weekdays; track day.day) {
+              <label class="check-label">
+                <input type="checkbox" [checked]="selectedDays.includes(day.day)" (change)="toggleDay(day.day, dayInput.checked)" #dayInput />
+                {{ day.label }}
+              </label>
+            }
+          </fieldset>
+          <label class="check-label">
+            <input type="checkbox" name="useWindow" [(ngModel)]="useWindow" />
+            {{ labels.ACTIVE_WINDOW | translate }}
+          </label>
+          @if (useWindow) {
+            <div class="recurrence-row">
+              <label>{{ labels.START | translate }}<input type="time" name="windowStart" [(ngModel)]="windowStart" required /></label>
+              <label>{{ labels.END | translate }}<input type="time" name="windowEnd" [(ngModel)]="windowEnd" required /></label>
+            </div>
+          }
+          <label class="check-label">
+            <input type="checkbox" name="useSilence" [(ngModel)]="useSilence" />
+            {{ labels.SILENCE | translate }}
+          </label>
+          @if (useSilence) {
+            <div class="recurrence-row">
+              <label>{{ labels.START | translate }}<input type="time" name="silenceStart" [(ngModel)]="silenceStart" required /></label>
+              <label>{{ labels.END | translate }}<input type="time" name="silenceEnd" [(ngModel)]="silenceEnd" required /></label>
+              <label>{{ labels.SILENCE_BEHAVIOR | translate }}
+                <select name="silenceBehavior" [(ngModel)]="silenceBehavior">
+                  <option value="delay">{{ labels.DELAY_QUIET | translate }}</option>
+                  <option value="skip">{{ labels.SKIP_QUIET | translate }}</option>
+                </select>
+              </label>
+            </div>
+          }
+          <div class="recurrence-row">
+            <label>{{ labels.END_SERIES | translate }}
+              <select name="endKind" [(ngModel)]="endKind">
+                <option value="never">{{ labels.NEVER | translate }}</option>
+                <option value="date">{{ labels.END_DATE | translate }}</option>
+                <option value="count">{{ labels.END_COUNT | translate }}</option>
+              </select>
+            </label>
+            @if (endKind === 'date') {
+              <label>{{ labels.END_DATE | translate }}<input type="datetime-local" name="endAt" [(ngModel)]="endAt" required /></label>
+            }
+            @if (endKind === 'count') {
+              <label>{{ labels.END_COUNT | translate }}<input type="number" name="endCount" [(ngModel)]="endCount" min="1" step="1" required /></label>
+            }
+          </div>
+        }
+      </fieldset>
+    }
+    <button
+      type="submit"
+      mat-flat-button
+      [disabled]="busy() || !title.trim() || !when"
+    >
+      {{ (editing() ? labels.SAVE : labels.ADD) | translate }}
+    </button>
+    @if (editing()) {
+      <button
+        type="button"
+        mat-button
+        (click)="edit(null)"
+      >
+        {{ labels.CANCEL | translate }}
+      </button>
+    }
+  </form>
+  @if (error() || alerts.failed()) {
+    <p role="alert">{{ error() || labels.ERROR | translate }}</p>
+  }
+  <nav>
+    @for (name of tabs; track name) {
+      <button
+        mat-button
+        [attr.aria-pressed]="tab() === $index"
+        (click)="tab.set($index)"
+      >
+        {{ name | translate }} ({{ groups()[$index].length }})
+      </button>
+    }
+  </nav>
+  @for (item of groups()[tab()]; track item.id) {
+    <article>
+      <strong>{{ item.title }}</strong>
+      <div>
+        {{ format(item) }}
+        @if (item.seriesId) {
+          · {{ labels.RECURRENCE | translate }} #{{ item.occurrenceNumber }}
+        }
+        @if (item.status === 'confirmed') {
+          · {{ labels.CONFIRMED | translate }} @if (item.resolvedAt !== undefined) { ({{ format(item, true) }}) }
+        }
+        @if (item.status === 'dismissed') {
+          · {{ labels.DISMISSED | translate }} @if (item.resolvedAt !== undefined) { ({{ format(item, true) }}) }
+        }
+      </div>
+      <div class="actions">
+        @if (tab() === 0) {
+          <button
+            mat-flat-button
+            (click)="act(item, 'confirm')"
+          >
+            {{ labels.CONFIRM | translate }}
+          </button>
+          <select
+            #delay
+            [attr.aria-label]="labels.SNOOZE | translate"
+          >
+            @for (n of minutes; track n) {
+              <option [value]="n">{{ n }} min</option>
+            }
+          </select>
+          <button
+            mat-button
+            (click)="act(item, +delay.value)"
+          >
+            {{ labels.SNOOZE | translate }}
+          </button>
+          <button
+            mat-button
+            (click)="act(item, 'dismiss')"
+          >
+            {{ labels.DISMISS | translate }}
+          </button>
+        }
+        @if (tab() !== 3) {
+          <button
+            mat-button
+            (click)="edit(item)"
+          >
+            {{ (item.seriesId ? labels.EDIT_OCCURRENCE : labels.EDIT) | translate }}
+          </button>
+          @if (item.seriesId) {
+            <button mat-button (click)="editSeries(item)">{{ labels.EDIT_SERIES | translate }}</button>
+          }
+          <button
+            mat-button
+            (click)="act(item, tab() === 2 ? 'resume' : 'pause')"
+          >
+            {{ (tab() === 2 ? labels.RESUME : labels.PAUSE) | translate }}
+          </button>
+        }
+        <button
+          mat-button
+          (click)="act(item, 'remove')"
+        >
+          {{ (item.seriesId && tab() !== 3 ? labels.DELETE_SERIES : labels.DELETE) | translate }}
+        </button>
+      </div>
+    </article>
+  } @empty {
+    <p>{{ labels.EMPTY | translate }}</p>
+  }
+</mat-dialog-content>
+<div class="bottom">
+  <button
+    mat-button
+    mat-dialog-close
+  >
+    {{ labels.CLOSE | translate }}
+  </button>
+</div>

@@ -1,3 +1,4 @@
+import { StandaloneAlertsService } from '../../features/reminder/standalone-alerts.service';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -91,6 +92,21 @@ export class MainHeaderComponent implements OnDestroy {
   private _teleportObserver: MutationObserver | null = null;
   readonly projectService = inject(ProjectService);
   readonly matDialog = inject(MatDialog);
+  readonly independentAlerts = inject(StandaloneAlertsService);
+  async openIndependentReminders(): Promise<void> {
+    const { StandaloneCenterComponent } =
+      await import('../../features/reminder/standalone-center.component');
+    if (this.matDialog.getDialogById('independent-reminders')) return;
+    await this.independentAlerts.refresh();
+    if (!this.matDialog.getDialogById('independent-reminders')) {
+      this.matDialog.open(StandaloneCenterComponent, {
+        id: 'independent-reminders',
+        width: '680px',
+        maxWidth: '96vw',
+        autoFocus: 'first-tabbable',
+      });
+    }
+  }
   readonly workContextService = inject(WorkContextService);
   readonly taskService = inject(TaskService);
   readonly layoutService = inject(LayoutService);

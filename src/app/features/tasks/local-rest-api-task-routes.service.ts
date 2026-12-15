@@ -170,6 +170,9 @@ const normalizePriority = (fields: Partial<WritableTaskFields>): void => {
 };
 
 const validateDateFields = (fields: Partial<WritableTaskFields>): string | undefined => {
+  if (fields.dueDay != null && mapLegacyPlannedAt(fields).dueWithTime != null) {
+    return 'dueDay and dueWithTime cannot both be set';
+  }
   // A stored dueDay that is no date shows as "planned for -/-" (#6908) and
   // data repair has to clear it.
   if (typeof fields.dueDay === 'string' && !isValidDBDateStr(fields.dueDay)) {
@@ -913,6 +916,13 @@ export class LocalRestApiTaskRoutesService implements LocalRestApiFeatureRoutes 
           delete writableFields[field];
         }
         const changes = mapLegacyPlannedAt(writableFields);
+        // Explicit null survives JSON replay. Switching to a day must also
+        // pass through the reminder bridge to dismiss any timed reminder.
+        if (changes.dueWithTime != null && task.dueDay != null) {
+          changes.dueDay = null;
+        } else if (changes.dueDay != null && task.dueWithTime != null) {
+          changes.dueWithTime = null;
+        }
 
         const backlog = this._resolveBacklogPlacement(requestId, body, task);
         if ('status' in backlog) return backlog;
