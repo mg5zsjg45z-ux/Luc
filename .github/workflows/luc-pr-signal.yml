@@ -101,7 +101,8 @@ jobs:
       needs.scope.outputs.nutrition == 'true' ||
       needs.scope.outputs.finance_unit == 'true' ||
       needs.scope.outputs.agenda == 'true' ||
-      needs.scope.outputs.notes == 'true'
+      needs.scope.outputs.notes == 'true' ||
+      needs.scope.outputs.reminders == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -231,7 +232,7 @@ jobs:
       FINANCE_SYNC: ${{ needs.finance-sync.result }}
       ELECTRON: ${{ needs.electron-tests.result }}
       BUILD: ${{ needs.cold-production-build.result }}
-      NEED_SELECTIVE: ${{ needs.scope.outputs.types == 'true' || needs.scope.outputs.css == 'true' || needs.scope.outputs.packages == 'true' || needs.scope.outputs.backup == 'true' || needs.scope.outputs.markdown == 'true' || needs.scope.outputs.frozen == 'true' || needs.scope.outputs.translations == 'true' || needs.scope.outputs.nutrition == 'true' || needs.scope.outputs.finance_unit == 'true' || needs.scope.outputs.agenda == 'true' || needs.scope.outputs.notes == 'true' }}
+      NEED_SELECTIVE: ${{ needs.scope.outputs.types == 'true' || needs.scope.outputs.css == 'true' || needs.scope.outputs.packages == 'true' || needs.scope.outputs.backup == 'true' || needs.scope.outputs.markdown == 'true' || needs.scope.outputs.frozen == 'true' || needs.scope.outputs.translations == 'true' || needs.scope.outputs.nutrition == 'true' || needs.scope.outputs.finance_unit == 'true' || needs.scope.outputs.agenda == 'true' || needs.scope.outputs.notes == 'true' || needs.scope.outputs.reminders == 'true' }}
       NEED_SYNC: ${{ needs.scope.outputs.nutrition_sync }}
       NEED_FINANCE_SYNC: ${{ needs.scope.outputs.finance_sync }}
       NEED_ELECTRON: ${{ needs.scope.outputs.electron }}
