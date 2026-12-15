@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { NotesBoardComponent } from './notes-board.component';
 import { boardPinch, pinchView } from './notes-board-pinch.util';
 import { newBoardContent, serializeBoard } from './notes-board.util';
@@ -34,8 +34,8 @@ describe('NotesBoardComponent (gesto de pinça)', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [NotesBoardComponent, TranslateModule.forRoot(), NoopAnimationsModule],
-      providers: [{ provide: MatDialog, useValue: {} }],
+      imports: [NotesBoardComponent, NoopAnimationsModule],
+      providers: [provideTranslateService(), { provide: MatDialog, useValue: {} }],
     }).compileComponents();
     fixture = TestBed.createComponent(NotesBoardComponent);
     component = fixture.componentInstance;

@@ -1,5 +1,4 @@
 export { ConfigPageComponent } from '../pages/config-page/config-page.component';
-export { SearchPageComponent } from '../pages/search-page/search-page.component';
 export { ScheduledListPageComponent } from '../pages/scheduled-list-page/scheduled-list-page.component';
 export { PlannerComponent } from '../features/planner/planner.component';
 export { ScheduleComponent } from '../features/schedule/schedule/schedule.component';

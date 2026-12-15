@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../t.const';
 import { NutritionTargets, NutritionTotals } from './nutrition.model';
 import { NutritionNumberPipe } from './nutrition-number.pipe';
@@ -9,7 +9,7 @@ import { NutritionNumberPipe } from './nutrition-number.pipe';
   selector: 'nutrition-summary',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatIconModule, TranslateModule, NutritionNumberPipe],
+  imports: [MatIconModule, TranslatePipe, NutritionNumberPipe],
   templateUrl: './nutrition-summary.component.html',
   styleUrl: './nutrition-summary.component.scss',
 })

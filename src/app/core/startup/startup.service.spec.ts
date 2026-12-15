@@ -48,7 +48,6 @@ describe('StartupService', () => {
     );
 
     // Create spies for all dependencies
-    const imexViewServiceSpy = jasmine.createSpyObj('ImexViewService', ['init']);
     const translateServiceSpy = jasmine.createSpyObj('TranslateService', ['instant']);
 
     const localBackupServiceSpy = jasmine.createSpyObj('LocalBackupService', [

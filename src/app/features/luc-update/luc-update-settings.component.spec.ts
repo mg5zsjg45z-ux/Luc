@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { LucUpdateSettingsComponent } from './luc-update-settings.component';
 import { LucWebUpdateService } from './luc-web-update.service';
 
@@ -21,8 +21,8 @@ describe('LucUpdateSettingsComponent', () => {
       applyAndReload: jasmine.createSpy('applyAndReload').and.resolveTo(undefined),
     };
     TestBed.configureTestingModule({
-      imports: [LucUpdateSettingsComponent, TranslateModule.forRoot()],
-      providers: [{ provide: LucWebUpdateService, useValue: webUpdate }],
+      imports: [LucUpdateSettingsComponent],
+      providers: [provideTranslateService(), { provide: LucWebUpdateService, useValue: webUpdate }],
     });
     return TestBed.createComponent(LucUpdateSettingsComponent).componentInstance;
   };

@@ -12,7 +12,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../../t.const';
 import { NutritionFoodsService } from '../nutrition-foods.service';
 import { NutritionService } from '../nutrition.service';
@@ -39,7 +39,7 @@ type Step = 'search' | 'amount' | 'custom';
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
-    TranslateModule,
+    TranslatePipe,
   ],
   templateUrl: './dialog-nutrition-add-food.component.html',
   styleUrl: './dialog-nutrition-add-food.component.scss',

@@ -56,6 +56,7 @@ import { isAppOriginUrl } from './navigation-guard';
 import { assertSecureWebPreferences } from './web-preferences-guard';
 import { isAllowedMediaRequest, isAllowedSessionPermission } from './session-permissions';
 import { applyJiraImageAuth } from './jira-image-auth';
+import { registerBeforeCloseHandlers } from './before-close-holds';
 
 // Long enough to outlast a resize or move gesture, so a drag records one
 // sample rather than one per frame.
@@ -829,8 +830,6 @@ function createMenu(quitApp: () => void): void {
 
 // TODO this is ugly as f+ck
 const appCloseHandler = (app: App): void => {
-  let ids: string[] = [];
-
   const _quitApp = (): void => {
     setIsQuiting(true);
     // Destroy task widget before closing main window to ensure window-all-closed fires
@@ -838,46 +837,23 @@ const appCloseHandler = (app: App): void => {
     mainWin.close();
   };
 
-  ipcMain.on(IPC.REGISTER_BEFORE_CLOSE, (ev, { id }) => {
-    ids.push(id);
-  });
-  ipcMain.on(IPC.UNREGISTER_BEFORE_CLOSE, (ev, { id }) => {
-    ids = ids.filter((idIn) => idIn !== id);
-  });
-  ipcMain.on(IPC.BEFORE_CLOSE_DONE, (ev, { id }) => {
-    ids = ids.filter((idIn) => idIn !== id);
-    log(IPC.BEFORE_CLOSE_DONE, id, ids);
-    if (ids.length === 0) {
-      // Destroy task widget before closing main window
-      destroyTaskWidget();
-      mainWin.close();
-    } else if (mainWin && !mainWin.isDestroyed()) {
-      // Holds that wait for the others (sync before close) act once they are
-      // the last ones pending.
-      mainWin.webContents.send(IPC.NOTIFY_ON_CLOSE, ids);
-    }
-  });
-
-  mainWin.on('close', (event) => {
-    // NOTE: this might not work if we run a second instance of the app
-    log('close event: isQuiting=', getIsQuiting(), 'pendingBeforeCloseIds=', ids);
-    if (!getIsQuiting()) {
+  registerBeforeCloseHandlers(
+    ipcMain,
+    mainWin,
+    (event, ids) => {
+      // NOTE: this might not work if we run a second instance of the app
+      log('close event: isQuiting=', getIsQuiting(), 'pendingBeforeCloseIds=', ids);
       // Luc: the X button always quits (after the close prompt); it never
       // hides the app in the tray. "Minimize to tray" still applies to the
       // minimize button.
-
-      event.preventDefault();
-
-      // A gone renderer (killed, oom, ...) never answers, so waiting for it
-      // would leave no way to quit.
-      if (ids.length > 0 && !mainWin.webContents.isCrashed()) {
-        log('Actions to wait for ', ids);
-        mainWin.webContents.send(IPC.NOTIFY_ON_CLOSE, ids);
-      } else {
-        _quitApp();
-      }
-    }
-  });
+      return !getIsQuiting();
+    },
+    _quitApp,
+    () => {
+      // Destroy task widget before closing main window
+      destroyTaskWidget();
+    },
+  );
 
   mainWin.on('closed', () => {
     // Dereference the window object

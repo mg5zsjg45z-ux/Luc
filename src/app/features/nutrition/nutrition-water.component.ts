@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../t.const';
 import { NutritionNumberPipe } from './nutrition-number.pipe';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -10,7 +10,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   selector: 'nutrition-water',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIconModule, MatTooltipModule, TranslateModule, NutritionNumberPipe],
+  imports: [MatButtonModule, MatIconModule, MatTooltipModule, TranslatePipe, NutritionNumberPipe],
   templateUrl: './nutrition-water.component.html',
   styleUrl: './nutrition-water.component.scss',
 })

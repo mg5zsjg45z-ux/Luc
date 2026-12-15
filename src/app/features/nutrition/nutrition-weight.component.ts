@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../t.const';
 import { LS } from '../../core/persistence/storage-keys.const';
 import { addDays, calcBmi, calcWeeklyWeightChange, classifyBmi } from './nutrition-calc.util';
@@ -22,7 +22,7 @@ const BMI_LABELS = {
   selector: 'nutrition-weight',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIconModule, TranslateModule, NutritionNumberPipe, NutritionWeightChartComponent],
+  imports: [MatButtonModule, MatIconModule, TranslatePipe, NutritionNumberPipe, NutritionWeightChartComponent],
   templateUrl: './nutrition-weight.component.html',
   styleUrl: './nutrition-weight.component.scss',
 })

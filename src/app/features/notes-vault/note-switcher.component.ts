@@ -9,7 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../t.const';
 import { rankNotes } from './notes-vault.util';
 
@@ -27,7 +27,7 @@ export interface SwitcherItem {
   templateUrl: './note-switcher.component.html',
   styleUrls: ['./note-switcher.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule],
+  imports: [TranslatePipe],
 })
 export class NoteSwitcherComponent {
   readonly T = T;

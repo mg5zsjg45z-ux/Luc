@@ -2,7 +2,7 @@ import { Component, NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { DEFAULT_PROJECT } from '../../../features/project/project.const';
 import { Project } from '../../../features/project/project.model';
 import { MenuTreeKind } from '../../../features/menu-tree/store/menu-tree.model';
@@ -124,8 +124,9 @@ describe('NavListTreeComponent expand/collapse animation', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [NavListTreeHostComponent, TranslateModule.forRoot()],
+      imports: [NavListTreeHostComponent],
       providers: [
+        provideTranslateService(),
         provideAnimations(),
         provideRouter([]),
         {
@@ -242,8 +243,9 @@ describe('NavListTreeComponent row indent (#10472)', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [NavListTreeIndentHostComponent, TranslateModule.forRoot()],
+      imports: [NavListTreeIndentHostComponent],
       providers: [
+        provideTranslateService(),
         provideAnimations(),
         provideRouter([]),
         {

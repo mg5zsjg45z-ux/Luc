@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { SnackService } from '../../core/snack/snack.service';
 import { T } from '../../t.const';
@@ -17,10 +17,9 @@ describe('LucDefaultColorsButtonComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         LucDefaultColorsButtonComponent,
-        TranslateModule.forRoot(),
         NoopAnimationsModule,
       ],
-      providers: [
+      providers: [provideTranslateService(), 
         { provide: LucDefaultColorsService, useValue: colors },
         { provide: SnackService, useValue: snack },
       ],

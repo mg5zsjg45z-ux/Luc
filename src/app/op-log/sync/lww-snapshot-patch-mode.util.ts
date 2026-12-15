@@ -17,6 +17,7 @@ const SIMPLE_COUNTER_OPTIONAL_FIELDS: readonly string[] = Object.keys({
   streakWeekDays: true,
   streakWeeklyFrequency: true,
   streakRestDaysPerWeek: true,
+  streakDirection: true,
   countdownDuration: true,
 } satisfies Record<OptionalKeys<SimpleCounterCopy>, true>);
 

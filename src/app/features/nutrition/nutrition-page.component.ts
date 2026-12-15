@@ -10,7 +10,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { SnackService } from '../../core/snack/snack.service';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../t.const';
 import { LocaleDatePipe } from '../../ui/pipes/locale-date.pipe';
 import { NutritionService } from './nutrition.service';
@@ -39,7 +39,7 @@ import {
     RouterLink,
     MatButtonModule,
     MatIconModule,
-    TranslateModule,
+    TranslatePipe,
     LocaleDatePipe,
     NutritionMealListComponent,
     NutritionSummaryComponent,
