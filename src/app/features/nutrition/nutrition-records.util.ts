@@ -18,11 +18,11 @@ import {
  *   luc-nutrition:day:AAAA-MM-DD:<métrica>   {"v": número}
  *   luc-nutrition:meal:<id do alimento>      {date, meal, at, entry}
  *
- * O registro mensal antigo continua sendo lido. Na primeira edição de um mês
- * que ainda está no formato antigo, os dados dele viram registros novos e o
- * registro mensal é apagado (`legacyMonthToRecords`). O conteúdo gerado é
- * determinístico, então dois aparelhos convertendo o mesmo mês gravam
- * exatamente o mesmo valor.
+ * O registro mensal antigo nunca é regravado nem apagado: ele é a base de
+ * leitura daquele mês. Só os fatos que mudam ganham registro próprio, que vale
+ * mais que a base. Apagar um fato que existe na base grava um registro de
+ * remoção (`{"v": null}` ou `{…, "deleted": true}`). Assim nenhum aparelho
+ * regrava fatos que não mudou, e uma edição nunca leva junto valores velhos.
  */
 export const NUTRITION_OWNER = 'luc-nutrition';
 export const LEGACY_LOG_PREFIX = `${NUTRITION_OWNER}:log:`;
@@ -45,13 +45,22 @@ export interface NutritionEntryRecord {
   entry: NutritionMealEntry;
 }
 
+/** Alimento do mês antigo removido: esconde o lançamento da base. */
+export interface NutritionEntryTombstone {
+  date: string;
+  meal: NutritionMealType;
+  at: number;
+}
+
 export interface NutritionRecords {
   /** Meses ainda no formato antigo: AAAA-MM → dias. */
   legacy: Map<string, NutritionDayLog[]>;
-  /** AAAA-MM-DD → métricas do dia. */
-  metrics: Map<string, Partial<Record<NutritionMetric, number>>>;
+  /** AAAA-MM-DD → métricas do dia (null: removida, esconde a base). */
+  metrics: Map<string, Partial<Record<NutritionMetric, number | null>>>;
   /** id do alimento lançado → registro. */
   entries: Map<string, NutritionEntryRecord>;
+  /** id do alimento do mês antigo → remoção. */
+  deletedEntries: Map<string, NutritionEntryTombstone>;
 }
 
 export type NutritionRecordId =
@@ -69,7 +78,7 @@ export interface NutritionMetricWrite {
 export interface NutritionRecordChanges {
   metrics: NutritionMetricWrite[];
   upsertEntries: NutritionEntryRecord[];
-  deleteEntryIds: string[];
+  deleteEntries: { id: string; meal: NutritionMealType }[];
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -107,10 +116,13 @@ export const parseNutritionRecordId = (id: string): NutritionRecordId | null => 
 const isFiniteNumber = (n: unknown): n is number =>
   typeof n === 'number' && Number.isFinite(n);
 
-export const encodeMetric = (value: number): string => JSON.stringify({ v: value });
+export const encodeMetric = (value: number | null): string =>
+  JSON.stringify({ v: value });
 
-export const decodeMetric = (json: unknown): number | undefined => {
+/** Número, null (removida) ou undefined (registro inválido). */
+export const decodeMetric = (json: unknown): number | null | undefined => {
   const v = (json as { v?: unknown } | null)?.v;
+  if (v === null) return null;
   return isFiniteNumber(v) ? v : undefined;
 };
 
@@ -138,23 +150,30 @@ const isMealEntry = (e: unknown): e is NutritionMealEntry => {
   );
 };
 
+export const encodeEntryTombstone = (t: NutritionEntryTombstone): string =>
+  JSON.stringify({ date: t.date, meal: t.meal, at: t.at, deleted: true });
+
 export const decodeEntryRecord = (
   entryId: string,
   json: unknown,
-): NutritionEntryRecord | undefined => {
-  const r = json as Partial<NutritionEntryRecord> | null;
+):
+  | { kind: 'entry'; record: NutritionEntryRecord }
+  | { kind: 'deleted'; tombstone: NutritionEntryTombstone }
+  | undefined => {
+  const r = json as (Partial<NutritionEntryRecord> & { deleted?: unknown }) | null;
   if (
     !r ||
     typeof r.date !== 'string' ||
     !DATE_RE.test(r.date) ||
     !NUTRITION_MEAL_TYPES.includes(r.meal as NutritionMealType) ||
-    !isFiniteNumber(r.at) ||
-    !isMealEntry(r.entry) ||
-    r.entry.id !== entryId
+    !isFiniteNumber(r.at)
   ) {
     return undefined;
   }
-  return { date: r.date, meal: r.meal as NutritionMealType, at: r.at, entry: r.entry };
+  const base = { date: r.date, meal: r.meal as NutritionMealType, at: r.at };
+  if (r.deleted === true) return { kind: 'deleted', tombstone: base };
+  if (!isMealEntry(r.entry) || r.entry.id !== entryId) return undefined;
+  return { kind: 'entry', record: { ...base, entry: r.entry } };
 };
 
 export const decodeLegacyMonth = (json: unknown): NutritionDayLog[] => {
@@ -186,13 +205,15 @@ const byOrder = (a: NutritionEntryRecord, b: NutritionEntryRecord): number =>
 
 /**
  * Monta os dias a partir dos registros. Um registro novo vale mais que o
- * mesmo fato no registro mensal antigo.
+ * mesmo fato no mês antigo; um alimento do mês antigo editado continua na
+ * posição em que estava.
  */
 export const buildNutritionLogs = (
   records: NutritionRecords,
 ): Record<string, NutritionDayLog> => {
   const days: Record<string, NutritionDayLog> = {};
   const day = (date: string): NutritionDayLog => (days[date] ??= { date });
+  const placed = new Set<string>();
 
   for (const legacyDays of records.legacy.values()) {
     for (const d of legacyDays) {
@@ -201,9 +222,19 @@ export const buildNutritionLogs = (
         if (d[metric] !== undefined) target[metric] = d[metric];
       }
       for (const meal of NUTRITION_MEAL_TYPES) {
-        const list = (d.meals?.[meal] ?? []).filter(
-          (e) => isMealEntry(e) && !records.entries.has(e.id),
-        );
+        const list: NutritionMealEntry[] = [];
+        for (const e of d.meals?.[meal] ?? []) {
+          if (!isMealEntry(e)) continue;
+          const record = records.entries.get(e.id);
+          if (record && record.date === d.date && record.meal === meal) {
+            if (!placed.has(e.id)) list.push(record.entry);
+            placed.add(e.id);
+            continue;
+          }
+          const gone = records.deletedEntries.get(e.id);
+          if (gone && gone.date === d.date && gone.meal === meal) continue;
+          list.push(e);
+        }
         if (list.length) target.meals = { ...target.meals, [meal]: list };
       }
     }
@@ -212,11 +243,14 @@ export const buildNutritionLogs = (
   for (const [date, metrics] of records.metrics) {
     const target = day(date);
     for (const metric of NUTRITION_METRICS) {
-      if (metrics[metric] !== undefined) target[metric] = metrics[metric];
+      const value = metrics[metric];
+      if (value === null) delete target[metric];
+      else if (value !== undefined) target[metric] = value;
     }
   }
 
-  for (const record of [...records.entries.values()].sort(byOrder)) {
+  const rest = [...records.entries.values()].filter((r) => !placed.has(r.entry.id));
+  for (const record of rest.sort(byOrder)) {
     const target = day(record.date);
     const meals = { ...target.meals };
     meals[record.meal] = [...(meals[record.meal] ?? []), record.entry];
@@ -230,57 +264,38 @@ export const buildNutritionLogs = (
   return out;
 };
 
-/**
- * Converte um mês antigo em registros novos, só para os fatos que ainda não
- * têm registro próprio. A ordem dos alimentos vira o índice na refeição, para
- * que aparelhos diferentes gerem o mesmo conteúdo.
- */
-export const legacyMonthToRecords = (
-  days: readonly NutritionDayLog[],
+/** O dia como está no registro mensal antigo, se houver. */
+export const legacyDayOf = (
   records: NutritionRecords,
-): NutritionRecordChanges => {
-  const changes: NutritionRecordChanges = {
-    metrics: [],
-    upsertEntries: [],
-    deleteEntryIds: [],
-  };
-  for (const d of days) {
-    for (const metric of NUTRITION_METRICS) {
-      const value = d[metric];
-      if (
-        isFiniteNumber(value) &&
-        value !== 0 &&
-        records.metrics.get(d.date)?.[metric] === undefined
-      ) {
-        changes.metrics.push({ date: d.date, metric, value });
-      }
-    }
-    for (const meal of NUTRITION_MEAL_TYPES) {
-      (d.meals?.[meal] ?? []).forEach((entry, index) => {
-        if (isMealEntry(entry) && !records.entries.has(entry.id)) {
-          changes.upsertEntries.push({ date: d.date, meal, at: index, entry });
-        }
-      });
-    }
-  }
-  return changes;
+  date: string,
+): NutritionDayLog | undefined =>
+  records.legacy.get(monthOf(date))?.find((d) => d.date === date);
+
+/** Posição do alimento no mês antigo (índice na refeição). */
+export const legacyEntryIndex = (
+  legacyDay: NutritionDayLog | undefined,
+  meal: NutritionMealType,
+  entryId: string,
+): number | undefined => {
+  const index = (legacyDay?.meals?.[meal] ?? []).findIndex((e) => e?.id === entryId);
+  return index < 0 ? undefined : index;
 };
 
 /**
- * O que gravar para levar o dia de `prev` para `next`. Alimentos novos ganham
- * uma posição entre os vizinhos (`knownAt` guarda a posição de quem já tem).
+ * O que mudou de `prev` para `next`. Alimentos novos ganham uma posição entre
+ * os vizinhos (`knownAt` dá a posição de quem já tem).
  */
 export const diffDay = (
   date: string,
   prev: NutritionDayLog | undefined,
   next: NutritionDayLog | undefined,
-  knownAt: (entryId: string) => number | undefined,
+  knownAt: (entryId: string, meal: NutritionMealType) => number | undefined,
   now: number,
 ): NutritionRecordChanges => {
   const changes: NutritionRecordChanges = {
     metrics: [],
     upsertEntries: [],
-    deleteEntryIds: [],
+    deleteEntries: [],
   };
   for (const metric of NUTRITION_METRICS) {
     const before = prev?.[metric] || undefined;
@@ -299,7 +314,7 @@ export const diffDay = (
     const list = next?.meals?.[meal] ?? [];
     const order: (number | undefined)[] = list.map((e) => {
       const p = prevEntries.get(e.id);
-      return p && p.meal === meal ? knownAt(e.id) : undefined;
+      return p && p.meal === meal ? knownAt(e.id, meal) : undefined;
     });
     let stamp = 0;
     list.forEach((entry, i) => {
@@ -308,7 +323,7 @@ export const diffDay = (
       const unchanged =
         before && before.meal === meal && before.json === JSON.stringify(entry);
       if (unchanged && order[i] !== undefined) return;
-      let at = order[i] ?? knownAt(entry.id);
+      let at = order[i] ?? knownAt(entry.id, meal);
       if (at === undefined) {
         const left = i > 0 ? order[i - 1] : undefined;
         const right = order.slice(i + 1).find((x) => x !== undefined);
@@ -321,8 +336,8 @@ export const diffDay = (
       changes.upsertEntries.push({ date, meal, at, entry });
     });
   }
-  for (const id of prevEntries.keys()) {
-    if (!nextIds.has(id)) changes.deleteEntryIds.push(id);
+  for (const [id, { meal }] of prevEntries) {
+    if (!nextIds.has(id)) changes.deleteEntries.push({ id, meal });
   }
   return changes;
 };

@@ -241,7 +241,7 @@ describe('NutritionService', () => {
       expect(service.getDay(date)?.waterMl).toBe(500);
     });
 
-    it('lê o mês no formato antigo e converte na primeira edição', async () => {
+    it('lê o mês antigo e grava só o que muda, sem regravar a base', async () => {
       const rice = foods.search('arroz tipo 1 cozido')[0];
       service.addEntry('2026-11-01', 'lunch', rice, 100);
       const entry = service.getDay('2026-11-01')!.meals!.lunch![0];
@@ -253,33 +253,60 @@ describe('NutritionService', () => {
             {
               date,
               weightKg: 80,
-              meals: { lunch: [{ ...entry, id: 'antigo' }] },
+              meals: {
+                lunch: [
+                  { ...entry, id: 'antigo1' },
+                  { ...entry, id: 'antigo2' },
+                ],
+              },
             },
           ],
         }),
       };
       await setStored([legacy]);
       expect(service.getDay(date)?.weightKg).toBe(80);
-      expect(service.getDay(date)!.meals!.lunch![0].id).toBe('antigo');
       expect(persist).not.toHaveBeenCalled();
 
       service.addWater(date, 250);
-      expect(remove).toHaveBeenCalledWith('luc-nutrition:log:2026-12');
+      expect(persist.calls.allArgs()).toEqual([
+        [`luc-nutrition:day:${date}:waterMl`, JSON.stringify({ v: 250 })],
+      ]);
+      expect(remove).not.toHaveBeenCalled();
+
+      // Apagar fatos da base grava remoções; a base continua intacta.
+      persist.calls.reset();
+      service.setWeight(date, undefined);
+      service.removeEntry(date, 'lunch', 'antigo1');
       const written = new Map(
         persist.calls
           .allArgs()
           .map(([id, json]) => [id, JSON.parse(json)] as [string, unknown]),
       );
-      expect(written.get(`luc-nutrition:day:${date}:weightKg`)).toEqual({ v: 80 });
-      expect(written.get(`luc-nutrition:day:${date}:waterMl`)).toEqual({ v: 250 });
-      expect(written.get('luc-nutrition:meal:antigo')).toEqual(
-        jasmine.objectContaining({ date, meal: 'lunch', at: 0 }),
+      expect(written.get(`luc-nutrition:day:${date}:weightKg`)).toEqual({ v: null });
+      expect(written.get('luc-nutrition:meal:antigo1')).toEqual(
+        jasmine.objectContaining({ date, meal: 'lunch', deleted: true }),
       );
-      expect(service.getDay(date)).toEqual(
-        jasmine.objectContaining({ weightKg: 80, waterMl: 250 }),
-      );
-      expect(service.getDay(date)!.meals!.lunch![0].id).toBe('antigo');
+      expect(remove).not.toHaveBeenCalled();
+      expect(service.getDay(date)?.weightKg).toBeUndefined();
+      expect(service.getDay(date)!.meals!.lunch!.map((e) => e.id)).toEqual(['antigo2']);
+
+      // Desfazer devolve o alimento da base ao mesmo lugar.
+      service.restoreEntry(date, 'lunch', { ...entry, id: 'antigo1' }, 0);
+      expect(service.getDay(date)!.meals!.lunch!.map((e) => e.id)).toEqual([
+        'antigo1',
+        'antigo2',
+      ]);
     });
+
+    it('aplica valor remoto que volta ao que este aparelho gravou antes', async () => {
+      service.addWater(date, 250);
+      await setStored([metric('waterMl', 250)]);
+      await setStored([metric('waterMl', 500)]);
+      expect(service.getDay(date)?.waterMl).toBe(500);
+      await setStored([metric('waterMl', 250)]);
+      expect(service.getDay(date)?.waterMl).toBe(250);
+    });
+  });
   });
 
   it('água não fica negativa e usa o peso mais recente nas metas', () => {
