@@ -1,0 +1,17 @@
+{
+  "CFG": {
+    "API_KEY": "Chave de API",
+    "TEAM_ID": "ID da equipe (opcional, filtra por equipe)",
+    "PROJECT_ID": "ID do projeto (opcional, filtra por projeto)",
+    "HOW_TO_GET_TOKEN": "Obter sua chave de API"
+  },
+  "DISPLAY": {
+    "SUMMARY": "Resumo",
+    "STATE": "Status",
+    "PRIORITY": "Prioridade",
+    "ASSIGNEE": "Responsável",
+    "LABELS": "Etiquetas",
+    "DESCRIPTION": "Descrição"
+  },
+  "FORM_HELP": "<p>Configure o Luc para listar e importar as demandas do Linear atribuídas a você no painel de criação de tarefas. Elas aparecerão como sugestões com um link e informações adicionais.</p>"
+}

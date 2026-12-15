@@ -20,7 +20,7 @@
   ],
   "hooks": [],
   "i18n": {
-    "languages": ["en"]
+    "languages": ["en", "pt-br"]
   },
   "issueProvider": {
     "pollIntervalMs": 300000,

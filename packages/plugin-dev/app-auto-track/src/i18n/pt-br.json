@@ -1,0 +1,6 @@
+{
+  "SUGGEST": "Registrar tempo de \"{{title}}\"?",
+  "TRACK": "Registrar tempo",
+  "PROBE_ERROR": "O registro automático não consegue ler a janela ativa. No macOS, permita o acesso do Luc em Privacidade e Segurança → Automação e Acessibilidade.",
+  "UNSUPPORTED": "O registro automático funciona apenas no macOS e no Windows."
+}

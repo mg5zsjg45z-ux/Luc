@@ -43,7 +43,7 @@ describe('TranslateHttpLoaderWithFallback', () => {
   });
 
   it('falls back to bundled Brazilian Portuguese on a status-0 (offline) error', (done) => {
-    loader.getTranslation('en').subscribe({
+    loader.getTranslation('pt-br').subscribe({
       next: (res: unknown) => {
         // The whole bundled pt-br.json is returned so the app boots with readable
         // text rather than raw keys.
@@ -54,7 +54,7 @@ describe('TranslateHttpLoaderWithFallback', () => {
     });
 
     httpMock
-      .expectOne('./assets/i18n/en.json')
+      .expectOne('./assets/i18n/pt-br.json')
       .error(new ProgressEvent('error'), { status: 0, statusText: '' });
   });
 

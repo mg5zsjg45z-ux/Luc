@@ -23,7 +23,7 @@ const { GLOBAL_ERROR_ALERT, ROUTE_WRAPPER } = cssSelectors;
  * aborted twice before the error surfaces — that's expected.)
  *
  * Expected (post-fix): the translation loader degrades gracefully by falling
- * back to the English translations bundled at build time, so the app shell
+ * back to the Brazilian Portuguese translations bundled at build time, so the app shell
  * boots, NO crash card appears, AND real translated text renders (not raw keys).
  *
  * This test deliberately uses the base Playwright `test` rather than the shared
@@ -33,7 +33,7 @@ const { GLOBAL_ERROR_ALERT, ROUTE_WRAPPER } = cssSelectors;
  * runtime errors while the bug is present.
  */
 test.describe('Offline i18n load failure (#7854)', () => {
-  test('should boot with bundled English when the translation file fails to load (status 0)', async ({
+  test('should boot with bundled Brazilian Portuguese when the translation file fails to load (status 0)', async ({
     browser,
   }) => {
     const context = await browser.newContext();
@@ -75,13 +75,13 @@ test.describe('Offline i18n load failure (#7854)', () => {
       expect(crashAppeared).toBe(false);
       await expect(appShell).toBeVisible();
 
-      // And the bundled English fallback is actually in effect: the side-nav
+      // And the bundled Brazilian Portuguese fallback is actually in effect: the side-nav
       // renders translated labels (the `MH.*` keys), not raw keys. Without the
       // fix these would read e.g. "MH.PLANNER". This proves the fix serves real
       // text offline rather than only suppressing the crash card.
       const sideNav = page.locator(cssSelectors.SIDENAV);
-      await expect(sideNav).toContainText('Planner', { timeout: 15000 });
-      await expect(sideNav).toContainText('Projects');
+      await expect(sideNav).toContainText('Planejador', { timeout: 15000 });
+      await expect(sideNav).toContainText('Projetos');
       await expect(sideNav).not.toContainText('MH.');
     } finally {
       await context.close();

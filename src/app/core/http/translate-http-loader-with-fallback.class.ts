@@ -55,8 +55,8 @@ export class TranslateHttpLoaderWithFallback implements TranslateLoader {
         if (err instanceof HttpErrorResponse && err.status === 0) {
           // Expected, recoverable offline degrade — warn, don't err.
           Log.warn(
-            `Translation file for "${lang}" could not be loaded (offline?). ` +
-              `Falling back to bundled English translations so the app can still boot.`,
+            `Não foi possível carregar o arquivo de tradução "${lang}" (sem conexão?). ` +
+              `Usando as traduções em português brasileiro incluídas no aplicativo.`,
           );
           return of(this._getFallbackTranslations(lang));
         }
@@ -73,7 +73,7 @@ export class TranslateHttpLoaderWithFallback implements TranslateLoader {
   private _getFallbackTranslations(lang: string): TranslationObject {
     if (lang !== LanguageCode.pt_br) {
       Log.warn(
-        `No bundled translations for "${lang}"; using bundled "${LanguageCode.pt_br}" as fallback.`,
+        `Não há traduções incorporadas para "${lang}"; usando "${LanguageCode.pt_br}".`,
       );
     }
     return PT_BR_TRANSLATIONS as TranslationObject;
