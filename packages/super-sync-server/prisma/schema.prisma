@@ -292,28 +292,6 @@ model ConnectRequest {
   @@map("connect_requests")
 }
 
-// Read-only integration for the Muse assistant (WhatsApp). Only a hash of the
-// token is stored. The digest is a small list of open tasks with a due date or
-// reminder that the app pushes while the integration is on; the server cannot
-// rebuild tasks from the op log (payloads are action payloads, and E2E
-// encryption would hide them anyway).
-model MuseToken {
-  userId     Int     @id @map("user_id")
-  tokenHash  String  @map("token_hash")
-  createdAt  BigInt  @map("created_at")
-  lastUsedAt BigInt? @map("last_used_at")
-
-  @@map("muse_tokens")
-}
-
-model MuseDigest {
-  userId    Int    @id @map("user_id")
-  data      Json
-  updatedAt BigInt @map("updated_at")
-
-  @@map("muse_digests")
-}
-
 /// Sign-up link the owner of a server without SMTP creates; see
 /// src/private-install/private-install.store.ts. Redeeming deletes the row.
 model Invite {
