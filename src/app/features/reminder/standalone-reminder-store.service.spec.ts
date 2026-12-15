@@ -160,4 +160,47 @@ describe('StandaloneReminderStore', () => {
     expect((await store.list()).length).toBe(1);
     expect((await store.getSeries('series'))?.activeId).toBeNull();
   });
+
+  it('round-trips series, active occurrence and history into a fresh database', async () => {
+    const first = await store.createSeries('series', details, rule);
+    await store.save(change(first, 0, { type: 'confirm' }, now), 0);
+    await store.save(item, null);
+    const backup = await store.exportBackup();
+    const previous = testDbName;
+    testDbName += '_RESTORE';
+    const restored = new TestStore();
+    try {
+      expect(await restored.restoreBackup(JSON.parse(JSON.stringify(backup)))).toEqual({ skipped: 0 });
+      expect(await restored.exportBackup()).toEqual(backup);
+    } finally {
+      await deleteDB(testDbName);
+      testDbName = previous;
+    }
+  });
+
+  it('does not roll back local series or overwrite an existing reminder', async () => {
+    const first = await store.createSeries('series', details, rule);
+    await store.save(item, null);
+    const backup = await store.exportBackup();
+    await store.save(change(first, 0, { type: 'confirm' }, now), 0);
+    await store.save(paused, 0);
+    const expected = await store.exportBackup();
+    expect(await other.restoreBackup(backup)).toEqual({ skipped: 2 });
+    expect(await store.exportBackup()).toEqual(expected);
+  });
+
+  it('rejects malformed or incomplete series without importing any records', async () => {
+    await store.save(item, null);
+    const first = await store.createSeries('series', details, rule);
+    const backup = await store.exportBackup();
+    await expectAsync(other.restoreBackup({
+      ...backup,
+      items: backup.items.filter((entry) => entry.id !== first.id),
+    })).toBeRejected();
+    await expectAsync(other.restoreBackup({
+      ...backup,
+      items: [...backup.items, item],
+    })).toBeRejected();
+    expect(await store.exportBackup()).toEqual(backup);
+  });
 });

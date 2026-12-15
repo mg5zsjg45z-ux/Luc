@@ -191,6 +191,13 @@
         @if (tab() !== 3) {
           <button
             mat-button
+            [disabled]="busy()"
+            (click)="createTask(item)"
+          >
+            {{ labels.CREATE_TASK | translate }}
+          </button>
+          <button
+            mat-button
             (click)="edit(item)"
           >
             {{ (item.seriesId ? labels.EDIT_OCCURRENCE : labels.EDIT) | translate }}

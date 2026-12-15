@@ -14,6 +14,8 @@ import {
 } from '@angular/material/dialog';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { T } from '../../t.const';
+import { SnackService } from '../../core/snack/snack.service';
+import { StandaloneReminderTaskService } from './standalone-reminder-task.service';
 import { StandaloneAlertsService } from './standalone-alerts.service';
 import { RecurrenceUnit, ReminderRecurrence } from './standalone-recurrence';
 import { StandaloneReminderStore } from './standalone-reminder-store.service';
@@ -47,6 +49,8 @@ export class StandaloneCenterComponent {
   readonly alerts = inject(StandaloneAlertsService);
   private readonly _store = inject(StandaloneReminderStore);
   private readonly _translate = inject(TranslateService);
+  private readonly _tasks = inject(StandaloneReminderTaskService);
+  private readonly _snack = inject(SnackService);
   readonly labels = T.INDEPENDENT;
   readonly tabs = [
     this.labels.PENDING,
@@ -222,6 +226,13 @@ export class StandaloneCenterComponent {
       this.tab.set(next.status === 'paused' ? 2 : next.alertAt <= Date.now() ? 0 : 1);
     });
   }
+  async createTask(item: StandaloneReminder): Promise<void> {
+    await this._write(async () => {
+      await this._tasks.create(item);
+      this._snack.open({ type: 'SUCCESS', msg: this.labels.TASK_CREATED });
+    });
+  }
+
   async act(
     item: StandaloneReminder,
     action: 'confirm' | 'dismiss' | 'pause' | 'resume' | 'remove' | number,
