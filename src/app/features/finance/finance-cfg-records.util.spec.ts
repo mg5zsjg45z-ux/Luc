@@ -5,7 +5,9 @@ import {
   buildCfg,
   CfgRecords,
   cfgItemRecordId,
-  cfgKeyRecordId,
+  cfgKeyHash,
+  cfgMapRecordId,
+  cfgOldKeyRecordId,
   cfgValueRecordId,
   diffCfg,
   emptyCfgRecords,
@@ -179,7 +181,7 @@ describe('finance-cfg-records', () => {
     const w = save(r, { ...rest, learned: {} });
     expect(w.persist).toEqual(
       jasmine.arrayWithExactContents([
-        [cfgKeyRecordId('learned', ['ifood']), JSON.stringify({ deleted: true })],
+        [cfgMapRecordId('learned', 'ifood'), JSON.stringify({ deleted: true })],
         [cfgValueRecordId('expectedIncomeCents'), JSON.stringify({ deleted: true })],
       ]),
     );
@@ -218,11 +220,100 @@ describe('finance-cfg-records', () => {
       field: 'tags',
       itemId: 'a:b/ç',
     });
-    expect(parseCfgRecordId(cfgKeyRecordId('budgetByMonth', ['2026-12', 'x:y']))).toEqual(
-      { kind: 'key', field: 'budgetByMonth', path: ['2026-12', 'x:y'] },
-    );
+    expect(
+      parseCfgRecordId(cfgOldKeyRecordId('budgetByMonth', ['2026-12', 'x:y'])),
+    ).toEqual({ kind: 'key', field: 'budgetByMonth', path: ['2026-12', 'x:y'] });
+    expect(parseCfgRecordId(cfgMapRecordId('learned', 'farmácia'))).toEqual({
+      kind: 'map',
+      field: 'learned',
+      hash: cfgKeyHash('farmácia'),
+    });
     expect(parseCfgRecordId('luc-finance:cfg')).toBeNull();
     expect(parseCfgRecordId('luc-finance:cfg:item:inexistente:1')).toBeNull();
     expect(parseCfgRecordId('luc-finance:cfg:value:tags')).toBeNull();
+  });
+
+  it('palavras aprendidas não aparecem no id do registro', () => {
+    const r = withLegacy();
+    const cfg = buildCfg(r);
+    const w = save(r, { ...cfg, learned: { ...cfg.learned, farmacia: 'saude' } });
+    expect(w.persist.length).toBe(1);
+    const [id, json] = w.persist[0];
+    expect(id).not.toContain('farmacia');
+    expect(id).toBe(cfgMapRecordId('learned', 'farmacia'));
+    expect(JSON.parse(json)).toEqual({ k: 'farmacia', v: 'saude' });
+    expect(buildCfg(r).learned['farmacia']).toBe('saude');
+    expect(cfgKeyHash('farmacia')).toMatch(/^[0-9a-f]{16}$/);
+    expect(cfgKeyHash('farmacia')).not.toBe(cfgKeyHash('farmácia'));
+  });
+
+  it('mover orçamento nos dois aparelhos no mesmo mês não cria dinheiro', () => {
+    const start = withLegacy();
+    const a = clone(start);
+    const b = clone(start);
+    // Os dois tiram do Mercado (500,00) para categorias diferentes.
+    const ca = buildCfg(a);
+    save(a, { ...ca, budgetByMonth: { '2026-12': { mercado: 20000, casa: 30000 } } });
+    const cb = buildCfg(b);
+    save(b, { ...cb, budgetByMonth: { '2026-12': { mercado: 10000, lazer: 40000 } } });
+    const month = buildCfg(merge(start, a, b)).budgetByMonth!['2026-12'];
+    const total = Object.values(month).reduce((x, y) => x + y, 0);
+    expect(total).toBe(50000);
+  });
+
+  it('itens criados ao mesmo tempo (mesma posição) não são regravados depois', () => {
+    const start = withLegacy();
+    const a = clone(start);
+    const b = clone(start);
+    const ca = buildCfg(a);
+    save(a, { ...ca, tags: [...ca.tags, { id: 'xa', name: 'A', color: '#1' }] });
+    const cb = buildCfg(b);
+    save(b, { ...cb, tags: [...cb.tags, { id: 'xb', name: 'B', color: '#2' }] });
+    const merged = merge(start, a, b);
+    const cfg = buildCfg(merged);
+    expect(diffCfg(merged, cfg)).toEqual({ persist: [], remove: [] });
+    const w = diffCfg(merged, { ...cfg, expectedIncomeCents: 1 });
+    expect(w.persist.map(([id]) => id)).toEqual([
+      cfgValueRecordId('expectedIncomeCents'),
+    ]);
+  });
+
+  it('lê os registros do build 277 e troca pelo formato novo ao gravar', () => {
+    const r = withLegacy();
+    r.overlays.set(cfgOldKeyRecordId('learned', ['uber']), { v: 'transporte' });
+    r.overlays.set(cfgOldKeyRecordId('learned', ['ifood']), { deleted: true });
+    r.overlays.set(cfgOldKeyRecordId('budgetByMonth', ['2026-12', 'casa']), { v: 900 });
+    const cfg = buildCfg(r);
+    expect(cfg.learned).toEqual({ uber: 'transporte' });
+    expect(cfg.budgetByMonth).toEqual({ '2026-12': { mercado: 50000, casa: 900 } });
+    expect(diffCfg(r, cfg)).toEqual({ persist: [], remove: [] });
+
+    const w = save(r, {
+      ...cfg,
+      learned: { uber: 'lazer' },
+      budgetByMonth: { '2026-12': { mercado: 50000, casa: 1000 } },
+    });
+    expect(w.persist).toEqual(
+      jasmine.arrayWithExactContents([
+        [cfgMapRecordId('learned', 'uber'), JSON.stringify({ k: 'uber', v: 'lazer' })],
+        [
+          cfgMapRecordId('budgetByMonth', '2026-12'),
+          JSON.stringify({ k: '2026-12', v: { mercado: 50000, casa: 1000 } }),
+        ],
+      ]),
+    );
+    expect(w.remove).toEqual(
+      jasmine.arrayWithExactContents([
+        cfgOldKeyRecordId('learned', ['uber']),
+        cfgOldKeyRecordId('budgetByMonth', ['2026-12', 'casa']),
+      ]),
+    );
+    expect(buildCfg(r).learned).toEqual({ uber: 'lazer' });
+
+    // Apagar uma palavra que só existia no formato antigo apaga o registro antigo.
+    const w2 = save(r, { ...buildCfg(r), learned: {} });
+    expect(w2.persist).toEqual([]);
+    expect(w2.remove).toEqual([cfgMapRecordId('learned', 'uber')]);
+    expect(buildCfg(r).learned).toEqual({});
   });
 });

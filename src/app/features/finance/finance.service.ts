@@ -75,6 +75,13 @@ const OWN_WRITE_ECHO_MS = 6000;
 /** Quantas gravações recentes por registro são reconhecidas como eco local. */
 const OWN_WRITE_MEMORY = 20;
 
+/**
+ * Id do registro para o log. Os registros de mapa do build 277 levam a palavra
+ * aprendida no id (texto do usuário), que não pode ir para o log.
+ */
+const logSafeId = (id: string): string =>
+  parseCfgRecordId(id)?.kind === 'key' ? `${CFG_RECORD_PREFIX}key:…` : id;
+
 /** Id resistente a colisão (vários aparelhos sincronizando criam lançamentos ao mesmo tempo). */
 export const newFinanceId = (): string => crypto.randomUUID();
 
@@ -730,7 +737,7 @@ export class FinanceService {
     this._rememberOwnWrite(id, json);
     const onFailure = (err: unknown): void => {
       Log.err('FinanceService: could not persist', {
-        id,
+        id: logSafeId(id),
         errName: (err as Error)?.name,
       });
     };
@@ -746,7 +753,7 @@ export class FinanceService {
     this._lastLocalWrite.set(id, Date.now());
     const onFailure = (err: unknown): void => {
       Log.err('FinanceService: could not remove', {
-        id,
+        id: logSafeId(id),
         errName: (err as Error)?.name,
       });
     };
@@ -781,7 +788,7 @@ export class FinanceService {
         txsChanged = this._applyRemote(item.id, JSON.parse(text)) || txsChanged;
       } catch (err) {
         Log.err('FinanceService: could not read stored data', {
-          id: item.id,
+          id: logSafeId(item.id),
           errName: (err as Error)?.name,
         });
       }

@@ -12,9 +12,19 @@ import { migrateCfg } from './finance-migrate.util';
  *
  * Agora cada peça tem o seu registro:
  *   luc-finance:cfg:item:<lista>:<id>   {"pos": n, "item": {...}}  um item de lista
- *   luc-finance:cfg:key:<mapa>:<chave>  {"v": valor}               uma chave de mapa
+ *   luc-finance:cfg:map:<mapa>:<código> {"k": chave, "v": valor}   uma chave de mapa
  *   luc-finance:cfg:value:<campo>       {"v": valor}               um campo simples
  * Qualquer um deles pode ser `{"deleted": true}`: remove o que vem da base.
+ *
+ * Nos mapas, o id do registro leva só um código calculado da chave, nunca a
+ * chave: as palavras aprendidas são texto do usuário e o id do registro não é
+ * criptografado na sincronização nem pode ir para o log. O orçamento por mês
+ * tem um registro por mês inteiro: mover valor entre categorias tira de uma e
+ * põe em outra, e as duas pontas precisam ficar juntas num conflito.
+ *
+ * O Luc build 277 gravou mapas como `luc-finance:cfg:key:<mapa>:<chave>`
+ * (palavra aprendida, ou mês e categoria do orçamento). Esses registros ainda
+ * são lidos; quem grava a mesma chave no formato novo apaga os antigos dela.
  *
  * O registro antigo `luc-finance:cfg` nunca é regravado nem apagado: ele é a
  * base (sem ele, a base é a configuração padrão). Só o que muda ganha registro
@@ -42,20 +52,26 @@ export const CFG_LIST_FIELDS = [
   'dashboard',
 ] as const;
 
-/** Mapas gravados chave a chave; `depth` é quantos níveis de chave até o valor. */
-export const CFG_MAP_FIELDS = { learned: 1, budgetByMonth: 2 } as const;
+/** Mapas gravados chave a chave (no orçamento, a chave é o mês). */
+export const CFG_MAP_FIELDS = ['learned', 'budgetByMonth'] as const;
+
+/** Formato do build 277 (só lido): níveis de chave no id até o valor. */
+const OLD_KEY_DEPTH: Record<MapField, number> = { learned: 1, budgetByMonth: 2 };
 
 type ListField = (typeof CFG_LIST_FIELDS)[number];
-type MapField = keyof typeof CFG_MAP_FIELDS;
+type MapField = (typeof CFG_MAP_FIELDS)[number];
 
 const LIST_SET = new Set<string>(CFG_LIST_FIELDS);
-const MAP_SET = new Set<string>(Object.keys(CFG_MAP_FIELDS));
+const MAP_SET = new Set<string>(CFG_MAP_FIELDS);
+const HASH_RE = /^[0-9a-f]{16}$/;
 
 /** Abaixo disso não cabe mais posição entre dois vizinhos: renumera a lista. */
 const MIN_POS_GAP = 1e-9;
 
 export type CfgRecordId =
   | { kind: 'item'; field: string; itemId: string }
+  | { kind: 'map'; field: string; hash: string }
+  /** Formato do build 277, só lido. */
   | { kind: 'key'; field: string; path: string[] }
   | { kind: 'value'; field: string };
 
@@ -84,7 +100,29 @@ export const emptyCfgRecords = (): CfgRecords => ({ legacy: null, overlays: new 
 export const cfgItemRecordId = (field: string, itemId: string): string =>
   `${CFG_RECORD_PREFIX}item:${enc(field)}:${enc(itemId)}`;
 
-export const cfgKeyRecordId = (field: string, path: string[]): string =>
+/**
+ * Código de 64 bits da chave (duas variações de FNV-1a/murmur): estável entre
+ * aparelhos, para a mesma chave cair sempre no mesmo registro.
+ */
+export const cfgKeyHash = (key: string): string => {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < key.length; i++) {
+    const c = key.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  const hex = (n: number): string => (n >>> 0).toString(16).padStart(8, '0');
+  return hex(h2) + hex(h1);
+};
+
+export const cfgMapRecordId = (field: string, key: string): string =>
+  `${CFG_RECORD_PREFIX}map:${enc(field)}:${cfgKeyHash(key)}`;
+
+/** Id no formato do build 277 (só para ler e apagar registros antigos). */
+export const cfgOldKeyRecordId = (field: string, path: string[]): string =>
   `${CFG_RECORD_PREFIX}key:${enc(field)}:${path.map(enc).join(':')}`;
 
 export const cfgValueRecordId = (field: string): string =>
@@ -99,8 +137,11 @@ export const parseCfgRecordId = (id: string): CfgRecordId | null => {
     if (kind === 'item' && parts.length === 2 && LIST_SET.has(parts[0])) {
       return { kind, field: parts[0], itemId: parts[1] };
     }
+    if (kind === 'map' && parts.length === 2 && MAP_SET.has(parts[0])) {
+      return HASH_RE.test(parts[1]) ? { kind, field: parts[0], hash: parts[1] } : null;
+    }
     if (kind === 'key' && MAP_SET.has(parts[0])) {
-      const depth = CFG_MAP_FIELDS[parts[0] as MapField];
+      const depth = OLD_KEY_DEPTH[parts[0] as MapField];
       const path = parts.slice(1);
       return path.length === depth ? { kind, field: parts[0], path } : null;
     }
@@ -163,48 +204,69 @@ const listItems = (
   );
 };
 
-const flatten = (
-  map: unknown,
-  depth: number,
-  prefix: string[] = [],
-): [string[], unknown][] => {
-  if (!isObj(map)) return [];
-  if (depth === 1) return Object.entries(map).map(([k, v]) => [[...prefix, k], v]);
-  return Object.entries(map).flatMap(([k, v]) => flatten(v, depth - 1, [...prefix, k]));
+interface MapEntry {
+  key: string;
+  v: unknown;
+}
+
+const ownEntries = (map: unknown): [string, unknown][] =>
+  isObj(map) ? Object.entries(map).filter(([k]) => k !== '__proto__') : [];
+
+/** Registros antigos (build 277) de uma chave do mapa. */
+const oldKeyRecords = (records: CfgRecords, field: MapField, key: string): string[] => {
+  const prefix = `${CFG_RECORD_PREFIX}key:${enc(field)}:${enc(key)}`;
+  return [...records.overlays.keys()].filter((id) => {
+    if (id !== prefix && !id.startsWith(`${prefix}:`)) return false;
+    const parsed = parseCfgRecordId(id);
+    return parsed?.kind === 'key' && parsed.field === field && parsed.path[0] === key;
+  });
 };
 
+/** Chaves atuais de um mapa, pelo id do registro no formato novo. */
 const mapEntries = (
   records: CfgRecords,
   base: FinanceCfg,
   field: MapField,
-): Map<string, { path: string[]; v: unknown }> => {
-  const out = new Map<string, { path: string[]; v: unknown }>();
-  for (const [path, v] of flatten(base[field], CFG_MAP_FIELDS[field])) {
-    out.set(cfgKeyRecordId(field, path), { path, v });
+): Map<string, MapEntry> => {
+  const out = new Map<string, MapEntry>();
+  for (const [key, v] of ownEntries(base[field])) {
+    out.set(cfgMapRecordId(field, key), { key, v });
   }
-  const prefix = `${CFG_RECORD_PREFIX}key:${enc(field)}:`;
+  // Formato do build 277: chave (ou mês e categoria) no próprio id.
+  const oldPrefix = `${CFG_RECORD_PREFIX}key:${enc(field)}:`;
+  for (const [recId, rec] of records.overlays) {
+    if (!recId.startsWith(oldPrefix)) continue;
+    const parsed = parseCfgRecordId(recId);
+    if (parsed?.kind !== 'key' || parsed.path.includes('__proto__')) continue;
+    const [key, sub] = parsed.path;
+    const id = cfgMapRecordId(field, key);
+    const has = isObj(rec) && 'v' in rec;
+    if (sub === undefined) {
+      if (isDeleted(rec)) out.delete(id);
+      else if (has) out.set(id, { key, v: rec.v });
+      continue;
+    }
+    const month = { ...(isObj(out.get(id)?.v) ? (out.get(id)?.v as object) : {}) };
+    if (isDeleted(rec)) delete (month as Record<string, unknown>)[sub];
+    else if (has) (month as Record<string, unknown>)[sub] = rec.v;
+    else continue;
+    out.set(id, { key, v: month });
+  }
+  // Formato novo: vale mais que o antigo e que a base.
+  const prefix = `${CFG_RECORD_PREFIX}map:${enc(field)}:`;
   for (const [recId, rec] of records.overlays) {
     if (!recId.startsWith(prefix)) continue;
-    const parsed = parseCfgRecordId(recId);
-    if (parsed?.kind !== 'key') continue;
-    if (isDeleted(rec)) out.delete(recId);
-    else if (isObj(rec) && 'v' in rec) out.set(recId, { path: parsed.path, v: rec.v });
+    if (parseCfgRecordId(recId)?.kind !== 'map') continue;
+    if (isDeleted(rec)) {
+      out.delete(recId);
+      continue;
+    }
+    if (!isObj(rec) || typeof rec.k !== 'string' || !('v' in rec)) continue;
+    if (rec.k === '__proto__' || cfgMapRecordId(field, rec.k) !== recId) continue;
+    if (field === 'budgetByMonth' && !isObj(rec.v)) continue;
+    out.set(recId, { key: rec.k, v: rec.v });
   }
   return out;
-};
-
-const unflatten = (entries: Iterable<{ path: string[]; v: unknown }>): object => {
-  const root: Record<string, unknown> = {};
-  for (const { path, v } of entries) {
-    if (path.includes('__proto__')) continue;
-    let node = root;
-    path.slice(0, -1).forEach((k) => {
-      if (!isObj(node[k])) node[k] = {};
-      node = node[k] as Record<string, unknown>;
-    });
-    node[path[path.length - 1]] = v;
-  }
-  return root;
 };
 
 /** Campos simples atuais (tudo que não é lista nem mapa). */
@@ -231,10 +293,10 @@ export const buildCfg = (records: CfgRecords): FinanceCfg => {
     // Listas opcionais ausentes na base continuam ausentes até ganharem itens.
     if (items.length || base[field] !== undefined) out[field] = items.map((x) => x.item);
   }
-  for (const field of Object.keys(CFG_MAP_FIELDS) as MapField[]) {
+  for (const field of CFG_MAP_FIELDS) {
     const entries = mapEntries(records, base, field);
     if (entries.size || base[field] !== undefined) {
-      out[field] = unflatten(entries.values());
+      out[field] = Object.fromEntries([...entries.values()].map((e) => [e.key, e.v]));
     }
   }
   return migrateCfg(out);
@@ -247,6 +309,13 @@ export const buildCfg = (records: CfgRecords): FinanceCfg => {
  */
 const plan = (next: string[], current: Map<string, number>): Map<string, number> => {
   const known = next.map((id) => current.get(id));
+  // Mesma ordem de listItems: posição e, empatada, id. Itens de dois aparelhos
+  // com a mesma posição e já em ordem ficam como estão.
+  const before = (a: number, b: number): boolean => {
+    const pa = known[a] as number;
+    const pb = known[b] as number;
+    return pa < pb || (pa === pb && next[a] < next[b]);
+  };
   // Maior subsequência crescente das posições conhecidas (O(n log n)).
   const tails: number[] = [];
   const prev = new Array<number>(next.length).fill(-1);
@@ -256,7 +325,7 @@ const plan = (next: string[], current: Map<string, number>): Map<string, number>
     let hi = tails.length;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
-      if ((known[tails[mid]] as number) < pos) lo = mid + 1;
+      if (before(tails[mid], i)) lo = mid + 1;
       else hi = mid;
     }
     prev[i] = lo > 0 ? tails[lo - 1] : -1;
@@ -346,21 +415,24 @@ export const diffCfg = (records: CfgRecords, nextRaw: FinanceCfg): CfgWrites => 
   }
 
   // Mapas
-  for (const field of Object.keys(CFG_MAP_FIELDS) as MapField[]) {
+  for (const field of CFG_MAP_FIELDS) {
     const cur = mapEntries(records, base, field);
-    const baseKeys = new Set(
-      flatten(base[field], CFG_MAP_FIELDS[field]).map(([p]) => cfgKeyRecordId(field, p)),
+    const baseIds = new Set(
+      ownEntries(base[field]).map(([key]) => cfgMapRecordId(field, key)),
     );
-    const nextKeys = new Set<string>();
-    for (const [path, v] of flatten(next[field], CFG_MAP_FIELDS[field])) {
-      const recId = cfgKeyRecordId(field, path);
-      nextKeys.add(recId);
+    const nextIds = new Set<string>();
+    for (const [key, v] of ownEntries(next[field])) {
+      const recId = cfgMapRecordId(field, key);
+      nextIds.add(recId);
       const old = cur.get(recId);
       if (old && same(old.v, v)) continue;
-      writes.persist.push([recId, JSON.stringify({ v })]);
+      writes.persist.push([recId, JSON.stringify({ k: key, v })]);
+      writes.remove.push(...oldKeyRecords(records, field, key));
     }
-    for (const recId of cur.keys()) {
-      if (!nextKeys.has(recId)) drop(recId, baseKeys.has(recId));
+    for (const [recId, { key }] of cur) {
+      if (nextIds.has(recId)) continue;
+      drop(recId, baseIds.has(recId));
+      writes.remove.push(...oldKeyRecords(records, field, key));
     }
   }
 
