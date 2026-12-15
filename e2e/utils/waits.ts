@@ -1,6 +1,7 @@
 import { type Page } from '@playwright/test';
 
-const DEFAULT_ROUTE_REGEX = /#\/(tag|project)\/.+\/tasks/;
+// Luc: the day starts in the Planner (no Today tab), so it counts as ready too.
+const DEFAULT_ROUTE_REGEX = /#\/((tag|project)\/.+\/tasks|planner)/;
 
 type WaitForAppReadyOptions = {
   /**
