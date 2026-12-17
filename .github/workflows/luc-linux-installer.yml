@@ -13,6 +13,7 @@ on:
       - 'src/**'
       - 'packages/**'
       - 'tools/**'
+      - 'e2e/electron/packaged-app-smoke.cjs'
       - 'package.json'
       - 'package-lock.json'
       - '.nvmrc'
