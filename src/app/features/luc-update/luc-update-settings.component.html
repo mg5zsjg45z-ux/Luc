@@ -21,7 +21,10 @@
   }
   @case ('unsupported') {
     <p>
-      {{ (isElectron ? T.LUC_UPDATE.UNSUPPORTED : T.LUC_UPDATE.UNSUPPORTED_WEB) | translate }}
+      {{
+        (isElectron ? T.LUC_UPDATE.UNSUPPORTED : T.LUC_UPDATE.UNSUPPORTED_WEB)
+          | translate: { platforms: 'Windows / Linux (.deb amd64)' }
+      }}
     </p>
   }
   @case ('error') {

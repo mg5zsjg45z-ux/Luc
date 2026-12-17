@@ -50,7 +50,8 @@ if [ "$#" -eq 0 ]; then
   npm run buildFrontend:prod:es6
   npm run electron:build
   npx --no-install electron-builder --linux deb --publish never \
-    -c.deb.artifactName=Luc-Setup.deb
+    -c.deb.artifactName=Luc-Setup.deb \
+    "-c.extraMetadata.lucLinuxRevision=$(git rev-parse HEAD)"
 
   DEB="$ROOT/.tmp/app-builds/Luc-Setup.deb"
   bash tools/assert-deb-desktop-exec.sh "$DEB"

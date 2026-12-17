@@ -7,6 +7,8 @@ copyright: Copyright © 2026 Luc
 extraResources:
   - from: LICENSE
     to: LICENSE.txt
+  - from: build/linux/luc-install-update.sh
+    to: luc-install-update.sh
 artifactName: ${name}-${arch}.${ext}
 
 files:

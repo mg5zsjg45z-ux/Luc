@@ -4179,7 +4179,7 @@
     "INTRO": "Luc also checks for updates by itself from time to time.",
     "INTRO_WEB": "Luc checks for updates when it opens and from time to time.",
     "READY": "Ready to install on exit. Close Luc whenever you like, or press install again.",
-    "UNSUPPORTED": "Automatic updates only work in the installed Luc on Windows.",
+    "UNSUPPORTED": "Automatic updates require a supported desktop installation: {{platforms}}.",
     "UNSUPPORTED_WEB": "Automatic updates need the published site. Here, reload the page to update.",
     "UP_TO_DATE": "You are on the latest version."
   },

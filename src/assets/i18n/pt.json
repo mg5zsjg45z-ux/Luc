@@ -4085,7 +4085,7 @@
     "INTRO": "O Luc também procura atualizações automaticamente de tempos a tempos.",
     "INTRO_WEB": "O Luc procura atualizações ao abrir e de tempos a tempos.",
     "READY": "Pronta para instalar ao sair. Feche o Luc quando desejar ou selecione instalar novamente.",
-    "UNSUPPORTED": "A atualização automática só funciona no Luc instalado no Windows.",
+    "UNSUPPORTED": "A atualização automática requer uma instalação de computador compatível: {{platforms}}.",
     "UNSUPPORTED_WEB": "A atualização automática precisa do site publicado. Aqui, recarregue a página para atualizar.",
     "UP_TO_DATE": "Já tem a versão mais recente."
   },
