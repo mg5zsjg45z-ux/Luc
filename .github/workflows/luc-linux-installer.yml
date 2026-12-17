@@ -62,18 +62,20 @@ jobs:
       - name: Verify Debian package and launch
         run: |
           bash tools/assert-deb-desktop-exec.sh .tmp/app-builds/Luc-Setup.deb
-          sudo apt-get install -y ".tmp/app-builds/Luc-Setup.deb"
+          sudo apt-get install -y "$PWD/.tmp/app-builds/Luc-Setup.deb"
           test -x /usr/bin/luc
           test -r /opt/Luc/resources/LICENSE.txt
           xvfb-run -a node e2e/electron/packaged-app-smoke.cjs /usr/bin/luc
-          (cd .tmp/app-builds && sha256sum Luc-Setup.deb > Luc-Setup.deb.sha256)
+          mkdir -p luc-linux-release
+          cp .tmp/app-builds/Luc-Setup.deb luc-linux-release/
+          (cd luc-linux-release && sha256sum Luc-Setup.deb > Luc-Setup.deb.sha256)
 
       - name: Keep Linux installer
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: luc-linux-amd64
           path: |
-            .tmp/app-builds/Luc-Setup.deb
-            .tmp/app-builds/Luc-Setup.deb.sha256
+            luc-linux-release/Luc-Setup.deb
+            luc-linux-release/Luc-Setup.deb.sha256
           if-no-files-found: error
           retention-days: 30
