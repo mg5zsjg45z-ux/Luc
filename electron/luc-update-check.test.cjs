@@ -5,6 +5,8 @@ require('ts-node/register/transpile-only');
 
 const {
   isNewerBuild,
+  isLinuxUpdateAvailable,
+  parseLatestLinuxRelease,
   parseBuildFromTag,
   parseLatestRelease,
   parseLatestManifest,
@@ -145,4 +147,67 @@ test('parseLatestManifest refuses a bad tag or hash', () => {
   assert.equal(parseLatestManifest({ tag: 'luc-v20.2.0-build1' }), null);
   assert.equal(parseLatestManifest(null), null);
   assert.equal(parseLatestManifest('text'), null);
+});
+
+const linuxRelease = (build = 12, over = {}) => ({
+  tag_name: `luc-linux-v20.3.2-build${build}`,
+  draft: false,
+  prerelease: false,
+  target_commitish: 'c'.repeat(40),
+  assets: [
+    {
+      name: 'Luc-Setup-amd64.deb',
+      browser_download_url:
+        `https://github.com/mg5zsjg45z-ux/Luc/releases/download/luc-linux-v20.3.2-build${build}/Luc-Setup-amd64.deb`,
+      digest: 'sha256:' + 'ab'.repeat(32),
+    },
+  ],
+  ...over,
+});
+
+test('Linux selects the newest verified stable Debian release, not Windows', () => {
+  const info = parseLatestLinuxRelease([
+    release(),
+    linuxRelease(20, { draft: true }),
+    linuxRelease(30, { prerelease: true }),
+    linuxRelease(7),
+    linuxRelease(12),
+  ]);
+  assert.equal(info.build, 12);
+  assert.equal(info.version, '20.3.2');
+  assert.equal(info.sha256, 'ab'.repeat(32));
+  assert.match(info.downloadUrl, /luc-linux-v20\.3\.2-build12\/Luc-Setup-amd64\.deb$/);
+});
+
+test('Linux rejects wrong architecture, foreign/mismatched tags, and invalid digests', () => {
+  const make = (over) =>
+    linuxRelease(12, { assets: [{ ...linuxRelease().assets[0], ...over }] });
+  for (const invalid of [
+    make({ name: 'Luc-Setup-arm64.deb' }),
+    make({ browser_download_url: 'https://evil.example/payload.deb' }),
+    make({
+      browser_download_url:
+        'https://github.com/mg5zsjg45z-ux/Luc/releases/download/luc-linux-v20.3.2-build99/Luc-Setup-amd64.deb',
+    }),
+    make({ digest: 'sha256:bad' }),
+    make({ digest: undefined }),
+    linuxRelease(0),
+    linuxRelease(4, { assets: [null, 5, 'bad'] }),
+    release(),
+  ]) {
+    assert.equal(parseLatestLinuxRelease([invalid]), null);
+  }
+  assert.equal(parseLatestLinuxRelease(null), null);
+  assert.equal(parseLatestLinuxRelease({}), null);
+});
+
+test('Linux update never downgrades version; local enrollment is explicit', () => {
+  const info = parseLatestLinuxRelease([linuxRelease(12)]);
+  assert.equal(isLinuxUpdateAvailable(11, '20.3.2', info), true);
+  assert.equal(isLinuxUpdateAvailable(12, '20.3.2', info), false);
+  assert.equal(isLinuxUpdateAvailable(13, '20.3.2', info), false);
+  assert.equal(isLinuxUpdateAvailable(1, '20.4.0', info), false);
+  assert.equal(isLinuxUpdateAvailable(null, '20.3.2', info), true);
+  assert.equal(isLinuxUpdateAvailable(null, '20.4.0', info), false);
+  assert.equal(isLinuxUpdateAvailable(null, 'invalid', info), false);
 });

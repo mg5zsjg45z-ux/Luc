@@ -1,0 +1,131 @@
+name: Luc - instalador Linux
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - fix/luc-linux-branding
+    paths:
+      - 'electron-builder.yaml'
+      - 'electron/**'
+      - 'build/linux/**'
+      - 'src/**'
+      - 'packages/**'
+      - 'tools/**'
+      - 'e2e/electron/packaged-app-smoke.cjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.nvmrc'
+      - '.github/workflows/luc-linux-installer.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: luc-linux-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Prepare Electron build
+        uses: ./.github/actions/setup-electron-build
+
+      - name: Install Linux build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libwayland-dev fakeroot xvfb
+          cargo --version
+
+      - name: Install pinned npm packages
+        run: npm ci
+
+      - name: Check packaging and launcher tests
+        run: |
+          npm run quiet -- checkFile electron/luc-update-check.ts electron/luc-linux-updater.ts electron/luc-updater.ts
+          node --test tools/verify-linux-wm-class.test.js tools/verify-linux-rpm-exec.test.js
+          node --test electron/app-control.test.cjs electron/luc-user-data-dir.test.cjs electron/luc-update-check.test.cjs electron/luc-updater.test.cjs electron/luc-linux-updater.test.cjs
+          bash -n tools/install-luc-linux.sh
+          bash -n build/linux/luc-install-update.sh
+
+      - name: Build and package
+        run: |
+          npm run buildFrontend:prod:es6
+          npm run electron:build
+          metadata=("-c.extraMetadata.lucLinuxRevision=$GITHUB_SHA")
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            metadata+=("-c.extraMetadata.lucLinuxBuild=$GITHUB_RUN_NUMBER")
+          fi
+          npx --no-install electron-builder --linux deb --x64 --publish never \
+            -c.deb.artifactName=Luc-Setup-amd64.deb "${metadata[@]}"
+
+      - name: Verify Debian package and launch
+        run: |
+          bash tools/assert-deb-desktop-exec.sh .tmp/app-builds/Luc-Setup-amd64.deb
+          sudo apt-get install -y "$PWD/.tmp/app-builds/Luc-Setup-amd64.deb"
+          test "$(dpkg-deb -f .tmp/app-builds/Luc-Setup-amd64.deb Architecture)" = amd64
+          test -x /usr/bin/luc
+          test -r /opt/Luc/resources/LICENSE.txt
+          test -x /opt/Luc/resources/luc-install-update.sh
+          test "$(stat -c %u /opt/Luc/resources/luc-install-update.sh)" = 0
+          DEB="$PWD/.tmp/app-builds/Luc-Setup-amd64.deb"
+          SHA=$(sha256sum "$DEB" | cut -d' ' -f1)
+          VERSION=$(dpkg-deb -f "$DEB" Version)
+          if sudo /opt/Luc/resources/luc-install-update.sh "$DEB" "$(printf '%064d' 0)" "$VERSION"; then
+            echo "Updater accepted an invalid checksum"
+            exit 1
+          fi
+          sudo /opt/Luc/resources/luc-install-update.sh "$DEB" "$SHA" "$VERSION"
+          xvfb-run -a node e2e/electron/packaged-app-smoke.cjs /usr/bin/luc
+          mkdir -p luc-linux-release
+          cp .tmp/app-builds/Luc-Setup-amd64.deb luc-linux-release/
+          (cd luc-linux-release && sha256sum Luc-Setup-amd64.deb > Luc-Setup-amd64.deb.sha256)
+
+      - name: Keep Linux installer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: luc-linux-amd64
+          path: |
+            luc-linux-release/Luc-Setup-amd64.deb
+            luc-linux-release/Luc-Setup-amd64.deb.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: deb
+    # Branch builds remain downloadable CI artifacts; only main is stable.
+    # Non-latest Linux releases cannot replace the Windows latest download.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified Linux installer
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: luc-linux-amd64
+
+      - name: Publish independent Linux release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum -c Luc-Setup-amd64.deb.sha256
+          VERSION=$(dpkg-deb -f Luc-Setup-amd64.deb Version)
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          TAG="luc-linux-v${VERSION}-build${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" Luc-Setup-amd64.deb Luc-Setup-amd64.deb.sha256 \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Luc Linux ${VERSION} (build ${GITHUB_RUN_NUMBER})" \
+            --notes "Pacote Debian amd64 do Luc, verificado pelo CI. Para Kali, Debian e distribuições compatíveis." \
+            --latest=false

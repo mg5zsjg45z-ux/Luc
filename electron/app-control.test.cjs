@@ -406,17 +406,17 @@ test('synced settings never change the login item (#5572)', async () => {
 test('Linux native autostart uses XDG config and the packaged launcher (#5572)', async () => {
   nextDistChannel = 'linux-native';
   Object.defineProperty(process, 'platform', { value: 'linux' });
-  const binDir = path.join(tempHome, 'Super Productivity');
+  const binDir = path.join(tempHome, 'Luc App');
   fs.mkdirSync(binDir);
   Object.defineProperty(process, 'execPath', {
-    value: path.join(binDir, 'superproductivity-bin'),
+    value: path.join(binDir, 'luc-bin'),
   });
-  const wrapper = path.join(binDir, 'superproductivity');
+  const wrapper = path.join(binDir, 'luc');
   fs.writeFileSync(wrapper, '');
   const entryPath = path.join(
     process.env.XDG_CONFIG_HOME,
     'autostart',
-    'superproductivity.desktop',
+    'luc.desktop',
   );
   const { initAppControlIpc } = loadAppControlModule();
   initAppControlIpc();
@@ -453,7 +453,7 @@ test('AppImage autostart uses the persistent image and falls back to ~/.config (
     tempHome,
     '.config',
     'autostart',
-    'superproductivity.desktop',
+    'luc.desktop',
   );
 
   assert.equal(await set({}, true), true);
@@ -525,4 +525,35 @@ test('if a backup file is left over, nothing is erased and the person is told (L
   } finally {
     backupsRemaining = 0;
   }
+});
+
+test('Linux migrates only older Luc autostart entries to luc.desktop', async () => {
+  nextDistChannel = 'linux-native';
+  Object.defineProperty(process, 'platform', { value: 'linux' });
+  const binDir = path.join(tempHome, 'Luc App');
+  fs.mkdirSync(binDir);
+  const wrapper = path.join(binDir, 'luc');
+  fs.writeFileSync(wrapper, '');
+  Object.defineProperty(process, 'execPath', { value: path.join(binDir, 'luc-bin') });
+  const dir = path.join(process.env.XDG_CONFIG_HOME, 'autostart');
+  fs.mkdirSync(dir, { recursive: true });
+  const legacy = path.join(dir, 'superproductivity.desktop');
+  const current = path.join(dir, 'luc.desktop');
+  const upstream = '[Desktop Entry]\nType=Application\nName=Super Productivity\n';
+  fs.writeFileSync(legacy, upstream);
+  loadAppControlModule().initAppControlIpc();
+  const get = ipcHandlers.get('GET_OPEN_AT_LOGIN');
+  const set = ipcHandlers.get('SET_OPEN_AT_LOGIN');
+  assert.equal(await get({}), false);
+  assert.equal(await set({}, false), false);
+  assert.equal(fs.readFileSync(legacy, 'utf8'), upstream);
+  fs.writeFileSync(legacy, '[Desktop Entry]\nType=Application\nName=Luc\n');
+  assert.equal(await get({}), true);
+  assert.equal(fs.existsSync(legacy), false);
+  assert.equal(
+    fs.readFileSync(current, 'utf8'),
+    `[Desktop Entry]\nType=Application\nName=Luc\nExec="${wrapper}"\nTerminal=false\n`,
+  );
+  assert.equal(await set({}, false), false);
+  assert.equal(fs.existsSync(current), false);
 });

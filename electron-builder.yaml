@@ -7,6 +7,8 @@ copyright: Copyright © 2026 Luc
 extraResources:
   - from: LICENSE
     to: LICENSE.txt
+  - from: build/linux/luc-install-update.sh
+    to: luc-install-update.sh
 artifactName: ${name}-${arch}.${ext}
 
 files:
@@ -105,20 +107,23 @@ portable:
 
 linux:
   # Fix for issue #5259: Set executable name without spaces for snap compatibility
-  executableName: superproductivity
+  executableName: luc
+  artifactName: Luc-${arch}.${ext}
   category: Office;ProjectManagement
   mimeTypes:
+    - x-scheme-handler/luc
+    # Required by existing OneDrive app registrations; remove only after OAuth migration.
     - x-scheme-handler/superproductivity
   desktop:
     entry:
       # Must equal LINUX_DESKTOP_NAME in electron/start-app.ts, which pins the
       # XDG app id that Electron 42+ uses for both the X11 WM_CLASS and the
       # Wayland app_id. Enforced by tools/verify-linux-wm-class.test.js.
-      # Reverts #9634: `superproductivity-bin` matched the Wayland app_id only on
+      # The renamed ELF (`luc-bin`) matched the Wayland app_id only on
       # Electron <= 41, where it came from the renamed binary's basename (#9450).
       # The Electron 43 bump (#9571, v18.20.0) moved it to the XDG app id, so the
       # `-bin` value now matches nothing on either session type.
-      StartupWMClass: superproductivity
+      StartupWMClass: luc
   target:
     - AppImage
     - deb
@@ -127,23 +132,21 @@ linux:
   publish:
     - github
 
+deb:
+  packageName: luc
+  description: Aplicativo de produtividade pessoal Luc
+  synopsis: Luc - tarefas e controle de tempo
+  maintainer: Luc
+
 rpm:
+  packageName: luc
   # Fix for issue #5368: Prevent /usr/lib/.build-id/ collisions with other Electron apps
-  # Fix for issue #11136: the desktop entry Exec is /usr/bin/superproductivity
+  # Fix for issue #11136: the desktop entry Exec is /usr/bin/luc
   # (patches/app-builder-lib+*.patch); this re-creates that link after the old
   # package's %postun removes it on upgrade.
   fpm:
     - '--rpm-rpmbuild-define=_build_id_links none'
     - '--rpm-posttrans=build/linux/rpm-posttrans.sh'
-# leads to Error: Please specify executable name as linux.executableName instead of linux.desktop.Exec
-#  desktop:
-#    Name: Luc
-#    Comment: A todo list and time tracking app
-#    Exec: superProductivity
-#    Terminal: false
-#    Type: Application
-#    Icon: build/icon.png
-#    GenericName: ToDo List and Time Tracker
 
 snap:
   # We upload the .snap to the Snap Store ourselves via Canonical's snapcraft

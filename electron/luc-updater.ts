@@ -1,4 +1,4 @@
-import { app, dialog, IncomingMessage, net } from 'electron';
+import { app, dialog, IncomingMessage, net, shell } from 'electron';
 import { spawn } from 'child_process';
 import { createHash } from 'crypto';
 import { createWriteStream } from 'fs';
@@ -10,6 +10,12 @@ import { pipeline } from 'stream/promises';
 import { error, log } from 'electron-log/main';
 import {
   isNewerBuild,
+  isLinuxUpdateAvailable,
+  LUC_DOWNLOAD_PREFIX,
+  LUC_LINUX_INSTALLER_ASSET,
+  LUC_LINUX_RELEASES_API,
+  LucLinuxReleaseInfo,
+  parseLatestLinuxRelease,
   isAllowedDownloadUrl,
   LUC_MANIFEST_URL,
   LUC_RELEASES_API,
@@ -18,19 +24,61 @@ import {
   parseLatestManifest,
   parseLatestRelease,
 } from './luc-update-check';
+import {
+  consumeLinuxInstallResult,
+  isInstalledLucDeb,
+  isLucDeb,
+  isPrivilegedInstallerAvailable,
+  LINUX_UPDATE_LOG,
+  LinuxInstallSpec,
+  startLinuxInstaller,
+  supportsLinuxDebUpdate,
+} from './luc-linux-updater';
 
 const FIRST_CHECK_DELAY_MS = 30 * 1000;
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 let isBusy = false;
 let declinedBuild = 0;
-let availableUpdate: LucReleaseInfo | null = null;
+type UpdateCandidate =
+  | { kind: 'windows'; info: LucReleaseInfo }
+  | { kind: 'linux'; info: LucLinuxReleaseInfo };
+type UpdateKind = UpdateCandidate['kind'];
+let availableUpdate: UpdateCandidate | null = null;
 
-const getCurrentBuild = (): number | null => {
+const getUpdateKind = (): UpdateKind | null => {
+  if (!app.isPackaged) return null;
+  if (process.platform === 'win32') return 'windows';
+  if (
+    supportsLinuxDebUpdate({
+      platform: process.platform,
+      arch: process.arch,
+      appPath: app.getAppPath(),
+      packaged: app.isPackaged,
+      env: process.env,
+      argv: process.argv,
+    }) &&
+    isInstalledLucDeb()
+  ) {
+    return 'linux';
+  }
+  return null;
+};
+
+const getCurrentBuild = (kind: UpdateKind): number | null => {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const pkg = require(join(app.getAppPath(), 'package.json')) as { lucBuild?: unknown };
-    return typeof pkg.lucBuild === 'number' ? pkg.lucBuild : null;
+    const pkg = require(join(app.getAppPath(), 'package.json')) as {
+      lucBuild?: unknown;
+      lucLinuxBuild?: unknown;
+    };
+    const build = kind === 'linux' ? pkg.lucLinuxBuild : pkg.lucBuild;
+    const numericBuild = typeof build === 'string' && /^[1-9]\d{0,8}$/.test(build)
+      ? Number(build)
+      : build;
+    return typeof numericBuild === 'number' && Number.isSafeInteger(numericBuild) && numericBuild > 0
+      ? numericBuild
+      : null;
   } catch {
     return null;
   }
@@ -84,8 +132,24 @@ const fetchFromApi = async (): Promise<LucReleaseInfo | null> => {
   return info;
 };
 
-const fetchLatest = async (): Promise<LucReleaseInfo | null> =>
-  (await fetchFromManifest()) ?? fetchFromApi();
+const fetchLatest = async (kind: UpdateKind): Promise<UpdateCandidate | null> => {
+  if (kind === 'windows') {
+    const info = (await fetchFromManifest()) ?? (await fetchFromApi());
+    return info ? { kind, info } : null;
+  }
+  const res = await net.fetch(LUC_LINUX_RELEASES_API, { headers: REQUEST_HEADERS });
+  if (!res.ok) {
+    error(`Luc Linux update check: GitHub answered ${res.status}`);
+    return null;
+  }
+  const info = parseLatestLinuxRelease(await res.json());
+  return info ? { kind, info } : null;
+};
+
+const isUpdateAvailable = (candidate: UpdateCandidate): boolean =>
+  candidate.kind === 'linux'
+    ? isLinuxUpdateAvailable(getCurrentBuild('linux'), app.getVersion(), candidate.info)
+    : isNewerBuild(getCurrentBuild('windows'), candidate.info.build);
 
 /**
  * Opens the installer download. net.fetch() hides the final URL after a
@@ -115,11 +179,18 @@ const openDownload = (url: string): Promise<IncomingMessage> =>
     req.end();
   });
 
-export const downloadInstaller = async (url: string, sha256: string): Promise<string> => {
+export const downloadInstaller = async (
+  url: string,
+  sha256: string,
+  linux = false,
+): Promise<string> => {
+  if (!url.startsWith(LUC_DOWNLOAD_PREFIX) || !isAllowedDownloadUrl(url)) {
+    throw new Error('invalid Luc installer URL');
+  }
   // Fresh private folder per download: no predictable path another process could pre-create.
   const target = join(
     await mkdtemp(join(tmpdir(), 'luc-update-')),
-    'Luc-Setup-update.exe',
+    linux ? LUC_LINUX_INSTALLER_ASSET : 'Luc-Setup-update.exe',
   );
   const res = await openDownload(url);
   const hash = createHash('sha256');
@@ -137,7 +208,7 @@ export const downloadInstaller = async (url: string, sha256: string): Promise<st
   return target;
 };
 
-let pendingInstaller: string | null = null;
+let pendingInstaller: { installer: string; linux?: LinuxInstallSpec } | null = null;
 
 /** Starts the silent installer. Must run only after Luc has fully closed. */
 export const startInstaller = (installer: string): void => {
@@ -155,50 +226,123 @@ export const startInstaller = (installer: string): void => {
  * fires only after every window closed and all before-close work finished; a
  * hard exit (app.exit, e.g. "wipe and quit") skips it, so nothing installs then.
  */
-export const installOnQuit = (installer: string): void => {
+export const installOnQuit = (installer: string, linux?: LinuxInstallSpec): void => {
   const isFirst = pendingInstaller === null;
-  pendingInstaller = installer;
+  pendingInstaller = { installer, linux };
   if (!isFirst) {
     return;
   }
   app.once('will-quit', () => {
-    if (pendingInstaller) {
-      log('Luc closed, starting silent install');
-      startInstaller(pendingInstaller);
+    const pending = pendingInstaller;
+    pendingInstaller = null;
+    if (pending) {
+      log('Luc closed, starting update install');
+      if (pending.linux) {
+        startLinuxInstaller(pending.linux, (e) =>
+          error('Luc Linux installer failed to start', e),
+        );
+      } else {
+        startInstaller(pending.installer);
+      }
     }
   });
 };
 
 /** Settings page button: look for a newer build right now. */
 export const checkForUpdateNow = async (): Promise<LucUpdateStatus> => {
-  const currentBuild = getCurrentBuild();
-  if (!app.isPackaged || process.platform !== 'win32' || currentBuild === null) {
+  const kind = getUpdateKind();
+  if (!kind || (kind === 'windows' && getCurrentBuild(kind) === null)) {
+    availableUpdate = null;
     return { state: 'unsupported' };
   }
   try {
-    const latest = await fetchLatest();
-    if (latest && isNewerBuild(currentBuild, latest.build)) {
+    const latest = await fetchLatest(kind);
+    if (latest && isUpdateAvailable(latest)) {
       availableUpdate = latest;
-      return { state: 'available', build: latest.build };
+      return { state: 'available', build: latest.info.build };
     }
     availableUpdate = null;
     return latest ? { state: 'uptodate' } : { state: 'error' };
   } catch (e) {
+    availableUpdate = null;
     error('Luc update check failed', e);
     return { state: 'error' };
   }
 };
 
+const prepareAndSchedule = async (update: UpdateCandidate): Promise<boolean> => {
+  const installer = await downloadInstaller(
+    update.info.downloadUrl,
+    update.info.sha256,
+    update.kind === 'linux',
+  );
+  if (update.kind === 'linux') {
+    if (!isLucDeb(installer, update.info.version)) {
+      await unlink(installer).catch(() => undefined);
+      throw new Error('unexpected package identity, version or architecture');
+    }
+    if (!isPrivilegedInstallerAvailable()) {
+      const userData = app.getPath('userData');
+      const quotedInstaller = "'" + installer.replace(/'/g, "'\\''") + "'";
+      const { response } = await dialog.showMessageBox({
+        type: 'info',
+        title: 'Luc',
+        message: 'Pacote do Luc baixado e verificado.',
+        detail:
+          'O agente de autorização administrativa não está disponível. Feche o Luc e ' +
+          'instale o pacote pelo gerenciador de pacotes ou execute no terminal:\n' +
+          'sudo apt-get --no-remove --reinstall install ' +
+          quotedInstaller +
+          '\n\nSeus dados ficam em ' +
+          userData +
+          '.',
+        buttons: ['Abrir pasta', 'Fechar'],
+        defaultId: 0,
+        cancelId: 1,
+      });
+      if (response === 0) shell.showItemInFolder(installer);
+      return false;
+    }
+    installOnQuit(installer, {
+      installer,
+      sha256: update.info.sha256,
+      version: update.info.version,
+      userDataDir: app.getPath('userData'),
+      parentPid: process.pid,
+    });
+  } else {
+    installOnQuit(installer);
+  }
+  return true;
+};
+
 /** Settings page button: download the update found above and restart Luc. */
 export const installUpdateNow = async (): Promise<boolean> => {
   const update = availableUpdate;
-  if (!update || isBusy) {
-    return false;
+  if (isBusy) return false;
+  if (pendingInstaller && getUpdateKind()) {
+    app.quit();
+    return true;
   }
+  if (!update || getUpdateKind() !== update.kind || !isUpdateAvailable(update)) return false;
   isBusy = true;
   try {
-    const installer = await downloadInstaller(update.downloadUrl, update.sha256);
-    installOnQuit(installer);
+    if (update.kind === 'linux' && getCurrentBuild('linux') === null) {
+      const { response } = await dialog.showMessageBox({
+        type: 'question',
+        title: 'Luc',
+        message: 'Adotar as atualizações oficiais do Luc no Linux?',
+        detail:
+          'Esta instalação foi compilada localmente. A versão publicada pode conter ' +
+          'um conjunto diferente de alterações. O Luc fará um backup após fechar e ' +
+          'o sistema solicitará autorização administrativa para instalar o pacote.',
+        buttons: ['Instalar versão oficial', 'Cancelar'],
+        defaultId: 0,
+        cancelId: 1,
+      });
+      if (response !== 0) return false;
+    }
+    if (!(await prepareAndSchedule(update))) return false;
     app.quit();
     return true;
   } catch (e) {
@@ -210,18 +354,18 @@ export const installUpdateNow = async (): Promise<boolean> => {
 };
 
 const checkOnce = async (): Promise<void> => {
-  const currentBuild = getCurrentBuild();
-  if (isBusy || currentBuild === null) {
-    return;
-  }
+  const kind = getUpdateKind();
+  // A locally compiled Linux app must explicitly join the stable update
+  // channel. Published Debian builds use their monotonic CI build number.
+  if (!kind || isBusy || getCurrentBuild(kind) === null) return;
   isBusy = true;
   try {
-    const latest = await fetchLatest();
+    const latest = await fetchLatest(kind);
     if (
       pendingInstaller !== null ||
       !latest ||
-      !isNewerBuild(currentBuild, latest.build) ||
-      latest.build <= declinedBuild
+      !isUpdateAvailable(latest) ||
+      latest.info.build <= declinedBuild
     ) {
       return;
     }
@@ -230,20 +374,19 @@ const checkOnce = async (): Promise<void> => {
       title: 'Luc',
       message: 'Há uma versão nova do Luc.',
       detail:
-        'Atualizar agora? O Luc fecha, atualiza e abre de novo. Seus dados são mantidos.',
+        kind === 'linux'
+          ? 'Atualizar agora? O Luc fecha, faz backup e solicita autorização administrativa antes de instalar e reabrir.'
+          : 'Atualizar agora? O Luc fecha, atualiza e abre de novo. Seus dados são mantidos.',
       buttons: ['Atualizar agora', 'Depois'],
       defaultId: 0,
       cancelId: 1,
     });
     if (response !== 0) {
-      declinedBuild = latest.build;
+      declinedBuild = latest.info.build;
       return;
     }
-    const installer = await downloadInstaller(latest.downloadUrl, latest.sha256);
-    log('Luc update downloaded, installing once the app has closed');
-    installOnQuit(installer);
-    // Goes through the normal close flow (close prompt, sync before close).
-    // If the user cancels it, the update installs the next time Luc closes.
+    if (!(await prepareAndSchedule(latest))) return;
+    // Goes through the ordinary close prompt and sync-before-close flow.
     app.quit();
   } catch (e) {
     error('Luc update check failed', e);
@@ -252,10 +395,23 @@ const checkOnce = async (): Promise<void> => {
   }
 };
 
-/** Windows installed app only: ask GitHub for a newer build now and every 6 h. */
+/** Published Windows and Linux Debian installs: check every six hours. */
 export const initLucUpdater = (): void => {
-  if (!app.isPackaged || process.platform !== 'win32') {
-    return;
+  const kind = getUpdateKind();
+  if (!kind) return;
+  if (kind === 'linux') {
+    const userData = app.getPath('userData');
+    const result = consumeLinuxInstallResult(userData);
+    if (result !== null && result !== 0) {
+      void dialog.showMessageBox({
+        type: 'warning',
+        title: 'Luc',
+        message: 'A atualização do Luc não foi concluída.',
+        detail:
+          'A autorização pode ter sido cancelada ou ocorreu um erro. Consulte: ' +
+          join(userData, LINUX_UPDATE_LOG),
+      });
+    }
   }
   setTimeout(() => void checkOnce(), FIRST_CHECK_DELAY_MS);
   setInterval(() => void checkOnce(), CHECK_INTERVAL_MS);

@@ -155,18 +155,17 @@ const run = async () => {
       timeout: 20_000,
     });
     await addTaskInput.press('Enter');
-    await expect(page.locator('task').filter({ hasText: taskTitle })).toBeVisible({
-      timeout: 20_000,
-    });
+    // Luc opens the Planner by default, where real tasks are planner-task
+    // rows rather than the work-view task component. Both are persisted tasks.
+    const taskRow = page.locator('task, planner-task').filter({ hasText: taskTitle });
+    await expect(taskRow).toBeVisible({ timeout: 20_000 });
 
     // Reload proves the renderer can also persist and hydrate the core task.
     // This completion log fires after either the IndexedDB or Electron SQLite
     // backend has finished the operation write and released its lock.
     await operationProcessed;
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('task').filter({ hasText: taskTitle })).toBeVisible({
-      timeout: 20_000,
-    });
+    await expect(taskRow).toBeVisible({ timeout: 20_000 });
 
     const overlayMessage = 'Packaged # path & fragment = decoded';
     const overlayPagePromise = page.context().waitForEvent('page', {
@@ -184,7 +183,8 @@ const run = async () => {
     const overlayPage = await overlayPagePromise;
     await overlayPage.waitForLoadState('domcontentloaded');
     await expect(overlayPage.locator('#msg')).toHaveText(overlayMessage);
-    expect(overlayPage.url()).toContain('%23%20packaged%20app');
+    const overlayParams = new URLSearchParams(new URL(overlayPage.url()).hash.slice(1));
+    expect(overlayParams.get('msg')).toBe(overlayMessage);
 
     if (pageErrors.length) {
       throw new Error(`Renderer page errors:\n${pageErrors.join('\n')}`);

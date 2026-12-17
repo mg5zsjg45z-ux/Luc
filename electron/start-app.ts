@@ -46,7 +46,7 @@ const APP_DISPLAY_NAME = 'Luc';
 // this value straight to `g_desktop_app_info_new()`, which wants a desktop-file
 // id, while the window identity strips the suffix itself. Coupled to the
 // desktop entry by `tools/verify-linux-wm-class.test.js`.
-const LINUX_DESKTOP_NAME = 'superproductivity.desktop';
+const LINUX_DESKTOP_NAME = 'luc.desktop';
 const IS_MAC = process.platform === 'darwin';
 // const DESKTOP_ENV = process.env.DESKTOP_SESSION;
 // const IS_GNOME = DESKTOP_ENV === 'gnome' || DESKTOP_ENV === 'gnome-xorg';
@@ -165,18 +165,14 @@ export const startApp = (): void => {
     // WM_CLASS and the Wayland app_id — `native_window_views.cc` uses
     // `GetXdgAppId().value_or(Browser::GetName())`, so the app id wins and
     // `setName` below no longer reaches the window identity. Electron's own
-    // inference (`lib/browser/init.ts`) slugifies the app name, which happens to
-    // produce the same value today but would become `super-productivity` the
-    // moment a `productName` is added to package.json, detaching every window
-    // from `superproductivity.desktop`. Must run before the first window is
+    // inference (`lib/browser/init.ts`) slugifies the internal package name,
+    // which would detach every window from `luc.desktop`.
+    // Must run before the first window is
     // created. #9674, #9450.
     app.setDesktopName(LINUX_DESKTOP_NAME);
   }
 
-  // Preserve the historical userData path based on package.json `name`, while
-  // exposing a human-readable app name (#8640). Luc: Windows too, so native
-  // confirm/alert boxes say "Luc" instead of "superProductivity". On Linux
-  // this is safe for the window identity because of the pin above.
+  // Preserve the selected or migrated userData path while exposing the human-\n  // readable app name (#8640). The desktop identity is already pinned above.
   applyAppDisplayName(app, process.platform, APP_DISPLAY_NAME);
 
   // Luc: same id as `appId` in electron-builder.yaml, so Windows notifications

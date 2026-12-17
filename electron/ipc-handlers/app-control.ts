@@ -25,15 +25,15 @@ import {
 import { setDueTaskBadge } from '../due-task-badge';
 import { deleteAllBackupFiles } from '../backup';
 
-// On Linux, packaged builds ship a shell wrapper (`superproductivity`) next
-// to the Electron ELF (`superproductivity-bin`) that injects
+// On Linux, packaged builds ship a shell wrapper (`luc`) next
+// to the Electron ELF (`luc-bin`) that injects
 // `--ozone-platform=x11` on Snap+Wayland — see tools/afterPack.js. A raw
 // app.relaunch() re-runs process.execPath, which is the renamed ELF, so
 // the wrapper is bypassed and Snap+Wayland launches would re-crash after
 // relaunch. Point execPath at the sibling wrapper when it's present.
 const getRelaunchExecPath = (): string | undefined => {
   if (process.platform !== 'linux') return undefined;
-  const wrapperPath = join(dirname(process.execPath), 'superproductivity');
+  const wrapperPath = join(dirname(process.execPath), 'luc');
   return existsSync(wrapperPath) ? wrapperPath : undefined;
 };
 
@@ -55,14 +55,59 @@ const deleteBackupsOrWarn = async (): Promise<boolean> => {
   return false;
 };
 
-const getLinuxAutostartPath = (): string => {
+const getLinuxAutostartPath = (fileName = 'luc.desktop'): string => {
   const configHome = process.env.XDG_CONFIG_HOME;
   return join(
     configHome && isAbsolute(configHome)
       ? configHome
       : join(app.getPath('home'), '.config'),
     'autostart',
-    'superproductivity.desktop',
+    fileName,
+  );
+};
+
+// Only migrate an entry written by older Luc builds. Never touch the upstream
+// application's own autostart file, even though it used the same filename.
+const getLegacyLucAutostart = async (): Promise<string | undefined> => {
+  try {
+    const entry = await readFile(
+      getLinuxAutostartPath('superproductivity.desktop'),
+      'utf8',
+    );
+    return /^Name=Luc\r?$/m.test(entry) ? entry : undefined;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+    throw err;
+  }
+};
+
+const removeLegacyLucAutostart = async (): Promise<void> => {
+  if ((await getLegacyLucAutostart()) !== undefined) {
+    await rm(getLinuxAutostartPath('superproductivity.desktop'), { force: true });
+  }
+};
+
+const isAutostartEnabled = (entry: string): boolean =>
+  !/^[ \t]*(Hidden[ \t]*=[ \t]*true|X-GNOME-Autostart-enabled[ \t]*=[ \t]*false)[ \t]*\r?$/m.test(
+    entry,
+  );
+
+const writeLinuxAutostart = async (entryPath: string): Promise<void> => {
+  // AppImage's execPath is inside a temporary mount. Native packages must
+  // use the sibling launcher installed by afterPack, just like relaunch.
+  const executable = (process.env.APPIMAGE || getRelaunchExecPath() || process.execPath)
+    // Desktop Entry string escaping is applied before Exec quoting.
+    .replace(/\\/g, '\\\\\\\\')
+    .replace(/(["`$])/g, '\\\\$1')
+    .replace(/%/g, '%%')
+    .replace(/\n/g, '\\n')
+    .replace(/\r/g, '\\r')
+    .replace(/\t/g, '\\t');
+  await mkdir(dirname(entryPath), { recursive: true });
+  await writeFile(
+    entryPath,
+    `[Desktop Entry]\nType=Application\nName=Luc\nExec="${executable}"\nTerminal=false\n`,
+    'utf8',
   );
 };
 
@@ -74,12 +119,16 @@ const getOpenAtLogin = async (): Promise<boolean> => {
   if (distChannel.startsWith('linux-')) {
     try {
       const entry = await readFile(getLinuxAutostartPath(), 'utf8');
-      return !/^[ \t]*(Hidden[ \t]*=[ \t]*true|X-GNOME-Autostart-enabled[ \t]*=[ \t]*false)[ \t]*\r?$/m.test(
-        entry,
-      );
+      return isAutostartEnabled(entry);
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
-        return false;
+        const legacyEntry = await getLegacyLucAutostart();
+        if (legacyEntry === undefined) return false;
+        if (isAutostartEnabled(legacyEntry)) {
+          await writeLinuxAutostart(getLinuxAutostartPath());
+        }
+        await removeLegacyLucAutostart();
+        return isAutostartEnabled(legacyEntry);
       }
       throw err;
     }
@@ -159,29 +208,11 @@ export const initAppControlIpc = (): void => {
     if (distChannel.startsWith('linux-')) {
       const entryPath = getLinuxAutostartPath();
       if (isOpenAtLogin === true) {
-        // AppImage's execPath is inside a temporary mount. Native packages must
-        // use the sibling launcher installed by afterPack, just like relaunch.
-        const executable = (
-          process.env.APPIMAGE ||
-          getRelaunchExecPath() ||
-          process.execPath
-        )
-          // Desktop Entry string escaping is applied before Exec quoting.
-          .replace(/\\/g, '\\\\\\\\')
-          .replace(/(["`$])/g, '\\\\$1')
-          .replace(/%/g, '%%')
-          .replace(/\n/g, '\\n')
-          .replace(/\r/g, '\\r')
-          .replace(/\t/g, '\\t');
-        await mkdir(dirname(entryPath), { recursive: true });
-        await writeFile(
-          entryPath,
-          `[Desktop Entry]\nType=Application\nName=Luc\nExec="${executable}"\nTerminal=false\n`,
-          'utf8',
-        );
+        await writeLinuxAutostart(entryPath);
       } else {
         await rm(entryPath, { force: true });
       }
+      await removeLegacyLucAutostart();
     } else {
       app.setLoginItemSettings({ openAtLogin: isOpenAtLogin === true });
     }

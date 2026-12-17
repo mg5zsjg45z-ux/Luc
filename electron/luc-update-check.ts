@@ -120,3 +120,78 @@ export type LucUpdateStatus =
   | { state: 'uptodate' }
   | { state: 'available'; build: number }
   | { state: 'error' };
+
+/** Linux releases are explicitly non-latest, so the Windows latest link stays stable. */
+export const LUC_LINUX_RELEASES_API =
+  'https://api.github.com/repos/mg5zsjg45z-ux/Luc/releases?per_page=100';
+export const LUC_LINUX_INSTALLER_ASSET = 'Luc-Setup-amd64.deb';
+
+export interface LucLinuxReleaseInfo extends LucReleaseInfo {
+  version: string;
+  revision: string | null;
+}
+
+const versionParts = (version: string): number[] | null =>
+  /^\d{1,8}\.\d{1,8}\.\d{1,8}$/.test(version)
+    ? version.split('.').map(Number)
+    : null;
+
+const compareVersions = (a: string, b: string): number | null => {
+  const x = versionParts(a);
+  const y = versionParts(b);
+  if (!x || !y) return null;
+  for (let i = 0; i < 3; i++) {
+    if (x[i] !== y[i]) return Math.sign(x[i] - y[i]);
+  }
+  return 0;
+};
+
+/** Accept only our stable amd64 Debian asset, from the exact matching tag. */
+export const parseLatestLinuxRelease = (data: unknown): LucLinuxReleaseInfo | null => {
+  if (!Array.isArray(data)) return null;
+  const releases: LucLinuxReleaseInfo[] = [];
+  for (const item of data) {
+    if (!item || typeof item !== 'object' || item.draft !== false || item.prerelease !== false) {
+      continue;
+    }
+    const tag = item.tag_name;
+    const match =
+      typeof tag === 'string'
+        ? /^luc-linux-v(\d{1,8}\.\d{1,8}\.\d{1,8})-build([1-9]\d{0,8})$/.exec(tag)
+        : null;
+    if (!match || !Array.isArray(item.assets)) continue;
+    const url = LUC_DOWNLOAD_PREFIX + tag + '/' + LUC_LINUX_INSTALLER_ASSET;
+    const asset = item.assets.find(
+      (a: { name?: unknown; browser_download_url?: unknown } | null) =>
+        a?.name === LUC_LINUX_INSTALLER_ASSET && a.browser_download_url === url,
+    );
+    const digest = asset?.digest;
+    if (typeof digest !== 'string' || !/^sha256:[0-9a-fA-F]{64}$/.test(digest)) continue;
+    releases.push({
+      tag,
+      version: match[1],
+      build: Number(match[2]),
+      downloadUrl: url,
+      sha256: digest.slice(7).toLowerCase(),
+      revision:
+        typeof item.target_commitish === 'string' && /^[0-9a-f]{40}$/.test(item.target_commitish)
+          ? item.target_commitish
+          : null,
+    });
+  }
+  return releases.sort((a, b) => b.build - a.build)[0] ?? null;
+};
+
+/** Never downgrade the application version. Local builds may enroll manually. */
+export const isLinuxUpdateAvailable = (
+  currentBuild: number | null,
+  currentVersion: string,
+  latest: LucLinuxReleaseInfo,
+): boolean => {
+  const order = compareVersions(latest.version, currentVersion);
+  if (order === null || order < 0) return false;
+  if (currentBuild !== null) return isNewerBuild(currentBuild, latest.build);
+  // Even when revisions match, a local build needs to install the official
+  // package once to obtain a build number for subsequent automatic checks.
+  return true;
+};

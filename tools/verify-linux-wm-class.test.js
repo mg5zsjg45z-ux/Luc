@@ -76,3 +76,11 @@ test('the argv wrapper execs the binary afterPack actually renames', () => {
   const wrapper = readRoot('build', 'linux', 'snap-wrapper.sh');
   assert.match(wrapper, new RegExp(`/${RENAMED}"`));
 });
+
+test('Linux has its own Luc launcher identity and Debian package name', () => {
+  assert.equal(builderValue('executableName'), 'luc');
+  assert.equal(builderValue('StartupWMClass'), 'luc');
+  assert.equal(RENAMED, 'luc-bin');
+  assert.match(BUILDER_YAML, /\ndeb:\n  packageName: luc\n/);
+  assert.match(BUILDER_YAML, /x-scheme-handler\/luc\n/);
+});

@@ -1,21 +1,14 @@
 import type { App } from 'electron';
-import { cpSync, existsSync, mkdirSync, renameSync, rmSync } from 'fs';
+import { cpSync, existsSync, mkdtempSync, renameSync, rmSync } from 'fs';
 import { basename, dirname, join } from 'path';
 
 /**
- * Luc: own data folder on Windows (%APPDATA%\Luc).
- *
- * Electron derives the default folder from package.json `name`, which Luc
- * kept as `superProductivity` — the same folder (and the same single-instance
- * lock, which lives in that folder) as the original Super Productivity app.
- * Installing the original made it focus/open Luc instead of itself.
- *
- * First run after this change: COPY the old folder to the new one (the old
- * one stays as a backup). Any failure leaves the old folder in use, so data
- * is never lost; the migration is retried on the next start.
- *
- * Must run before `app.requestSingleInstanceLock()` and before
- * `applyAppDisplayName`.
+ * Luc uses its own profile and instance lock on Linux and Windows.
+ * Locate the legacy profile explicitly: the default Electron path now comes
+ * from the new package name, so it no longer points to the old profile.
+ * Copy into a staging directory and publish atomically. Never delete the
+ * original, merge profiles, or copy an actively locked database.
+ * Must run before the normal single-instance lock and before app.setName().
  */
 export const LUC_USER_DATA_DIR_NAME = 'Luc';
 
@@ -30,46 +23,73 @@ export const applyLucUserDataDir = (
   argv: readonly string[],
   log: (...args: unknown[]) => void = () => undefined,
 ): void => {
-  if (platform !== 'win32') return;
+  if (platform !== 'linux' && platform !== 'win32' && platform !== 'darwin') return;
   if (argv.some((val) => val.includes('--user-data-dir='))) return;
 
-  const oldDir = app.getPath('userData');
-  const newDir = join(dirname(oldDir), LUC_USER_DATA_DIR_NAME);
-  if (basename(oldDir) === LUC_USER_DATA_DIR_NAME) return;
+  const defaultDir = app.getPath('userData');
+  const parent = dirname(defaultDir);
+  const newDir = join(parent, LUC_USER_DATA_DIR_NAME);
 
-  if (existsSync(newDir) || !existsSync(oldDir)) {
+  // A previously migrated profile is authoritative, even if a legacy backup
+  // still exists. This also prevents repeated migration during upgrades.
+  if (existsSync(newDir)) {
     app.setPath('userData', newDir);
     return;
   }
 
-  // The old folder is still in use by a running instance (old Luc or the
-  // original app): do not copy a half-written database. Keep the old path;
-  // the normal single-instance check then handles it as before.
+  const oldDir = [
+    join(parent, 'superProductivity'),
+    join(parent, 'superproductivity'),
+    defaultDir,
+  ].find((dir) => dir !== newDir && existsSync(dir));
+
+  if (!oldDir) {
+    app.setPath('userData', newDir);
+    return;
+  }
+
+  // Older macOS builds did not take an instance lock. Retain their existing
+  // profile rather than risk copying a database while another Mac app writes.
+  // Fresh macOS installs still use the new Luc folder.
+  if (platform === 'darwin') {
+    app.setPath('userData', oldDir);
+    return;
+  }
+
+  // Set the actual source path before acquiring its lock, even when the
+  // default path already points to the new lowercase npm package name.
+  app.setPath('userData', oldDir);
   if (!app.requestSingleInstanceLock()) {
     log('Luc data migration skipped: old data folder is in use');
     return;
   }
 
-  const tmpDir = `${newDir}.migrating`;
+  let tmpDir: string | undefined;
   try {
-    rmSync(tmpDir, { recursive: true, force: true });
-    mkdirSync(tmpDir, { recursive: true });
+    tmpDir = mkdtempSync(join(parent, '.Luc-migrating-'));
     cpSync(oldDir, tmpDir, {
       recursive: true,
-      filter: (src) => !/[\\/](LOCK|lockfile|SingletonLock)$/.test(src),
+      verbatimSymlinks: true,
+      filter: (src) => !/^(LOCK|lockfile|Singleton.*)$/.test(basename(src)),
     });
+    if (existsSync(newDir)) {
+      throw new Error('Luc data directory appeared during migration');
+    }
     renameSync(tmpDir, newDir);
   } catch (e) {
     log('Luc data migration failed, keeping old data folder', e);
-    try {
-      rmSync(tmpDir, { recursive: true, force: true });
-    } catch {
-      // ignore
+    if (tmpDir) {
+      try {
+        rmSync(tmpDir, { recursive: true, force: true });
+      } catch {
+        // Keep the original profile regardless of staging cleanup errors.
+      }
     }
-    app.releaseSingleInstanceLock();
     return;
+  } finally {
+    app.releaseSingleInstanceLock();
   }
 
-  app.releaseSingleInstanceLock();
   app.setPath('userData', newDir);
+  log('Luc data directory migrated; the original profile was retained.');
 };
