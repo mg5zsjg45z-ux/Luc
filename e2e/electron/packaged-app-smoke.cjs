@@ -183,7 +183,8 @@ const run = async () => {
     const overlayPage = await overlayPagePromise;
     await overlayPage.waitForLoadState('domcontentloaded');
     await expect(overlayPage.locator('#msg')).toHaveText(overlayMessage);
-    expect(overlayPage.url()).toContain('%23%20packaged%20app');
+    const overlayParams = new URLSearchParams(new URL(overlayPage.url()).hash.slice(1));
+    expect(overlayParams.get('msg')).toBe(overlayMessage);
 
     if (pageErrors.length) {
       throw new Error(`Renderer page errors:\n${pageErrors.join('\n')}`);
