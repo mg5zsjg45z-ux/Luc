@@ -57,6 +57,9 @@ if [ "$#" -eq 0 ]; then
   # Preserve any older Luc-Setup.deb already downloaded by the user.
   VERSION="$(dpkg-deb -f "$DEB" Version)"
   SAVED="$HOME/Luc-$VERSION-$(dpkg --print-architecture).deb"
+  if [ -e "$SAVED" ]; then
+    SAVED="$(mktemp --suffix=.deb "$HOME/Luc-$VERSION-$(dpkg --print-architecture).XXXXXX")"
+  fi
   cp -- "$DEB" "$SAVED"
   DEB="$SAVED"
 fi
@@ -97,11 +100,11 @@ done
 printf 'Backup dos perfis locais: %s\n' "$BACKUP"
 
 # Resolve the new package's dependencies before removing the old Luc package.
-sudo apt-get --simulate --no-remove install "$DEB" >/dev/null
+sudo apt-get --simulate --no-remove --reinstall install "$DEB" >/dev/null
 if [ "$OLD_LUC" -eq 1 ]; then
   sudo dpkg --remove superproductivity
 fi
-sudo apt-get install -y --no-remove "$DEB"
+sudo apt-get install -y --no-remove --reinstall "$DEB"
 
 # Remove only the temporary symlink previously suggested for Luc, never a real
 # local executable or a symlink to a different application.

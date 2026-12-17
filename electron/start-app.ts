@@ -172,10 +172,7 @@ export const startApp = (): void => {
     app.setDesktopName(LINUX_DESKTOP_NAME);
   }
 
-  // Preserve the historical userData path based on package.json `name`, while
-  // exposing a human-readable app name (#8640). Luc: Windows too, so native
-  // confirm/alert boxes say "Luc" instead of "superProductivity". On Linux
-  // this is safe for the window identity because of the pin above.
+  // Preserve the selected or migrated userData path while exposing the human-\n  // readable app name (#8640). The desktop identity is already pinned above.
   applyAppDisplayName(app, process.platform, APP_DISPLAY_NAME);
 
   // Luc: same id as `appId` in electron-builder.yaml, so Windows notifications

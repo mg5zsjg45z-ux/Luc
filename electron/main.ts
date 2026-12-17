@@ -9,7 +9,7 @@ const IS_MAC = process.platform === 'darwin';
 // Before the single-instance lock, which lives in the userData dir (#11049).
 applySnapUserDataDir(app);
 
-// Luc: own data folder + lock, so it coexists with the original app (Windows).
+// Luc: own data folder + lock, before taking the normal single-instance lock.
 applyLucUserDataDir(app, process.platform, process.argv, console.log);
 
 if (!IS_MAC) {

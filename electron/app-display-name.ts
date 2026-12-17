@@ -2,12 +2,12 @@ import type { App } from 'electron';
 
 /**
  * Luc: shows "Luc" as the app name (title of the native confirm/alert
- * boxes, message boxes) while keeping the data folder, which Electron derives
- * from the package `name` (`superProductivity`) and must never move.
+ * boxes, message boxes) while keeping the selected or migrated data folder.
+ * Electron would otherwise rederive it from the package or display name.
  *
  * Pins the current userData path first, then renames — the same order the
  * Linux build uses (#8640). Must run after every `app.setPath('userData')`
- * (e.g. `--user-data-dir=`) and before the single-instance lock.
+ * (e.g. `--user-data-dir=`).
  */
 export const applyAppDisplayName = (
   app: Pick<App, 'getPath' | 'setPath' | 'setName'>,
