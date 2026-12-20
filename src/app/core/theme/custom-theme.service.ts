@@ -40,8 +40,8 @@ const STYLESHEET_ID = 'custom-theme-stylesheet';
 
 const DEFAULT_REF: CustomThemeRef = { kind: 'builtin', id: 'default' };
 
-// Luc: Velvet is the theme new installs start with.
-const VELVET_REF: CustomThemeRef = { kind: 'builtin', id: 'velvet' };
+// Luc: Rainbow is the theme new installs start with.
+const DEFAULT_LUC_REF: CustomThemeRef = { kind: 'builtin', id: 'rainbow' };
 
 const parseRef = (raw: string | null): CustomThemeRef => {
   if (!raw) return DEFAULT_REF;
@@ -62,7 +62,7 @@ const refsEqual = (a: CustomThemeRef, b: CustomThemeRef): boolean =>
 
 /**
  * Pick the cold-start theme. Honors any stored selection first; otherwise
- * everyone starts on Velvet (Luc's default theme).
+ * everyone starts on Rainbow (Luc's default theme).
  *
  * Deliberately does *not* write to LS on first run — leaving LS untouched
  * lets `migrateLegacyCustomTheme` still detect the "no choice yet" state
@@ -78,7 +78,7 @@ export const pickInitialActiveRef = (
   _isAppleSilicon?: boolean,
 ): CustomThemeRef => {
   if (stored) return parseRef(stored);
-  return VELVET_REF;
+  return DEFAULT_LUC_REF;
 };
 
 export const BUILT_IN_THEMES: CustomTheme[] = [
