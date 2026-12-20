@@ -485,7 +485,7 @@ describe('CustomThemeService', () => {
       const service = buildService();
       await service.migrateLegacyCustomTheme('not-a-real-theme');
       expect(localStorage.getItem(LS.CUSTOM_THEME)).toBeNull();
-      expect(service.activeRef()).toEqual({ kind: 'builtin', id: 'velvet' });
+      expect(service.activeRef()).toEqual({ kind: 'builtin', id: 'rainbow' });
     });
 
     it('promotes a known built-in id into LS and applies the theme', async () => {
@@ -518,7 +518,7 @@ describe('CustomThemeService', () => {
     it('falls back to default when stored value is missing or malformed', () => {
       expect(pickInitialActiveRef(null, false)).toEqual({
         kind: 'builtin',
-        id: 'velvet',
+        id: 'rainbow',
       });
       expect(pickInitialActiveRef('garbage', false)).toEqual({
         kind: 'builtin',
@@ -526,10 +526,10 @@ describe('CustomThemeService', () => {
       });
     });
 
-    it('picks Velvet on first run, also on Apple Silicon Macs', () => {
+    it('picks Rainbow on first run, also on Apple Silicon Macs', () => {
       expect(pickInitialActiveRef(null, true)).toEqual({
         kind: 'builtin',
-        id: 'velvet',
+        id: 'rainbow',
       });
     });
 
