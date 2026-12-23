@@ -62,9 +62,10 @@ const qifDate = (raw: string): string | null => {
 
 const clean = (s: string): string =>
   s
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
+    // Por último: antes, "&amp;lt;" virava "<" em vez de "&lt;".
+    .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 200);
