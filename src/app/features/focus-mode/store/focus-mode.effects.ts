@@ -182,6 +182,7 @@ export class FocusModeEffects {
       withLatestFrom(
         this.store.select(selectors.selectTimer),
         this.store.select(selectIsFocusModeEnabled),
+        this.store.select(selectTaskEntities),
       ),
       filter(
         ([[prevTaskId, currTaskId], timer, isFocusModeEnabled]) =>
@@ -191,7 +192,12 @@ export class FocusModeEffects {
           !!prevTaskId &&
           !currTaskId, // Was tracking (prevTaskId exists) and now stopped (currTaskId is null)
       ),
-      map(([[prevTaskId]]) => actions.pauseFocusSession({ pausedTaskId: prevTaskId })),
+      // Completing the task is not a stop: the clock continues as free focus.
+      map(([[prevTaskId], _timer, _isEnabled, entities]) =>
+        entities[prevTaskId!]?.isDone
+          ? actions.detachFocusTask()
+          : actions.pauseFocusSession({ pausedTaskId: prevTaskId }),
+      ),
     ),
   );
 
@@ -241,14 +247,12 @@ export class FocusModeEffects {
         }
         return this.store.select(selectTaskById, { id: pausedTaskId }).pipe(
           take(1),
-          switchMap((task) => {
-            if (!task) return EMPTY;
-            if (!task.isDone) return of(setCurrentTask({ id: pausedTaskId }));
-            // Resume already restarted the timer; completed work needs task selection.
-            return timer.purpose === 'work'
-              ? of(actions.selectFocusTask(), actions.showFocusOverlay())
-              : EMPTY;
-          }),
+          // A completed or deleted task leaves the resumed clock as free focus.
+          map((task) =>
+            task && !task.isDone
+              ? setCurrentTask({ id: pausedTaskId })
+              : actions.detachFocusTask(),
+          ),
         );
       }),
     ),
@@ -259,6 +263,7 @@ export class FocusModeEffects {
   // Checks that the paused task still exists before starting tracking
   // Bug #5954 fix: Falls back to lastCurrentTask if no pausedTaskId (e.g., after app restart)
   // Bug #5954 fix: Shows focus overlay if no valid (undone) task is available
+  // Free focus (no task on purpose) never resumes anything.
   syncSessionStartToTracking$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.startFocusSession),
@@ -266,11 +271,12 @@ export class FocusModeEffects {
         this.store.select(selectors.selectPausedTaskId),
         this.taskService.currentTaskId$,
         this.store.select(selectLastCurrentTask),
+        this.store.select(selectors.selectIsFreeFocus),
       ),
-      filter(([action, pausedTaskId, currentTaskId, lastCurrentTask]) =>
+      filter(([action, pausedTaskId, currentTaskId, lastCurrentTask, isFreeFocus]) =>
         action.taskId
           ? action.taskId !== currentTaskId
-          : !currentTaskId && (!!pausedTaskId || !!lastCurrentTask),
+          : !isFreeFocus && !currentTaskId && (!!pausedTaskId || !!lastCurrentTask),
       ),
       switchMap(([action, pausedTaskId, _currentTaskId, lastCurrentTask]) => {
         // Prefer an explicit selection, then pausedTaskId, then lastCurrentTask.

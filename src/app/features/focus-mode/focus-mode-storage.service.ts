@@ -11,6 +11,8 @@ export interface FocusSessionSnapshot {
   mode: FocusModeMode;
   currentCycle: number;
   pausedTaskId: string | null;
+  // Absent in snapshots written by earlier versions, which always had a task.
+  isFreeFocus?: boolean;
   trackedTaskId: string | null;
   savedAt: number;
 }

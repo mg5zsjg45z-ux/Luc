@@ -671,15 +671,19 @@ describe('FocusModeMainComponent', () => {
       );
     }));
 
-    it('should open the task selector when no task is selected', () => {
+    it('should start free focus when no task is selected', fakeAsync(() => {
+      component.displayDuration.set(900000);
       currentTaskSubject.next(null);
       fixture.detectChanges();
 
       component.startSession();
+      tick(800);
 
-      expect(mockStore.dispatch).not.toHaveBeenCalled();
-      expect(component.isTaskSelectorOpen()).toBe(true);
-    });
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        actions.startFocusSession({ duration: 900000, taskId: null }),
+      );
+      expect(component.isTaskSelectorOpen()).toBe(false);
+    }));
   });
 
   describe('completeFocusSession', () => {
@@ -1351,7 +1355,6 @@ describe('FocusModeMainComponent - sync with tracking (issue #6009)', () => {
 
       expect(mockTaskService.setCurrentId).not.toHaveBeenCalled();
       expect(component.displayedTask()).toBe(selectedTask);
-      expect(component.isPlayButtonDisabled()).toBe(false);
     });
 
     it('does not replace an already tracked task until the focus session starts', () => {
@@ -1533,7 +1536,6 @@ describe('FocusModeMainComponent - sync with tracking (issue #6009)', () => {
       mockStore.dispatch.calls.reset();
       component.onCountdownComplete();
 
-      expect(component.isPlayButtonDisabled()).toBe(true);
       expect(mockStore.dispatch).toHaveBeenCalledWith(actions.selectFocusTask());
       expect(mockStore.dispatch).not.toHaveBeenCalledWith(
         jasmine.objectContaining({ type: actions.startFocusSession.type }),
@@ -1541,24 +1543,19 @@ describe('FocusModeMainComponent - sync with tracking (issue #6009)', () => {
       expect(component.isTaskSelectorOpen()).toBe(true);
     });
 
-    it('disables the play button when the staged task is completed elsewhere', () => {
+    it('asks again when the staged task was completed elsewhere before Start', () => {
       currentTaskSubject.next(null);
       component.onTaskSelected(selectedTask.id);
-      fixture.detectChanges();
-      expect(component.isPlayButtonDisabled()).toBe(false);
-
-      // e.g. a remote op (or the task list) marks the staged task done while it
-      // still sits in preparation waiting for Start.
       selectedTaskSubject.next({ ...selectedTask, isDone: true });
       fixture.detectChanges();
+      mockStore.dispatch.calls.reset();
 
-      // Assert the staged task is still displayed, so that a null displayedTask
-      // cannot satisfy the isPlayButtonDisabled expectation below — only the
-      // isDone check can. Without this, dropping that check keeps the spec green.
-      expect(component.displayedTask()).toEqual(
-        jasmine.objectContaining({ id: selectedTask.id, isDone: true }),
+      component.onCountdownComplete();
+
+      expect(component.isTaskSelectorOpen()).toBe(true);
+      expect(mockStore.dispatch).not.toHaveBeenCalledWith(
+        jasmine.objectContaining({ type: actions.startFocusSession.type }),
       );
-      expect(component.isPlayButtonDisabled()).toBe(true);
     });
 
     it('edits the passively selected task rather than an already tracked task', () => {
@@ -1608,27 +1605,61 @@ describe('FocusModeMainComponent - sync with tracking (issue #6009)', () => {
     });
   });
 
-  describe('isPlayButtonDisabled', () => {
-    // Tracking and focus session lifecycles are now always synced —
-    // starting a session without a task would orphan tracking.
-    it('should return true when no task is selected', () => {
-      focusModeConfigSignal.set({
-        isSkipPreparation: false,
-      });
+  describe('free focus: play button without a task', () => {
+    const playButton = (): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('button.play-button');
+
+    it('stays enabled without a task and offers to pick one', () => {
       currentTaskSubject.next(null);
       fixture.detectChanges();
 
-      expect(component.isPlayButtonDisabled()).toBe(true);
+      expect(playButton().disabled).toBe(false);
+      expect(
+        fixture.nativeElement.querySelector('.task-title-placeholder').textContent,
+      ).toContain('F.FOCUS_MODE.FREE_FOCUS');
     });
 
-    it('should return false when a task is selected', () => {
-      focusModeConfigSignal.set({
-        isSkipPreparation: false,
-      });
-      currentTaskSubject.next(mockTask);
-      fixture.detectChanges();
+    for (const mode of [
+      FocusModeMode.Pomodoro,
+      FocusModeMode.Countdown,
+      FocusModeMode.Flowtime,
+    ]) {
+      it(`starts a ${mode} session with an explicit "no task"`, () => {
+        spyOn(globalThis, 'matchMedia').and.returnValue({
+          matches: true,
+        } as MediaQueryList);
+        (
+          TestBed.inject(FocusModeService)
+            .mode as unknown as WritableSignal<FocusModeMode>
+        ).set(mode);
+        currentTaskSubject.next(null);
+        fixture.detectChanges();
+        component.displayDuration.set(900000);
+        mockStore.dispatch.calls.reset();
 
-      expect(component.isPlayButtonDisabled()).toBe(false);
+        component.startSession();
+
+        expect(mockStore.dispatch).toHaveBeenCalledWith(
+          actions.startFocusSession({
+            duration: mode === FocusModeMode.Flowtime ? 0 : 900000,
+            taskId: null,
+          }),
+        );
+        expect(component.isTaskSelectorOpen()).toBe(false);
+      });
+    }
+
+    it('starts without a task after the opt-in countdown', () => {
+      currentTaskSubject.next(null);
+      component.displayDuration.set(900000);
+      fixture.detectChanges();
+      mockStore.dispatch.calls.reset();
+
+      component.onCountdownComplete();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        actions.startFocusSession({ duration: 900000, taskId: null }),
+      );
     });
   });
 
@@ -1660,19 +1691,6 @@ describe('FocusModeMainComponent - sync with tracking (issue #6009)', () => {
       // Deterministic motion setting so the inline rocket path is exercised
       // regardless of the host OS (macOS/Windows CI report reduced motion).
       spyOn(globalThis, 'matchMedia').and.callFake(matchMediaFake(false));
-    });
-
-    it('should open task selector when no task is selected', () => {
-      focusModeConfigSignal.set({
-        isSkipPreparation: false,
-      });
-      currentTaskSubject.next(null);
-      fixture.detectChanges();
-
-      component.startSession();
-
-      expect(mockStore.dispatch).not.toHaveBeenCalled();
-      expect(component.isTaskSelectorOpen()).toBe(true);
     });
 
     it('should dispatch startFocusPreparation when a task is selected and the prep screen is opted in', () => {

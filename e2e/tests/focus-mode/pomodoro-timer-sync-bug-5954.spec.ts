@@ -33,7 +33,7 @@ test.describe('Bug #5954: Pomodoro timer sync issues', () => {
      * The fix ensures the focus overlay appears so user can select/create a task.
      * https://github.com/super-productivity/super-productivity/issues/5954#issuecomment-3753395324
      */
-    test('should keep overlay visible and disable play button when all tasks done', async ({
+    test('should keep overlay visible and offer free focus when all tasks done', async ({
       page,
       testPrefix,
       taskPage,
@@ -65,21 +65,20 @@ test.describe('Bug #5954: Pomodoro timer sync issues', () => {
       // Step 3: Select Pomodoro mode
       await selectPomodoroMode(page);
 
-      // Step 4: Verify the overlay remains visible (fix for bug #5954) and
-      // the play button is disabled because no task is tracked. Focus mode
-      // now requires a current task — the user is prompted to pick one.
+      // Step 4: Verify the overlay remains visible (fix for bug #5954). No task
+      // is required: Start is enabled and would run as free focus.
       await expect(focusModeOverlay).toBeVisible({ timeout: 5000 });
 
       const playButton = page.locator('focus-mode-main button.play-button');
       await expect(playButton).toBeVisible({ timeout: 2000 });
-      await expect(playButton).toBeDisabled();
+      await expect(playButton).toBeEnabled();
 
-      // The "select task to focus" placeholder gives the user a way out.
+      // The "free focus" label also lets the user pick a task.
       const taskPlaceholder = page.locator('focus-mode-main .task-title-placeholder');
       await expect(taskPlaceholder).toBeVisible({ timeout: 2000 });
     });
 
-    test('should keep overlay visible and disable play button when last tracked task was completed', async ({
+    test('should keep overlay visible and offer free focus when last tracked task was completed', async ({
       page,
       testPrefix,
     }) => {
@@ -135,14 +134,13 @@ test.describe('Bug #5954: Pomodoro timer sync issues', () => {
 
       await selectPomodoroMode(page);
 
-      // Step 4: Verify overlay stays visible (fix for bug #5954) and the
-      // play button is disabled because no task is current. Focus mode
-      // requires a current task — the user is prompted to pick one.
+      // Step 4: Verify overlay stays visible (fix for bug #5954). The completed
+      // task is not resumed; Start would run as free focus.
       await expect(focusModeOverlay).toBeVisible({ timeout: 5000 });
 
       const sessionPlayButton = page.locator('focus-mode-main button.play-button');
       await expect(sessionPlayButton).toBeVisible({ timeout: 2000 });
-      await expect(sessionPlayButton).toBeDisabled();
+      await expect(sessionPlayButton).toBeEnabled();
 
       const taskPlaceholder = page.locator('focus-mode-main .task-title-placeholder');
       await expect(taskPlaceholder).toBeVisible({ timeout: 2000 });

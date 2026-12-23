@@ -146,7 +146,7 @@ export class FocusModeMainComponent {
   private readonly _LAUNCH_DURATION_MS = 800;
   // True while the brief inline rocket launch plays (default, prep screen off).
   readonly isLaunching = signal(false);
-  private _launch: { taskId: string; subscription: Subscription } | null = null;
+  private _launch: { taskId: string | null; subscription: Subscription } | null = null;
 
   readonly simpleCounterService = inject(SimpleCounterService);
   readonly taskService = inject(TaskService);
@@ -191,7 +191,8 @@ export class FocusModeMainComponent {
     const tracked = this.currentTask();
     if (tracked) return tracked;
     if (this.focusModeService.isSessionPaused()) {
-      return this._pausedTask() ?? null;
+      const paused = this._pausedTask();
+      return paused && !paused.isDone ? paused : null;
     }
     return null;
   });
@@ -264,14 +265,6 @@ export class FocusModeMainComponent {
     () => this._isInProgress() && this.mode() !== FocusModeMode.Flowtime,
   );
   isPomodoro = computed(() => this.mode() === FocusModeMode.Pomodoro);
-
-  // Play button should be disabled when no task is selected.
-  // Sync between focus session and tracking is always on, so starting a session
-  // without a task would leave tracking with nothing to bind to.
-  isPlayButtonDisabled = computed(() => {
-    const task = this.displayedTask();
-    return !task || task.isDone;
-  });
 
   // Mode selector options
   readonly modeOptions = computed<ReadonlyArray<SegmentedButtonOption>>(() => {
@@ -516,14 +509,6 @@ export class FocusModeMainComponent {
 
     const config = this.focusModeConfig();
 
-    // Sync between focus session and tracking is always on — require a task
-    // before starting so tracking has something to bind to.
-    const task = this.displayedTask();
-    if (!task || task.isDone) {
-      this.openTaskSelector();
-      return;
-    }
-
     // The full-screen preparation countdown is opt-in (off by default).
     if (config?.isShowPreparation) {
       this._store.dispatch(startFocusPreparation());
@@ -531,7 +516,7 @@ export class FocusModeMainComponent {
     }
 
     // Default: play a quick inline rocket launch from the play button, then start.
-    this._launchThenStart(task.id);
+    this._launchThenStart(this._startableTaskId());
   }
 
   onCountdownComplete(): void {
@@ -540,7 +525,13 @@ export class FocusModeMainComponent {
     // Main UI state transitions are now handled by the store
   }
 
-  private _launchThenStart(taskId: string): void {
+  // null = free focus
+  private _startableTaskId(): string | null {
+    const task = this.displayedTask();
+    return task && !task.isDone ? task.id : null;
+  }
+
+  private _launchThenStart(taskId: string | null): void {
     // Honor "reduce motion": skip the rocket flourish and its timed delay,
     // starting immediately. Otherwise a motion-sensitive user would just wait
     // out an 800ms delay for an animation they never see.
@@ -577,9 +568,13 @@ export class FocusModeMainComponent {
     return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   }
 
-  private _dispatchStartSession(expectedTaskId?: string): void {
-    const task = this.displayedTask();
-    if (!task || task.isDone || (expectedTaskId && task.id !== expectedTaskId)) {
+  private _dispatchStartSession(expectedTaskId?: string | null): void {
+    const taskId = this._startableTaskId();
+    // The chosen task vanished or changed during the launch: ask again.
+    if (
+      (expectedTaskId && taskId !== expectedTaskId) ||
+      (this._pendingTaskId() && !taskId)
+    ) {
       this._pendingTaskId.set(null);
       this._store.dispatch(selectFocusTask());
       this.openTaskSelector();
@@ -588,7 +583,7 @@ export class FocusModeMainComponent {
 
     // For Flowtime mode, duration must be 0 to count indefinitely
     const duration = this.mode() === FocusModeMode.Flowtime ? 0 : this.displayDuration();
-    this._store.dispatch(startFocusSession({ duration, taskId: task.id }));
+    this._store.dispatch(startFocusSession({ duration, taskId }));
     this._pendingTaskId.set(null);
   }
 

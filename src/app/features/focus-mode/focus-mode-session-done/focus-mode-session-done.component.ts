@@ -22,6 +22,7 @@ import {
   selectFocusTask,
   selectFocusDuration,
 } from '../store/focus-mode.actions';
+import { selectIsFreeFocus } from '../store/focus-mode.selectors';
 import { selectFocusModeConfig } from '../../config/store/global-config.reducer';
 import { MatIcon } from '@angular/material/icon';
 
@@ -40,6 +41,7 @@ export class FocusModeSessionDoneComponent implements AfterViewInit {
   mode = this._focusModeService.mode;
   FocusModeMode = FocusModeMode;
   currentTask = toSignal(this._store.select(selectCurrentTask));
+  isFreeFocus = toSignal(this._store.select(selectIsFreeFocus));
   focusModeConfig = toSignal(this._store.select(selectFocusModeConfig));
   taskTitle = toSignal(
     this._store.select(selectLastCurrentTask).pipe(

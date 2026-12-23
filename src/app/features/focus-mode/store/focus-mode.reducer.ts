@@ -9,6 +9,8 @@ import {
   FOCUS_MODE_DEFAULTS,
 } from '../focus-mode.model';
 import { LS } from '../../../core/persistence/storage-keys.const';
+import { setCurrentTask } from '../../tasks/store/task.actions';
+import { TaskSharedActions } from '../../../root-store/meta/task-shared.actions';
 
 export const FOCUS_MODE_FEATURE_KEY = 'focusMode';
 
@@ -33,6 +35,7 @@ export const initialState: FocusModeState = {
   currentCycle: 1,
   lastCompletedDuration: 0,
   pausedTaskId: null,
+  isFreeFocus: false,
   _isResumingBreak: false,
   _isOvertimeEnabled: false,
 };
@@ -52,6 +55,12 @@ const createBreakTimer = (duration: number, isLong = false): TimerState => ({
   duration,
   purpose: 'break',
   isLongBreak: isLong,
+});
+
+const toFreeFocus = (state: FocusModeState): FocusModeState => ({
+  ...state,
+  isFreeFocus: true,
+  pausedTaskId: null,
 });
 
 const updateTimer = (timer: TimerState): TimerState => {
@@ -126,7 +135,7 @@ export const focusModeReducer = createReducer(
     mainState: FocusMainUIState.Preparation,
   })),
 
-  on(a.startFocusSession, (state, { duration }) => {
+  on(a.startFocusSession, (state, { duration, taskId }) => {
     // important to use 0 for flowtime
     const timer = createWorkTimer(duration ?? FOCUS_MODE_DEFAULTS.SESSION_DURATION);
     return {
@@ -134,8 +143,24 @@ export const focusModeReducer = createReducer(
       timer,
       currentScreen: FocusScreen.Main,
       mainState: FocusMainUIState.InProgress,
+      isFreeFocus: taskId === undefined ? state.isFreeFocus : taskId === null,
+      pausedTaskId: taskId === null ? null : state.pausedTaskId,
     };
   }),
+
+  // Tracking a task ends free focus; the timer is untouched.
+  on(setCurrentTask, (state, { id }) =>
+    id && state.isFreeFocus ? { ...state, isFreeFocus: false } : state,
+  ),
+
+  on(a.detachFocusTask, toFreeFocus),
+
+  // The task waiting for a paused session or break was completed.
+  on(TaskSharedActions.updateTask, (state, { task }) =>
+    state.timer.purpose !== null && task.changes.isDone && task.id === state.pausedTaskId
+      ? toFreeFocus(state)
+      : state,
+  ),
 
   on(a.pauseFocusSession, (state, { pausedTaskId }) => {
     // Allow pausing both work sessions and breaks
@@ -198,6 +223,7 @@ export const focusModeReducer = createReducer(
     mainState: FocusMainUIState.Preparation,
     isOverlayShown: false,
     pausedTaskId: null,
+    isFreeFocus: false,
     _isOvertimeEnabled: false,
   })),
 
@@ -391,6 +417,7 @@ export const focusModeReducer = createReducer(
         timer,
         mode,
         pausedTaskId: pausedTaskId ?? null,
+        isFreeFocus: !pausedTaskId,
         // `isOverlayShown` is intentionally left untouched (not forced true):
         // recovery should be non-intrusive — the header focus button shows the
         // running timer; we don't pop the full-screen overlay on app reopen.
@@ -400,16 +427,20 @@ export const focusModeReducer = createReducer(
     },
   ),
 
-  on(a.restoreFocusSession, (state, { timer, mode, currentCycle, pausedTaskId }) => ({
-    ...state,
-    timer,
-    mode,
-    currentCycle,
-    pausedTaskId,
-    // Non-intrusive like the native restore: overlay visibility is untouched.
-    currentScreen: timer.purpose === 'break' ? FocusScreen.Break : FocusScreen.Main,
-    mainState: FocusMainUIState.InProgress,
-  })),
+  on(
+    a.restoreFocusSession,
+    (state, { timer, mode, currentCycle, pausedTaskId, isFreeFocus }) => ({
+      ...state,
+      timer,
+      mode,
+      currentCycle,
+      pausedTaskId,
+      isFreeFocus: !!isFreeFocus,
+      // Non-intrusive like the native restore: overlay visibility is untouched.
+      currentScreen: timer.purpose === 'break' ? FocusScreen.Break : FocusScreen.Main,
+      mainState: FocusMainUIState.InProgress,
+    }),
+  ),
 );
 
 // For backward compatibility, export the old State interface name

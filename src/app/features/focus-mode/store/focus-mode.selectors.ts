@@ -123,6 +123,17 @@ export const selectPausedTaskId = createSelector(
   (state) => state.pausedTaskId,
 );
 
+export const selectIsFocusSessionActive = createSelector(
+  selectFocusModeState,
+  // Optional chaining: task effects also run where this feature is not loaded.
+  (state) => !!state?.timer.purpose,
+);
+
+export const selectIsFreeFocus = createSelector(
+  selectFocusModeState,
+  (state) => !!state.isFreeFocus,
+);
+
 // Internal flag for break resume tracking
 export const selectIsResumingBreak = createSelector(
   selectFocusModeState,

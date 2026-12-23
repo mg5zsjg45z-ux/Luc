@@ -45,6 +45,9 @@ export interface FocusModeState {
   // Task tracking during breaks
   pausedTaskId: string | null;
 
+  // "Free focus": no task on purpose, so no effect may resume one.
+  isFreeFocus?: boolean;
+
   // Internal flag: tracks if break resume is in progress
   _isResumingBreak: boolean;
 

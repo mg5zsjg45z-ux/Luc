@@ -45,6 +45,7 @@ const toSnapshotInput = (
         mode: state.mode,
         currentCycle: state.currentCycle,
         pausedTaskId: state.pausedTaskId,
+        isFreeFocus: state.isFreeFocus,
         trackedTaskId: currentTaskId,
       };
 
@@ -133,7 +134,8 @@ export class FocusModeSessionPersistenceEffects {
     // shortcut: same cap as the iOS resume gap — a session left for longer
     // was most likely abandoned on purpose.
     if (!snapshot || now - snapshot.savedAt > MOBILE_BACKGROUND_IDLE_CAP_MS) return;
-    const { timer, mode, currentCycle, pausedTaskId, trackedTaskId } = snapshot;
+    const { timer, mode, currentCycle, pausedTaskId, trackedTaskId, isFreeFocus } =
+      snapshot;
     // A session that ended while away completes on the next tick with
     // `elapsed = now - startedAt`; pin the start so it logs its real length,
     // not the time the app was gone.
@@ -142,7 +144,13 @@ export class FocusModeSessionPersistenceEffects {
         ? { ...timer, startedAt: now - timer.duration }
         : timer;
     this._store.dispatch(
-      restoreFocusSession({ timer: restoredTimer, mode, currentCycle, pausedTaskId }),
+      restoreFocusSession({
+        timer: restoredTimer,
+        mode,
+        currentCycle,
+        pausedTaskId,
+        isFreeFocus: !!isFreeFocus,
+      }),
     );
 
     // A session that ended while the app was gone completes via the tick
