@@ -180,7 +180,8 @@ const texts = {
 
 (async () => {
   for (const [rel, text] of Object.entries(texts)) {
-    fs.writeFileSync(path.join(root, rel), text);
+    // git diff --check (CI) recusa espaço sobrando no fim das linhas.
+    fs.writeFileSync(path.join(root, rel), text.replace(/[ \t]+$/gm, ''));
   }
   const browser = await chromium.launch(
     process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
