@@ -3,6 +3,8 @@ import { FinanceService } from './finance.service';
 import { FinanceLockService } from './finance-lock.service';
 import { cardBill, monthOf } from './finance-calc.util';
 import { monthOccurrences } from './finance-recurring.util';
+import { validDebts } from './finance-debts.util';
+import { debtDues } from './finance-plan.util';
 
 export interface FinanceScheduleDue {
   key: string;
@@ -46,6 +48,19 @@ export const createFinanceScheduleDues = (
           date: bill.dueDate,
           label: `Fatura ${card.name}`,
           amountCents: bill.pendingCents,
+        });
+      }
+    }
+    const debts = validDebts(cfg.debts);
+    for (const month of months) {
+      for (const due of debtDues(debts, cfg.recurring, all, month, today)) {
+        if (due.paid || !days.has(due.date)) continue;
+        if (items.some((i) => i.key === due.key)) continue;
+        items.push({
+          key: due.key,
+          date: due.date,
+          label: due.label,
+          amountCents: due.amountCents,
         });
       }
     }

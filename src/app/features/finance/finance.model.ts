@@ -206,6 +206,40 @@ export interface FinanceDebt {
   cardId?: string;
   /** Conta fixa que é a parcela desta dívida; '' = não é; ausente = não respondido. */
   recurringId?: string;
+  creditor?: string;
+  /** Dia do mês em que a parcela vence (1-31). */
+  dueDay?: number;
+  /** Desde quando o vencimento é acompanhado (não acusa atraso anterior). */
+  dueSince?: string;
+  /** Marcação do usuário; o atraso também é calculado pelo vencimento. */
+  status?: 'late' | 'negotiated';
+  /** Parcelas restantes informadas; ausente = calculadas. */
+  installmentsLeft?: number;
+  /** Quitada: para onde vai a parcela liberada. */
+  freedTo?: 'next' | 'reserve' | 'later';
+  /** Termos antes do último acordo, para desfazer. */
+  previous?: FinanceDebtTerms;
+}
+
+export interface FinanceDebtTerms {
+  balanceCents: number;
+  monthlyRatePct: number;
+  paymentCents: number;
+  /** Quantos pagamentos havia quando o acordo foi aceito. */
+  paymentsCount: number;
+  interestMonth?: string;
+  installmentsLeft?: number;
+  status?: 'late' | 'negotiated';
+}
+
+/** Preferências do plano de dívidas. */
+export interface FinanceDebtPlanCfg {
+  extraCents?: number;
+  strategy?: 'avalanche' | 'snowball';
+  /** A partir de quantos % ao mês a dívida é considerada cara (padrão 2). */
+  expensiveRatePct?: number;
+  /** Meses de gastos na reserva de emergência (padrão 6). */
+  reserveMonths?: number;
 }
 
 export interface FinanceDebtPayment {
@@ -262,6 +296,7 @@ export interface FinanceCfg {
   goals?: FinanceGoal[];
   /** Dívidas e financiamentos. */
   debts?: FinanceDebt[];
+  debtPlan?: FinanceDebtPlanCfg;
   /** Lançamentos favoritos (um toque). */
   favorites?: FinanceFavorite[];
   /** Filtros da lista salvos com nome. */

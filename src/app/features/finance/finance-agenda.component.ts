@@ -14,6 +14,8 @@ import { FinanceLockService } from './finance-lock.service';
 import { RecurrenceEvery } from './finance.model';
 import { cardBill, daysInMonth, formatBRL, parseMoneyToCents } from './finance-calc.util';
 import { categoryIcon } from './finance-icons.util';
+import { validDebts } from './finance-debts.util';
+import { debtDues } from './finance-plan.util';
 import {
   annualCost,
   findDuplicateSeries,
@@ -43,6 +45,8 @@ interface AgendaItem {
   overdue: boolean;
   recurringId?: string;
   cardId?: string;
+  /** Parcela de dívida: o pagamento é registrado no bloco Dívidas. */
+  debtId?: string;
   /** Mês (AAAA-MM) da fatura deste item. */
   billMonth?: string;
 }
@@ -204,12 +208,16 @@ interface AgendaItem {
                   {{ it.kind === 'in' ? 'recebido' : 'pago' }}</span
                 >
               } @else {
-                <button
-                  mat-button
-                  (click)="markPaid(it)"
-                >
-                  {{ it.kind === 'in' ? 'Marcar recebido' : 'Marcar pago' }}
-                </button>
+                @if (it.debtId) {
+                  <span class="muted small">registre em Dívidas</span>
+                } @else {
+                  <button
+                    mat-button
+                    (click)="markPaid(it)"
+                  >
+                    {{ it.kind === 'in' ? 'Marcar recebido' : 'Marcar pago' }}
+                  </button>
+                }
                 @if (it.kind === 'out' && !lock.hasPin()) {
                   <button
                     mat-button
@@ -228,7 +236,12 @@ interface AgendaItem {
           </p>
         }
         @if (taskMsg()) {
-          <p class="muted small" role="status">{{ taskMsg() }}</p>
+          <p
+            class="muted small"
+            role="status"
+          >
+            {{ taskMsg() }}
+          </p>
         }
       }
     </div>
@@ -410,6 +423,15 @@ export class FinanceAgendaComponent {
         cardId: card.id,
         billMonth: month,
       });
+    }
+    for (const due of debtDues(
+      validDebts(cfg.debts),
+      cfg.recurring,
+      all,
+      month,
+      this.today,
+    )) {
+      out.push({ ...due, icon: 'credit_score', kind: 'out' });
     }
     return out.sort((a, b) => a.date.localeCompare(b.date));
   });

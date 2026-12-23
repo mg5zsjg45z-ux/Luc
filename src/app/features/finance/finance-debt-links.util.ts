@@ -220,7 +220,7 @@ const installmentTxIds = (debts: FinanceDebt[], txs: FinanceTx[]): Set<string> =
   return ids;
 };
 
-const fixedFor = (
+export const fixedFor = (
   d: FinanceDebt,
   recurring: FinanceRecurring[],
   month: string,
