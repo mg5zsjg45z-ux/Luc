@@ -18,7 +18,7 @@ test.describe('Mobile WebKit smoke', () => {
     const addTaskInput = page.locator('add-task-bar.global .main-input');
     await expect(addTaskInput).toBeVisible();
     await addTaskInput.fill(taskTitle);
-    await page.locator('.e2e-add-task-submit').tap();
+    await page.locator('add-task-bar.global .e2e-add-task-submit').tap();
 
     await expect(page.locator('task').filter({ hasText: taskTitle })).toHaveCount(1);
   });

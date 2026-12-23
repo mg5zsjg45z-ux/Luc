@@ -134,6 +134,8 @@ import {
   findNextTaskAfterSubtree,
 } from '../../util/find-adjacent-focusable';
 import { DateService } from '../../core/date/date.service';
+import { CustomThemeService } from '../../core/theme/custom-theme.service';
+import { TodayHeaderComponent } from './today-header/today-header.component';
 import { PluginIndexComponent } from '../../plugins/ui/plugin-index/plugin-index.component';
 import { PluginBridgeService } from '../../plugins/plugin-bridge.service';
 import { PlainspaceClaimPoolComponent } from '../plainspace/claim-pool/claim-pool.component';
@@ -189,6 +191,7 @@ const INITIAL_CUSTOMIZED_UNDONE_TASKS: CustomizedUndoneTasks = { list: [] };
     PlannerCalendarEventComponent,
     AddTaskBarComponent,
     AddSubtaskInputComponent,
+    TodayHeaderComponent,
   ],
 })
 export class WorkViewComponent implements OnInit, OnChanges, OnDestroy {
@@ -225,6 +228,11 @@ export class WorkViewComponent implements OnInit, OnChanges, OnDestroy {
     optional: true,
   });
   private _dateService = inject(DateService);
+  private readonly _customThemeService = inject(CustomThemeService);
+  readonly isArgilaTheme = computed(() => {
+    const ref = this._customThemeService.activeRef();
+    return ref.kind === 'builtin' && ref.id === 'argila';
+  });
   private _pluginBridge = inject(PluginBridgeService);
   private _calendarIntegrationService = inject(CalendarIntegrationService);
   private _globalTrackingIntervalService = inject(GlobalTrackingIntervalService);

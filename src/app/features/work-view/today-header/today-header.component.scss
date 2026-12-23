@@ -1,0 +1,26 @@
+@use '../../../../styles/_globals.scss' as *;
+
+:host {
+  display: block;
+  margin-block: var(--s4) var(--s2);
+  text-align: start;
+}
+
+.greeting {
+  margin: 0;
+  font-size: var(--font-size-3xl);
+
+  @include mq(xs) {
+    font-size: calc(var(--font-size-3xl) + var(--s-half));
+  }
+}
+
+.date {
+  margin-block: var(--s-half) var(--s3);
+  color: var(--text-color-muted);
+}
+
+// The list column's bottom breathing room would push the list away from the box.
+:host.task-list-wrapper {
+  padding-bottom: 0;
+}

@@ -15,7 +15,7 @@ export class WorkViewPage extends BasePage {
     this.addTaskGlobalInput = page.locator('add-task-bar.global .main-input');
     // The add-task submit button's stable e2e hook (`.switch-add-to-btn` now
     // belongs to the add-to-backlog toggle, a different control).
-    this.addBtn = page.locator('.e2e-add-task-submit');
+    this.addBtn = page.locator('add-task-bar.global .e2e-add-task-submit');
     this.taskList = page.locator('task-list').first();
     this.backdrop = page.locator('.backdrop');
     this.routerWrapper = page.locator('.route-wrapper, main, [role="main"]').first();

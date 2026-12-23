@@ -1,0 +1,362 @@
+/**
+ * Tema "Argila" do Luc
+ * Papel, tinta e argila: fundo quente, pouca cor, bordas finas no lugar de
+ * sombras. Claro e escuro. A argila (#D97757) fica só para ação principal,
+ * item ativo, foco e progresso; texto e botões no claro usam o tom mais
+ * fechado (#AE4F2E), que passa de 4,5:1.
+ */
+
+/* A paleta clara fica também no <html>, onde o app aplica a cor do projeto e
+   onde o Material resolve parte dos seus tokens. !important vence o estilo
+   inline para a cor do projeto não apagar o tema (como em plainspace.css).
+   No escuro, a declaração no body vence a herdada. */
+html {
+  --palette-primary-50: #f9ede8 !important;
+  --palette-primary-100: #f1d5ca !important;
+  --palette-primary-200: #e4b09b !important;
+  --palette-primary-300: #d68b6d !important;
+  --palette-primary-400: #d97757 !important;
+  --palette-primary-500: #ae4f2e !important;
+  --palette-primary-600: #9c4628 !important;
+  --palette-primary-700: #873c22 !important;
+  --palette-primary-800: #73331d !important;
+  --palette-primary-900: #5e2a18 !important;
+  --palette-primary-contrast-50: #141413 !important;
+  --palette-primary-contrast-100: #141413 !important;
+  --palette-primary-contrast-200: #141413 !important;
+  --palette-primary-contrast-300: #141413 !important;
+  --palette-primary-contrast-400: #141413 !important;
+  --palette-primary-contrast-500: #ffffff !important;
+  --palette-primary-contrast-600: #ffffff !important;
+  --palette-primary-contrast-700: #ffffff !important;
+  --palette-primary-contrast-800: #ffffff !important;
+  --palette-primary-contrast-900: #ffffff !important;
+  --palette-accent-50: #f9ede8 !important;
+  --palette-accent-100: #f1d5ca !important;
+  --palette-accent-200: #e4b09b !important;
+  --palette-accent-300: #d68b6d !important;
+  --palette-accent-400: #d97757 !important;
+  --palette-accent-500: #ae4f2e !important;
+  --palette-accent-600: #9c4628 !important;
+  --palette-accent-700: #873c22 !important;
+  --palette-accent-800: #73331d !important;
+  --palette-accent-900: #5e2a18 !important;
+  --palette-accent-contrast-50: #141413 !important;
+  --palette-accent-contrast-100: #141413 !important;
+  --palette-accent-contrast-200: #141413 !important;
+  --palette-accent-contrast-300: #141413 !important;
+  --palette-accent-contrast-400: #141413 !important;
+  --palette-accent-contrast-500: #ffffff !important;
+  --palette-accent-contrast-600: #ffffff !important;
+  --palette-accent-contrast-700: #ffffff !important;
+  --palette-accent-contrast-800: #ffffff !important;
+  --palette-accent-contrast-900: #ffffff !important;
+}
+
+/* ---------- Claro ---------- */
+body {
+  --surface-0: #f0eee6;
+  --surface-1: #faf9f5;
+  --surface-2: #ffffff;
+  --surface-3: #ffffff;
+  --surface-4: #ffffff;
+  --ink: #141413;
+  --ink-strong: #141413;
+  --ink-muted: #5e5d59;
+  --ink-on-channel: 20, 20, 19;
+  --separator: #e6e3d8;
+  --divider: #e6e3d8;
+  --scrim: rgba(20, 20, 19, 0.32);
+  --bg-overlay: rgba(250, 249, 245, 0.86);
+  --brand: #d97757;
+  --focus-ring: #ae4f2e;
+  --system-surface: #faf9f5;
+
+  --c-primary: var(--palette-primary-500);
+  --c-accent: var(--palette-accent-500);
+  --c-contrast: var(--palette-primary-contrast-500);
+  --focus-ring-color: var(--focus-ring);
+  --calendar-hover-bg: color-mix(in srgb, var(--brand) 22%, transparent);
+
+  --color-success: #4f6b3a;
+  --color-warning: #8a5a00;
+  --color-danger: #b3372f;
+  --color-info: #2f6594;
+  --c-success: #4f6b3a;
+  --c-warning: #8a5a00;
+  --c-error: #b3372f;
+  --success-green: #4f6b3a;
+
+  --sidenav-bg: #f0eee6;
+  --sidenav-item-active-bg: #e8e6dc;
+  --sidenav-hover-bg: rgba(232, 230, 220, 0.6);
+  --selected-task-bg-color: #f0eee6;
+  --task-c-selected-bg: #f0eee6;
+  --task-c-current-bg: #ffffff;
+  --task-c-drag-drop-bg: #ffffff;
+  --task-selected-edge: none;
+  --extra-border-color: #e6e3d8;
+  --chip-outline-color: #d9d5c8;
+  --progress-bg: #e8e6dc;
+  --grid-color: #e6e3d8;
+  --scrollbar-thumb: rgba(94, 93, 89, 0.3);
+  --scrollbar-thumb-hover: rgba(94, 93, 89, 0.55);
+  --task-detail-bg-hover: #f0eee6;
+  --standard-note-bg-hovered: #f0eee6;
+  --bottom-panel-bg: #ffffff;
+  --schedule-event-bg: #ffffff;
+  --argila-link: #ae4f2e;
+
+  /* Bordas finas no lugar de sombras; sombra suave só no que flutua. */
+  --card-shadow: 0 0 0 1px var(--separator);
+  --task-shadow: 0 0 0 1px var(--separator);
+  --task-current-shadow: 0 0 0 1px var(--separator);
+  --whiteframe-shadow-1dp: 0 0 0 1px var(--separator);
+  --whiteframe-shadow-2dp: 0 0 0 1px var(--separator);
+  --whiteframe-shadow-3dp: 0 0 0 1px var(--separator);
+  --whiteframe-shadow-4dp: 0 2px 8px rgba(60, 45, 30, 0.08);
+  --whiteframe-shadow-6dp: 0 4px 16px rgba(60, 45, 30, 0.1);
+  --whiteframe-shadow-8dp: 0 6px 24px rgba(60, 45, 30, 0.1);
+  --whiteframe-shadow-24dp: 0 12px 40px rgba(60, 45, 30, 0.16);
+}
+
+/* ---------- Escuro ---------- */
+body.isDarkTheme {
+  --palette-primary-50: #fcf1ed;
+  --palette-primary-100: #f7ddd3;
+  --palette-primary-200: #efc0ae;
+  --palette-primary-300: #e8a58c;
+  --palette-primary-400: #e08d70;
+  --palette-primary-500: #d97757;
+  --palette-primary-600: #c56747;
+  --palette-primary-700: #a9563a;
+  --palette-primary-800: #8c4730;
+  --palette-primary-900: #6f3826;
+  --palette-primary-contrast-50: #141413;
+  --palette-primary-contrast-100: #141413;
+  --palette-primary-contrast-200: #141413;
+  --palette-primary-contrast-300: #141413;
+  --palette-primary-contrast-400: #141413;
+  --palette-primary-contrast-500: #141413;
+  --palette-primary-contrast-600: #141413;
+  --palette-primary-contrast-700: #ffffff;
+  --palette-primary-contrast-800: #ffffff;
+  --palette-primary-contrast-900: #ffffff;
+  --palette-accent-50: #fcf1ed;
+  --palette-accent-100: #f7ddd3;
+  --palette-accent-200: #efc0ae;
+  --palette-accent-300: #e8a58c;
+  --palette-accent-400: #e08d70;
+  --palette-accent-500: #d97757;
+  --palette-accent-600: #c56747;
+  --palette-accent-700: #a9563a;
+  --palette-accent-800: #8c4730;
+  --palette-accent-900: #6f3826;
+  --palette-accent-contrast-50: #141413;
+  --palette-accent-contrast-100: #141413;
+  --palette-accent-contrast-200: #141413;
+  --palette-accent-contrast-300: #141413;
+  --palette-accent-contrast-400: #141413;
+  --palette-accent-contrast-500: #141413;
+  --palette-accent-contrast-600: #141413;
+  --palette-accent-contrast-700: #ffffff;
+  --palette-accent-contrast-800: #ffffff;
+  --palette-accent-contrast-900: #ffffff;
+
+  --surface-0: #1f1e1d;
+  --surface-1: #262624;
+  --surface-2: #30302e;
+  --surface-3: #30302e;
+  --surface-4: #3a3a37;
+  --ink: #faf9f5;
+  --ink-strong: #faf9f5;
+  --ink-muted: #b0aea5;
+  --ink-on-channel: 250, 249, 245;
+  --separator: #3f3e3a;
+  --divider: #3f3e3a;
+  --scrim: rgba(20, 20, 19, 0.62);
+  --bg-overlay: rgba(38, 38, 36, 0.88);
+  --brand: #d97757;
+  --focus-ring: #d97757;
+  --system-surface: #262624;
+
+  --color-success: #9db67f;
+  --color-warning: #e0b25c;
+  --color-danger: #f08a80;
+  --color-info: #8db6de;
+  --c-success: #9db67f;
+  --c-warning: #e0b25c;
+  --c-error: #f08a80;
+  --success-green: #9db67f;
+
+  --sidenav-bg: #1f1e1d;
+  --sidenav-item-active-bg: #3a3a37;
+  --sidenav-hover-bg: rgba(58, 58, 55, 0.6);
+  --selected-task-bg-color: #3a3a37;
+  --task-c-selected-bg: #3a3a37;
+  --task-c-current-bg: #30302e;
+  --task-c-drag-drop-bg: #30302e;
+  --extra-border-color: #3f3e3a;
+  --chip-outline-color: #52514b;
+  --progress-bg: #3f3e3a;
+  --grid-color: #3f3e3a;
+  --scrollbar-thumb: rgba(176, 174, 165, 0.28);
+  --scrollbar-thumb-hover: rgba(176, 174, 165, 0.5);
+  --task-detail-bg-hover: #3a3a37;
+  --standard-note-bg: #30302e;
+  --standard-note-bg-hovered: #3a3a37;
+  --standard-note-fg: #faf9f5;
+  --bottom-panel-bg: #30302e;
+  --schedule-event-bg: #30302e;
+  --schedule-event-bg-in-side-panel: #3a3a37;
+  --bg-slightly-lighter: #2b2b29;
+  --argila-link: #e58f70;
+  --card-shadow: 0 0 0 1px var(--separator);
+  --whiteframe-shadow-4dp: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --whiteframe-shadow-6dp: 0 4px 16px rgba(0, 0, 0, 0.32);
+  --whiteframe-shadow-8dp: 0 6px 24px rgba(0, 0, 0, 0.36);
+  --whiteframe-shadow-24dp: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Formas, números e movimento ---------- */
+body {
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --card-border-radius: 12px;
+  --task-border-radius: 8px;
+  --input-border-radius: 8px;
+
+  --transition-duration-s: 140ms;
+  --transition-duration-m: 160ms;
+  --transition-duration-l: 180ms;
+  --transition-duration-enter: 160ms;
+  --transition-duration-leave: 130ms;
+  --page-transition-duration: 160ms;
+  --transition-standard: all 160ms var(--ani-standard-timing);
+  --transition-enter: all 160ms var(--ani-enter-timing);
+  --transition-leave: all 130ms var(--ani-leave-timing);
+
+  font-variant-numeric: tabular-nums;
+}
+
+body:is(.isLightTheme, .isDarkTheme) {
+  --mat-dialog-container-shape: var(--radius-xl);
+  --mat-menu-container-shape: var(--radius-lg);
+  --mat-snack-bar-container-color: #30302e;
+  --mat-snack-bar-supporting-text-color: #faf9f5;
+  --mat-form-field-outlined-outline-color: var(--chip-outline-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body *,
+  body *::before,
+  body *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Sem lavagem de cor do projeto por trás do papel. */
+body.isLightTheme::before,
+body.isDarkTheme::before {
+  display: none;
+}
+
+html:has(body.isLightTheme) {
+  background: #faf9f5;
+}
+html:has(body.isDarkTheme) {
+  background: #262624;
+}
+
+/* Títulos de página e saudação em serifada. */
+body.mat-typography
+  :is(h1, h2):not([mat-dialog-title]):not(.mat-mdc-dialog-title):not(.mat-mdc-card-title),
+body .page-title-text,
+body argila-today-header .greeting {
+  font-family: 'Source Serif 4', 'Iowan Old Style', Charter, Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+
+body .page-title-text {
+  font-size: var(--font-size-2xl);
+}
+
+body a[href]:not([mat-button]):not(.nav-link):not([mat-menu-item]) {
+  color: var(--argila-link);
+}
+
+/* Ícone do título da página sem a cor do contexto. */
+body page-title .page-title-icon {
+  color: var(--text-color-muted) !important;
+}
+
+/* Barra lateral: ícones discretos, argila só no item ativo. */
+body magic-side-nav .nav-link:not(.active) .nav-icon {
+  color: var(--text-color-muted);
+}
+body magic-side-nav .nav-link.active .nav-icon {
+  color: var(--brand);
+}
+
+/* Blocos da Agenda: cores dos projetos um pouco mais quentes, sem perder a
+   distinção entre elas. */
+body schedule-event {
+  filter: saturate(0.75) sepia(0.15);
+}
+
+/* Caixa de adicionar tarefa: a peça principal. */
+body add-task-bar .add-task-container {
+  background: var(--surface-2);
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 1px 2px rgba(60, 45, 30, 0.04);
+}
+body add-task-bar .add-task-container.isGlobalBarVariant {
+  box-shadow: var(--whiteframe-shadow-8dp);
+}
+body add-task-bar .add-task-container:focus-within {
+  border-color: var(--focus-ring);
+}
+body add-task-bar .input-section .main-input-wrap {
+  padding-block: var(--s2) var(--s);
+}
+body add-task-bar .separator-box .add-task-submit-btn {
+  --mat-icon-button-container-shape: 50%;
+  border-radius: 50% !important;
+  box-shadow: none;
+}
+body add-task-bar .separator-box {
+  padding: var(--s);
+}
+/* A caixa da tela Hoje mostra o botão mesmo vazia. */
+body.mat-typography
+  argila-today-header
+  add-task-bar
+  .input-section
+  .right-button-controls
+  .separator-box.is-invisible {
+  opacity: 0.55;
+}
+body argila-today-header add-task-bar .input-section .main-input-wrap {
+  padding-block: var(--s3) var(--s2);
+}
+body work-view:has(argila-today-header) .work-view-header .status-bar {
+  margin-top: 0;
+}
+
+/* Valores do Finanças: verde para o que entra, argila não é texto. */
+body finance-page .accent.accent {
+  color: var(--color-success);
+}
+body :is(finance-page, nutrition-page) :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+/* Com a caixa na tela, o botão repetido do estado vazio sai. */
+body work-view:has(argila-today-header) .add-more-or-finish .btn-wrapper button {
+  display: none !important;
+}

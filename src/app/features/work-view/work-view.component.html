@@ -10,6 +10,10 @@
       class="today"
       cdkScrollable
     >
+      @if (isArgilaTheme() && isOnTodayList() && !pluginEmbedId() && !teamOverview()) {
+        <argila-today-header class="task-list-wrapper"></argila-today-header>
+      }
+
       @if (!pluginEmbedId()) {
         <header class="work-view-header task-list-wrapper">
           @if (estimateRemainingToday() || workingToday()) {

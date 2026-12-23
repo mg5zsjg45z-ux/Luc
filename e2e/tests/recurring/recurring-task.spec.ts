@@ -100,7 +100,7 @@ const addTaskWithoutWaitingForTodayList = async (
   await input.click();
   await input.clear();
   await input.fill(rawTaskInput);
-  await page.locator('.e2e-add-task-submit').click();
+  await page.locator('add-task-bar.global .e2e-add-task-submit').click();
 };
 
 /**

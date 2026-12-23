@@ -253,6 +253,18 @@ export class AddTaskBarStateService {
     // Keep isAutoDetected as is to preserve project selection
   }
 
+  resetSchedule(): void {
+    this._taskInputState.update((state) => ({
+      ...state,
+      date: null,
+      time: null,
+      estimate: null,
+      spent: null,
+      remindOption: null,
+      isDateExplicitlyCleared: false,
+    }));
+  }
+
   setAutoDetectedProjectId(projectId: string): void {
     this.updateProjectId(projectId);
     this.isAutoDetected.set(true);

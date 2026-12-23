@@ -177,6 +177,8 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
   isGlobalBarVariant = input<boolean>(false);
   isDisableAutoFocus = input<boolean>(false);
   isNoDefaults = input<boolean>(false);
+  /** For an always-visible bar: don't carry date, time or estimate to the next task. */
+  isFreshAfterAdd = input<boolean>(false);
   additionalFields = input<Partial<TaskCopy>>();
   taskIdsToExclude = input<string[]>();
   isHideTagTitles = input<boolean>(false);
@@ -1129,6 +1131,10 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
     }
     // Reset parser state but don't reset project/date/estimate
     this._parserService.resetPreviousResult();
+    if (this.isFreshAfterAdd()) {
+      this.stateService.resetSchedule();
+      this._setupDefaultDate();
+    }
   }
 
   private _getDefaultTagIdsForWorkContext(
