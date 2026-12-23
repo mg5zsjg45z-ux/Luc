@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
-import { MatIconButton, MatFabButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TaskTitleComponent } from '../../../ui/task-title/task-title.component';
@@ -14,8 +14,7 @@ import { T } from '../../../t.const';
  * states:
  *  - `task` set → the task row: switch · editable title · read-only time · finish.
  *  - no task + `showRelaxMessage` → the break's "take a moment to relax" note.
- *  - no task + no relax message → the "select a task" CTA (the focus session's
- *    pre-task state).
+ *  - no task + no relax message → "free focus", which opens the task selector.
  *
  * Purely presentational — it emits intent (switch / finish / select / title
  * edited); each consumer wires those to the action that fits its context. The
@@ -30,7 +29,7 @@ import { T } from '../../../t.const';
     FocusModeTaskTrackingComponent,
     MatIcon,
     MatIconButton,
-    MatFabButton,
+    MatButton,
     MatTooltip,
     TranslatePipe,
   ],
@@ -79,14 +78,13 @@ import { T } from '../../../t.const';
       </p>
     } @else {
       <button
-        mat-fab
-        extended
-        color="primary"
+        mat-button
         class="select-task-cta task-title-placeholder"
+        [matTooltip]="T.F.FOCUS_MODE.SELECT_TASK_TO_FOCUS | translate"
         (click)="$event.stopPropagation(); selectTask.emit()"
       >
         <mat-icon>add_task</mat-icon>
-        {{ T.F.FOCUS_MODE.SELECT_TASK_TO_FOCUS | translate }}
+        {{ T.F.FOCUS_MODE.FREE_FOCUS | translate }}
       </button>
     }
   `,
@@ -99,8 +97,8 @@ export class FocusModeTaskRowComponent {
 
   readonly task = input<Task | null>(null);
   readonly parentTitle = input<string | null>(null);
-  // When there is no task: true → the break's relax message, false → the
-  // "select a task" CTA (focus session).
+  // When there is no task: true → the break's relax message, false → "free
+  // focus" (focus session).
   readonly showRelaxMessage = input<boolean>(false);
 
   readonly switchTask = output<void>();

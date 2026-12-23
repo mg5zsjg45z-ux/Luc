@@ -97,9 +97,7 @@
   }
 }
 
-// Extended FAB CTA shown when no task is selected — the gating action that
-// unlocks the rest of focus mode. Echoes the play FAB style so the prep flow
-// reads as one beat: "select task" -> "start session".
+// "Free focus" stands where the task title would be; tapping it picks a task.
 .select-task-cta {
   margin: var(--s);
 }

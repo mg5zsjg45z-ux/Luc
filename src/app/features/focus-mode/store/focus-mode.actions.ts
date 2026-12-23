@@ -21,8 +21,14 @@ export const startFocusPreparation = createAction('[FocusMode] Start Preparation
 
 export const startFocusSession = createAction(
   '[FocusMode] Start Session',
-  props<{ duration?: number; taskId?: string }>(),
+  // taskId: a string binds that task, `null` is an explicit "free focus" (no task,
+  // never resume another one), `undefined` means "not informed" (keeps the
+  // current choice and lets the #5954 fallback resume the last task).
+  props<{ duration?: number; taskId?: string | null }>(),
 );
+
+/** The task left the running session (e.g. completed): continue as free focus. */
+export const detachFocusTask = createAction('[FocusMode] Detach Task');
 
 export const navigateToMainScreen = createAction('[FocusMode] Navigate To Main Screen');
 
@@ -115,5 +121,6 @@ export const restoreFocusSession = createAction(
     mode: FocusModeMode;
     currentCycle: number;
     pausedTaskId: string | null;
+    isFreeFocus?: boolean;
   }>(),
 );

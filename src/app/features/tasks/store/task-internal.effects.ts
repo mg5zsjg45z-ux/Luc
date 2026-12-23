@@ -28,6 +28,7 @@ import { DateService } from '../../../core/date/date.service';
 import { filterOutTodayTag } from '../../../root-store/meta/task-shared-meta-reducers/task-shared-helpers';
 import { fastArrayCompare } from '../../../util/fast-array-compare';
 import { IN_PROGRESS_TAG } from '../../tag/tag.const';
+import { selectIsFocusSessionActive } from '../../focus-mode/store/focus-mode.selectors';
 
 @Injectable()
 export class TaskInternalEffects {
@@ -248,10 +249,14 @@ export class TaskInternalEffects {
         this._store$.pipe(select(selectConfigFeatureState)),
         this._store$.pipe(select(selectTaskFeatureState)),
         this._workContextSession.mainListTaskIds$,
-        (action, globalCfg, state, todaysTaskIds) => ({
+        this._store$.pipe(select(selectIsFocusSessionActive)),
+        (action, globalCfg, state, todaysTaskIds, isFocusSessionActive) => ({
           action,
           state,
-          isAutoStartNextTask: globalCfg.timeTracking.isAutoStartNextTask,
+          // During a focus session, completing a task leaves it as free focus
+          // instead of starting another task on the user's behalf.
+          isAutoStartNextTask:
+            globalCfg.timeTracking.isAutoStartNextTask && !isFocusSessionActive,
           todaysTaskIds,
         }),
       ),

@@ -138,6 +138,8 @@ describe('FocusModeSessionPersistenceEffects', () => {
         mode: FocusModeMode.Pomodoro,
         currentCycle: 2,
         pausedTaskId: null,
+        // snapshot written by an earlier version: not free focus
+        isFreeFocus: false,
       }),
     );
     expect(tracking.resetTrackingStart).toHaveBeenCalledBefore(taskService.setCurrentId);

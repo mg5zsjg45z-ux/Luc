@@ -19,12 +19,7 @@ import { BannerId } from '../../../core/banner/banner.model';
 import { T } from '../../../t.const';
 import * as actions from './focus-mode.actions';
 import * as selectors from './focus-mode.selectors';
-import {
-  FocusMainUIState,
-  FocusModeMode,
-  FocusScreen,
-  TimerState,
-} from '../focus-mode.model';
+import { FocusModeMode, FocusScreen, TimerState } from '../focus-mode.model';
 import { focusModeReducer } from './focus-mode.reducer';
 import { unsetCurrentTask, setCurrentTask } from '../../tasks/store/task.actions';
 import { openIdleDialog } from '../../idle/store/idle.actions';
@@ -2230,23 +2225,12 @@ describe('FocusModeEffects', () => {
           .pipe(toArray())
           .subscribe((actionsArr: Action[]) => {
             const resultingState = actionsArr.reduce(focusModeReducer, resumedState);
-            if (purpose === 'work') {
-              expect(actionsArr).toEqual([
-                actions.selectFocusTask(),
-                actions.showFocusOverlay(),
-              ]);
-              expect(resultingState.timer.isRunning).toBe(false);
-              expect(resultingState.timer.purpose).toBeNull();
-              expect(resultingState.mainState).toBe(FocusMainUIState.Preparation);
-              expect(resultingState.currentScreen).toBe(FocusScreen.Main);
-              expect(resultingState.isOverlayShown).toBe(true);
-            } else {
-              expect(actionsArr).toEqual([]);
-              expect(resultingState.timer.isRunning).toBe(true);
-              expect(resultingState.timer.purpose).toBe('break');
-              expect(resultingState.currentScreen).toBe(FocusScreen.Break);
-              expect(resultingState.isOverlayShown).toBe(false);
-            }
+            // The clock keeps running as free focus (no reset, no forced picker).
+            expect(actionsArr).toEqual([actions.detachFocusTask()]);
+            expect(resultingState.timer.isRunning).toBe(true);
+            expect(resultingState.timer.purpose).toBe(purpose);
+            expect(resultingState.isFreeFocus).toBe(true);
+            expect(resultingState.pausedTaskId).toBeNull();
             done();
           });
       });
@@ -2302,7 +2286,7 @@ describe('FocusModeEffects', () => {
       }, 50);
     });
 
-    it('should NOT dispatch setCurrentTask when task no longer exists', (done) => {
+    it('should detach instead of tracking when the task no longer exists', (done) => {
       store.overrideSelector(selectFocusModeConfig, {
         isSkipPreparation: false,
       });
@@ -2318,15 +2302,10 @@ describe('FocusModeEffects', () => {
 
       actions$ = of(actions.unPauseFocusSession());
 
-      let emitted = false;
-      effects.syncSessionResumeToTracking$.subscribe(() => {
-        emitted = true;
-      });
-
-      setTimeout(() => {
-        expect(emitted).toBe(false);
+      effects.syncSessionResumeToTracking$.pipe(toArray()).subscribe((result) => {
+        expect(result).toEqual([actions.detachFocusTask()]);
         done();
-      }, 50);
+      });
     });
 
     it('should dispatch setCurrentTask when BREAK resumes with pausedTaskId', (done) => {

@@ -17,8 +17,12 @@
     {{ lastSessionTotalDuration() | msToString: true }}
   </div>
 
-  <div class="task-title-label">{{ T.F.FOCUS_MODE.ON | translate }}</div>
-  <div class="task-title">{{ taskTitle() }}</div>
+  @if (isFreeFocus()) {
+    <div class="task-title">{{ T.F.FOCUS_MODE.FREE_FOCUS | translate }}</div>
+  } @else {
+    <div class="task-title-label">{{ T.F.FOCUS_MODE.ON | translate }}</div>
+    <div class="task-title">{{ taskTitle() }}</div>
+  }
 </div>
 
 <div class="btn-wrapper">
