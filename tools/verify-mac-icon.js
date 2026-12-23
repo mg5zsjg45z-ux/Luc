@@ -37,7 +37,8 @@ const paethPredictor = (left, up, upperLeft) => {
   return upDistance <= upperLeftDistance ? up : upperLeft;
 };
 
-const decodePng = (buffer, expectedPixels, source) => {
+// requireMacPadding: a margem transparente só é regra para os ícones do macOS.
+const decodePng = (buffer, expectedPixels, source, requireMacPadding = true) => {
   if (buffer.length < 33 || !buffer.subarray(0, 8).equals(PNG_SIGNATURE)) {
     fail(source, 'invalid PNG signature');
   }
@@ -183,7 +184,7 @@ const decodePng = (buffer, expectedPixels, source) => {
   const minimumTransparentPixels = Math.ceil(
     width * height * MIN_TRANSPARENT_PIXEL_RATIO,
   );
-  if (transparentPixels < minimumTransparentPixels) {
+  if (requireMacPadding && transparentPixels < minimumTransparentPixels) {
     fail(
       source,
       `only ${transparentPixels} fully transparent pixels; expected at least ${minimumTransparentPixels}`,
@@ -432,6 +433,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  decodePng,
   compareIconsets,
   verifyIconset,
   verifyIcns,
