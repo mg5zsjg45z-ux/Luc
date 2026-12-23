@@ -75,6 +75,11 @@ describe('finance-statement.util', () => {
     expect(r.rows[1].amountCents).toBe(350000);
   });
 
+  it('decodifica os símbolos da descrição uma única vez', () => {
+    const r = parseOfx(OFX_SGML.replace('PADARIA &amp; CIA', 'A &amp;lt; B &lt; C'));
+    expect(r.rows[0].desc).toBe('COMPRA A &lt; B < C');
+  });
+
   it('lê OFX em XML', () => {
     const r = parseStatement(OFX_XML);
     expect(r.format).toBe('ofx');

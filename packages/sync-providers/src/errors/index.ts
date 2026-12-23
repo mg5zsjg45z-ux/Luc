@@ -130,9 +130,12 @@ export class HttpNotOkAPIError extends AdditionalLogErrorBase {
     this.message = `HTTP ${response.status} ${statusText}`;
   }
 
-  private static _extractErrorFromBody(body: string): string {
-    if (!body) return '';
+  private static _extractErrorFromBody(fullBody: string): string {
+    if (!fullBody) return '';
     const maxBodyLength = 300;
+    // The regexes below are quadratic on malformed markup, and the body comes
+    // from the server: only look at the start, where the message is.
+    const body = fullBody.slice(0, 32_000);
 
     const nextcloudMessageMatch = body.match(/<s:message[^>]*>(.*?)<\/s:message>/i);
     if (nextcloudMessageMatch && nextcloudMessageMatch[1]) {
