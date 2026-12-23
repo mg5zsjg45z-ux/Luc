@@ -39,6 +39,10 @@ import { ScheduleCalendarMapEntry } from '../schedule/schedule.model';
 import { TaskArchiveService } from '../archive/task-archive.service';
 import { IS_ONLINE$ } from '../../util/is-online.token';
 
+// Network errors (status 0) and 5xx are retried and, on the web, stay silent. Tests
+// about how a failure is reported need one that is neither.
+const NOT_TRANSIENT = { status: 404, statusText: 'Not Found' };
+
 describe('CalendarIntegrationService', () => {
   let service: CalendarIntegrationService;
   let store: MockStore;
@@ -951,12 +955,37 @@ END:VCALENDAR`;
 
         tick(0);
         const req = httpMock.expectOne(mockProvider.icalUrl);
-        req.error(new ProgressEvent('error'));
+        req.error(new ProgressEvent('error'), NOT_TRANSIENT);
 
         tick(0);
 
         // Should still emit (with empty or cached data)
         expect(lastValue).toEqual([{ items: [] }]);
+        discardPeriodicTasks();
+      }));
+
+      it('should retry a network error twice and then report it once', fakeAsync(() => {
+        mockSnackService.open.calls.reset();
+        const mockProvider = createMockProvider();
+        store.overrideSelector(selectCalendarProviders, [mockProvider]);
+        store.refreshState();
+
+        let lastValue: unknown;
+        const sub = service.calendarEvents$.subscribe((val) => {
+          lastValue = val;
+        });
+        subscriptions.push(sub);
+
+        tick(0);
+        httpMock.expectOne(mockProvider.icalUrl).error(new ProgressEvent('error'));
+        tick(2000);
+        httpMock.expectOne(mockProvider.icalUrl).error(new ProgressEvent('error'));
+        tick(2000);
+        httpMock.expectOne(mockProvider.icalUrl).error(new ProgressEvent('error'));
+        tick(0);
+
+        expect(lastValue).toEqual([{ items: [] }]);
+        expect(mockSnackService.open).toHaveBeenCalledTimes(1);
         discardPeriodicTasks();
       }));
 
@@ -973,7 +1002,7 @@ END:VCALENDAR`;
         tick(0);
         // First request - error
         const req1 = httpMock.expectOne(mockProvider.icalUrl);
-        req1.error(new ProgressEvent('error'));
+        req1.error(new ProgressEvent('error'), NOT_TRANSIENT);
 
         // Wait for next interval
         tick(60000);
@@ -1566,7 +1595,7 @@ END:VCALENDAR`;
         subscriptions.push(service.requestEvents$(provider).subscribe());
         httpMock
           .expectOne(provider.icalUrl)
-          .flush('nope', { status: 500, statusText: 'Server Error' });
+          .flush('nope', { status: 404, statusText: 'Not Found' });
         flush();
       };
       const succeedOnce = (provider: IssueProviderCalendar): void => {
@@ -2237,8 +2266,8 @@ END:VCALENDAR`;
       const req1 = httpMock.expectOne(provider1.icalUrl);
       const req2 = httpMock.expectOne(provider2.icalUrl);
 
-      req1.error(new ProgressEvent('error'));
-      req2.error(new ProgressEvent('error'));
+      req1.error(new ProgressEvent('error'), NOT_TRANSIENT);
+      req2.error(new ProgressEvent('error'), NOT_TRANSIENT);
 
       tick(100);
 
@@ -2452,7 +2481,7 @@ END:VCALENDAR`;
       subscriptions.push(sub);
 
       const req = httpMock.expectOne(mockProvider.icalUrl);
-      req.error(new ProgressEvent('error'));
+      req.error(new ProgressEvent('error'), NOT_TRANSIENT);
 
       tick(0);
       expect(errorThrown).toBe(true);
@@ -2474,7 +2503,7 @@ END:VCALENDAR`;
       subscriptions.push(sub);
 
       const req = httpMock.expectOne(mockProvider.icalUrl);
-      req.error(new ProgressEvent('error'));
+      req.error(new ProgressEvent('error'), NOT_TRANSIENT);
 
       tick(0);
       expect(errorThrown).toBe(false);
