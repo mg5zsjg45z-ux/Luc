@@ -40,8 +40,8 @@ const STYLESHEET_ID = 'custom-theme-stylesheet';
 
 const DEFAULT_REF: CustomThemeRef = { kind: 'builtin', id: 'default' };
 
-// Luc: Rainbow is the theme new installs start with.
-const DEFAULT_LUC_REF: CustomThemeRef = { kind: 'builtin', id: 'rainbow' };
+// Luc: Argila is the theme people start with until they pick another one.
+const DEFAULT_LUC_REF: CustomThemeRef = { kind: 'builtin', id: 'argila' };
 
 const parseRef = (raw: string | null): CustomThemeRef => {
   if (!raw) return DEFAULT_REF;
@@ -62,7 +62,7 @@ const refsEqual = (a: CustomThemeRef, b: CustomThemeRef): boolean =>
 
 /**
  * Pick the cold-start theme. Honors any stored selection first; otherwise
- * everyone starts on Rainbow (Luc's default theme).
+ * everyone starts on Argila (Luc's default theme).
  *
  * Deliberately does *not* write to LS on first run — leaving LS untouched
  * lets `migrateLegacyCustomTheme` still detect the "no choice yet" state
@@ -79,6 +79,22 @@ export const pickInitialActiveRef = (
 ): CustomThemeRef => {
   if (stored) return parseRef(stored);
   return DEFAULT_LUC_REF;
+};
+
+/**
+ * The former default (Rainbow) is dark-only, so people who never picked a theme
+ * got `darkMode: 'dark'` stored for them. Once, let those follow the system
+ * again; a dark mode chosen after that is kept.
+ */
+export const releaseForcedDarkMode = (): void => {
+  if (localStorage.getItem(LS.LUC_ARGILA_MODE_RESET)) return;
+  localStorage.setItem(LS.LUC_ARGILA_MODE_RESET, 'true');
+  if (
+    !localStorage.getItem(LS.CUSTOM_THEME) &&
+    localStorage.getItem(LS.DARK_MODE) === 'dark'
+  ) {
+    localStorage.removeItem(LS.DARK_MODE);
+  }
 };
 
 export const BUILT_IN_THEMES: CustomTheme[] = [
@@ -127,6 +143,13 @@ export const BUILT_IN_THEMES: CustomTheme[] = [
     requiredMode: 'dark',
   },
   // Luc's own themes.
+  {
+    id: 'argila',
+    name: 'Argila',
+    kind: 'builtin',
+    url: 'assets/themes/argila.css',
+    requiredMode: 'system',
+  },
   {
     id: 'lucas',
     name: 'Lucas',
@@ -460,6 +483,11 @@ export class CustomThemeService {
   private _document = inject<Document>(DOCUMENT);
   private _themeStorage = inject(ThemeStorageService);
   private _loadRequestGeneration = 0;
+
+  constructor() {
+    // Must run before GlobalThemeService reads the stored dark mode.
+    releaseForcedDarkMode();
+  }
 
   private _activeRef = signal<CustomThemeRef>(
     pickInitialActiveRef(localStorage.getItem(LS.CUSTOM_THEME), IS_APPLE_SILICON),

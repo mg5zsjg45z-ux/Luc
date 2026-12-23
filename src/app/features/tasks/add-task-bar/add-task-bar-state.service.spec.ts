@@ -35,6 +35,19 @@ describe('AddTaskBarStateService', () => {
     });
   });
 
+  describe('resetSchedule', () => {
+    it('drops date, time and estimate but keeps the project', () => {
+      service.updateProjectId('p1');
+      service.updateDate('2026-12-23', '19:00');
+      service.updateEstimate(60000);
+      service.resetSchedule();
+      expect(service.state().date).toBeNull();
+      expect(service.state().time).toBeNull();
+      expect(service.state().estimate).toBeNull();
+      expect(service.state().projectId).toBe('p1');
+    });
+  });
+
   describe('updateProjectId', () => {
     it('should update project in state', () => {
       const mockProject: Project = { id: '1', title: 'Test Project' } as Project;

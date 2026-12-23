@@ -1,0 +1,7 @@
+<h1 class="greeting">{{ greetingKey() | translate }}</h1>
+<div class="date">{{ dateLabel() }}</div>
+<add-task-bar
+  [isDisableAutoFocus]="true"
+  [isFreshAfterAdd]="true"
+  (closed)="blurInput()"
+></add-task-bar>

@@ -183,7 +183,7 @@ export abstract class BasePage {
     const expectedCount = initialCount + 1;
 
     // Click submit button
-    const submitBtn = this.page.locator('.e2e-add-task-submit');
+    const submitBtn = this.page.locator('add-task-bar.global .e2e-add-task-submit');
     await submitBtn.click();
 
     // Check if a dialog appeared (e.g., create tag dialog)

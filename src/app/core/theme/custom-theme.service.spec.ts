@@ -4,6 +4,7 @@ import {
   CustomThemeService,
   getRequiredThemeMode,
   pickInitialActiveRef,
+  releaseForcedDarkMode,
 } from './custom-theme.service';
 import { LS } from '../persistence/storage-keys.const';
 import { StoredTheme, ThemeStorageService } from './theme-storage.service';
@@ -485,7 +486,7 @@ describe('CustomThemeService', () => {
       const service = buildService();
       await service.migrateLegacyCustomTheme('not-a-real-theme');
       expect(localStorage.getItem(LS.CUSTOM_THEME)).toBeNull();
-      expect(service.activeRef()).toEqual({ kind: 'builtin', id: 'rainbow' });
+      expect(service.activeRef()).toEqual({ kind: 'builtin', id: 'argila' });
     });
 
     it('promotes a known built-in id into LS and applies the theme', async () => {
@@ -518,7 +519,7 @@ describe('CustomThemeService', () => {
     it('falls back to default when stored value is missing or malformed', () => {
       expect(pickInitialActiveRef(null, false)).toEqual({
         kind: 'builtin',
-        id: 'rainbow',
+        id: 'argila',
       });
       expect(pickInitialActiveRef('garbage', false)).toEqual({
         kind: 'builtin',
@@ -526,10 +527,10 @@ describe('CustomThemeService', () => {
       });
     });
 
-    it('picks Rainbow on first run, also on Apple Silicon Macs', () => {
+    it('picks Argila on first run, also on Apple Silicon Macs', () => {
       expect(pickInitialActiveRef(null, true)).toEqual({
         kind: 'builtin',
-        id: 'rainbow',
+        id: 'argila',
       });
     });
 
@@ -540,6 +541,28 @@ describe('CustomThemeService', () => {
       pickInitialActiveRef(null, true);
       expect(localStorage.getItem(LS.CUSTOM_THEME)).toBeNull();
     });
+  });
+});
+
+describe('releaseForcedDarkMode()', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
+  it('clears the forced dark mode once for people without a chosen theme', () => {
+    localStorage.setItem(LS.DARK_MODE, 'dark');
+    releaseForcedDarkMode();
+    expect(localStorage.getItem(LS.DARK_MODE)).toBeNull();
+
+    localStorage.setItem(LS.DARK_MODE, 'dark');
+    releaseForcedDarkMode();
+    expect(localStorage.getItem(LS.DARK_MODE)).toBe('dark');
+  });
+
+  it('keeps the mode when a theme was chosen', () => {
+    localStorage.setItem(LS.CUSTOM_THEME, 'builtin:rainbow');
+    localStorage.setItem(LS.DARK_MODE, 'dark');
+    releaseForcedDarkMode();
+    expect(localStorage.getItem(LS.DARK_MODE)).toBe('dark');
   });
 });
 
