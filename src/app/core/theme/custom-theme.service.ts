@@ -151,6 +151,13 @@ export const BUILT_IN_THEMES: CustomTheme[] = [
     requiredMode: 'system',
   },
   {
+    id: 'grafite',
+    name: 'Grafite',
+    kind: 'builtin',
+    url: 'assets/themes/grafite.css',
+    requiredMode: 'system',
+  },
+  {
     id: 'lucas',
     name: 'Lucas',
     kind: 'builtin',

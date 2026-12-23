@@ -61,6 +61,9 @@ const ALLOWLIST = new Set([
   '--safe-area-inset-right',
   // src/app/ui/material-icons-loader.service.ts
   '--android-webview-icon-scale',
+  // Bound on the host by schedule-event.component.ts; grafite.css reads it only
+  // in a `schedule-event` rule, so it always resolves there.
+  '--project-color',
 
   // Angular `[style.--x]` host/style bindings are picked up by STYLE_BINDING
   // below, so they need no entry here.
