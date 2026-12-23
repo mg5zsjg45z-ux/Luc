@@ -46,14 +46,32 @@
     </button>
   }
   <span class="spacer"></span>
-  <button
-    mat-button
-    type="button"
-    (click)="openModels()"
-  >
-    <mat-icon>bookmarks</mat-icon>
-    {{ T.NUTRITION.PLAN.MODELS | translate }}
-  </button>
+  <!-- Juntos: em janela estreita os dois quebram de linha lado a lado. -->
+  <div class="actions">
+    <input
+      #planFile
+      hidden
+      type="file"
+      accept=".json,application/json"
+      (change)="importPlan(planFile)"
+    />
+    <button
+      mat-button
+      type="button"
+      (click)="planFile.click()"
+    >
+      <mat-icon>upload_file</mat-icon>
+      {{ T.NUTRITION.PLAN.IMPORT | translate }}
+    </button>
+    <button
+      mat-button
+      type="button"
+      (click)="openModels()"
+    >
+      <mat-icon>bookmarks</mat-icon>
+      {{ T.NUTRITION.PLAN.MODELS | translate }}
+    </button>
+  </div>
 </div>
 
 @if (view() === 'day') {

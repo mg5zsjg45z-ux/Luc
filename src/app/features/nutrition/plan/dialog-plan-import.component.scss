@@ -1,0 +1,35 @@
+@use '../nutrition-fields';
+
+label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s);
+  // Espaço para o contorno de foco não ser cortado pela rolagem.
+  padding-top: var(--s-half);
+}
+
+ul {
+  margin: var(--s2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s);
+  padding: var(--s-half) 0;
+}
+
+strong {
+  flex: 1;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.muted {
+  color: var(--text-color-muted);
+}
