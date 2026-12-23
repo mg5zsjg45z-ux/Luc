@@ -71,8 +71,6 @@ import {
  */
 const OWNER = FINANCE_OWNER;
 const CFG_ID = `${OWNER}:cfg`;
-/** Janela em que o estado ainda pode trazer valores antigos de uma gravação local. */
-const OWN_WRITE_ECHO_MS = 6000;
 /** Quantas gravações recentes por registro são reconhecidas como eco local. */
 const OWN_WRITE_MEMORY = 20;
 
@@ -134,7 +132,6 @@ export class FinanceService {
   /** Algum registro de configuração mudou na leitura em curso. */
   private _cfgDirty = false;
   private _lastRaw = new Map<string, string>();
-  private _lastLocalWrite = new Map<string, number>();
   /** Últimos valores gravados aqui por registro: reconhecer o próprio eco. */
   private _ownWrites = new Map<string, string[]>();
   private _decodeSeq = 0;
@@ -769,20 +766,18 @@ export class FinanceService {
   private _rememberOwnWrite(id: string, json: string): void {
     const recent = [...(this._ownWrites.get(id) ?? []), json];
     this._ownWrites.set(id, recent.slice(-OWN_WRITE_MEMORY));
-    this._lastLocalWrite.set(id, Date.now());
   }
 
   /**
    * A última gravação local é sempre eco. Uma gravação local anterior só é
-   * eco logo depois de feita: mais tarde, o mesmo valor vindo do estado é
-   * outro aparelho que venceu e voltou o registro para ele.
+   * eco enquanto a mais nova ainda está a caminho do estado: depois disso, o
+   * mesmo valor vindo do estado é um backup restaurado ou outro aparelho.
    */
   private _isOwnEcho(id: string, text: string): boolean {
     const recent = this._ownWrites.get(id);
     if (!recent?.length) return false;
     if (recent[recent.length - 1] === text) return true;
-    const isFresh = Date.now() - (this._lastLocalWrite.get(id) ?? 0) < OWN_WRITE_ECHO_MS;
-    return isFresh && recent.includes(text);
+    return this._persistence.hasPendingWrite(id) && recent.includes(text);
   }
 
   private _persist(id: string, json: string): void {
@@ -802,7 +797,6 @@ export class FinanceService {
 
   private _remove(id: string): void {
     this._ownWrites.delete(id);
-    this._lastLocalWrite.set(id, Date.now());
     const onFailure = (err: unknown): void => {
       Log.err('FinanceService: could not remove', {
         id: logSafeId(id),
@@ -852,14 +846,12 @@ export class FinanceService {
       return;
     }
 
-    // Registro apagado em outro aparelho. Uma gravação local recente ainda pode
-    // estar a caminho do estado; nesse caso ela vale.
+    // Registro apagado em outro aparelho ou ausente do backup restaurado. Uma
+    // gravação local ainda a caminho do estado vale mais.
     for (const id of [...this._lastRaw.keys()]) {
       if (seenIds.has(id)) continue;
       this._lastRaw.delete(id);
-      const recentLocal =
-        Date.now() - (this._lastLocalWrite.get(id) ?? 0) < OWN_WRITE_ECHO_MS;
-      if (recentLocal && this._ownWrites.has(id)) continue;
+      if (this._persistence.hasPendingWrite(id)) continue;
       this._ownWrites.delete(id);
       txsChanged = this._applyRemote(id, null) || txsChanged;
     }
