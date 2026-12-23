@@ -18,6 +18,7 @@ import { FinanceLockService } from './finance-lock.service';
 import { FinanceAgendaComponent } from './finance-agenda.component';
 import { FinanceGoalsComponent } from './finance-goals.component';
 import { FinanceDebtsComponent } from './finance-debts.component';
+import { FinanceReviewComponent } from './finance-review.component';
 import { FinanceSplitComponent } from './finance-split.component';
 import { FinanceAttachmentComponent } from './finance-attachment.component';
 import { FinanceAttachmentService } from './finance-attachment.service';
@@ -107,6 +108,7 @@ const pct = (v: number, total: number): number =>
     FinanceAgendaComponent,
     FinanceGoalsComponent,
     FinanceDebtsComponent,
+    FinanceReviewComponent,
     FinanceSplitComponent,
     FinanceAttachmentComponent,
     FinanceFavoritesComponent,

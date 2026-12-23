@@ -837,6 +837,7 @@
                 <mat-icon inline>tune</mat-icon> e marque nos lançamentos.
               </p>
             }
+            <finance-review [month]="month()"></finance-review>
             <h3 class="mt">Este mês × mês passado</h3>
             @for (r of compareRows(); track r.categoryId) {
               <div class="row">

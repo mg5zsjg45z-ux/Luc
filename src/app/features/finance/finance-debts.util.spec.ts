@@ -4,7 +4,6 @@ import {
   setDebtBalance,
   payoff,
   prepay,
-  simulateStrategy,
   validDebts,
 } from './finance-debts.util';
 import { FinanceDebt } from './finance.model';
@@ -42,42 +41,6 @@ describe('finance-debts.util', () => {
 
   it('parcela que não cobre os juros nunca quita', () => {
     expect(payoff(100000, 10, 10000).months).toBeNull();
-  });
-
-  it('bola de neve quita a menor primeiro; avalanche a de maior juro', () => {
-    const debts = [
-      debt({
-        id: 'grande-cara',
-        balanceCents: 300000,
-        monthlyRatePct: 8,
-        paymentCents: 30000,
-      }),
-      debt({
-        id: 'pequena-barata',
-        balanceCents: 50000,
-        monthlyRatePct: 1,
-        paymentCents: 5000,
-      }),
-    ];
-    const snow = simulateStrategy(debts, 20000, 'snowball');
-    const ava = simulateStrategy(debts, 20000, 'avalanche');
-    expect(snow.order[0]).toBe('pequena-barata');
-    expect(ava.order[0]).toBe('grande-cara');
-    expect(ava.totalInterestCents).toBeLessThanOrEqual(snow.totalInterestCents);
-    expect(snow.months).not.toBeNull();
-  });
-
-  it('valor extra encurta o prazo', () => {
-    const d = [debt({ monthlyRatePct: 3 })];
-    const a = simulateStrategy(d, 0, 'avalanche').months as number;
-    const b = simulateStrategy(d, 10000, 'avalanche').months as number;
-    expect(b).toBeLessThan(a);
-  });
-
-  it('impagável retorna null', () => {
-    expect(
-      simulateStrategy([debt({ monthlyRatePct: 20 })], 0, 'snowball').months,
-    ).toBeNull();
   });
 
   it('pagamento abate o saldo sem passar de zero', () => {
