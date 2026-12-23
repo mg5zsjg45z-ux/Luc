@@ -35,6 +35,7 @@ import {
   cardBill,
   formatBRL,
   forecastMonth,
+  MonthForecast,
   monthOf,
   parseMoneyToCents,
   parseTransferInput,
@@ -54,6 +55,15 @@ import {
   toggleBlock,
 } from './finance-dashboard.util';
 import { compareCategories, netWorthSeries } from './finance-compare.util';
+import { validDebts } from './finance-debts.util';
+import {
+  cardQuestion,
+  createdTxIds,
+  debtForecast,
+  debtMonthPlan,
+  debtNetWorth,
+  recurringQuestion,
+} from './finance-debt-links.util';
 import { accountBalance, cardAvailableLimit, netWorthCents } from './finance-ledger.util';
 import {
   budgetLines,
@@ -189,22 +199,22 @@ export class FinancePageComponent implements OnInit, OnDestroy {
   readonly spent = computed(() => sumKind(this.txs(), 'out'));
   readonly income = computed(() => sumKind(this.txs(), 'in'));
 
-  readonly forecast = computed(() =>
-    forecastMonth(
-      this.month(),
-      this._fin.allTxs(),
-      this.cfg().recurring,
-      this.cfg().expectedIncomeCents,
-    ),
-  );
-  readonly nextForecast = computed(() =>
-    forecastMonth(
-      addMonths(this.month(), 1),
-      this._fin.allTxs(),
-      this.cfg().recurring,
-      this.cfg().expectedIncomeCents,
-    ),
-  );
+  readonly debts = computed(() => validDebts(this.cfg().debts));
+  private _forecastOf(month: string): MonthForecast {
+    const cfg = this.cfg();
+    const all = this._fin.allTxs();
+    return forecastMonth(
+      month,
+      all,
+      cfg.recurring,
+      cfg.expectedIncomeCents,
+      month > this.currentMonth
+        ? debtForecast(this.debts(), cfg.recurring, all, month, this.currentMonth)
+        : debtMonthPlan(this.debts(), cfg.recurring, all, month),
+    );
+  }
+  readonly forecast = computed(() => this._forecastOf(this.month()));
+  readonly nextForecast = computed(() => this._forecastOf(addMonths(this.month(), 1)));
 
   readonly budgetTotal = computed(() =>
     this.cfg().categories.reduce(
@@ -226,8 +236,32 @@ export class FinancePageComponent implements OnInit, OnDestroy {
       .reduce((sum, o) => sum + o.amountCents, 0),
   );
 
+  readonly debtPlan = computed(() =>
+    debtMonthPlan(this.debts(), this.cfg().recurring, this._fin.allTxs(), this.month()),
+  );
   readonly spendToday = computed(() =>
-    canSpendToday(this.planned(), this.spent(), this.pendingFixed(), this.today),
+    canSpendToday(
+      this.planned(),
+      this.spent(),
+      this.pendingFixed() + this.debtPlan().reserveCents,
+      this.today,
+    ),
+  );
+  /** De onde vem o "planejado" de Pode gastar hoje. */
+  readonly plannedSource = computed(() =>
+    this.budgetTotal()
+      ? 'soma dos orçamentos'
+      : this.cfg().expectedIncomeCents
+        ? 'renda esperada'
+        : 'renda do mês',
+  );
+  /** Alguma dívida precisa de resposta para as contas ficarem certas. */
+  readonly debtAsks = computed(() =>
+    this.debts().filter(
+      (d) =>
+        cardQuestion(d, this.cfg().accounts, this._fin.allTxs()) ||
+        recurringQuestion(d, this.cfg().recurring, this.currentMonth),
+    ),
   );
 
   readonly bills = computed(() =>
@@ -247,9 +281,13 @@ export class FinancePageComponent implements OnInit, OnDestroy {
         bill: this.bills().find((b) => b.card.id === a.id)?.pendingCents ?? 0,
       }));
   });
-  readonly netWorth = computed(() =>
+  readonly accountsTotal = computed(() =>
     netWorthCents(this.cfg().accounts, this._fin.allTxs(), this.today),
   );
+  readonly debtNet = computed(() =>
+    debtNetWorth(this.debts(), this.cfg().accounts, this._fin.allTxs(), this.today),
+  );
+  readonly netWorth = computed(() => this.accountsTotal() - this.debtNet().totalCents);
   readonly accountsOpen = signal(false);
   readonly accountMsg = signal('');
 
@@ -372,7 +410,13 @@ export class FinancePageComponent implements OnInit, OnDestroy {
 
   /** Patrimônio no fim de cada um dos últimos 6 meses, já em pontos de um SVG 300x80. */
   readonly netWorthLine = computed(() => {
-    const series = netWorthSeries(this.cfg().accounts, this._fin.allTxs(), this.month());
+    const series = netWorthSeries(
+      this.cfg().accounts,
+      this._fin.allTxs(),
+      this.month(),
+      6,
+      this.debts(),
+    );
     const min = Math.min(...series.map((p) => p.cents));
     const span = Math.max(1, Math.max(...series.map((p) => p.cents)) - min);
     const points = series
@@ -715,7 +759,11 @@ export class FinancePageComponent implements OnInit, OnDestroy {
         this.importMsg.set('não encontrei lançamentos nesse extrato');
         return;
       }
-      const rows = previewStatement(parsed.rows, this._fin.allTxs());
+      const rows = previewStatement(
+        parsed.rows,
+        this._fin.allTxs(),
+        createdTxIds(this.debts()),
+      );
       this.statement.set({
         fileName: file.name,
         rows,

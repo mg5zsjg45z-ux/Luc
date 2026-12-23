@@ -67,10 +67,14 @@
           mat-icon-button
           (click)="toggleViewMode()"
           [attr.aria-label]="
-            viewMode() === 'panel' ? 'Trocar para a visão em lista' : 'Trocar para o painel'
+            viewMode() === 'panel'
+              ? 'Trocar para a visão em lista'
+              : 'Trocar para o painel'
           "
           [matTooltip]="
-            viewMode() === 'panel' ? 'Trocar para a visão em lista' : 'Trocar para o painel'
+            viewMode() === 'panel'
+              ? 'Trocar para a visão em lista'
+              : 'Trocar para o painel'
           "
         >
           <mat-icon>{{ viewMode() === 'panel' ? 'view_list' : 'dashboard' }}</mat-icon>
@@ -110,7 +114,9 @@
             (click)="customizing.set(!customizing())"
           >
             <mat-icon>{{ customizing() ? 'close' : 'dashboard_customize' }}</mat-icon>
-            <span>{{ customizing() ? 'Fechar personalização' : 'Personalizar painel' }}</span>
+            <span>{{
+              customizing() ? 'Fechar personalização' : 'Personalizar painel'
+            }}</span>
           </button>
           <button
             mat-menu-item
@@ -163,7 +169,11 @@
               <span class="desc">
                 {{ r.desc }}
                 @if (r.duplicate) {
-                  <span class="muted small">(já existe)</span>
+                  <span class="muted small">{{
+                    r.debtPayment
+                      ? '(parece o pagamento de dívida já lançado)'
+                      : '(já existe)'
+                  }}</span>
                 }
               </span>
               <span></span>
@@ -286,6 +296,33 @@
                   o planejado do mês já foi usado; tudo bem, o mês que vem é novo
                 }
               </span>
+              <details class="muted small">
+                <summary>como calculei</summary>
+                <div>{{ brl(planned()) }} planejado ({{ plannedSource() }})</div>
+                <div>− {{ brl(spent()) }} já gasto no mês</div>
+                <div>− {{ brl(pendingFixed()) }} contas fixas que faltam</div>
+                <div>− {{ brl(debtPlan().reserveCents) }} parcelas de dívidas</div>
+                @for (l of debtPlan().lines; track l.debt.id) {
+                  <div>
+                    · {{ l.debt.name }}: parcela {{ brl(l.totalCents) }}, reservado
+                    {{ brl(l.reserveCents) }}
+                    @if (l.countedCents) {
+                      ({{ brl(l.countedCents) }} já contado{{
+                        l.coveredBy ? ' em "' + l.coveredBy + '"' : ' no gasto'
+                      }})
+                    }
+                  </div>
+                }
+                <div>
+                  = {{ brl(spendToday().leftCents) }} ÷ {{ spendToday().daysLeft }} dias
+                </div>
+              </details>
+              @if (debtAsks().length) {
+                <span class="small"
+                  >Falta responder sobre {{ debtAsks().length }} dívida(s), no bloco
+                  Dívidas.</span
+                >
+              }
             </div>
           }
           @if (isFuture()) {
@@ -295,7 +332,8 @@
               <span class="muted">
                 fixas {{ brl(forecast().fixedOutCents) }} · parcelas
                 {{ brl(forecast().installmentsCents) }} · resto
-                {{ brl(forecast().variableCents) }}
+                {{ brl(forecast().variableCents) }} · dívidas
+                {{ brl(forecast().debtsCents) }}
               </span>
             </div>
             <div class="card tile">
@@ -368,6 +406,26 @@
             <mat-icon>{{ accountsOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
           </button>
           @if (accountsOpen()) {
+            @if (debtNet().lines.length) {
+              <div class="muted small">
+                <div>
+                  contas {{ brl(accountsTotal()) }} − dívidas
+                  {{ brl(debtNet().totalCents) }} = patrimônio {{ brl(netWorth()) }}
+                </div>
+                @for (l of debtNet().lines; track l.debt.id) {
+                  <div>
+                    · {{ l.debt.name }}: deve {{ brl(l.balanceCents) }}, desconto
+                    {{ brl(l.deductedCents) }}
+                    @if (l.inCardCents) {
+                      ({{ brl(l.inCardCents) }} já está no saldo do cartão)
+                    }
+                    @if (l.ask) {
+                      (responda no bloco Dívidas se é a fatura do {{ l.ask.name }})
+                    }
+                  </div>
+                }
+              </div>
+            }
             @if (accountMsg()) {
               <p class="muted">{{ accountMsg() }}</p>
             }
@@ -526,7 +584,8 @@
               <strong>{{ brl(nextForecast().totalOutCents) }}</strong> (fixas
               {{ brl(nextForecast().fixedOutCents) }}, parcelas
               {{ brl(nextForecast().installmentsCents) }}, média do resto
-              {{ brl(nextForecast().variableCents) }}) · renda esperada
+              {{ brl(nextForecast().variableCents) }}, dívidas
+              {{ brl(nextForecast().debtsCents) }}) · renda esperada
               <strong>{{ brl(nextForecast().incomeCents) }}</strong>
             </p>
           </div>
@@ -798,6 +857,12 @@
               <p class="muted">Sem gastos neste mês nem no anterior.</p>
             }
             <h3 class="mt">Patrimônio nos últimos 6 meses</h3>
+            @if (debts().length) {
+              <p class="muted small">
+                Saldo das contas menos as dívidas. Nos meses passados, o saldo de cada
+                dívida é estimado pelos pagamentos registrados.
+              </p>
+            }
             <svg
               viewBox="0 0 300 80"
               width="100%"

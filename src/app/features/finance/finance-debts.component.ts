@@ -12,13 +12,20 @@ import { T } from '../../t.const';
 import { escapeHtml } from '../../util/escape-html';
 import { DialogConfirmComponent } from '../../ui/dialog-confirm/dialog-confirm.component';
 import { FinanceService, newFinanceId } from './finance.service';
-import { FinanceDebt } from './finance.model';
+import { FinanceDebt, FinanceTx } from './finance.model';
+import {
+  cardQuestion,
+  findPaymentMatches,
+  recurringQuestion,
+} from './finance-debt-links.util';
 import { addMonths, formatBRL, monthOf, parseMoneyToCents } from './finance-calc.util';
 import {
   DebtStrategy,
-  payDebt,
+  interestDue,
+  needsCurrentBalance,
   payoff,
   prepay,
+  setDebtBalance,
   simulateStrategy,
   validDebts,
 } from './finance-debts.util';
@@ -80,25 +87,53 @@ const MONTHS = [
             </div>
             <div class="row actions">
               @if (r.d.balanceCents) {
-                <input
-                  #amt
-                  class="num"
-                  placeholder="valor pago"
-                  (keydown.enter)="pay(r.d, amt.value); amt.value = ''"
-                />
-                <button
-                  mat-button
-                  (click)="pay(r.d, amt.value); amt.value = ''"
-                >
-                  <mat-icon>payments</mat-icon> Registrar pagamento
-                </button>
+                @if (!r.needsBalance) {
+                  <input
+                    #amt
+                    class="num"
+                    placeholder="valor pago"
+                    aria-label="Valor pago"
+                    (input)="draft.set({ id: r.d.id, raw: amt.value })"
+                    (keydown.enter)="pay(r.d, amt.value, acc.value); amt.value = ''"
+                  />
+                  <select
+                    #acc
+                    aria-label="Lançar o pagamento na conta"
+                  >
+                    <option value="">não lançar na conta</option>
+                    @for (a of payAccounts(); track a.id) {
+                      <option [value]="a.id">lançar em {{ a.name }}</option>
+                    }
+                  </select>
+                  <button
+                    mat-button
+                    (click)="pay(r.d, amt.value, acc.value); amt.value = ''"
+                  >
+                    <mat-icon>payments</mat-icon> Registrar pagamento
+                  </button>
+                }
                 <input
                   #bal
                   class="num"
                   placeholder="saldo atual"
-                  title="Corrigir o saldo pelo extrato do banco"
-                  (keydown.enter)="setBalance(r.d, bal.value); bal.value = ''"
+                  aria-label="Saldo atual"
+                  title="Corrigir o saldo pelo extrato do banco (Enter)"
+                  (keydown.enter)="
+                    setBalance(r.d, bal.value, withInterest() === r.d.id); bal.value = ''
+                  "
                 />
+                @if (r.d.monthlyRatePct) {
+                  <label class="small">
+                    <input
+                      type="checkbox"
+                      [checked]="withInterest() === r.d.id"
+                      (change)="
+                        withInterest.set($any($event.target).checked ? r.d.id : '')
+                      "
+                    />
+                    já com os juros deste mês
+                  </label>
+                }
               } @else {
                 <span class="accent small"
                   ><mat-icon inline>check_circle</mat-icon> Quitada</span
@@ -113,6 +148,135 @@ const MONTHS = [
                 <mat-icon>delete</mat-icon>
               </button>
             </div>
+            @if (r.needsBalance) {
+              <p class="small warn">
+                Esta dívida é de antes da separação dos juros. Digite o saldo atual (do
+                banco) e aperte Enter para registrar pagamentos. Nada foi recalculado.
+              </p>
+            }
+            @if (r.split) {
+              <p class="small muted">{{ r.split }}</p>
+            }
+            @if (pending(); as p) {
+              @if (p.debtId === r.d.id) {
+                <div class="ask">
+                  <p class="small">
+                    Já existe lançamento de {{ brl(p.amountCents) }}. É este pagamento?
+                  </p>
+                  @for (t of p.matches; track t.id) {
+                    <button
+                      mat-stroked-button
+                      (click)="confirmPay(t.id)"
+                    >
+                      Sim: {{ shortDate(t.date) }} {{ t.desc }} ({{
+                        accountName(t.accountId)
+                      }})
+                    </button>
+                  }
+                  <button
+                    mat-button
+                    (click)="confirmPay()"
+                  >
+                    {{ p.accountId ? 'Não, criar outro' : 'Não, só registrar' }}
+                  </button>
+                  <button
+                    mat-button
+                    (click)="pending.set(null)"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              }
+            }
+            @if (r.history.length) {
+              <details class="small muted">
+                <summary>Pagamentos e como o saldo foi calculado</summary>
+                @for (h of r.history; track $index) {
+                  <div>{{ h }}</div>
+                }
+              </details>
+            }
+            @if (r.d.balanceCents && cardAccounts().length) {
+              <div class="row actions small">
+                <span [class.warn]="r.askCard">{{
+                  r.askCard
+                    ? 'É a fatura do cartão ' +
+                      r.askCard.name +
+                      '? Até responder, não desconto do patrimônio.'
+                    : 'Já está na fatura de um cartão?'
+                }}</span>
+                <select
+                  aria-label="Fatura de cartão desta dívida"
+                  (change)="setLink(r.d, 'cardId', $any($event.target).value)"
+                >
+                  @if (r.d.cardId === undefined) {
+                    <option
+                      value="?"
+                      selected
+                      disabled
+                    >
+                      responder
+                    </option>
+                  }
+                  <option
+                    value=""
+                    [selected]="r.d.cardId === ''"
+                  >
+                    Não, é separada
+                  </option>
+                  @for (c of cardAccounts(); track c.id) {
+                    <option
+                      [value]="c.id"
+                      [selected]="r.d.cardId === c.id"
+                    >
+                      Sim: {{ c.name }}
+                    </option>
+                  }
+                </select>
+              </div>
+            }
+            @if (r.d.balanceCents && fixedBills().length) {
+              <div class="row actions small">
+                <span [class.warn]="r.askFixed">{{
+                  r.askFixed
+                    ? 'A parcela é a conta fixa "' +
+                      r.askFixed.r.desc +
+                      '"? ' +
+                      (r.askFixed.sure
+                        ? 'Por enquanto conto uma vez só.'
+                        : 'Por enquanto reservo as duas.')
+                    : 'A parcela já é uma conta fixa?'
+                }}</span>
+                <select
+                  aria-label="Conta fixa desta parcela"
+                  (change)="setLink(r.d, 'recurringId', $any($event.target).value)"
+                >
+                  @if (r.d.recurringId === undefined) {
+                    <option
+                      value="?"
+                      selected
+                      disabled
+                    >
+                      responder
+                    </option>
+                  }
+                  <option
+                    value=""
+                    [selected]="r.d.recurringId === ''"
+                  >
+                    Não
+                  </option>
+                  @for (f of fixedBills(); track f.id) {
+                    <option
+                      [value]="f.id"
+                      [selected]="r.d.recurringId === f.id"
+                    >
+                      Sim: {{ f.desc }}
+                    </option>
+                  }
+                </select>
+              </div>
+            }
           </div>
         } @empty {
           <p class="muted">Nenhuma dívida cadastrada.</p>
@@ -227,6 +391,14 @@ const MONTHS = [
             class="num"
             placeholder="parcela R$"
           />
+          <label class="small">
+            <input
+              type="checkbox"
+              [checked]="newWithInterest()"
+              (change)="newWithInterest.set($any($event.target).checked)"
+            />
+            saldo já com os juros deste mês
+          </label>
           <button
             mat-button
             (click)="
@@ -273,7 +445,7 @@ const MONTHS = [
       .new {
         margin-top: var(--s);
       }
-      .new input:not(.num) {
+      .new input:not(.num):not([type='checkbox']) {
         flex: 1;
         min-width: 14em;
       }
@@ -282,6 +454,12 @@ const MONTHS = [
       }
       .num {
         width: 7.5em;
+      }
+      .ask {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--s);
       }
       .off {
         opacity: 0.6;
@@ -310,6 +488,24 @@ export class FinanceDebtsComponent {
   readonly extraRaw = signal('');
   readonly prepayId = signal('');
   readonly prepayRaw = signal('');
+  readonly draft = signal<{ id: string; raw: string } | null>(null);
+  readonly withInterest = signal('');
+  readonly newWithInterest = signal(false);
+  readonly pending = signal<{
+    debtId: string;
+    amountCents: number;
+    accountId: string;
+    matches: FinanceTx[];
+  } | null>(null);
+  readonly payAccounts = computed(() =>
+    this._fin.cfg().accounts.filter((a) => a.type !== 'card' && !a.archived),
+  );
+  readonly cardAccounts = computed(() =>
+    this._fin.cfg().accounts.filter((a) => a.type === 'card' && !a.archived),
+  );
+  readonly fixedBills = computed(() =>
+    this._fin.cfg().recurring.filter((r) => r.kind === 'out' && r.isActive),
+  );
   readonly activeDebts = computed(() => this.debts().filter((d) => d.balanceCents > 0));
   readonly prepayDebt = computed(
     () =>
@@ -321,6 +517,7 @@ export class FinanceDebtsComponent {
     const d = this.prepayDebt();
     if (!d) return [];
     const lump = Math.max(0, parseMoneyToCents(this.prepayRaw()) ?? 0);
+    if (!lump) return [];
     return [
       {
         key: 'term',
@@ -349,21 +546,32 @@ export class FinanceDebtsComponent {
       .reduce((s, d) => s + d.paymentCents, 0),
   );
 
-  readonly rows = computed(() =>
-    this.debts().map((d) => {
+  readonly rows = computed(() => {
+    const cfg = this._fin.cfg();
+    const all = this._fin.allTxs();
+    const month = monthOf(this._fin.today());
+    const draft = this.draft();
+    return this.debts().map((d) => {
       const p = payoff(d.balanceCents, d.monthlyRatePct, d.paymentCents);
       const never = !!d.balanceCents && p.months === null;
+      const needsBalance = needsCurrentBalance(d);
+      const cents = draft?.id === d.id ? parseMoneyToCents(draft.raw) : null;
       return {
         d,
         never,
+        needsBalance,
+        split: cents && cents > 0 ? this._splitHint(d, cents, month) : '',
+        history: this._history(d),
+        askCard: cardQuestion(d, cfg.accounts, all),
+        askFixed: recurringQuestion(d, cfg.recurring, month),
         hint: !d.balanceCents
           ? ''
           : never
             ? 'a parcela não cobre os juros: a dívida cresce'
             : `quita em ${this.monthLabel(p.months as number)} · juros ${this.brl(p.totalInterestCents)}`,
       };
-    }),
-  );
+    });
+  });
 
   readonly strategies = computed(() => {
     const extra = Math.max(0, parseMoneyToCents(this.extraRaw()) ?? 0);
@@ -406,6 +614,14 @@ export class FinanceDebtsComponent {
     return `${MONTHS[Number(m.slice(5, 7)) - 1]}/${m.slice(2, 4)} (${months} ${months === 1 ? 'mês' : 'meses'})`;
   }
 
+  shortDate(date: string): string {
+    return `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+  }
+
+  accountName(id: string): string {
+    return this._fin.cfg().accounts.find((a) => a.id === id)?.name ?? 'sem conta';
+  }
+
   create(name: string, bal: string, rate: string, pay: string): boolean {
     const balanceCents = parseMoneyToCents(bal);
     const paymentCents = parseMoneyToCents(pay);
@@ -431,26 +647,68 @@ export class FinanceDebtsComponent {
       balanceCents,
       monthlyRatePct: Math.round(ratePct * 100) / 100,
       paymentCents,
+      ...(ratePct > 0
+        ? {
+            interestMonth: addMonths(
+              monthOf(this._fin.today()),
+              this.newWithInterest() ? 0 : -1,
+            ),
+          }
+        : {}),
     };
+    this.newWithInterest.set(false);
     this._save([...this.debts(), debt]);
     this.msg.set(null);
     return true;
   }
 
-  pay(d: FinanceDebt, raw: string): void {
+  /** Se já existe lançamento parecido, pergunta antes de registrar. */
+  pay(d: FinanceDebt, raw: string, accountId: string): void {
     const cents = parseMoneyToCents(raw);
     if (!cents) {
       this.msg.set('Digite o valor pago.');
       return;
     }
     this.msg.set(null);
-    this._replace(payDebt(d, this._fin.today(), cents));
+    this.draft.set(null);
+    const amountCents = Math.min(
+      Math.abs(cents),
+      d.balanceCents + interestDue(d, monthOf(this._fin.today())),
+    );
+    const matches = findPaymentMatches(
+      this._fin.allTxs(),
+      this.debts(),
+      d,
+      this._fin.today(),
+      amountCents,
+    );
+    if (matches.length) {
+      this.pending.set({ debtId: d.id, amountCents, accountId, matches });
+    } else {
+      this._fin.payDebt(d.id, { amountCents, accountId });
+    }
   }
 
-  setBalance(d: FinanceDebt, raw: string): void {
+  confirmPay(existingTxId?: string): void {
+    const p = this.pending();
+    if (!p) return;
+    this.pending.set(null);
+    this._fin.payDebt(p.debtId, {
+      amountCents: p.amountCents,
+      accountId: p.accountId,
+      existingTxId,
+    });
+  }
+
+  setBalance(d: FinanceDebt, raw: string, includesInterest: boolean): void {
     const cents = parseMoneyToCents(raw);
     if (cents === null || cents < 0) return;
-    this._replace({ ...d, balanceCents: cents });
+    this.withInterest.set('');
+    this._replace(setDebtBalance(d, cents, this._fin.today(), includesInterest));
+  }
+
+  setLink(d: FinanceDebt, key: 'cardId' | 'recurringId', value: string): void {
+    this._replace({ ...d, [key]: value });
   }
 
   remove(d: FinanceDebt): void {
@@ -462,6 +720,33 @@ export class FinanceDebtsComponent {
       .afterClosed()
       .subscribe((ok: boolean) => {
         if (ok) this._save(this.debts().filter((x) => x.id !== d.id));
+      });
+  }
+
+  private _splitHint(d: FinanceDebt, cents: number, month: string): string {
+    const interest = interestDue(d, month);
+    const paid = Math.min(cents, d.balanceCents + interest);
+    const after = d.balanceCents + interest - paid;
+    return (
+      `${this.brl(d.balanceCents)} + juros ${this.brl(interest)} − pago ` +
+      `${this.brl(paid)} = saldo ${this.brl(after)}` +
+      (paid < interest ? ' (não cobre os juros: a dívida sobe)' : '')
+    );
+  }
+
+  private _history(d: FinanceDebt): string[] {
+    return (d.payments ?? [])
+      .slice(-6)
+      .reverse()
+      .map((p) => {
+        const date = `${this.shortDate(p.date)}/${p.date.slice(2, 4)}`;
+        const split =
+          p.interestCents === undefined
+            ? d.monthlyRatePct
+              ? 'registrado antes da separação dos juros'
+              : 'sem juros'
+            : `juros ${this.brl(p.interestCents)}, abateu ${this.brl(p.amountCents - p.interestCents)}`;
+        return `${date}: pagou ${this.brl(p.amountCents)} (${split})`;
       });
   }
 

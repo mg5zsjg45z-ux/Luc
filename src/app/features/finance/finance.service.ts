@@ -26,6 +26,7 @@ import {
   splitInstallments,
 } from './finance-calc.util';
 import { CsvImportRow } from './finance-csv.util';
+import { payDebt } from './finance-debts.util';
 import { StatementRow } from './finance-statement.util';
 import { applyRules, rulesPreview } from './finance-rules.util';
 import { applyBulk, BulkPatch } from './finance-filter.util';
@@ -217,6 +218,57 @@ export class FinanceService {
       next.categoryId = biggest.categoryId;
     }
     this.updateTx(next);
+    return true;
+  }
+
+  /**
+   * Registra o pagamento de uma dívida. Com `existingTxId`, só liga a um
+   * lançamento que já existe (sem alterá-lo); com `accountId`, cria o lançamento
+   * (transferência para o cartão, se a dívida é a fatura dele); sem os dois,
+   * registra apenas na dívida.
+   */
+  payDebt(
+    debtId: string,
+    input: { amountCents: number; accountId?: string; existingTxId?: string },
+  ): boolean {
+    const cfg = this._cfg();
+    const debt = cfg.debts?.find((d) => d.id === debtId);
+    if (!debt) return false;
+    const date = this.today();
+    const preview = payDebt(debt, date, input.amountCents);
+    if (preview === debt) return false;
+    const paid = preview.payments!.at(-1)!.amountCents;
+    let link: { txId: string; txCreated: boolean } | undefined;
+    if (input.existingTxId) {
+      link = { txId: input.existingTxId, txCreated: false };
+    } else if (input.accountId) {
+      const desc = `Parcela ${debt.name}`;
+      const card = cfg.accounts.find((a) => a.id === debt.cardId && a.type === 'card');
+      const tx = card
+        ? this.addTransfer({
+            date,
+            desc,
+            amountCents: paid,
+            fromId: input.accountId,
+            toId: card.id,
+          })
+        : this.addTx({
+            date,
+            desc,
+            amountCents: paid,
+            kind: 'out',
+            accountId: input.accountId,
+          });
+      if (!tx) return false;
+      link = { txId: tx.id, txCreated: true };
+    }
+    const next = payDebt(debt, date, paid, link);
+    // Criar o lançamento pode ter mexido na configuração: relê antes de gravar.
+    const now = this._cfg();
+    this.saveCfg({
+      ...now,
+      debts: now.debts?.map((d) => (d.id === debtId ? next : d)),
+    });
     return true;
   }
 

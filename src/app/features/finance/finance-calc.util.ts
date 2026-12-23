@@ -276,6 +276,8 @@ export interface MonthForecast {
   fixedOutCents: number;
   installmentsCents: number;
   variableCents: number;
+  /** Parcelas de dívidas que não são contas fixas. */
+  debtsCents: number;
   totalOutCents: number;
   incomeCents: number;
   byCategory: Record<string, number>;
@@ -290,6 +292,7 @@ export const forecastMonth = (
   allTxs: FinanceTx[],
   recurring: FinanceRecurring[],
   expectedIncomeCents: number | undefined,
+  debts?: { totalCents: number; excludeTxIds: ReadonlySet<string> },
 ): MonthForecast => {
   const inMonth = allTxs.filter((t) => monthOf(t.date) === month);
   const installments = inMonth.filter((t) => t.installment && t.kind === 'out');
@@ -304,7 +307,11 @@ export const forecastMonth = (
   const cat: Record<string, number> = {};
   for (const m of prevMonths) {
     const variable = allTxs.filter(
-      (t) => monthOf(t.date) === m && !t.recurringId && !t.installment,
+      (t) =>
+        monthOf(t.date) === m &&
+        !t.recurringId &&
+        !t.installment &&
+        !debts?.excludeTxIds.has(t.id),
     );
     for (const [id, v] of Object.entries(byCategory(variable))) {
       cat[id] = (cat[id] ?? 0) + v;
@@ -335,12 +342,14 @@ export const forecastMonth = (
       )
     : occ.filter((o) => o.r.kind === 'in').reduce((s, o) => s + o.amountCents, 0);
 
+  const debtsCents = debts?.totalCents ?? 0;
   return {
     month,
     fixedOutCents,
     installmentsCents,
     variableCents,
-    totalOutCents: fixedOutCents + installmentsCents + variableCents,
+    debtsCents,
+    totalOutCents: fixedOutCents + installmentsCents + variableCents + debtsCents,
     incomeCents: expectedIncomeCents ?? avgIncome,
     byCategory: cat,
   };

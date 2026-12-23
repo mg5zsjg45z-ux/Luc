@@ -1,5 +1,7 @@
 import {
+  needsCurrentBalance,
   payDebt,
+  setDebtBalance,
   payoff,
   prepay,
   simulateStrategy,
@@ -83,6 +85,69 @@ describe('finance-debts.util', () => {
     expect(p.balanceCents).toBe(0);
     expect(p.payments).toEqual([{ date: '2026-12-04', amountCents: 5000 }]);
     expect(payDebt(p, '2026-12-05', 100)).toBe(p);
+  });
+});
+
+describe('payDebt com juros', () => {
+  const loan = debt({ monthlyRatePct: 2, interestMonth: '2026-11' });
+
+  it('separa os juros do mês do que abate a dívida', () => {
+    const p = payDebt(loan, '2026-12-04', 10000);
+    expect(p.balanceCents).toBe(92000); // 1000 + 20 de juros - 100
+    expect(p.interestMonth).toBe('2026-12');
+    expect(p.payments).toEqual([
+      { date: '2026-12-04', amountCents: 10000, interestCents: 2000 },
+    ]);
+  });
+
+  it('o segundo pagamento do mesmo mês não cobra juros de novo', () => {
+    const p = payDebt(payDebt(loan, '2026-12-04', 10000), '2026-12-20', 10000);
+    expect(p.balanceCents).toBe(82000);
+    expect(p.payments?.[1]).toEqual({
+      date: '2026-12-20',
+      amountCents: 10000,
+      interestCents: 0,
+    });
+  });
+
+  it('meses sem pagamento acumulam juros compostos, uma vez cada', () => {
+    const p = payDebt(loan, '2027-01-04', 10000);
+    expect(p.payments?.[0].interestCents).toBe(4040); // dez: 20,00 + jan: 20,40
+    expect(p.balanceCents).toBe(94040);
+  });
+
+  it('pagamento menor que os juros faz o saldo subir', () => {
+    expect(payDebt(loan, '2026-12-04', 500).balanceCents).toBe(101500);
+  });
+
+  it('quitar inclui os juros do mês', () => {
+    const p = payDebt(loan, '2026-12-04', 999999);
+    expect(p.balanceCents).toBe(0);
+    expect(p.payments?.[0].amountCents).toBe(102000);
+  });
+
+  it('dívida antiga não é recalculada: pede o saldo atual antes', () => {
+    const old = debt({ monthlyRatePct: 2 });
+    expect(needsCurrentBalance(old)).toBe(true);
+    expect(payDebt(old, '2026-12-04', 10000)).toBe(old);
+    expect(needsCurrentBalance(debt({ monthlyRatePct: 0 }))).toBe(false);
+  });
+
+  it('informar o saldo atual libera o pagamento, com os juros deste mês', () => {
+    const d = setDebtBalance(debt({ monthlyRatePct: 2 }), 50000, '2026-12-23', false);
+    expect(needsCurrentBalance(d)).toBe(false);
+    expect(payDebt(d, '2026-12-23', 10000).balanceCents).toBe(41000);
+  });
+
+  it('não cobra de novo se o saldo informado já tem os juros do mês', () => {
+    const d = setDebtBalance(loan, 50000, '2026-12-23', true);
+    expect(payDebt(d, '2026-12-23', 10000).balanceCents).toBe(40000);
+  });
+
+  it('corrigir o saldo depois de pagar no mês não cobra os juros outra vez', () => {
+    const paid = payDebt(loan, '2026-12-04', 10000);
+    const fixed = setDebtBalance(paid, 91000, '2026-12-10', false);
+    expect(payDebt(fixed, '2026-12-11', 1000).balanceCents).toBe(90000);
   });
 });
 
