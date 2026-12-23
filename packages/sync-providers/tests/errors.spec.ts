@@ -93,6 +93,20 @@ describe('HttpNotOkAPIError', () => {
     expect(err.detail).toBe('invalid_grant');
   });
 
+  it('stays fast on a huge malformed body', () => {
+    const response = new Response('', { status: 500, statusText: 'Server Error' });
+    const start = performance.now();
+    const err = new HttpNotOkAPIError(response, '<title'.repeat(64_000));
+    expect(err.message).toBe('HTTP 500 Server Error');
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+
+  it('still reads the title of a long error page', () => {
+    const response = new Response('', { status: 503, statusText: 'Unavailable' });
+    const body = `<html><title>Manutencao programada</title><body>${'x '.repeat(100_000)}</body></html>`;
+    expect(new HttpNotOkAPIError(response, body).detail).toBe('Manutencao programada');
+  });
+
   it('caps detail at 300 chars', () => {
     const longTitle = 'X'.repeat(500);
     const body = `<title>${longTitle}</title>`;
