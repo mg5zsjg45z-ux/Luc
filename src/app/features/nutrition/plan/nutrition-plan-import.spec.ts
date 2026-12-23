@@ -63,6 +63,7 @@ describe('NutritionPlanService: importar dias', () => {
         {
           provide: PluginUserPersistenceService,
           useValue: {
+            hasPendingWrite: () => false,
             persistPluginUserData: () => Promise.resolve(),
             removePluginUserData: (id: string) => {
               removed.push(id);

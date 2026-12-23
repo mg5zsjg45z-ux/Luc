@@ -62,8 +62,6 @@ const OWNER = NUTRITION_OWNER;
 const PROFILE_ID = `${OWNER}:profile`;
 const FOODS_ID = `${OWNER}:foods`;
 const FOOD_PREFIX = `${OWNER}:food:`;
-/** Janela em que o estado ainda pode trazer valores antigos de uma gravação local. */
-const OWN_WRITE_ECHO_MS = 6000;
 /** Quantas gravações recentes por registro são reconhecidas como eco local. */
 const OWN_WRITE_MEMORY = 20;
 
@@ -110,7 +108,6 @@ export class NutritionService {
   /** Posição de alimentos removidos aqui, para o desfazer voltar ao mesmo lugar. */
   private _removedAt = new Map<string, number>();
   private _lastRaw = new Map<string, string>();
-  private _lastLocalWrite = new Map<string, number>();
   /** Últimos valores gravados aqui por registro: reconhecer o próprio eco. */
   private _ownWrites = new Map<string, string[]>();
   private _decodeSeq = 0;
@@ -442,27 +439,24 @@ export class NutritionService {
   private _rememberOwnWrite(id: string, json: string): void {
     const recent = [...(this._ownWrites.get(id) ?? []), json];
     this._ownWrites.set(id, recent.slice(-OWN_WRITE_MEMORY));
-    this._lastLocalWrite.set(id, Date.now());
   }
 
   /**
    * A última gravação local é sempre eco. Uma gravação local anterior só é
-   * eco logo depois de feita: mais tarde, o mesmo valor vindo do estado é
-   * outro aparelho que venceu e voltou o registro para ele.
+   * eco enquanto a mais nova ainda está a caminho do estado: depois disso, o
+   * mesmo valor vindo do estado é um backup restaurado ou outro aparelho.
    */
   private _isOwnEcho(id: string, text: string): boolean {
     const recent = this._ownWrites.get(id);
     if (!recent?.length) return false;
     if (recent[recent.length - 1] === text) return true;
-    const isFresh = Date.now() - (this._lastLocalWrite.get(id) ?? 0) < OWN_WRITE_ECHO_MS;
-    return isFresh && recent.includes(text);
+    return this._persistence.hasPendingWrite(id) && recent.includes(text);
   }
 
   private _remove(id: string): void {
     const sequence = ++this._writeSequence;
     this._latestWrite.set(id, sequence);
     this._ownWrites.delete(id);
-    this._lastLocalWrite.set(id, Date.now());
     const done = (ok: boolean, err?: unknown): void => {
       if (!ok) {
         Log.err('NutritionService: could not remove', {
@@ -548,14 +542,12 @@ export class NutritionService {
       return;
     }
 
-    // Registro apagado em outro aparelho. Uma gravação local recente ainda pode
-    // estar a caminho do estado; nesse caso ela vale.
+    // Registro apagado em outro aparelho ou ausente do backup restaurado. Uma
+    // gravação local ainda a caminho do estado vale mais.
     for (const id of [...this._lastRaw.keys()]) {
       if (seenIds.has(id)) continue;
       this._lastRaw.delete(id);
-      const recentLocal =
-        Date.now() - (this._lastLocalWrite.get(id) ?? 0) < OWN_WRITE_ECHO_MS;
-      if (recentLocal && this._ownWrites.has(id)) continue;
+      if (this._persistence.hasPendingWrite(id)) continue;
       this._ownWrites.delete(id);
       logsChanged = this._applyRemote(id, null) || logsChanged;
     }

@@ -103,6 +103,13 @@ test.describe('Nutrition planning', () => {
 
   test('is part of the backup', async ({ page }) => {
     await openPlanner(page);
+    // Empate entre repetições é decidido pelo id. Ids decrescentes fazem a que é
+    // criada depois vencer, se ela sobreviver por engano à restauração.
+    await page.evaluate(() => {
+      let next = 999_999;
+      crypto.randomUUID = () =>
+        `00000000-0000-4000-8000-${String(next--).padStart(12, '0')}`;
+    });
     await planFood(page, LUNCH, 'Arroz');
     await repeatDaily(page);
     const planned = await planItems(page, LUNCH).innerText();

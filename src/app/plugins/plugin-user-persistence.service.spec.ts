@@ -44,6 +44,18 @@ describe('PluginUserPersistenceService', () => {
   });
 
   describe('persistPluginUserData', () => {
+    it('reports a write as pending until it reaches the store', async () => {
+      const done = service.persistPluginUserData('p', 'first');
+      expect(service.hasPendingWrite('p')).toBeTrue();
+      await done;
+      await drainAsync();
+      expect(service.hasPendingWrite('p')).toBeFalse();
+
+      // Inside the rate-limit window the data waits for its turn.
+      void service.persistPluginUserData('p', 'second');
+      expect(service.hasPendingWrite('p')).toBeTrue();
+    });
+
     it('should dispatch upsertPluginUserData with the raw input (below codec threshold)', async () => {
       const pluginId = 'test-plugin';
       const data = 'test data';

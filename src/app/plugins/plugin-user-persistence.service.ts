@@ -207,6 +207,11 @@ export class PluginUserPersistenceService {
     this._store.dispatch(upsertPluginUserData({ pluginUserData }));
   }
 
+  /** A write for this entity was accepted but has not reached the store yet. */
+  hasPendingWrite(entityId: string): boolean {
+    return this._pendingData.has(entityId) || this._committing.has(entityId);
+  }
+
   /**
    * Load user data for a specific entity (called by plugin via
    * loadSyncedData(key?), with the bridge composing pluginId+key into
