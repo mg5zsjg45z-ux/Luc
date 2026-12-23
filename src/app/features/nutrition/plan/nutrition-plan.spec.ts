@@ -31,6 +31,7 @@ describe('NutritionPlanService', () => {
         {
           provide: PluginUserPersistenceService,
           useValue: {
+            hasPendingWrite: () => false,
             persistPluginUserData: (id: string, data: string) => {
               persisted.set(id, data);
               return Promise.resolve();

@@ -12,6 +12,7 @@ describe('NutritionService', () => {
   let foods: NutritionFoodsService;
   let persist: jasmine.Spy;
   let remove: jasmine.Spy;
+  let pending: jasmine.Spy;
   let store: MockStore;
 
   /** Coloca registros no estado (como a sincronização faria) e espera a leitura. */
@@ -25,6 +26,7 @@ describe('NutritionService', () => {
   beforeEach(() => {
     persist = jasmine.createSpy('persist').and.resolveTo();
     remove = jasmine.createSpy('remove').and.resolveTo();
+    pending = jasmine.createSpy('pending').and.returnValue(false);
     TestBed.configureTestingModule({
       providers: [
         provideMockStore({
@@ -32,7 +34,11 @@ describe('NutritionService', () => {
         }),
         {
           provide: PluginUserPersistenceService,
-          useValue: { persistPluginUserData: persist, removePluginUserData: remove },
+          useValue: {
+            persistPluginUserData: persist,
+            removePluginUserData: remove,
+            hasPendingWrite: pending,
+          },
         },
       ],
     });
@@ -204,11 +210,12 @@ describe('NutritionService', () => {
         localItem,
         { id: 'luc-nutrition:food:c-remoto', data: JSON.stringify(remote) },
       ]);
-      expect(service.customFoods().map((f) => f.name).sort()).toEqual([
-        'Base',
-        'Local',
-        'Remoto',
-      ]);
+      expect(
+        service
+          .customFoods()
+          .map((f) => f.name)
+          .sort(),
+      ).toEqual(['Base', 'Local', 'Remoto']);
       expect(persist.calls.allArgs()).toEqual([[localItem.id, localItem.data]]);
     });
 
@@ -299,6 +306,8 @@ describe('NutritionService', () => {
     it('ignora o próprio eco atrasado quando já há valor mais novo', async () => {
       service.addWater(date, 250);
       service.addWater(date, 250);
+      // A segunda gravação ainda espera a vez na persistência.
+      pending.and.returnValue(true);
       await setStored([metric('waterMl', 250)]);
       expect(service.getDay(date)?.waterMl).toBe(500);
     });
@@ -367,6 +376,34 @@ describe('NutritionService', () => {
       expect(service.getDay(date)?.waterMl).toBe(500);
       await setStored([metric('waterMl', 250)]);
       expect(service.getDay(date)?.waterMl).toBe(250);
+    });
+
+    it('segue o backup restaurado logo depois de uma edição', async () => {
+      const id = 'luc-nutrition:plan:rule:nova';
+      service.writePlanRecord(id, { start: date, weekdays: [1], meals: {} });
+      service.addWater(date, 250);
+      await setStored([
+        { id, data: persist.calls.first().args[1] as string },
+        metric('waterMl', 250),
+      ]);
+      service.addWater(date, 250);
+      await setStored([
+        { id, data: persist.calls.first().args[1] as string },
+        metric('waterMl', 500),
+      ]);
+      // O backup não tem a repetição e traz a água de antes.
+      await setStored([metric('waterMl', 250)]);
+      expect(service.planRecords().has(id)).toBeFalse();
+      expect(service.getDay(date)?.waterMl).toBe(250);
+    });
+
+    it('mantém o que ainda está a caminho do estado', async () => {
+      service.addWater(date, 250);
+      await setStored([metric('waterMl', 250)]);
+      service.addWater(date, 250);
+      pending.and.returnValue(true);
+      await setStored([]);
+      expect(service.getDay(date)?.waterMl).toBe(500);
     });
   });
 
