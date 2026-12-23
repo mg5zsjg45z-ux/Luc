@@ -1,6 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
+import { NutritionFoodsService } from '../nutrition-foods.service';
 import { NutritionService } from '../nutrition.service';
-import { calcEntryValues, scaleEntry, sumEntries } from '../nutrition-calc.util';
+import { addDays, calcEntryValues, scaleEntry, sumEntries } from '../nutrition-calc.util';
 import {
   NUTRITION_MEAL_TYPES,
   NutritionFood,
@@ -8,8 +9,10 @@ import {
   NutritionMealType,
   NutritionTotals,
 } from '../nutrition.model';
+import { ImportedDay } from './nutrition-plan-import.util';
 import {
   decodePlan,
+  emptyMeals,
   loggedPlanId,
   modelWrite,
   PlanDay,
@@ -20,12 +23,21 @@ import {
   repeatConflicts,
   PlanConflicts,
   repeatWrites,
+  setDaysWrites,
   setDayWrites,
   setMealWrites,
   stopRepeatWrites,
 } from './nutrition-plan.util';
 
 const newId = (): string => crypto.randomUUID();
+
+const toItem = (food: NutritionFood, grams: number): NutritionMealEntry => ({
+  id: newId(),
+  foodId: food.id,
+  name: food.name,
+  grams: Math.round(grams * 10) / 10,
+  ...calcEntryValues(food, grams),
+});
 
 /** Um alimento planejado confirmado, com a quantidade que foi comida. */
 export interface PlanConfirmation {
@@ -37,6 +49,7 @@ export interface PlanConfirmation {
 @Injectable({ providedIn: 'root' })
 export class NutritionPlanService {
   private _nutrition = inject(NutritionService);
+  private _foods = inject(NutritionFoodsService);
 
   private _state = computed(() => decodePlan(this._nutrition.planRecords()));
   readonly models = computed(() => this._state().models);
@@ -69,13 +82,7 @@ export class NutritionPlanService {
     scope: PlanScope,
   ): void {
     if (!Number.isFinite(grams) || grams < 1) return;
-    const item: NutritionMealEntry = {
-      id: newId(),
-      foodId: food.id,
-      name: food.name,
-      grams: Math.round(grams * 10) / 10,
-      ...calcEntryValues(food, grams),
-    };
+    const item = toItem(food, grams);
     this.setMeal(date, meal, [...this.day(date).meals[meal], item], scope);
   }
 
@@ -126,6 +133,45 @@ export class NutritionPlanService {
 
   stopRepeat(date: string): void {
     this._write(stopRepeatWrites(this._state(), date, newId));
+  }
+
+  /** Datas com plano entre os `count` dias a partir de `start`. */
+  plannedDates(start: string, count: number): string[] {
+    return Array.from({ length: count }, (_, i) => addDays(start, i)).filter(
+      (date) => this.day(date).hasPlan,
+    );
+  }
+
+  /** Grava dias seguidos de uma vez e devolve como desfazer. */
+  setDays(start: string, days: PlanMeals[], mode: 'replace' | 'keep'): () => void {
+    const before = this._nutrition.planRecords();
+    // Apagar o que não existe seria uma gravação à toa por refeição vazia.
+    const writes = setDaysWrites(this._state(), start, days, mode).filter(
+      ({ id, value }) => value || before.has(id),
+    );
+    const undo = writes.map(({ id }) => ({
+      id,
+      value: (before.get(id) as object | undefined) ?? null,
+    }));
+    this._write(writes);
+    return () => this._write(undo);
+  }
+
+  /** Troca os alimentos do arquivo pelos da tabela do app; lista os que faltam. */
+  resolveDays(imported: ImportedDay[]): { days: PlanMeals[]; missing: string[] } {
+    const missing = new Set<string>();
+    const days = imported.map((source) => {
+      const meals = emptyMeals();
+      for (const meal of NUTRITION_MEAL_TYPES) {
+        for (const { foodId, name, grams } of source[meal]) {
+          const food = this._foods.getById(foodId);
+          if (food) meals[meal].push(toItem(food, grams));
+          else missing.add(name);
+        }
+      }
+      return meals;
+    });
+    return { days, missing: [...missing] };
   }
 
   saveModel(name: string, date: string): void {

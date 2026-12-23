@@ -314,6 +314,18 @@ export const repeatWrites = (
   return writes;
 };
 
+/** Grava dias seguidos a partir de `start`; "keep" pula os que já têm plano. */
+export const setDaysWrites = (
+  state: PlanState,
+  start: string,
+  days: readonly PlanMeals[],
+  mode: 'replace' | 'keep',
+): PlanWrite[] =>
+  days
+    .map((meals, i) => ({ date: addDays(start, i), meals }))
+    .filter(({ date }) => mode === 'replace' || !planFor(state, date).hasPlan)
+    .flatMap(({ date, meals }) => setDayWrites(state, date, meals));
+
 /** Para de repetir depois de `date`; o próprio dia continua planejado. */
 export const stopRepeatWrites = (
   state: PlanState,

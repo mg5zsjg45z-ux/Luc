@@ -21,6 +21,19 @@ const openBackupSettings = async (page: Page): Promise<void> => {
   await expect(page.locator('file-imex')).toBeVisible();
 };
 
+/**
+ * O navegador de teste nega o armazenamento persistente e o Luc avisa com um
+ * snack (só na web) que ocuparia o lugar do "Desfazer".
+ */
+const grantPersistence = async (page: Page): Promise<void> => {
+  await page.addInitScript(() => {
+    navigator.storage.persist = async () => true;
+    navigator.storage.persisted = async () => true;
+  });
+  // O fixture já abriu o app: só uma recarga aplica o script.
+  await page.reload();
+};
+
 test.describe('Nutrition planning', () => {
   test('keeps the plan apart from the log and only adds what is confirmed', async ({
     page,
@@ -112,5 +125,54 @@ test.describe('Nutrition planning', () => {
     await importPage.importBackupFile(path);
     await openPlanner(page);
     await expect(planItems(page, LUNCH)).toHaveText([planned]);
+  });
+
+  test('imports a plan file day by day and can undo it', async ({ page }) => {
+    await grantPersistence(page);
+    const day = (foodId: string): object => ({
+      refeicoes: [{ tipo: 'lunch', itens: [{ foodId, nome: 'x', gramas: 100 }] }],
+    });
+    await openPlanner(page);
+    await page.locator('nutrition-planner input[type="file"]').setInputFiles({
+      name: 'plan.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ dias: [day('3'), day('488')] })),
+    });
+    const dialog = page.locator('dialog-plan-import');
+    await expect(dialog.locator('li')).toHaveCount(2);
+    await dialog.locator('button[color="primary"]').click();
+    await expect(dialog).toBeHidden();
+
+    await expect(planItems(page, LUNCH)).toContainText(['Arroz']);
+    await shiftDay(page, 'next');
+    await expect(planItems(page, LUNCH)).toContainText(['Ovo']);
+
+    await page.locator('snack-custom button.action').click();
+    await expect(planItems(page, LUNCH)).toHaveCount(0);
+  });
+
+  test('refuses a file that would leave a planned day empty', async ({ page }) => {
+    await grantPersistence(page);
+    const file = (
+      foodId: string,
+    ): { name: string; mimeType: string; buffer: Buffer } => ({
+      name: 'plan.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          dias: [{ refeicoes: [{ tipo: 'lunch', itens: [{ foodId, gramas: 100 }] }] }],
+        }),
+      ),
+    });
+    await openPlanner(page);
+    const input = page.locator('nutrition-planner input[type="file"]');
+    await input.setInputFiles(file('3'));
+    await page.locator('dialog-plan-import button[color="primary"]').click();
+    await expect(planItems(page, LUNCH)).toContainText(['Arroz']);
+
+    await input.setInputFiles(file('nope'));
+    await expect(page.locator('snack-custom').filter({ hasText: 'nope' })).toBeVisible();
+    await expect(page.locator('dialog-plan-import')).toHaveCount(0);
+    await expect(planItems(page, LUNCH)).toContainText(['Arroz']);
   });
 });

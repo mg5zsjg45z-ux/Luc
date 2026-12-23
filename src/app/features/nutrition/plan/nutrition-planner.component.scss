@@ -1,7 +1,8 @@
 @use './nutrition-plan';
 @use '../nutrition-fields';
 
-.nav {
+.nav,
+.actions {
   display: flex;
   align-items: center;
   gap: var(--s-half);

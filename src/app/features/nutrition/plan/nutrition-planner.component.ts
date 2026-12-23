@@ -38,6 +38,10 @@ import {
   DialogPlanConfirmData,
 } from './dialog-plan-confirm.component';
 import {
+  DialogPlanImportComponent,
+  DialogPlanImportData,
+} from './dialog-plan-import.component';
+import {
   DialogPlanModelsComponent,
   DialogPlanModelsResult,
 } from './dialog-plan-models.component';
@@ -49,7 +53,8 @@ import {
 import { NutritionPlanMonthComponent } from './nutrition-plan-month.component';
 import { NutritionPlanWeekComponent } from './nutrition-plan-week.component';
 import { NutritionPlanService, PlanConfirmation } from './nutrition-plan.service';
-import { PlanScope, weekOf } from './nutrition-plan.util';
+import { parsePlanFile } from './nutrition-plan-import.util';
+import { hasItems, PlanConflicts, PlanScope, weekOf } from './nutrition-plan.util';
 
 type PlanView = 'day' | 'week' | 'month';
 
@@ -261,29 +266,53 @@ export class NutritionPlannerComponent {
       this._plan.stopRepeat(date);
       return;
     }
-    const conflicts = this._plan.conflicts(date, weekdays);
-    let choice: string | undefined = 'replace';
-    if (conflicts.dates.length || conflicts.rules.length) {
-      choice = await askPlanChoice(this._dialog, {
-        titleKey: T.NUTRITION.PLAN.REPLACE_TITLE,
-        textKey: conflicts.dates.length
-          ? T.NUTRITION.PLAN.REPLACE_DAYS
-          : T.NUTRITION.PLAN.REPLACE_REPEAT,
-        textParams: {
-          days: conflicts.dates
-            .slice(0, 6)
-            .map((d) => `${d.slice(8)}/${d.slice(5, 7)}`)
-            .join(', '),
-        },
-        options: [
-          { value: 'keep', labelKey: T.NUTRITION.PLAN.KEEP },
-          { value: 'replace', labelKey: T.NUTRITION.PLAN.REPLACE, primary: true },
-        ],
+    const choice = await this._askConflicts(this._plan.conflicts(date, weekdays));
+    if (choice) this._plan.repeat(date, weekdays, choice);
+  }
+
+  async importPlan(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    // Permite escolher o mesmo arquivo de novo.
+    input.value = '';
+    if (!file) return;
+    const imported = parsePlanFile(await file.text());
+    if (!imported) {
+      this._snack.open({ type: 'ERROR', msg: T.NUTRITION.PLAN.IMPORT_INVALID });
+      return;
+    }
+    const { days, missing } = this._plan.resolveDays(imported);
+    // Um dia sem nenhum alimento conhecido apagaria o plano dele sem pôr nada.
+    if (!days.every(hasItems)) {
+      this._snack.open({
+        type: 'ERROR',
+        msg: T.NUTRITION.PLAN.IMPORT_EMPTY_DAY,
+        translateParams: { names: missing.join(', ') },
       });
+      return;
     }
-    if (choice === 'keep' || choice === 'replace') {
-      this._plan.repeat(date, weekdays, choice);
-    }
+    const start = await firstValueFrom(
+      this._dialog
+        .open<
+          DialogPlanImportComponent,
+          DialogPlanImportData,
+          string
+        >(DialogPlanImportComponent, { data: { start: this.date(), days, missing } })
+        .afterClosed(),
+    );
+    if (!start) return;
+    const mode = await this._askConflicts({
+      dates: this._plan.plannedDates(start, days.length),
+      rules: [],
+    });
+    if (!mode) return;
+    const undo = this._plan.setDays(start, days, mode);
+    this.openDay(start);
+    this._snack.open({
+      type: 'SUCCESS',
+      msg: T.NUTRITION.PLAN.IMPORTED,
+      actionStr: T.G.UNDO,
+      actionFn: undo,
+    });
   }
 
   async openModels(): Promise<void> {
@@ -321,6 +350,32 @@ export class NutritionPlannerComponent {
       this._plan.setDay(date, model.meals);
       this.view.set('day');
     }
+  }
+
+  /** Se algo já está planejado, pergunta se mantém ou substitui. */
+  private async _askConflicts({
+    dates,
+    rules,
+  }: PlanConflicts): Promise<'keep' | 'replace' | undefined> {
+    if (!dates.length && !rules.length) return 'replace';
+    const choice = await askPlanChoice(this._dialog, {
+      titleKey: T.NUTRITION.PLAN.REPLACE_TITLE,
+      textKey: dates.length
+        ? T.NUTRITION.PLAN.REPLACE_DAYS
+        : T.NUTRITION.PLAN.REPLACE_REPEAT,
+      textParams: {
+        days:
+          dates
+            .slice(0, 6)
+            .map((d) => `${d.slice(8)}/${d.slice(5, 7)}`)
+            .join(', ') + (dates.length > 6 ? '…' : ''),
+      },
+      options: [
+        { value: 'keep', labelKey: T.NUTRITION.PLAN.KEEP },
+        { value: 'replace', labelKey: T.NUTRITION.PLAN.REPLACE, primary: true },
+      ],
+    });
+    return choice === 'keep' || choice === 'replace' ? choice : undefined;
   }
 
   /** Num dia que repete, pergunta se a mudança é só dele ou dali em diante. */
