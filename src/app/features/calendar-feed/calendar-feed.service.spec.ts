@@ -1,4 +1,3 @@
-import { EnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { selectAllTasksInActiveProjects } from '../tasks/store/task.selectors';
@@ -28,13 +27,11 @@ describe('CalendarFeedService', () => {
     fetchSpy = spyOn(window, 'fetch').and.resolveTo(new Response('', { status: 200 }));
   });
 
-  // The test setup does not destroy the injector after each test, so a service from an
-  // earlier test would keep listening to window events; destroy it like the app would.
-  const destroyInjector = (): void => TestBed.inject(EnvironmentInjector).destroy();
-
   afterEach(() => {
     localStorage.removeItem(CALENDAR_FEED_CODE_KEY);
-    destroyInjector();
+    // Destroys the injector (and the service's window listeners) like the app would.
+    // Destroying the injector by hand would leave TestBed pointing at a dead one.
+    TestBed.resetTestingModule();
   });
 
   it('o endereço do feed é estável, só com letras e números e não mostra o código', async () => {
@@ -113,7 +110,6 @@ describe('CalendarFeedService', () => {
     expect(await old.publishNow()).toBe(false);
 
     // a primeira instância é destruída; a segunda nasce com o mesmo código
-    destroyInjector();
     TestBed.resetTestingModule();
     const fresh = create();
     fresh.setCode('abc');
