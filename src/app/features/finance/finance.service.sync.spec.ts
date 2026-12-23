@@ -20,6 +20,7 @@ describe('FinanceService (um registro por lançamento)', () => {
   let svc: FinanceService;
   let persist: jasmine.Spy;
   let remove: jasmine.Spy;
+  let pending: jasmine.Spy;
   let store: MockStore;
 
   /** Coloca registros no estado (como a sincronização faria) e espera a leitura. */
@@ -51,6 +52,7 @@ describe('FinanceService (um registro por lançamento)', () => {
   beforeEach(() => {
     persist = jasmine.createSpy('persist').and.resolveTo();
     remove = jasmine.createSpy('remove').and.resolveTo();
+    pending = jasmine.createSpy('pending').and.returnValue(false);
     TestBed.configureTestingModule({
       providers: [
         provideMockStore({
@@ -58,7 +60,11 @@ describe('FinanceService (um registro por lançamento)', () => {
         }),
         {
           provide: PluginUserPersistenceService,
-          useValue: { persistPluginUserData: persist, removePluginUserData: remove },
+          useValue: {
+            persistPluginUserData: persist,
+            removePluginUserData: remove,
+            hasPendingWrite: pending,
+          },
         },
         { provide: DateService, useValue: { todayStr: () => '2026-12-04' } },
       ],
@@ -175,6 +181,8 @@ describe('FinanceService (um registro por lançamento)', () => {
       accountId: 'pix',
     });
     svc.updateTx({ ...a, desc: 'v2' });
+    // A segunda gravação ainda espera a vez na persistência.
+    pending.and.returnValue(true);
     await setStored([entry(a)]);
     expect(descs()).toEqual(['v2']);
   });
@@ -190,6 +198,49 @@ describe('FinanceService (um registro por lançamento)', () => {
     });
     await setStored([entry({ ...a, desc: 'editado lá' })]);
     expect(descs()).toEqual(['editado lá']);
+  });
+
+  it('segue o backup restaurado logo depois de uma edição', async () => {
+    const a = svc.addTx({
+      desc: 'do backup',
+      date: '2026-12-01',
+      amountCents: 500,
+      kind: 'out',
+      categoryId: 'mercado',
+      accountId: 'pix',
+    });
+    await setStored([entry(a)]);
+    svc.updateTx({ ...a, desc: 'editado depois' });
+    await setStored([entry({ ...a, desc: 'editado depois' })]);
+    const b = svc.addTx({
+      desc: 'criado depois',
+      date: '2026-12-02',
+      amountCents: 700,
+      kind: 'out',
+      categoryId: 'mercado',
+      accountId: 'pix',
+    });
+    await setStored([entry({ ...a, desc: 'editado depois' }), entry(b)]);
+
+    // O backup não tem o lançamento novo e traz o outro como era antes.
+    await setStored([entry(a)]);
+    expect(descs()).toEqual(['do backup']);
+  });
+
+  it('mantém o que ainda está a caminho do estado', async () => {
+    const a = svc.addTx({
+      desc: 'a caminho',
+      date: '2026-12-01',
+      amountCents: 500,
+      kind: 'out',
+      categoryId: 'mercado',
+      accountId: 'pix',
+    });
+    await setStored([entry(a)]);
+    svc.updateTx({ ...a, desc: 'a caminho v2' });
+    pending.and.returnValue(true);
+    await setStored([]);
+    expect(descs()).toEqual(['a caminho v2']);
   });
 
   it('desfazer exclusão em lote não apaga e regrava o mesmo registro', () => {
