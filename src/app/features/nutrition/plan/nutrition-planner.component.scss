@@ -1,0 +1,82 @@
+@use './nutrition-plan';
+@use '../nutrition-fields';
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--s-half);
+}
+
+.period {
+  min-width: 14ch;
+  text-align: center;
+}
+
+.average {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s) var(--s2);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: var(--s-half);
+    border-top: 1px solid var(--divider-color);
+    text-align: right;
+  }
+
+  th:first-child {
+    text-align: left;
+  }
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: var(--s);
+  padding: var(--s-half) 0;
+  border-top: 1px solid var(--divider-color);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kcal {
+  width: 9ch;
+  text-align: right;
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+}
+
+@media (max-width: 760px) {
+  table {
+    font-size: var(--font-size-sm);
+  }
+
+  .compare {
+    grid-template-columns: 1fr;
+  }
+}
+
+segmented-button-group {
+  width: min(21rem, 100%);
+  flex-shrink: 0;
+}

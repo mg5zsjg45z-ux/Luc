@@ -154,6 +154,21 @@ export const calcEntryValues = (
   };
 };
 
+/** A mesma comida em outra quantidade. */
+export const scaleEntry = (e: NutritionMealEntry, grams: number): NutritionMealEntry => {
+  if (grams === e.grams) return e;
+  const k = grams / e.grams;
+  return {
+    ...e,
+    grams: r1(grams),
+    kcal: Math.round(e.kcal * k),
+    protein: r1(e.protein * k),
+    fat: r1(e.fat * k),
+    carbs: r1(e.carbs * k),
+    ...(e.fiber === undefined ? {} : { fiber: r1(e.fiber * k) }),
+  };
+};
+
 export const sumEntries = (entries: readonly NutritionMealEntry[]): NutritionTotals =>
   entries.reduce<NutritionTotals>(
     (t, e) => ({

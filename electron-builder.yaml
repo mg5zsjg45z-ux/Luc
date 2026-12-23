@@ -108,6 +108,9 @@ portable:
 linux:
   # Fix for issue #5259: Set executable name without spaces for snap compatibility
   executableName: luc
+  # Sem isto o electron-builder usa mac.icon (.icns) também no Linux.
+  # Conferido por tools/verify-luc-icons.test.js e tools/assert-deb-luc-icons.js.
+  icon: build/icons
   artifactName: Luc-${arch}.${ext}
   category: Office;ProjectManagement
   mimeTypes:

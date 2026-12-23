@@ -94,3 +94,7 @@
     grid-template-columns: 1fr;
   }
 }
+
+segmented-button-group {
+  width: min(22rem, 100%);
+}

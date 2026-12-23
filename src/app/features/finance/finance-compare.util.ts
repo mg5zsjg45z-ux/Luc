@@ -1,4 +1,5 @@
-import { FinanceAccount, FinanceTx } from './finance.model';
+import { FinanceAccount, FinanceDebt, FinanceTx } from './finance.model';
+import { debtNetWorth } from './finance-debt-links.util';
 import { addMonths, daysInMonth, monthOf } from './finance-calc.util';
 import { netWorthCents, realTxsOfMonth } from './finance-ledger.util';
 import { categoryParts } from './finance-splits.util';
@@ -49,12 +50,17 @@ export const netWorthSeries = (
   txs: FinanceTx[],
   endMonth: string,
   count = 6,
+  debts: FinanceDebt[] = [],
 ): NetWorthPoint[] => {
   const points: NetWorthPoint[] = [];
   for (let k = count - 1; k >= 0; k--) {
     const month = addMonths(endMonth, -k);
     const last = `${month}-${String(daysInMonth(month)).padStart(2, '0')}`;
-    points.push({ month: monthOf(last), cents: netWorthCents(accounts, txs, last) });
+    const owed = debtNetWorth(debts, accounts, txs, last).totalCents;
+    points.push({
+      month: monthOf(last),
+      cents: netWorthCents(accounts, txs, last) - owed,
+    });
   }
   return points;
 };

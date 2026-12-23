@@ -225,4 +225,76 @@ describe('FinanceService (lote e desfazer)', () => {
       expect(res).toEqual({ ok: true, from: 'Pix', paidCents: 20000 });
     });
   });
+
+  describe('pagamento de dívida', () => {
+    const addDebt = (extra: Record<string, unknown> = {}): void =>
+      svc.saveCfg({
+        ...svc.cfg(),
+        debts: [
+          {
+            id: 'd',
+            name: 'Carro',
+            balanceCents: 100000,
+            monthlyRatePct: 2,
+            paymentCents: 10000,
+            interestMonth: '2026-11',
+            ...extra,
+          },
+        ],
+      });
+    const saved = (): { balanceCents: number; payments?: unknown[] } =>
+      svc.cfg().debts![0];
+
+    it('cria o lançamento na conta escolhida e liga ao pagamento', () => {
+      addDebt();
+      expect(svc.payDebt('d', { amountCents: 10000, accountId: 'pix' })).toBeTrue();
+      const [tx] = svc.allTxs();
+      expect([tx.kind, tx.accountId, tx.amountCents]).toEqual(['out', 'pix', 10000]);
+      expect(saved().payments).toEqual([
+        {
+          date: '2026-12-04',
+          amountCents: 10000,
+          interestCents: 2000,
+          txId: tx.id,
+          txCreated: true,
+        },
+      ]);
+    });
+
+    it('usando um lançamento existente, não cria nem altera nada nele', () => {
+      addDebt();
+      const id = add('boleto');
+      const before = { ...svc.allTxs()[0] };
+      svc.payDebt('d', { amountCents: 1000, accountId: 'pix', existingTxId: id });
+      expect(svc.allTxs()).toEqual([before]);
+      expect(saved().payments?.[0]).toEqual(
+        jasmine.objectContaining({ txId: id, txCreated: false }),
+      );
+    });
+
+    it('sem conta escolhida só registra na dívida', () => {
+      addDebt();
+      svc.payDebt('d', { amountCents: 10000 });
+      expect(svc.allTxs().length).toBe(0);
+      expect(saved().balanceCents).toBe(92000);
+    });
+
+    it('dívida da fatura do cartão sai como transferência, não como novo gasto', () => {
+      svc.saveCfg({
+        ...svc.cfg(),
+        accounts: [...svc.cfg().accounts, { id: 'nu', name: 'Nubank', type: 'card' }],
+      });
+      addDebt({ cardId: 'nu' });
+      svc.payDebt('d', { amountCents: 10000, accountId: 'pix' });
+      const [tx] = svc.allTxs();
+      expect([tx.kind, tx.toAccountId]).toEqual(['transfer', 'nu']);
+    });
+
+    it('dívida antiga sem saldo confirmado não registra nem lança', () => {
+      addDebt({ interestMonth: undefined });
+      expect(svc.payDebt('d', { amountCents: 10000, accountId: 'pix' })).toBeFalse();
+      expect(svc.allTxs().length).toBe(0);
+      expect(saved().balanceCents).toBe(100000);
+    });
+  });
 });

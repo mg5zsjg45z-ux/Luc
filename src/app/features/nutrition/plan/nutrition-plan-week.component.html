@@ -1,0 +1,109 @@
+<div class="grid">
+  <span></span>
+  @for (d of days(); track d.date) {
+    <button
+      type="button"
+      class="plain head cap"
+      (click)="openDay.emit(d.date)"
+    >
+      {{ d.date | localeDate: 'EEE d' }}
+    </button>
+  }
+  @for (meal of meals; track meal; let row = $index) {
+    <span class="muted">{{ mealLabels[meal] | translate }}</span>
+    @for (d of days(); track d.date) {
+      @let cell = d.cells[row];
+      <button
+        type="button"
+        class="plain cell planned"
+        [class.is-today]="d.date === today"
+        [attr.aria-label]="
+          (d.date | localeDate: 'EEE d') + ' · ' + (mealLabels[meal] | translate)
+        "
+        (click)="cell.names ? openDay.emit(d.date) : addFood.emit({ date: d.date, meal })"
+      >
+        @if (cell.names) {
+          <span class="names">{{ cell.names }}</span>
+          <span class="muted">
+            {{ cell.kcal | nutNumber: 0 : 0 }} kcal
+            @if (cell.isDone) {
+              <span class="done">✓</span>
+            }
+          </span>
+        } @else {
+          <span class="muted">+</span>
+        }
+      </button>
+    }
+  }
+  <span class="muted">{{ T.NUTRITION.PLAN.PLANNED_VS_TARGET | translate }}</span>
+  @for (d of days(); track d.date) {
+    <div class="total">
+      <strong>{{ d.totals.kcal | nutNumber: 0 : 0 }}</strong>
+      @if (d.target) {
+        <span class="muted">/ {{ d.target | nutNumber: 0 : 0 }}</span>
+      }
+      <div
+        class="bar"
+        [class.is-over]="d.isOver"
+      >
+        <div
+          class="fill"
+          [style.width.%]="d.pct"
+        ></div>
+      </div>
+      <span class="muted">P {{ d.totals.protein | nutNumber: 0 : 0 }}</span>
+      <span class="muted">C {{ d.totals.carbs | nutNumber: 0 : 0 }}</span>
+      <span class="muted">G {{ d.totals.fat | nutNumber: 0 : 0 }}</span>
+    </div>
+  }
+  <span class="muted">{{ T.NUTRITION.PLAN.EATEN | translate }}</span>
+  @for (d of days(); track d.date) {
+    <div class="total">
+      @if (d.eatenKcal === null) {
+        <span class="muted">—</span>
+      } @else {
+        <strong>{{ d.eatenKcal | nutNumber: 0 : 0 }}</strong>
+      }
+    </div>
+  }
+</div>
+
+<!-- Telas estreitas: um cartão por dia. -->
+<div class="list">
+  @for (d of days(); track d.date) {
+    <button
+      type="button"
+      class="plain card planned"
+      [class.is-today]="d.date === today"
+      (click)="openDay.emit(d.date)"
+    >
+      <span class="row">
+        <strong class="cap">{{ d.date | localeDate: 'EEE d' }}</strong>
+        <span class="spacer"></span>
+        {{ d.totals.kcal | nutNumber: 0 : 0 }} kcal
+        @if (d.isDone) {
+          <span class="done">✓</span>
+        }
+      </span>
+      <span
+        class="bar"
+        [class.is-over]="d.isOver"
+      >
+        <span
+          class="fill"
+          [style.width.%]="d.pct"
+        ></span>
+      </span>
+      <span class="muted">
+        P {{ d.totals.protein | nutNumber: 0 : 0 }} · C
+        {{ d.totals.carbs | nutNumber: 0 : 0 }} · G
+        {{ d.totals.fat | nutNumber: 0 : 0 }}
+        @if (d.eatenKcal !== null) {
+          · {{ T.NUTRITION.PLAN.EATEN | translate }}
+          {{ d.eatenKcal | nutNumber: 0 : 0 }} kcal
+        }
+      </span>
+    </button>
+  }
+</div>

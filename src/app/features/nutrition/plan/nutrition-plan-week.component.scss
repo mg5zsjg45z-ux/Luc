@@ -1,0 +1,80 @@
+@use './nutrition-plan';
+@use '../nutrition-meter';
+
+.grid {
+  display: grid;
+  grid-template-columns: auto repeat(7, minmax(0, 1fr));
+  gap: var(--s-half);
+  align-items: stretch;
+}
+
+.cell,
+.total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-half);
+  padding: var(--s-half);
+  border-radius: var(--card-border-radius);
+  overflow-wrap: break-word;
+  font-size: var(--font-size-sm);
+}
+
+.total {
+  background: var(--card-bg);
+}
+
+// button.plain zera borda e respiro; as caixas do plano os devolvem.
+button.plain.cell {
+  padding: var(--s-half);
+  border: 1px dashed var(--c-accent);
+}
+
+button.plain.card {
+  padding: var(--s) var(--s2);
+  border: 1px dashed var(--c-accent);
+}
+
+.names {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bar {
+  display: block;
+  height: var(--s-half);
+
+  .fill {
+    display: block;
+    background: var(--c-primary);
+  }
+}
+
+.list {
+  display: none;
+  flex-direction: column;
+  gap: var(--s);
+
+  .card {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: var(--s-half);
+  }
+
+  .row {
+    display: flex;
+    gap: var(--s);
+  }
+}
+
+@media (max-width: 760px) {
+  .grid {
+    display: none;
+  }
+
+  .list {
+    display: flex;
+  }
+}

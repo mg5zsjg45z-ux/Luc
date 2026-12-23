@@ -1,0 +1,116 @@
+import * as fs from 'fs';
+import { expect, test } from '../../fixtures/test.fixture';
+import { ImportPage } from '../../pages/import.page';
+import type { Page } from '@playwright/test';
+import {
+  LUNCH,
+  mealCard,
+  openPlanner,
+  pickFood,
+  planFood,
+  planItems,
+  repeatDaily,
+  shiftDay,
+} from '../../utils/nutrition-plan-helpers';
+
+/** Luc shows import/export straight in the "Sync & Backup" tab. */
+const openBackupSettings = async (page: Page): Promise<void> => {
+  await page.goto('/#/config');
+  await page.locator('.mat-mdc-tab:has(mat-icon:has-text("cloud_sync"))').click();
+  await page.locator('collapsible .collapsible-header', { hasText: /Import/ }).click();
+  await expect(page.locator('file-imex')).toBeVisible();
+};
+
+test.describe('Nutrition planning', () => {
+  test('keeps the plan apart from the log and only adds what is confirmed', async ({
+    page,
+  }) => {
+    await page.goto('/#/nutrition');
+    const loggedLunch = page.locator('nutrition-meal-list').nth(LUNCH).locator('li');
+    await page
+      .locator('nutrition-meal-list')
+      .nth(LUNCH)
+      .locator('.meal-head button')
+      .click();
+    await pickFood(page, 'Alface');
+    await expect(loggedLunch).toHaveCount(1);
+    const loggedBefore = await loggedLunch.locator('.e-name').innerText();
+
+    await openPlanner(page);
+    await planFood(page, LUNCH, 'Arroz');
+    await expect(planItems(page, LUNCH)).toHaveCount(1);
+
+    // Planning alone does not count as eaten.
+    const modes = page.locator('nutrition-page .top segmented-button-group button');
+    await modes.nth(0).click();
+    await expect(loggedLunch).toHaveCount(1);
+
+    await modes.nth(1).click();
+    await mealCard(page, LUNCH).locator('button[mat-stroked-button]').click();
+    const dialog = page.locator('dialog-plan-confirm');
+    await expect(dialog.locator('.notice')).toContainText(loggedBefore);
+    await dialog.locator('input[type="number"]').fill('150');
+    await dialog.locator('button[color="primary"]').click();
+    await expect(mealCard(page, LUNCH).locator('.done')).toBeVisible();
+
+    await modes.nth(0).click();
+    await expect(loggedLunch).toHaveCount(2);
+    await expect(loggedLunch.nth(0).locator('.e-name')).toHaveText(loggedBefore);
+    await expect(loggedLunch.nth(0).locator('input')).toHaveValue('100');
+    await expect(loggedLunch.nth(1).locator('input')).toHaveValue('150');
+  });
+
+  test('changes a repeated day alone or from that day on', async ({ page }) => {
+    await openPlanner(page);
+    await planFood(page, LUNCH, 'Arroz');
+    await repeatDaily(page);
+
+    const answerScope = (index: number): Promise<void> =>
+      page.locator('dialog-plan-choice mat-dialog-actions button').nth(index).click();
+
+    await shiftDay(page, 'next');
+    await expect(planItems(page, LUNCH)).toHaveCount(1);
+    await planFood(page, LUNCH, 'Alface');
+    await answerScope(1); // only this day
+    await expect(planItems(page, LUNCH)).toHaveCount(2);
+
+    await shiftDay(page, 'next');
+    await expect(planItems(page, LUNCH)).toHaveCount(1);
+    await planFood(page, LUNCH, 'Banana');
+    await answerScope(2); // from this day on
+    await expect(planItems(page, LUNCH)).toHaveCount(2);
+
+    await shiftDay(page, 'next');
+    await expect(planItems(page, LUNCH)).toHaveCount(2);
+    await expect(planItems(page, LUNCH).nth(1)).toContainText('Banana');
+    await shiftDay(page, 'prev');
+    await shiftDay(page, 'prev');
+    await expect(planItems(page, LUNCH).nth(1)).toContainText('Alface');
+  });
+
+  test('is part of the backup', async ({ page }) => {
+    await openPlanner(page);
+    await planFood(page, LUNCH, 'Arroz');
+    await repeatDaily(page);
+    const planned = await planItems(page, LUNCH).innerText();
+
+    const importPage = new ImportPage(page);
+    await openBackupSettings(page);
+    const download = page.waitForEvent('download');
+    await importPage.exportBackupBtn.click();
+    const path = await (await download).path();
+    const backup = fs.readFileSync(path, 'utf-8');
+    expect(backup).toContain('luc-nutrition:plan:rule:');
+
+    // Change the plan, then restore: the saved plan comes back.
+    await openPlanner(page);
+    await mealCard(page, LUNCH).locator('li button').click();
+    await page.locator('dialog-plan-choice mat-dialog-actions button').nth(2).click();
+    await expect(planItems(page, LUNCH)).toHaveCount(0);
+
+    await openBackupSettings(page);
+    await importPage.importBackupFile(path);
+    await openPlanner(page);
+    await expect(planItems(page, LUNCH)).toHaveText([planned]);
+  });
+});

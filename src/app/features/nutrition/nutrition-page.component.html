@@ -1,35 +1,43 @@
 <div class="page">
   <header class="top">
-    <div class="day-nav">
-      <button
-        mat-icon-button
-        type="button"
-        [attr.aria-label]="T.NUTRITION.PREV_DAY | translate"
-        (click)="shiftDay(-1)"
-      >
-        <mat-icon>chevron_left</mat-icon>
-      </button>
-      <h2 class="day-label">
-        {{ date() | localeDate: 'EEEE, d MMM' }}
-      </h2>
-      <button
-        mat-icon-button
-        type="button"
-        [attr.aria-label]="T.NUTRITION.NEXT_DAY | translate"
-        (click)="shiftDay(1)"
-      >
-        <mat-icon>chevron_right</mat-icon>
-      </button>
-      @if (!isToday()) {
+    <segmented-button-group
+      size="md"
+      [options]="modes"
+      [selectedId]="mode()"
+      (selectionChange)="setMode($event)"
+    />
+    @if (mode() === 'log') {
+      <div class="day-nav">
         <button
-          mat-button
+          mat-icon-button
           type="button"
-          (click)="goToday()"
+          [attr.aria-label]="T.NUTRITION.PREV_DAY | translate"
+          (click)="shiftDay(-1)"
         >
-          {{ T.NUTRITION.TODAY | translate }}
+          <mat-icon>chevron_left</mat-icon>
         </button>
-      }
-    </div>
+        <h2 class="day-label">
+          {{ date() | localeDate: 'EEEE, d MMM' }}
+        </h2>
+        <button
+          mat-icon-button
+          type="button"
+          [attr.aria-label]="T.NUTRITION.NEXT_DAY | translate"
+          (click)="shiftDay(1)"
+        >
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+        @if (!isToday()) {
+          <button
+            mat-button
+            type="button"
+            (click)="goToday()"
+          >
+            {{ T.NUTRITION.TODAY | translate }}
+          </button>
+        }
+      </div>
+    }
     <button
       mat-stroked-button
       type="button"
@@ -41,7 +49,12 @@
   </header>
 
   @if (hasPersistenceError()) {
-    <p class="card" role="alert">{{ T.NUTRITION.PERSIST_FAILED | translate }}</p>
+    <p
+      class="card"
+      role="alert"
+    >
+      {{ T.NUTRITION.PERSIST_FAILED | translate }}
+    </p>
   }
 
   @if (!profile()) {
@@ -62,61 +75,65 @@
     </section>
   }
 
-  <a
-    mat-button
-    routerLink="/stats"
-    [queryParams]="{ tab: 'nutrition' }"
-  >
-    <mat-icon>bar_chart</mat-icon>
-    {{ T.NUTRITION.VIEW_STATS | translate }}
-  </a>
+  @if (mode() === 'plan') {
+    <nutrition-planner />
+  } @else {
+    <a
+      mat-button
+      routerLink="/stats"
+      [queryParams]="{ tab: 'nutrition' }"
+    >
+      <mat-icon>bar_chart</mat-icon>
+      {{ T.NUTRITION.VIEW_STATS | translate }}
+    </a>
 
-  <section class="card summary">
-    <nutrition-summary
-      [totals]="totals()"
-      [targets]="targets()"
-    />
-  </section>
-
-  <div class="two-col">
-    <section class="card">
-      <nutrition-water
-        [waterMl]="waterMl()"
-        [targetMl]="targets()?.waterMl ?? 0"
-        (waterChanged)="addWater($event)"
+    <section class="card summary">
+      <nutrition-summary
+        [totals]="totals()"
+        [targets]="targets()"
       />
     </section>
 
-    <section class="card">
-      <nutrition-exercise
+    <div class="two-col">
+      <section class="card">
+        <nutrition-water
+          [waterMl]="waterMl()"
+          [targetMl]="targets()?.waterMl ?? 0"
+          (waterChanged)="addWater($event)"
+        />
+      </section>
+
+      <section class="card">
+        <nutrition-exercise
+          [date]="date()"
+          [exerciseKcal]="exerciseKcal()"
+          (exerciseChanged)="saveExerciseKcal($event.value, $event.badInput)"
+          (estimated)="saveEstimatedExercise($event)"
+        />
+      </section>
+    </div>
+
+    <section class="card weight">
+      <nutrition-weight
         [date]="date()"
-        [exerciseKcal]="exerciseKcal()"
-        (exerciseChanged)="saveExerciseKcal($event.value, $event.badInput)"
-        (estimated)="saveEstimatedExercise($event)"
+        [today]="today"
+        [weightKg]="weightKg()"
+        (weightChanged)="saveWeight($event.value, $event.badInput)"
       />
     </section>
-  </div>
 
-  <section class="card weight">
-    <nutrition-weight
-      [date]="date()"
-      [today]="today"
-      [weightKg]="weightKg()"
-      (weightChanged)="saveWeight($event.value, $event.badInput)"
-    />
-  </section>
-
-  @for (meal of meals; track meal) {
-    <section class="card meal">
-      <nutrition-meal-list
-        [meal]="meal"
-        [entries]="entries()[meal]"
-        [canCopyYesterday]="!!previousDayMeals()[meal]?.length"
-        (addFood)="openAddFood(meal)"
-        (copyYesterday)="copyYesterday(meal)"
-        (gramsChanged)="setEntryGrams(meal, $event.entry, $event.value)"
-        (entryRemoved)="removeEntry(meal, $event)"
-      />
-    </section>
+    @for (meal of meals; track meal) {
+      <section class="card meal">
+        <nutrition-meal-list
+          [meal]="meal"
+          [entries]="entries()[meal]"
+          [canCopyYesterday]="!!previousDayMeals()[meal]?.length"
+          (addFood)="openAddFood(meal)"
+          (copyYesterday)="copyYesterday(meal)"
+          (gramsChanged)="setEntryGrams(meal, $event.entry, $event.value)"
+          (entryRemoved)="removeEntry(meal, $event)"
+        />
+      </section>
+    }
   }
 </div>

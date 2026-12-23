@@ -23,6 +23,8 @@ import { NutritionFood, NutritionMealType } from '../nutrition.model';
 export interface DialogNutritionAddFoodData {
   date: string;
   meal: NutritionMealType;
+  /** Recebe a escolha no lugar de lançar no registro (planejamento). */
+  onPick?: (food: NutritionFood, grams: number) => void;
 }
 
 type Step = 'search' | 'amount' | 'custom';
@@ -118,7 +120,8 @@ export class DialogNutritionAddFoodComponent {
     const f = this.selected();
     const g = this.grams();
     if (!f || !g || !Number.isFinite(g) || g < 1) return;
-    this._nutrition.addEntry(this.data.date, this.data.meal, f, g);
+    if (this.data.onPick) this.data.onPick(f, g);
+    else this._nutrition.addEntry(this.data.date, this.data.meal, f, g);
     this._dialogRef.close(true);
   }
 }
