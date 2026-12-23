@@ -10,7 +10,7 @@
       class="today"
       cdkScrollable
     >
-      @if (isArgilaTheme() && isOnTodayList() && !pluginEmbedId() && !teamOverview()) {
+      @if (hasTodayHeader() && isOnTodayList() && !pluginEmbedId() && !teamOverview()) {
         <argila-today-header class="task-list-wrapper"></argila-today-header>
       }
 

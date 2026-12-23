@@ -229,9 +229,10 @@ export class WorkViewComponent implements OnInit, OnChanges, OnDestroy {
   });
   private _dateService = inject(DateService);
   private readonly _customThemeService = inject(CustomThemeService);
-  readonly isArgilaTheme = computed(() => {
+  /** Argila and Grafite keep an add-task box above the Today list. */
+  readonly hasTodayHeader = computed(() => {
     const ref = this._customThemeService.activeRef();
-    return ref.kind === 'builtin' && ref.id === 'argila';
+    return ref.kind === 'builtin' && (ref.id === 'argila' || ref.id === 'grafite');
   });
   private _pluginBridge = inject(PluginBridgeService);
   private _calendarIntegrationService = inject(CalendarIntegrationService);
