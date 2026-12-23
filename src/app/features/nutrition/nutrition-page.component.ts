@@ -14,6 +14,11 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../t.const';
 import { LocaleDatePipe } from '../../ui/pipes/locale-date.pipe';
 import { NutritionService } from './nutrition.service';
+import {
+  SegmentedButtonGroupComponent,
+  SegmentedButtonOption,
+} from '../../ui/segmented-button-group/segmented-button-group.component';
+import { NutritionPlannerComponent } from './plan/nutrition-planner.component';
 import { addDays } from './nutrition-calc.util';
 import {
   NUTRITION_MEAL_TYPES,
@@ -46,6 +51,8 @@ import {
     NutritionWaterComponent,
     NutritionExerciseComponent,
     NutritionWeightComponent,
+    NutritionPlannerComponent,
+    SegmentedButtonGroupComponent,
   ],
   templateUrl: './nutrition-page.component.html',
   styleUrl: './nutrition-page.component.scss',
@@ -57,6 +64,13 @@ export class NutritionPageComponent {
 
   readonly T = T;
   readonly meals = NUTRITION_MEAL_TYPES;
+
+  /** Registro (o que comi) ou Planejamento (o que vou comer). */
+  readonly mode = signal<'log' | 'plan'>('log');
+  readonly modes: SegmentedButtonOption[] = [
+    { id: 'log', labelKey: T.NUTRITION.PLAN.MODE_LOG },
+    { id: 'plan', labelKey: T.NUTRITION.PLAN.MODE_PLAN },
+  ];
 
   readonly today = this._nutrition.today();
   readonly date = signal(this.today);
@@ -84,6 +98,10 @@ export class NutritionPageComponent {
   });
 
   // ---- ações ---------------------------------------------------------
+  setMode(mode: string | number): void {
+    this.mode.set(mode === 'plan' ? 'plan' : 'log');
+  }
+
   shiftDay(delta: number): void {
     this.date.set(addDays(this.date(), delta));
   }
@@ -123,13 +141,13 @@ export class NutritionPageComponent {
     if (badInput) return;
     const n = value.trim() ? Number(value.replace(',', '.')) : undefined;
     if (n !== undefined && (!Number.isFinite(n) || n < 0)) return;
-    this._editMetric('exerciseKcal', (date) =>
-      this._nutrition.setExerciseKcal(date, n),
-    );
+    this._editMetric('exerciseKcal', (date) => this._nutrition.setExerciseKcal(date, n));
   }
 
   saveEstimatedExercise(kcal: number): void {
-    this._editMetric('exerciseKcal', (date) => this._nutrition.setExerciseKcal(date, kcal));
+    this._editMetric('exerciseKcal', (date) =>
+      this._nutrition.setExerciseKcal(date, kcal),
+    );
   }
 
   private _editMetric(

@@ -1,0 +1,61 @@
+@use './nutrition-plan';
+@use '../nutrition-meter';
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--s-half);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-half);
+  min-height: 5.5rem;
+  padding: var(--s-half);
+  border-radius: var(--card-border-radius);
+  font-size: var(--font-size-sm);
+
+  .row {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+}
+
+button.plain.day {
+  padding: var(--s-half);
+  border: 1px solid var(--divider-color);
+  background: var(--card-bg);
+  min-width: 0;
+
+  &.is-selected {
+    background: var(--state-selected);
+  }
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  height: var(--s-half);
+
+  .fill {
+    display: block;
+    background: var(--c-primary);
+  }
+}
+
+@media (max-width: 640px) {
+  .day {
+    min-height: 3.2rem;
+  }
+
+  .macros,
+  .bar,
+  .repeated {
+    display: none;
+  }
+
+  .kcal {
+    font-size: 0.75em;
+  }
+}

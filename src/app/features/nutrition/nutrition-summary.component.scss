@@ -74,6 +74,12 @@
 
 @media (max-width: 640px) {
   .macros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s2);
+  }
+
+  .macro-head {
+    flex-wrap: wrap;
+    gap: 0 var(--s);
   }
 }

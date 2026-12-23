@@ -1,0 +1,47 @@
+@use '../nutrition-fields';
+
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: var(--s);
+}
+
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-half);
+}
+
+.chip {
+  padding: var(--s-half) var(--s);
+  border: 1px solid var(--chip-outline-color, var(--divider-color));
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
+
+  &.is-on {
+    background: var(--c-primary);
+    color: var(--palette-primary-contrast-500);
+  }
+}
+
+.name {
+  display: block;
+  width: 100%;
+  margin-top: var(--s);
+}
+
+.muted {
+  color: var(--text-color-muted);
+}

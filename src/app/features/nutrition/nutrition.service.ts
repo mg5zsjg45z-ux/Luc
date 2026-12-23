@@ -9,6 +9,7 @@ import { Log } from '../../core/log';
 import {
   calcEntryValues,
   calcTargets,
+  scaleEntry,
   sumDay,
   buildWeightSeries,
 } from './nutrition-calc.util';
@@ -32,6 +33,7 @@ import {
   NutritionRecords,
   parseNutritionRecordId,
 } from './nutrition-records.util';
+import { PLAN_PREFIX } from './plan/nutrition-plan.util';
 import {
   DEFAULT_NUTRITION_PROFILE,
   NUTRITION_MEAL_TYPES,
@@ -82,10 +84,13 @@ export class NutritionService {
   private _legacyFoods: NutritionFood[] = [];
   private _foodRecords = new Map<string, NutritionFood | null>();
   private _logs = signal<Record<string, NutritionDayLog>>({});
+  private _planRecords = signal<ReadonlyMap<string, unknown>>(new Map());
 
   readonly profile = this._profile.asReadonly();
   readonly customFoods = this._customFoods.asReadonly();
   readonly logs = this._logs.asReadonly();
+  /** Registros do plano de refeições (ver plan/nutrition-plan.util). */
+  readonly planRecords = this._planRecords.asReadonly();
 
   /** Peso registrado mais recente, para exibir e calcular metas. */
   readonly weightSeries = computed(() =>
@@ -266,20 +271,9 @@ export class NutritionService {
       ...d,
       meals: {
         ...d.meals,
-        [meal]: (d.meals?.[meal] ?? []).map((e) => {
-          if (e.id !== entryId) return e;
-          const k = grams / e.grams;
-          const r1 = (n: number): number => Math.round(n * 10) / 10;
-          return {
-            ...e,
-            grams: r1(grams),
-            kcal: Math.round(e.kcal * k),
-            protein: r1(e.protein * k),
-            fat: r1(e.fat * k),
-            carbs: r1(e.carbs * k),
-            fiber: e.fiber === undefined ? undefined : r1(e.fiber * k),
-          };
-        }),
+        [meal]: (d.meals?.[meal] ?? []).map((e) =>
+          e.id === entryId ? scaleEntry(e, grams) : e,
+        ),
       },
     }));
   }
@@ -332,7 +326,43 @@ export class NutritionService {
     this._persist(`${FOOD_PREFIX}${id}`, JSON.stringify({ deleted: true }));
   }
 
+  /** Lança alimentos com id próprio; um id já lançado no dia é ignorado. */
+  appendEntries(
+    date: string,
+    meal: NutritionMealType,
+    entries: NutritionMealEntry[],
+  ): void {
+    this._updateDay(date, (d) => {
+      const logged = new Set(
+        Object.values(d.meals ?? {})
+          .flat()
+          .map((e) => e.id),
+      );
+      const added = entries.filter((e) => !logged.has(e.id));
+      return {
+        ...d,
+        meals: { ...d.meals, [meal]: [...(d.meals?.[meal] ?? []), ...added] },
+      };
+    });
+  }
+
+  writePlanRecord(id: string, value: object | null): void {
+    if (!id.startsWith(PLAN_PREFIX)) return;
+    this._setPlanRecord(id, value);
+    if (value === null) this._remove(id);
+    else this._persist(id, JSON.stringify(value));
+  }
+
   // ---- interno -------------------------------------------------------
+
+  private _setPlanRecord(id: string, value: unknown): void {
+    this._planRecords.update((records) => {
+      const next = new Map(records);
+      if (value === null) next.delete(id);
+      else next.set(id, value);
+      return next;
+    });
+  }
 
   private _updateDay(date: string, fn: (d: NutritionDayLog) => NutritionDayLog): void {
     const prev = this._logs()[date];
@@ -565,6 +595,10 @@ export class NutritionService {
         }
       }
       this._rebuildCustomFoods();
+      return false;
+    }
+    if (id.startsWith(PLAN_PREFIX)) {
+      this._setPlanRecord(id, json);
       return false;
     }
     const parsed = parseNutritionRecordId(id);

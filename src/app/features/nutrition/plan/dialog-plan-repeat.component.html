@@ -1,0 +1,80 @@
+<h1 mat-dialog-title>
+  {{
+    (isRepeat ? T.NUTRITION.PLAN.REPEAT_TITLE : T.NUTRITION.PLAN.SAVE_MODEL) | translate
+  }}
+</h1>
+<mat-dialog-content>
+  @if (isRepeat) {
+    <fieldset>
+      @for (option of kinds; track option.id) {
+        <label>
+          <input
+            type="radio"
+            name="repeat"
+            [checked]="kind() === option.id"
+            (change)="kind.set(option.id)"
+          />
+          {{ option.labelKey | translate }}
+        </label>
+        @if (option.id === 'weekdays' && kind() === 'weekdays') {
+          <div class="days">
+            @for (d of week; track d; let i = $index) {
+              <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="days().includes(i)"
+                [class.is-on]="days().includes(i)"
+                (click)="toggleDay(i)"
+              >
+                {{ d | localeDate: 'EEE' }}
+              </button>
+            }
+          </div>
+        }
+      }
+    </fieldset>
+    <p class="muted">
+      {{ T.NUTRITION.PLAN.STARTS_ON | translate }}
+      {{ data.date | localeDate: 'd MMM' }}
+    </p>
+    <label>
+      <input
+        type="checkbox"
+        [checked]="saveModel()"
+        (change)="saveModel.set(!saveModel())"
+      />
+      {{ T.NUTRITION.PLAN.ALSO_SAVE_MODEL | translate }}
+    </label>
+  }
+  @if (saveModel()) {
+    <input
+      class="field name"
+      #n
+      [value]="name()"
+      maxlength="60"
+      cdkFocusInitial
+      (input)="name.set(n.value)"
+      (keydown.enter)="submit()"
+      [attr.aria-label]="T.NUTRITION.PLAN.MODEL_NAME | translate"
+      [placeholder]="T.NUTRITION.PLAN.MODEL_NAME | translate"
+    />
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button
+    mat-button
+    type="button"
+    mat-dialog-close
+  >
+    {{ 'G.CANCEL' | translate }}
+  </button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    [disabled]="!canSubmit()"
+    (click)="submit()"
+  >
+    {{ 'G.SAVE' | translate }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,51 @@
+<div class="grid">
+  @for (d of weekdays(); track d) {
+    <span class="muted cap">{{ d | localeDate: 'EEE' }}</span>
+  }
+  @for (blank of blanks(); track blank) {
+    <span></span>
+  }
+  @for (d of days(); track d.date) {
+    <button
+      type="button"
+      class="plain day"
+      [class.is-today]="d.date === today"
+      [class.is-selected]="d.date === date()"
+      [attr.aria-pressed]="d.date === date()"
+      [attr.aria-label]="d.date | localeDate: 'd MMMM'"
+      (click)="selectDay.emit(d.date)"
+    >
+      <span class="row">
+        <strong>{{ d.number }}</strong>
+        <span class="spacer"></span>
+        @if (d.isRepeated) {
+          <span
+            class="repeated"
+            [attr.title]="T.NUTRITION.PLAN.REPEATS | translate"
+            >↻</span
+          >
+        }
+        @if (d.isDone) {
+          <span class="done">✓</span>
+        }
+      </span>
+      @if (d.hasPlan) {
+        <span class="kcal">{{ d.totals.kcal | nutNumber: 0 : 0 }}</span>
+        <span
+          class="bar"
+          [class.is-over]="d.isOver"
+        >
+          <span
+            class="fill"
+            [style.width.%]="d.pct"
+          ></span>
+        </span>
+        <span class="muted macros">
+          P {{ d.totals.protein | nutNumber: 0 : 0 }} · C
+          {{ d.totals.carbs | nutNumber: 0 : 0 }} · G
+          {{ d.totals.fat | nutNumber: 0 : 0 }}
+        </span>
+      }
+    </button>
+  }
+</div>

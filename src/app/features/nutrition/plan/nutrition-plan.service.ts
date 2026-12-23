@@ -1,0 +1,156 @@
+import { computed, inject, Injectable } from '@angular/core';
+import { NutritionService } from '../nutrition.service';
+import { calcEntryValues, scaleEntry, sumEntries } from '../nutrition-calc.util';
+import {
+  NUTRITION_MEAL_TYPES,
+  NutritionFood,
+  NutritionMealEntry,
+  NutritionMealType,
+  NutritionTotals,
+} from '../nutrition.model';
+import {
+  decodePlan,
+  loggedPlanId,
+  modelWrite,
+  PlanDay,
+  planFor,
+  PlanMeals,
+  PlanScope,
+  PlanWrite,
+  repeatConflicts,
+  PlanConflicts,
+  repeatWrites,
+  setDayWrites,
+  setMealWrites,
+  stopRepeatWrites,
+} from './nutrition-plan.util';
+
+const newId = (): string => crypto.randomUUID();
+
+/** Um alimento planejado confirmado, com a quantidade que foi comida. */
+export interface PlanConfirmation {
+  meal: NutritionMealType;
+  item: NutritionMealEntry;
+  grams: number;
+}
+
+@Injectable({ providedIn: 'root' })
+export class NutritionPlanService {
+  private _nutrition = inject(NutritionService);
+
+  private _state = computed(() => decodePlan(this._nutrition.planRecords()));
+  readonly models = computed(() => this._state().models);
+
+  day(date: string): PlanDay {
+    return planFor(this._state(), date);
+  }
+
+  totals(date: string): NutritionTotals {
+    return sumEntries(Object.values(this.day(date).meals).flat());
+  }
+
+  /** Itens da refeição que ainda não foram para o registro. */
+  pending(date: string, meal: NutritionMealType): NutritionMealEntry[] {
+    const logged = new Set(
+      Object.values(this._nutrition.getDay(date)?.meals ?? {})
+        .flat()
+        .map((e) => e.id),
+    );
+    return this.day(date).meals[meal].filter(
+      (item) => !logged.has(loggedPlanId(date, meal, item.id)),
+    );
+  }
+
+  addItem(
+    date: string,
+    meal: NutritionMealType,
+    food: NutritionFood,
+    grams: number,
+    scope: PlanScope,
+  ): void {
+    if (!Number.isFinite(grams) || grams < 1) return;
+    const item: NutritionMealEntry = {
+      id: newId(),
+      foodId: food.id,
+      name: food.name,
+      grams: Math.round(grams * 10) / 10,
+      ...calcEntryValues(food, grams),
+    };
+    this.setMeal(date, meal, [...this.day(date).meals[meal], item], scope);
+  }
+
+  setGrams(
+    date: string,
+    meal: NutritionMealType,
+    itemId: string,
+    grams: number,
+    scope: PlanScope,
+  ): void {
+    if (!Number.isFinite(grams) || grams < 1) return;
+    const next = this.day(date).meals[meal].map((e) =>
+      e.id === itemId ? scaleEntry(e, grams) : e,
+    );
+    this.setMeal(date, meal, next, scope);
+  }
+
+  removeItem(
+    date: string,
+    meal: NutritionMealType,
+    itemId: string,
+    scope: PlanScope,
+  ): void {
+    const next = this.day(date).meals[meal].filter((e) => e.id !== itemId);
+    this.setMeal(date, meal, next, scope);
+  }
+
+  setMeal(
+    date: string,
+    meal: NutritionMealType,
+    items: NutritionMealEntry[],
+    scope: PlanScope,
+  ): void {
+    this._write(setMealWrites(this._state(), date, meal, items, scope, newId));
+  }
+
+  setDay(date: string, meals: PlanMeals): void {
+    this._write(setDayWrites(this._state(), date, meals));
+  }
+
+  conflicts(date: string, weekdays: number[]): PlanConflicts {
+    return repeatConflicts(this._state(), date, weekdays);
+  }
+
+  repeat(date: string, weekdays: number[], mode: 'replace' | 'keep'): void {
+    this._write(repeatWrites(this._state(), date, weekdays, mode, newId, Date.now()));
+  }
+
+  stopRepeat(date: string): void {
+    this._write(stopRepeatWrites(this._state(), date, newId));
+  }
+
+  saveModel(name: string, date: string): void {
+    const id = newId();
+    this._write([modelWrite(id, { id, name, meals: this.day(date).meals })]);
+  }
+
+  removeModel(id: string): void {
+    this._write([modelWrite(id, null)]);
+  }
+
+  /** Acrescenta ao registro; o que já está lá não é tocado. */
+  confirm(date: string, confirmations: PlanConfirmation[]): void {
+    for (const meal of NUTRITION_MEAL_TYPES) {
+      const entries = confirmations
+        .filter((c) => c.meal === meal && Number.isFinite(c.grams) && c.grams >= 1)
+        .map(({ item, grams }) => ({
+          ...scaleEntry(item, grams),
+          id: loggedPlanId(date, meal, item.id),
+        }));
+      if (entries.length) this._nutrition.appendEntries(date, meal, entries);
+    }
+  }
+
+  private _write(writes: PlanWrite[]): void {
+    for (const { id, value } of writes) this._nutrition.writePlanRecord(id, value);
+  }
+}
