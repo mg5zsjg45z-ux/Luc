@@ -1,0 +1,285 @@
+<div class="row">
+  <segmented-button-group
+    size="md"
+    [options]="views"
+    [selectedId]="view()"
+    (selectionChange)="setView($event)"
+  />
+  <div class="nav">
+    <button
+      mat-icon-button
+      type="button"
+      [attr.aria-label]="T.NUTRITION.PLAN.PREVIOUS | translate"
+      (click)="shift(-1)"
+    >
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+    <h3 class="period">
+      @switch (view()) {
+        @case ('day') {
+          {{ date() | localeDate: 'EEEE, d MMM' }}
+        }
+        @case ('week') {
+          {{ week()[0] | localeDate: 'd MMM' }} – {{ week()[6] | localeDate: 'd MMM' }}
+        }
+        @case ('month') {
+          {{ date() | localeDate: 'MMMM y' }}
+        }
+      }
+    </h3>
+    <button
+      mat-icon-button
+      type="button"
+      [attr.aria-label]="T.NUTRITION.PLAN.NEXT | translate"
+      (click)="shift(1)"
+    >
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+  </div>
+  @if (date() !== today) {
+    <button
+      mat-button
+      type="button"
+      (click)="date.set(today)"
+    >
+      {{ T.NUTRITION.TODAY | translate }}
+    </button>
+  }
+  <span class="spacer"></span>
+  <button
+    mat-button
+    type="button"
+    (click)="openModels()"
+  >
+    <mat-icon>bookmarks</mat-icon>
+    {{ T.NUTRITION.PLAN.MODELS | translate }}
+  </button>
+</div>
+
+@if (view() === 'day') {
+  <section class="card">
+    <div class="row">
+      <span class="muted">{{ T.NUTRITION.PLAN.PLANNED | translate }}</span>
+      <span class="spacer"></span>
+      @if (day().rule) {
+        <span class="muted">↻ {{ T.NUTRITION.PLAN.REPEATS | translate }}</span>
+      }
+    </div>
+    <nutrition-summary
+      [totals]="totals()"
+      [targets]="targets()"
+    />
+  </section>
+}
+
+@if (view() !== 'month' || average().count) {
+  @let avg = average();
+  <section class="card average">
+    <span class="muted">{{ T.NUTRITION.PLAN.WEEK_AVERAGE | translate }}</span>
+    <span>
+      <strong>{{ avg.kcal | nutNumber: 0 : 0 }}</strong>
+      @if (avg.target) {
+        / {{ avg.target | nutNumber: 0 : 0 }}
+      }
+      kcal · P {{ avg.protein | nutNumber: 0 : 0 }} · C
+      {{ avg.carbs | nutNumber: 0 : 0 }} · G {{ avg.fat | nutNumber: 0 : 0 }}
+    </span>
+    <span class="muted">
+      {{ T.NUTRITION.PLAN.DAYS_WITH_PLAN | translate: { count: avg.count } }}
+    </span>
+  </section>
+}
+
+@switch (view()) {
+  @case ('week') {
+    <nutrition-plan-week
+      [date]="date()"
+      (openDay)="openDay($event)"
+      (addFood)="openAddFood($event.date, $event.meal)"
+    />
+  }
+  @case ('month') {
+    <nutrition-plan-month
+      [date]="date()"
+      (selectDay)="date.set($event)"
+    />
+    <section class="card row">
+      <strong class="cap">{{ date() | localeDate: 'EEEE, d MMM' }}</strong>
+      <span>
+        {{ totals().kcal | nutNumber: 0 : 0 }}
+        @if (targets()) {
+          / {{ targets()!.kcal | nutNumber: 0 : 0 }}
+        }
+        kcal
+      </span>
+      <span class="muted">
+        P {{ totals().protein | nutNumber: 0 : 0 }} · C
+        {{ totals().carbs | nutNumber: 0 : 0 }} · G
+        {{ totals().fat | nutNumber: 0 : 0 }}
+      </span>
+      <span class="spacer"></span>
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="openDay(date())"
+      >
+        {{ T.NUTRITION.PLAN.OPEN_DAY | translate }}
+      </button>
+    </section>
+  }
+  @default {
+    <div class="row">
+      @if (canConfirm() && hasPending()) {
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          (click)="confirmEaten(meals)"
+        >
+          {{ T.NUTRITION.PLAN.ATE_DAY | translate }}
+        </button>
+      }
+      <button
+        mat-stroked-button
+        type="button"
+        [attr.aria-pressed]="isComparing()"
+        (click)="isComparing.set(!isComparing())"
+      >
+        {{
+          (isComparing() ? T.NUTRITION.PLAN.STOP_COMPARE : T.NUTRITION.PLAN.COMPARE)
+            | translate
+        }}
+      </button>
+      <span class="spacer"></span>
+      @if (day().hasPlan || day().rule) {
+        <button
+          mat-button
+          type="button"
+          (click)="openRepeat('model')"
+        >
+          {{ T.NUTRITION.PLAN.SAVE_MODEL | translate }}
+        </button>
+        <button
+          mat-button
+          type="button"
+          (click)="openRepeat('repeat')"
+        >
+          <mat-icon>repeat</mat-icon>
+          {{ T.NUTRITION.PLAN.REPEAT | translate }}
+        </button>
+      }
+    </div>
+
+    @if (isComparing()) {
+      <section class="card">
+        <table>
+          <tr>
+            <th></th>
+            <th>{{ T.NUTRITION.PLAN.PLANNED | translate }}</th>
+            <th>{{ T.NUTRITION.PLAN.EATEN | translate }}</th>
+            <th>{{ T.NUTRITION.PLAN.DIFFERENCE | translate }}</th>
+          </tr>
+          @for (row of comparison(); track row.labelKey) {
+            <tr>
+              <th>{{ row.labelKey | translate }}</th>
+              <td>{{ row.planned | nutNumber: 0 : 0 }} {{ row.unit }}</td>
+              <td>{{ row.eaten | nutNumber: 0 : 0 }} {{ row.unit }}</td>
+              <td>
+                {{ row.diff > 0 ? '+' : '' }}{{ row.diff | nutNumber: 0 : 0 }}
+                {{ row.unit }}
+              </td>
+            </tr>
+          }
+        </table>
+      </section>
+    }
+
+    @for (section of sections(); track section.meal) {
+      <section
+        class="card"
+        [class.planned]="!section.isDone"
+      >
+        <div class="row">
+          <h3>{{ mealLabels[section.meal] | translate }}</h3>
+          @if (section.kcal) {
+            <span class="muted">{{ section.kcal | nutNumber: 0 : 0 }} kcal</span>
+          }
+          <span class="spacer"></span>
+          <button
+            mat-button
+            type="button"
+            (click)="openAddFood(date(), section.meal)"
+          >
+            <mat-icon>add</mat-icon>
+            {{ T.NUTRITION.ADD_FOOD | translate }}
+          </button>
+          @if (section.isDone) {
+            <span class="done">✓ {{ T.NUTRITION.PLAN.IN_LOG | translate }}</span>
+          }
+          @if (canConfirm() && section.hasPending) {
+            <button
+              mat-stroked-button
+              type="button"
+              (click)="confirmEaten([section.meal])"
+            >
+              {{ T.NUTRITION.PLAN.ATE_PLANNED | translate }}
+            </button>
+          }
+        </div>
+        <div [class.compare]="isComparing()">
+          <div>
+            @if (isComparing()) {
+              <p class="muted">{{ T.NUTRITION.PLAN.PLANNED | translate }}</p>
+            }
+            <ul>
+              @for (item of section.items; track item.id) {
+                <li>
+                  <span class="name">{{ item.name }}</span>
+                  <input
+                    class="field num"
+                    type="number"
+                    inputmode="decimal"
+                    min="1"
+                    #g
+                    [value]="item.grams"
+                    (change)="setGrams(section.meal, item, g)"
+                    [attr.aria-label]="T.NUTRITION.GRAMS | translate"
+                  />
+                  <span class="unit">g</span>
+                  <span class="kcal">{{ item.kcal | nutNumber: 0 : 0 }} kcal</span>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [attr.aria-label]="T.NUTRITION.REMOVE | translate"
+                    (click)="removeItem(section.meal, item)"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </li>
+              } @empty {
+                <li class="muted">{{ T.NUTRITION.PLAN.NOTHING_PLANNED | translate }}</li>
+              }
+            </ul>
+          </div>
+          @if (isComparing()) {
+            <div>
+              <p class="muted">
+                {{ T.NUTRITION.PLAN.EATEN | translate }} ·
+                {{ section.eatenKcal | nutNumber: 0 : 0 }} kcal
+              </p>
+              <ul>
+                @for (entry of section.eaten; track entry.id) {
+                  <li>
+                    <span class="name">{{ entry.name }}</span>
+                    <span>{{ entry.grams }} g</span>
+                    <span class="kcal">{{ entry.kcal | nutNumber: 0 : 0 }} kcal</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  }
+}

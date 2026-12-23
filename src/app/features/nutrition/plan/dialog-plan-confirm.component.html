@@ -1,0 +1,55 @@
+<h1 mat-dialog-title>{{ T.NUTRITION.PLAN.ATE_PLANNED | translate }}</h1>
+<mat-dialog-content>
+  <p class="muted">{{ T.NUTRITION.PLAN.ADJUST_HINT | translate }}</p>
+  @for (section of sections; track section.meal) {
+    <h3>{{ section.label | translate }}</h3>
+    <ul>
+      @for (row of section.rows; track row.item.id) {
+        <li>
+          <label>
+            <input
+              type="checkbox"
+              [checked]="row.checked"
+              (change)="row.checked = !row.checked"
+            />
+            <span>{{ row.item.name }}</span>
+          </label>
+          <input
+            class="field num"
+            type="number"
+            inputmode="decimal"
+            min="1"
+            #g
+            [value]="row.grams"
+            (input)="setGrams(row, g.value)"
+            [attr.aria-label]="row.item.name"
+          />
+          <span class="unit">g</span>
+          <span class="kcal">{{ kcal(row) | nutNumber: 0 : 0 }} kcal</span>
+        </li>
+      }
+    </ul>
+    @if (section.logged) {
+      <p class="notice">
+        {{ T.NUTRITION.PLAN.ALREADY_LOGGED | translate: { names: section.logged } }}
+      </p>
+    }
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button
+    mat-button
+    type="button"
+    mat-dialog-close
+  >
+    {{ 'G.CANCEL' | translate }}
+  </button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    (click)="add()"
+  >
+    {{ T.NUTRITION.PLAN.ADD_TO_LOG | translate }}
+  </button>
+</mat-dialog-actions>
