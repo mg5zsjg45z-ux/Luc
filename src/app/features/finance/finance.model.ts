@@ -196,7 +196,27 @@ export interface FinanceDebt {
   /** Parcela ou pagamento mínimo mensal. */
   paymentCents: number;
   /** Pagamentos registrados (abatem o saldo). */
-  payments?: { date: string; amountCents: number }[];
+  payments?: FinanceDebtPayment[];
+  /**
+   * Último mês (AAAA-MM) cujos juros já estão em `balanceCents`. Ausente em
+   * dívidas antigas com juros: o saldo atual é pedido antes do próximo pagamento.
+   */
+  interestMonth?: string;
+  /** Cartão cuja fatura já representa esta dívida; '' = é separada; ausente = não respondido. */
+  cardId?: string;
+  /** Conta fixa que é a parcela desta dívida; '' = não é; ausente = não respondido. */
+  recurringId?: string;
+}
+
+export interface FinanceDebtPayment {
+  date: string;
+  amountCents: number;
+  /** Juros cobrados neste pagamento; o resto de `amountCents` abateu a dívida. */
+  interestCents?: number;
+  /** Lançamento que saiu da conta por este pagamento. */
+  txId?: string;
+  /** true = o lançamento foi criado pelo registro do pagamento. */
+  txCreated?: boolean;
 }
 
 /** Lançamento favorito: um toque cria o lançamento de hoje com estes dados. */

@@ -1,3 +1,4 @@
+import { addMonths } from './finance-calc.util';
 import { FinanceDebt } from './finance.model';
 
 /** Limite de simulação: 50 anos. */
@@ -119,21 +120,82 @@ export const simulateStrategy = (
   return { months, totalInterestCents: interest, order };
 };
 
-/** Registra pagamento: abate do saldo (sem ficar negativo) e guarda no histórico. */
+const monthDiff = (from: string, to: string): number => {
+  const years = Number(to.slice(0, 4)) - Number(from.slice(0, 4));
+  const yearMonths = years * 12;
+  return yearMonths + Number(to.slice(5, 7)) - Number(from.slice(5, 7));
+};
+
+/** Dívida com juros salva antes da separação juros/amortização. */
+export const needsCurrentBalance = (d: FinanceDebt): boolean =>
+  d.monthlyRatePct > 0 && d.balanceCents > 0 && !d.interestMonth;
+
+/**
+ * Juros ainda não somados ao saldo até `month`: cada mês entra uma única vez
+ * (compostos quando ficou mais de um mês sem pagamento).
+ */
+export const interestDue = (d: FinanceDebt, month: string): number => {
+  if (!d.interestMonth) return 0;
+  const months = Math.min(MAX_MONTHS, monthDiff(d.interestMonth, month));
+  let bal = d.balanceCents;
+  for (let i = 0; i < months; i++) bal += interestOf(bal, d.monthlyRatePct);
+  return bal - d.balanceCents;
+};
+
+/**
+ * Registra pagamento: soma os juros devidos, abate o valor pago (sem passar da
+ * dívida) e guarda no histórico quanto foi juros. Não faz nada numa dívida
+ * antiga com juros cujo saldo atual ainda não foi informado.
+ */
 export const payDebt = (
   d: FinanceDebt,
   date: string,
   amountCents: number,
+  link?: { txId: string; txCreated: boolean },
 ): FinanceDebt => {
-  const amt = Math.min(Math.abs(amountCents), d.balanceCents);
+  if (!d.balanceCents || needsCurrentBalance(d)) return d;
+  const month = date.slice(0, 7);
+  const interestCents = d.monthlyRatePct > 0 ? interestDue(d, month) : 0;
+  const amt = Math.min(Math.abs(amountCents), d.balanceCents + interestCents);
   if (!amt) return d;
   return {
     ...d,
-    balanceCents: d.balanceCents - amt,
+    balanceCents: d.balanceCents + interestCents - amt,
+    ...(d.monthlyRatePct > 0 && month > (d.interestMonth as string)
+      ? { interestMonth: month }
+      : {}),
     payments: [
       ...(Array.isArray(d.payments) ? d.payments : []),
-      { date, amountCents: amt },
+      {
+        date,
+        amountCents: amt,
+        ...(d.monthlyRatePct > 0 ? { interestCents } : {}),
+        ...(link ?? {}),
+      },
     ],
+  };
+};
+
+/**
+ * Saldo informado pelo usuário. Os juros do mês só são dados como já incluídos
+ * se ele disser, ou se já houve pagamento (ou cobrança) neste mês.
+ */
+export const setDebtBalance = (
+  d: FinanceDebt,
+  balanceCents: number,
+  today: string,
+  includesInterest: boolean,
+): FinanceDebt => {
+  if (!d.monthlyRatePct) return { ...d, balanceCents };
+  const month = today.slice(0, 7);
+  const charged =
+    includesInterest ||
+    d.interestMonth === month ||
+    !!d.payments?.some((p) => p.date.slice(0, 7) === month);
+  return {
+    ...d,
+    balanceCents,
+    interestMonth: charged ? month : addMonths(month, -1),
   };
 };
 

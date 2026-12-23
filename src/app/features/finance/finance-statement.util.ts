@@ -149,23 +149,40 @@ export const parseStatement = (text: string): StatementParse => {
 
 export interface PreviewRow extends StatementRow {
   duplicate: boolean;
+  /** Repete um lançamento criado ao registrar pagamento de dívida. */
+  debtPayment?: boolean;
 }
 
 /**
  * Marca como repetida a linha cujo FITID já foi importado ou que tem a mesma
  * data, tipo, valor e descrição de um lançamento existente (ou de outra linha).
+ * `debtTxIds`: lançamentos criados por pagamentos de dívida, cuja descrição não
+ * é a do banco; a linha com o mesmo valor em até 5 dias também vem desmarcada.
  */
 export const previewStatement = (
   rows: StatementRow[],
   existing: FinanceTx[],
+  debtTxIds: ReadonlySet<string> = new Set(),
 ): PreviewRow[] => {
   const ids = new Set(existing.map((t) => t.importId).filter(Boolean));
   const fps = new Set(existing.map(txFingerprint));
+  const fromDebt = existing.filter((t) => debtTxIds.has(t.id));
+  const days = (a: string, b: string): number =>
+    Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000;
   return rows.map((r) => {
     const fp = txFingerprint(r);
-    const duplicate = (!!r.fitId && ids.has(r.fitId)) || fps.has(fp);
+    let duplicate = (!!r.fitId && ids.has(r.fitId)) || fps.has(fp);
     if (r.fitId) ids.add(r.fitId);
     fps.add(fp);
-    return { ...r, duplicate };
+    const i =
+      !duplicate && r.kind === 'out'
+        ? fromDebt.findIndex(
+            (t) => t.amountCents === r.amountCents && days(t.date, r.date) <= 5,
+          )
+        : -1;
+    if (i < 0) return { ...r, duplicate };
+    fromDebt.splice(i, 1);
+    duplicate = true;
+    return { ...r, duplicate, debtPayment: true };
   });
 };
