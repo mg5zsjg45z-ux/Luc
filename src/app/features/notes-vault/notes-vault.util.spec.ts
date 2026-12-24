@@ -36,6 +36,16 @@ describe('notes-vault.util', () => {
     expect(getNoteTitle('')).toBe('');
   });
 
+  it('ignores text colour tags in the title', () => {
+    expect(getNoteTitle('# <font color="#ff0000">Cardio</font>logia')).toBe(
+      'Cardiologia',
+    );
+    expect(getNoteTitle('<font color="#ff0000"># PCR</font>')).toBe('PCR');
+    expect(getNoteTitle('<font color="#ff0000"></font>\n# Sepse')).toBe('Sepse');
+    expect(getNoteTitle('<font color="#ff0000"></font>')).toBe('');
+    expect(getNoteTitle('PA < 90 e > 60')).toBe('PA < 90 e > 60');
+  });
+
   it('finds wiki links, ignoring code', () => {
     expect(
       getNoteLinks('ver [[Insuficiência Cardíaca]] e [[ICC|aqui]] `[[nao]]`'),

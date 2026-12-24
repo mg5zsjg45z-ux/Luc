@@ -126,10 +126,15 @@ export const buildFolderTree = (
   return root;
 };
 
-/** First non-empty line, without leading markdown heading/list markers. */
+// Text colour is stored as `<font color="#rrggbb">` (see note-style.util); it
+// is formatting, so it must not show up in titles or in tasks named after them.
+const FONT_TAG_RE = /<\/?font\b[^>\n]*>/gi;
+
+/** First non-empty line, without colour tags and leading markdown heading/list markers. */
 export const getNoteTitle = (content: string): string => {
   const line = getNoteBody(content)
     .split('\n')
+    .map((l) => l.replace(FONT_TAG_RE, ''))
     .find((l) => l.trim().length > 0);
   if (!line) return '';
   return line
