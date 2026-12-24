@@ -2,6 +2,7 @@ import {
   needsCurrentBalance,
   payDebt,
   setDebtBalance,
+  undoDebtPayment,
   payoff,
   prepay,
   validDebts,
@@ -150,5 +151,17 @@ describe('prepay', () => {
     const r = prepay(car, 0, 'term');
     expect(r.savedInterestCents).toBe(0);
     expect(r.savedMonths).toBe(0);
+  });
+
+  it('desfazer pagamento volta a dívida, ou só o pagamento se ela mudou', () => {
+    const before = debt({ installmentsLeft: 3 });
+    const after = payDebt(before, '2026-12-04', 10000);
+    expect(undoDebtPayment(after, before, after)).toEqual(before);
+    const renamed = { ...after, name: 'Outro nome' };
+    const undone = undoDebtPayment(renamed, before, after);
+    expect(undone.name).toBe('Outro nome');
+    expect(undone.balanceCents).toBe(before.balanceCents);
+    expect(undone.installmentsLeft).toBe(3);
+    expect(undone.payments).toEqual([]);
   });
 });

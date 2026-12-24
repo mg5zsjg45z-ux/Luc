@@ -1,8 +1,10 @@
 import {
+  decodeBankText,
   parseOfx,
   parseStatement,
   parseStatementAmount,
   previewStatement,
+  StatementRow,
 } from './finance-statement.util';
 import { FinanceTx } from './finance.model';
 
@@ -121,5 +123,52 @@ describe('finance-statement.util', () => {
     expect(p.map((r) => r.duplicate)).toEqual([true, true, true]);
     const fresh = previewStatement(rows, []);
     expect(fresh.map((r) => r.duplicate)).toEqual([false, false]);
+  });
+
+  const row = (fitId?: string): StatementRow =>
+    ({
+      date: '2026-12-02',
+      desc: 'Ônibus',
+      amountCents: 500,
+      kind: 'out',
+      fitId,
+    }) as StatementRow;
+  const saved = (o: Partial<FinanceTx>): FinanceTx =>
+    ({
+      id: 'x',
+      date: '2026-12-02',
+      desc: 'Ônibus',
+      amountCents: 500,
+      kind: 'out',
+      ...o,
+    }) as FinanceTx;
+
+  it('duas compras iguais com códigos diferentes não são repetidas', () => {
+    const p = previewStatement([row('B1'), row('B2')], []);
+    expect(p.map((r) => r.duplicate)).toEqual([false, false]);
+    // Uma já lançada à mão explica só uma das linhas.
+    const q = previewStatement([row('B1'), row('B2')], [saved({})]);
+    expect(q.map((r) => r.duplicate)).toEqual([true, false]);
+  });
+
+  it('o código do banco só é comparado na mesma conta', () => {
+    const other = saved({
+      importId: 'B1',
+      accountId: 'a',
+      desc: 'outra',
+      date: '2020-01-01',
+    });
+    expect(
+      previewStatement([row('B1')], [other], new Set(), 'b')[0].duplicate,
+    ).toBeFalse();
+    expect(
+      previewStatement([row('B1')], [other], new Set(), 'a')[0].duplicate,
+    ).toBeTrue();
+  });
+
+  it('lê arquivos em UTF-8 e em Windows-1252', () => {
+    const utf8 = new TextEncoder().encode('Pão');
+    expect(decodeBankText(utf8.buffer as ArrayBuffer)).toBe('Pão');
+    expect(decodeBankText(new Uint8Array([0x50, 0xe3, 0x6f]).buffer)).toBe('Pão');
   });
 });

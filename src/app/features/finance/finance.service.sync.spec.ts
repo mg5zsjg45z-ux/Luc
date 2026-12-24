@@ -3,7 +3,8 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { PluginUserPersistenceService } from '../../plugins/plugin-user-persistence.service';
 import { selectPluginUserDataFeatureState } from '../../plugins/store/plugin-user-data.reducer';
 import { DateService } from '../../core/date/date.service';
-import { FinanceService, recurringOccurrenceId } from './finance.service';
+import { FinanceService } from './finance.service';
+import { recurringOccurrenceId } from './finance-recurring.util';
 import { FinanceTx } from './finance.model';
 
 const tx = (id: string, date: string, desc = id): FinanceTx => ({

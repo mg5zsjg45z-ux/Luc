@@ -31,6 +31,8 @@ import {
 } from '../nutrition.model';
 import { NutritionNumberPipe } from '../nutrition-number.pipe';
 import { NutritionService } from '../nutrition.service';
+import { followToday } from '../follow-today.util';
+import { GlobalTrackingIntervalService } from '../../../core/global-tracking-interval/global-tracking-interval.service';
 import { NutritionSummaryComponent } from '../nutrition-summary.component';
 import { askPlanChoice } from './dialog-plan-choice.component';
 import {
@@ -91,9 +93,9 @@ export class NutritionPlannerComponent {
     { id: 'month', labelKey: T.NUTRITION.PLAN.MONTH },
   ];
 
-  readonly today = this._nutrition.today();
+  readonly today = inject(GlobalTrackingIntervalService).todayDateStr;
   readonly view = signal<PlanView>('day');
-  readonly date = signal(this.today);
+  readonly date = signal(this.today());
   readonly isComparing = signal(false);
 
   readonly week = computed(() => weekOf(this.date()));
@@ -101,7 +103,11 @@ export class NutritionPlannerComponent {
   readonly totals = computed(() => this._plan.totals(this.date()));
   readonly targets = computed(() => this._nutrition.targetsFor(this.date()));
   /** Confirmar só vale para hoje ou antes. */
-  readonly canConfirm = computed(() => this.date() <= this.today);
+  readonly canConfirm = computed(() => this.date() <= this.today());
+
+  constructor() {
+    followToday(this.today, this.date);
+  }
 
   readonly sections = computed(() => {
     const date = this.date();

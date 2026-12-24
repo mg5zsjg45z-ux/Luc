@@ -41,6 +41,7 @@ import { noteColorExtension } from './note-color.extension';
 import { bundleNotes, newContents, parseBundle } from './notes-bundle.util';
 import { download } from '../../util/download';
 import { findConvertibleItems, markConverted } from './notes-tasks.util';
+import { rewriteMovedNoteRefs } from './notes-move.util';
 import { TaskService } from '../tasks/task.service';
 import { hasReviewMarker, reviewDays, withReviewMarker } from './notes-review.util';
 import { buildFolderColors } from './notes-graph.util';
@@ -395,8 +396,12 @@ export class NotesVaultPageComponent {
   );
 
   rendered = computed(() => renderWikiLinks(this.body()));
-  private readonly _mainImages = signal<{ source: string; resolved: string } | null>(null);
-  private readonly _splitImages = signal<{ source: string; resolved: string } | null>(null);
+  private readonly _mainImages = signal<{ source: string; resolved: string } | null>(
+    null,
+  );
+  private readonly _splitImages = signal<{ source: string; resolved: string } | null>(
+    null,
+  );
   readonly previewWithImages = computed(() => {
     const source = this.rendered();
     const result = this._mainImages();
@@ -434,10 +439,18 @@ export class NotesVaultPageComponent {
         return;
       }
       // Do not replace a different selection or insert into a different note.
-      if (this.selectedId() !== id || this._editor() !== editor ||
-          this.conflictRemote() !== null || editor.value !== original ||
-          editor.selectionStart !== from || editor.selectionEnd !== to) {
-        this._snack.open({ type: 'WARNING', msg: 'A nota mudou. Selecione a imagem novamente.' });
+      if (
+        this.selectedId() !== id ||
+        this._editor() !== editor ||
+        this.conflictRemote() !== null ||
+        editor.value !== original ||
+        editor.selectionStart !== from ||
+        editor.selectionEnd !== to
+      ) {
+        this._snack.open({
+          type: 'WARNING',
+          msg: 'A nota mudou. Selecione a imagem novamente.',
+        });
         return;
       }
       // Store the same opaque ID on Windows and web, not a Windows filesystem path.
@@ -449,7 +462,8 @@ export class NotesVaultPageComponent {
       }));
       this._snack.open({ type: 'SUCCESS', msg: 'Imagem guardada neste dispositivo.' });
     } catch {
-      if (!this._destroyed) this._snack.open({ type: 'ERROR', msg: 'Não foi possível guardar a imagem.' });
+      if (!this._destroyed)
+        this._snack.open({ type: 'ERROR', msg: 'Não foi possível guardar a imagem.' });
     } finally {
       if (!this._destroyed) this.imageSaving.set(false);
     }
@@ -464,8 +478,11 @@ export class NotesVaultPageComponent {
   onImagePaste(ev: ClipboardEvent): void {
     const data = ev.clipboardData;
     if (!data || clipboardHasText(data)) return;
-    const file = Array.from(data.files).find((f) => f.type.startsWith('image/')) ??
-      Array.from(data.items).find((i) => i.type.startsWith('image/'))?.getAsFile();
+    const file =
+      Array.from(data.files).find((f) => f.type.startsWith('image/')) ??
+      Array.from(data.items)
+        .find((i) => i.type.startsWith('image/'))
+        ?.getAsFile();
     if (!file) return;
     ev.preventDefault();
     void this.insertLocalImage(file);
@@ -501,21 +518,31 @@ export class NotesVaultPageComponent {
     effect((onCleanup) => {
       const source = this.rendered();
       let active = true;
-      onCleanup(() => { active = false; });
+      onCleanup(() => {
+        active = false;
+      });
       if (this._images.hasResolvableImages(source)) {
-        void this._images.resolveMarkdownImages(source).then((resolved) => {
-          if (active) this._mainImages.set({ source, resolved });
-        }).catch(() => {});
+        void this._images
+          .resolveMarkdownImages(source)
+          .then((resolved) => {
+            if (active) this._mainImages.set({ source, resolved });
+          })
+          .catch(() => {});
       }
     });
     effect((onCleanup) => {
       const source = this.splitRendered();
       let active = true;
-      onCleanup(() => { active = false; });
+      onCleanup(() => {
+        active = false;
+      });
       if (this._images.hasResolvableImages(source)) {
-        void this._images.resolveMarkdownImages(source).then((resolved) => {
-          if (active) this._splitImages.set({ source, resolved });
-        }).catch(() => {});
+        void this._images
+          .resolveMarkdownImages(source)
+          .then((resolved) => {
+            if (active) this._splitImages.set({ source, resolved });
+          })
+          .catch(() => {});
       }
     });
     // Focus the inline folder name field when it appears (the `autofocus`
@@ -788,7 +815,7 @@ export class NotesVaultPageComponent {
     this._startDraft(item?.note.content || '');
     this._creationFolder.set(item?.folder ?? '');
     this.selectedId.set(id);
-    this.draft.set(item?.note.content || '');
+    this._resumeConflict(id, item?.note.content);
     // Caderno: notes open ready to write, like the note dialog.
     this.isEditing.set(true);
   }
@@ -1008,14 +1035,25 @@ export class NotesVaultPageComponent {
 
   private _moveFolder(from: string, to: string): void {
     this._flush();
-    for (const item of this.items()) {
-      if (!isInFolder(item.folder, from)) continue;
-      const content = setNoteFolder(
-        item.note.content,
-        moveFolderPath(item.folder, from, to),
+    const items = this.items();
+    const index = this._refIndex();
+    const moved = new Map(
+      items
+        .filter((i) => isInFolder(i.folder, from))
+        .map((i) => [i.note.id, moveFolderPath(i.folder, from, to)]),
+    );
+    for (const item of items) {
+      const folder = moved.get(item.note.id);
+      const saved = item.note.content;
+      const content = rewriteMovedNoteRefs(
+        folder === undefined ? saved : setNoteFolder(saved, folder),
+        index,
+        moved,
       );
+      if (content === saved) continue;
       this._noteService.update(item.note.id, { content, modified: Date.now() });
-      if (item.note.id === this.selectedId()) {
+      // With an unresolved conflict the draft is the only copy of the typed text.
+      if (item.note.id === this.selectedId() && this.conflictRemote() === null) {
         this.draft.set(content);
         this._base = content;
       }
@@ -1096,7 +1134,11 @@ export class NotesVaultPageComponent {
         if (!ok) return;
         if (this._saveTimer) clearTimeout(this._saveTimer);
         this._saveTimer = null;
-        addToTrash({ id: sel.note.id, content: sel.note.content });
+        // What is on screen, including text typed since the last save.
+        const content =
+          this.selectedId() === sel.note.id ? this.draft() : sel.note.content;
+        if (content !== sel.note.content) recordVersion(sel.note.id, sel.note.content);
+        addToTrash({ id: sel.note.id, content });
         clearDraft(sel.note.id);
         this.conflictRemote.set(null);
         this.saveState.set('saved');
@@ -1171,10 +1213,24 @@ export class NotesVaultPageComponent {
 
   private _startDraft(content: string): void {
     this.studyDeck.set(null);
+    // The open version list belongs to the note that was open before.
+    this.isHistoryOpen.set(false);
+    this.versions.set([]);
     this.draft.set(content);
     this._base = content;
     this.conflictRemote.set(null);
     this.saveState.set('saved');
+  }
+
+  /** Back to a note left with an unresolved conflict: ask again, with the typed text. */
+  private _resumeConflict(id: string, saved: string | undefined): void {
+    const stored = readDrafts()[id];
+    if (!stored || saved === undefined || judgeDraft(stored, saved) !== 'conflict')
+      return;
+    this.draft.set(stored.content);
+    this._base = stored.base;
+    this.conflictRemote.set(saved);
+    this.saveState.set('conflict');
   }
 
   private _confirmSaved(notes: Note[]): void {

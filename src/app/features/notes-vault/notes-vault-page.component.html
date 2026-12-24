@@ -386,6 +386,7 @@
       ></notes-graph>
     } @else if (isBoard()) {
       @for (id of [selectedId()]; track id) {
+        <ng-container [ngTemplateOutlet]="conflictBanner"></ng-container>
         <notes-board
           [content]="draft()"
           [notes]="boardNotes()"
@@ -396,28 +397,7 @@
         ></notes-board>
       }
     } @else if (selected()) {
-      @if (conflictRemote() !== null) {
-        <div
-          class="conflict"
-          role="alert"
-        >
-          <span>{{ T.NOTES_VAULT.CONFLICT_TEXT | translate }}</span>
-          <button
-            mat-stroked-button
-            type="button"
-            (click)="keepMine()"
-          >
-            {{ T.NOTES_VAULT.CONFLICT_KEEP_MINE | translate }}
-          </button>
-          <button
-            mat-stroked-button
-            type="button"
-            (click)="useTheirs()"
-          >
-            {{ T.NOTES_VAULT.CONFLICT_USE_THEIRS | translate }}
-          </button>
-        </div>
-      }
+      <ng-container [ngTemplateOutlet]="conflictBanner"></ng-container>
       <div class="toolbar">
         <button
           mat-stroked-button
@@ -794,3 +774,28 @@
     (dismiss)="closeSwitcher()"
   ></note-switcher>
 }
+
+<ng-template #conflictBanner>
+  @if (conflictRemote() !== null) {
+    <div
+      class="conflict"
+      role="alert"
+    >
+      <span>{{ T.NOTES_VAULT.CONFLICT_TEXT | translate }}</span>
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="keepMine()"
+      >
+        {{ T.NOTES_VAULT.CONFLICT_KEEP_MINE | translate }}
+      </button>
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="useTheirs()"
+      >
+        {{ T.NOTES_VAULT.CONFLICT_USE_THEIRS | translate }}
+      </button>
+    </div>
+  }
+</ng-template>

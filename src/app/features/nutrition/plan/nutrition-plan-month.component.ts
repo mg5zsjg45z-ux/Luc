@@ -12,6 +12,7 @@ import { LocaleDatePipe } from '../../../ui/pipes/locale-date.pipe';
 import { addDays } from '../nutrition-calc.util';
 import { NutritionNumberPipe } from '../nutrition-number.pipe';
 import { NutritionService } from '../nutrition.service';
+import { GlobalTrackingIntervalService } from '../../../core/global-tracking-interval/global-tracking-interval.service';
 import { NUTRITION_MEAL_TYPES, NutritionTotals } from '../nutrition.model';
 import { NutritionPlanService } from './nutrition-plan.service';
 import { weekdayOf, weekOf } from './nutrition-plan.util';
@@ -42,7 +43,7 @@ export class NutritionPlanMonthComponent {
   readonly selectDay = output<string>();
 
   readonly T = T;
-  readonly today = this._nutrition.today();
+  readonly today = inject(GlobalTrackingIntervalService).todayDateStr;
   readonly weekdays = computed(() => weekOf(this.date()));
   /** Espaços antes do dia 1. */
   readonly blanks = computed(() =>

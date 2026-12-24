@@ -36,11 +36,11 @@
       <mat-icon>chevron_right</mat-icon>
     </button>
   </div>
-  @if (date() !== today) {
+  @if (date() !== today()) {
     <button
       mat-button
       type="button"
-      (click)="date.set(today)"
+      (click)="date.set(today())"
     >
       {{ T.NUTRITION.TODAY | translate }}
     </button>

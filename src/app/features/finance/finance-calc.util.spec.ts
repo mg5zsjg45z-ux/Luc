@@ -187,4 +187,16 @@ describe('finance csv (Numbers)', () => {
       jasmine.objectContaining({ date: '2026-12-03', amountCents: 420000, kind: 'in' }),
     );
   });
+
+  it('meses só com parcelas já lançadas não diluem a previsão', () => {
+    const past = [tx({ date: '2026-11-03', amountCents: 30000 })];
+    const alone = forecastMonth('2026-12', past, [], undefined);
+    const parcel = tx({
+      date: '2026-10-03',
+      amountCents: 100,
+      installment: { groupId: 'g', n: 1, total: 2 },
+    });
+    const both = forecastMonth('2026-12', [...past, parcel], [], undefined);
+    expect(both).toEqual(alone);
+  });
 });

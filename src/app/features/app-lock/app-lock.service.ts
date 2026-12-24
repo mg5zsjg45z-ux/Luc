@@ -54,8 +54,12 @@ export class AppLockService {
   private _lastActivity = Date.now();
   private _timer?: ReturnType<typeof setInterval>;
   private readonly _onActivity = (): void => {
+    // Timers stop while the computer sleeps: the first touch after waking up
+    // must lock, not count as if someone had been here all along.
+    this._checkIdle();
     this._lastActivity = Date.now();
   };
+  private readonly _onReturn = (): void => this._checkIdle();
 
   readonly isEnabled = signal(!!this._cfg());
   readonly isLocked = signal(!!this._cfg());
@@ -69,12 +73,19 @@ export class AppLockService {
       return;
     }
     ACTIVITY_EVENTS.forEach((ev) =>
-      window.addEventListener(ev, this._onActivity, { passive: true }),
+      // Capture: lock before the app reacts to the event.
+      window.addEventListener(ev, this._onActivity, { passive: true, capture: true }),
     );
+    window.addEventListener('focus', this._onReturn);
+    document.addEventListener('visibilitychange', this._onReturn);
     this._timer = setInterval(() => this._checkIdle(), 30 * 1000);
     this._destroyRef.onDestroy(() => {
       clearInterval(this._timer);
-      ACTIVITY_EVENTS.forEach((ev) => window.removeEventListener(ev, this._onActivity));
+      window.removeEventListener('focus', this._onReturn);
+      document.removeEventListener('visibilitychange', this._onReturn);
+      ACTIVITY_EVENTS.forEach((ev) =>
+        window.removeEventListener(ev, this._onActivity, { capture: true }),
+      );
     });
   }
 

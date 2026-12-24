@@ -79,4 +79,11 @@ describe('lançamento rápido inteligente', () => {
     expect(p('50 gasolina cartão Xyz')?.problems.length).toBeGreaterThan(0);
     expect(p('só texto')).toBeNull();
   });
+
+  it('"pagamento" de uma conta é saída; sozinho ou salário é entrada', () => {
+    expect(p('200 pagamento aluguel')?.kind).toBe('out');
+    expect(p('200 pagamento fatura')?.kind).toBe('out');
+    expect(p('200 pagamento')?.kind).toBe('in');
+    expect(p('3500 pagamento salário')?.kind).toBe('in');
+  });
 });

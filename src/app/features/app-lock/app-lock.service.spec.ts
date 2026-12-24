@@ -37,4 +37,17 @@ describe('AppLockService', () => {
     expect(service.isEnabled()).toBe(false);
     expect(localStorage.getItem(APP_LOCK_STORAGE_KEY)).toBeNull();
   });
+
+  it('locks on the first touch after a long sleep', async () => {
+    const service = TestBed.inject(AppLockService);
+    await service.setPin('1234', 5);
+    service.init();
+    window.dispatchEvent(new KeyboardEvent('keydown'));
+    expect(service.isLocked()).toBe(false);
+    const hourMs = 3600000;
+    const later = Date.now() + hourMs;
+    spyOn(Date, 'now').and.returnValue(later);
+    window.dispatchEvent(new KeyboardEvent('keydown'));
+    expect(service.isLocked()).toBe(true);
+  });
 });

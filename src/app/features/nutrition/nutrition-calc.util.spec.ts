@@ -10,6 +10,7 @@ import {
   calcTargets,
   calcWeeklyWeightChange,
   classifyBmi,
+  resizeEntry,
   sumDay,
 } from './nutrition-calc.util';
 import {
@@ -191,6 +192,38 @@ describe('nutrition-calc.util', () => {
       const s = buildWeightSeries(pts);
       expect(calcWeeklyWeightChange(s)).toBeCloseTo(-0.7, 1);
       expect(calcWeeklyWeightChange(s.slice(0, 1))).toBeNull();
+    });
+  });
+
+  describe('resizeEntry', () => {
+    const food = {
+      id: 'f',
+      name: 'F',
+      categoryId: 1,
+      kcal: 123,
+      protein: 2.5,
+      fat: 0.4,
+      carbs: 28.1,
+      fiber: 1.6,
+      measures: [],
+    } as unknown as NutritionFood;
+    const entry = {
+      id: 'e',
+      foodId: 'f',
+      name: 'F',
+      grams: 100,
+      ...calcEntryValues(food, 100),
+    } as NutritionMealEntry;
+
+    it('ir a 1 g e voltar não perde nutrientes', () => {
+      const small = resizeEntry(entry, 1, food);
+      expect(resizeEntry(small, 100, food)).toEqual(entry);
+    });
+
+    it('se o alimento mudou, escala o que está gravado', () => {
+      const changed = { ...food, kcal: 999 };
+      expect(resizeEntry(entry, 200, changed).kcal).toBe(entry.kcal * 2);
+      expect(resizeEntry(entry, 200, undefined).kcal).toBe(entry.kcal * 2);
     });
   });
 });

@@ -12,6 +12,7 @@ import { T } from '../../t.const';
 import { GlobalConfigService } from '../config/global-config.service';
 import { UiHelperService } from '../ui-helper/ui-helper.service';
 import { DialogConfirmComponent } from '../../ui/dialog-confirm/dialog-confirm.component';
+import { AppLockService } from './app-lock.service';
 import {
   DialogLucCloseComponent,
   LucCloseChoice,
@@ -34,6 +35,7 @@ export class LucClosePromptService {
   private _uiHelperService = inject(UiHelperService);
   private _matDialog = inject(MatDialog);
   private _destroyRef = inject(DestroyRef);
+  private _appLock = inject(AppLockService);
   private _isInit = false;
 
   init(): void {
@@ -57,6 +59,11 @@ export class LucClosePromptService {
   }
 
   private async _handleClose(): Promise<void> {
+    if (this._appLock.isLocked()) {
+      // The choices (one of them erases this PC) are not for someone without the PIN.
+      this._execBeforeCloseService.setDone(LUC_CLOSE_PROMPT_ID);
+      return;
+    }
     this._uiHelperService.focusApp();
     const isSyncEnabled = !!this._globalConfigService.cfg()?.sync?.isEnabled;
     const choice = await firstValueFrom(

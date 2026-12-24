@@ -85,14 +85,17 @@ export class BackupSourcesService {
   /**
    * Luc: deletes every backup this device keeps (files + recovery points).
    * Returns how many backup files are STILL on disk afterwards (e.g. locked by
-   * another program); 0 means everything is gone.
+   * another program); 0 means everything is gone. Null: the person said no in
+   * the native question, and nothing was deleted.
    */
-  async deleteAll(): Promise<number> {
-    await this._backupService.deleteAllImportBackups();
+  async deleteAll(): Promise<number | null> {
     let remaining = 0;
     if (IS_ELECTRON) {
-      remaining = (await window.ea.deleteAllBackups()).remaining;
+      const result = await window.ea.deleteAllBackups();
+      if (result.isCanceled) return null;
+      remaining = result.remaining;
     }
+    await this._backupService.deleteAllImportBackups();
     this._mobileBlobs.clear();
     return remaining;
   }

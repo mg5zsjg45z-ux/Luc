@@ -19,6 +19,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { firstValueFrom } from 'rxjs';
 import { T } from '../../../t.const';
+import { IS_ELECTRON } from '../../../app.constants';
 import { DialogConfirmComponent } from '../../../ui/dialog-confirm/dialog-confirm.component';
 import { SnackService } from '../../../core/snack/snack.service';
 import { BackupListEntry, BackupSourcesService } from '../backup-sources.service';
@@ -152,22 +153,28 @@ export class DialogBackupsListComponent implements OnInit {
   }
 
   async deleteAll(): Promise<void> {
-    const confirmed = await firstValueFrom(
-      this._matDialog
-        .open(DialogConfirmComponent, {
-          restoreFocus: true,
-          data: {
-            title: T.GCF.AUTO_BACKUPS.D_LIST.DELETE_ALL,
-            message: T.GCF.AUTO_BACKUPS.D_LIST.DELETE_ALL_CONFIRM,
-            titleIcon: 'warning',
-          },
-        })
-        .afterClosed(),
-    );
+    // On the desktop the question is a native one, asked by the main process.
+    const confirmed =
+      IS_ELECTRON ||
+      (await firstValueFrom(
+        this._matDialog
+          .open(DialogConfirmComponent, {
+            restoreFocus: true,
+            data: {
+              title: T.GCF.AUTO_BACKUPS.D_LIST.DELETE_ALL,
+              message: T.GCF.AUTO_BACKUPS.D_LIST.DELETE_ALL_CONFIRM,
+              titleIcon: 'warning',
+            },
+          })
+          .afterClosed(),
+      ));
     if (!confirmed) {
       return;
     }
     const remaining = await this._sources.deleteAll();
+    if (remaining === null) {
+      return;
+    }
     if (remaining > 0) {
       // A file could not be removed (e.g. in use): show what is really left
       // and let the person try again, instead of claiming everything is gone.

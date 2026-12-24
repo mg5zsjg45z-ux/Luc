@@ -5,6 +5,7 @@ import { PluginUserPersistenceService } from '../../plugins/plugin-user-persiste
 import { DateService } from '../../core/date/date.service';
 import { cardBill } from './finance-calc.util';
 import { FinanceService } from './finance.service';
+import { FinanceTx } from './finance.model';
 
 describe('FinanceService (lote e desfazer)', () => {
   let svc: FinanceService;
@@ -297,5 +298,58 @@ describe('FinanceService (lote e desfazer)', () => {
       expect(svc.allTxs().length).toBe(0);
       expect(saved().balanceCents).toBe(100000);
     });
+  });
+
+  it('desfaz transferência e pagamento de dívida num passo só', () => {
+    svc.saveCfg({
+      ...svc.cfg(),
+      debts: [
+        {
+          id: 'd',
+          name: 'Loja',
+          balanceCents: 10000,
+          monthlyRatePct: 0,
+          paymentCents: 1000,
+        },
+      ],
+    });
+    expect(svc.payDebt('d', { amountCents: 1000, accountId: 'pix' })).toBeTrue();
+    expect(svc.allTxs().length).toBe(1);
+    expect(svc.cfg().debts![0].balanceCents).toBe(9000);
+    svc.undo();
+    expect(svc.allTxs().length).toBe(0);
+    expect(svc.cfg().debts![0].balanceCents).toBe(10000);
+    expect(svc.undoLabel()).toBeNull();
+  });
+
+  it('apagar o lançamento de uma conta fixa não o traz de volta', () => {
+    svc.saveCfg({
+      ...svc.cfg(),
+      recurring: [
+        {
+          id: 'luz',
+          desc: 'Luz',
+          amountCents: 15000,
+          kind: 'out',
+          categoryId: 'casa',
+          accountId: 'pix',
+          day: 2,
+          isActive: true,
+          autoPost: true,
+        },
+      ],
+    });
+    const luz = (): FinanceTx[] => svc.allTxs().filter((t) => t.recurringId === 'luz');
+    svc.applyRecurring('2026-12-04');
+    expect(luz().length).toBe(1);
+    svc.updateTx({ ...luz()[0], date: '2026-12-03' });
+    svc.applyRecurring('2026-12-04');
+    expect(luz().map((t) => t.date)).toEqual(['2026-12-03']);
+    svc.removeTx(luz()[0].id);
+    svc.applyRecurring('2026-12-04');
+    expect(luz()).toEqual([]);
+    // Lançar à mão continua possível.
+    svc.postOccurrence('luz', '2026-12-02');
+    expect(luz().length).toBe(1);
   });
 });

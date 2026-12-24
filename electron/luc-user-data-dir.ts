@@ -17,6 +17,9 @@ type MigrationApp = Pick<
   'getPath' | 'setPath' | 'requestSingleInstanceLock' | 'releaseSingleInstanceLock'
 >;
 
+/** Folder names of the profiles this app may have been copied from. */
+export const LEGACY_USER_DATA_DIR_NAMES = ['superProductivity', 'superproductivity'];
+
 export const applyLucUserDataDir = (
   app: MigrationApp,
   platform: NodeJS.Platform,
@@ -38,8 +41,7 @@ export const applyLucUserDataDir = (
   }
 
   const oldDir = [
-    join(parent, 'superProductivity'),
-    join(parent, 'superproductivity'),
+    ...LEGACY_USER_DATA_DIR_NAMES.map((name) => join(parent, name)),
     defaultDir,
   ].find((dir) => dir !== newDir && existsSync(dir));
 
@@ -70,6 +72,8 @@ export const applyLucUserDataDir = (
     cpSync(oldDir, tmpDir, {
       recursive: true,
       verbatimSymlinks: true,
+      // Backups are listed and pruned by date: keep the original ones.
+      preserveTimestamps: true,
       filter: (src) => !/^(LOCK|lockfile|Singleton.*)$/.test(basename(src)),
     });
     if (existsSync(newDir)) {

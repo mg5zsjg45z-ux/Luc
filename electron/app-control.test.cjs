@@ -28,6 +28,9 @@ let badgeCounts;
 let events;
 
 let backupsRemaining = 0;
+// Answer of the native "erase this PC?" question.
+let wipeAnswer;
+let dialogOptions;
 
 const resetModule = () => {
   delete require.cache[appControlModulePath];
@@ -38,7 +41,8 @@ const installMocks = () => {
     if (request === 'electron') {
       return {
         app: {
-          getPath: () => tempHome,
+          getPath: (name) =>
+            name === 'userData' ? path.join(tempHome, 'Luc') : tempHome,
           exit: () => {
             events.push('exit');
           },
@@ -52,8 +56,14 @@ const installMocks = () => {
           },
         },
         dialog: {
-          showMessageBox: async () => {
+          showMessageBox: async (options) => {
+            dialogOptions.push(options);
+            if (options.buttons) {
+              events.push('ask');
+              return wipeAnswer;
+            }
             events.push('errorDialog');
+            return { response: 0 };
           },
         },
         ipcMain: {
@@ -235,6 +245,8 @@ test.beforeEach(() => {
   nextDistChannel = 'mac-dmg';
   badgeCounts = [];
   events = [];
+  wipeAnswer = { response: 1, checkboxChecked: false };
+  dialogOptions = [];
 
   tempHome = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-login-item-'));
   savedEnv = {
@@ -413,11 +425,7 @@ test('Linux native autostart uses XDG config and the packaged launcher (#5572)',
   });
   const wrapper = path.join(binDir, 'luc');
   fs.writeFileSync(wrapper, '');
-  const entryPath = path.join(
-    process.env.XDG_CONFIG_HOME,
-    'autostart',
-    'luc.desktop',
-  );
+  const entryPath = path.join(process.env.XDG_CONFIG_HOME, 'autostart', 'luc.desktop');
   const { initAppControlIpc } = loadAppControlModule();
   initAppControlIpc();
   const get = ipcHandlers.get('GET_OPEN_AT_LOGIN');
@@ -449,12 +457,7 @@ test('AppImage autostart uses the persistent image and falls back to ~/.config (
   const { initAppControlIpc } = loadAppControlModule();
   initAppControlIpc();
   const set = ipcHandlers.get('SET_OPEN_AT_LOGIN');
-  const entryPath = path.join(
-    tempHome,
-    '.config',
-    'autostart',
-    'luc.desktop',
-  );
+  const entryPath = path.join(tempHome, '.config', 'autostart', 'luc.desktop');
 
   assert.equal(await set({}, true), true);
   assert.equal(
@@ -497,7 +500,7 @@ test('erasing this PC on quit also deletes the automatic backups (Luc)', async (
   await ipcHandlers.get('WIPE_LOCAL_DATA_AND_QUIT')();
 
   // Left behind, the newest backup is offered back on the next start.
-  assert.deepEqual(events, ['deleteBackups', 'clearStorage', 'exit']);
+  assert.deepEqual(events, ['ask', 'deleteBackups', 'clearStorage', 'exit']);
 });
 
 test('erasing this PC and reloading also deletes the automatic backups (Luc)', async () => {
@@ -505,7 +508,7 @@ test('erasing this PC and reloading also deletes the automatic backups (Luc)', a
 
   await ipcHandlers.get('WIPE_LOCAL_DATA_AND_RELOAD')();
 
-  assert.deepEqual(events, ['deleteBackups', 'clearStorage', 'reload']);
+  assert.deepEqual(events, ['ask', 'deleteBackups', 'clearStorage', 'reload']);
 });
 
 test('if a backup file is left over, nothing is erased and the person is told (Luc)', async () => {
@@ -517,14 +520,63 @@ test('if a backup file is left over, nothing is erased and the person is told (L
     await ipcHandlers.get('WIPE_LOCAL_DATA_AND_RELOAD')();
 
     assert.deepEqual(events, [
+      'ask',
       'deleteBackups',
       'errorDialog',
+      'ask',
       'deleteBackups',
       'errorDialog',
     ]);
   } finally {
     backupsRemaining = 0;
   }
+});
+
+test('without a yes in the native question nothing is erased (Luc)', async () => {
+  wipeAnswer = { response: 0, checkboxChecked: true };
+  const legacy = path.join(tempHome, 'superProductivity');
+  fs.mkdirSync(legacy);
+  loadAppControlModule().initAppControlIpc();
+
+  await ipcHandlers.get('WIPE_LOCAL_DATA_AND_QUIT')();
+  await ipcHandlers.get('WIPE_LOCAL_DATA_AND_RELOAD')();
+
+  assert.deepEqual(events, ['ask', 'ask']);
+  assert.ok(fs.existsSync(legacy));
+});
+
+test('erasing removes images, and old copies only when that is chosen (Luc)', async () => {
+  const dirs = {
+    images: path.join(tempHome, 'Luc', 'clipboard-images'),
+    legacy: path.join(tempHome, 'superProductivity'),
+    copy: path.join(tempHome, 'Luc-backup.abc123'),
+    other: path.join(tempHome, 'Luc-backup-mine'),
+  };
+  Object.values(dirs).forEach((dir) => fs.mkdirSync(dir, { recursive: true }));
+  loadAppControlModule().initAppControlIpc();
+
+  await ipcHandlers.get('WIPE_LOCAL_DATA_AND_QUIT')();
+  assert.equal(dialogOptions[0].checkboxChecked, false);
+  assert.ok(dialogOptions[0].detail.includes(dirs.legacy));
+  assert.ok(!fs.existsSync(dirs.images));
+  assert.ok(fs.existsSync(dirs.legacy) && fs.existsSync(dirs.copy));
+
+  wipeAnswer = { response: 1, checkboxChecked: true };
+  await ipcHandlers.get('WIPE_LOCAL_DATA_AND_QUIT')();
+  assert.ok(!fs.existsSync(dirs.legacy) && !fs.existsSync(dirs.copy));
+  assert.ok(fs.existsSync(dirs.other));
+});
+
+test('startup migrates an old Luc autostart entry by itself', async () => {
+  nextDistChannel = 'linux-native';
+  Object.defineProperty(process, 'platform', { value: 'linux' });
+  const dir = path.join(process.env.XDG_CONFIG_HOME, 'autostart');
+  fs.mkdirSync(dir, { recursive: true });
+  const legacy = path.join(dir, 'superproductivity.desktop');
+  fs.writeFileSync(legacy, '[Desktop Entry]\nType=Application\nName=Luc\n');
+  await loadAppControlModule().migrateLegacyAutostart();
+  assert.equal(fs.existsSync(legacy), false);
+  assert.ok(fs.existsSync(path.join(dir, 'luc.desktop')));
 });
 
 test('Linux migrates only older Luc autostart entries to luc.desktop', async () => {

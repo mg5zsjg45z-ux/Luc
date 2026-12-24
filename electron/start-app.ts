@@ -20,6 +20,7 @@ import { initLocalFileSyncAdapter } from './local-file-sync';
 import { initFullScreenBlocker } from './full-screen-blocker';
 import { initLauncherShortcuts } from './launcher-shortcuts';
 import { initLucUpdater } from './luc-updater';
+import { migrateLegacyAutostart } from './ipc-handlers/app-control';
 import { CONFIG } from './CONFIG';
 import { lazySetInterval } from './shared-with-frontend/lazy-set-interval';
 import { destroyIndicator, initIndicator } from './indicator';
@@ -172,7 +173,8 @@ export const startApp = (): void => {
     app.setDesktopName(LINUX_DESKTOP_NAME);
   }
 
-  // Preserve the selected or migrated userData path while exposing the human-\n  // readable app name (#8640). The desktop identity is already pinned above.
+  // Preserve the selected or migrated userData path while exposing the human-
+  // readable app name (#8640). The desktop identity is already pinned above.
   applyAppDisplayName(app, process.platform, APP_DISPLAY_NAME);
 
   // Luc: same id as `appId` in electron-builder.yaml, so Windows notifications
@@ -316,6 +318,7 @@ export const startApp = (): void => {
   appIN.on('ready', () => createMainWin());
   appIN.on('ready', () => initBackupAdapter());
   appIN.on('ready', () => initLucUpdater());
+  appIN.on('ready', () => void migrateLegacyAutostart());
   appIN.on('ready', () => initLocalFileSyncAdapter());
   appIN.on('ready', () => initFullScreenBlocker(IS_DEV));
   appIN.on('ready', () => initLauncherShortcuts(appIN, () => mainWin));

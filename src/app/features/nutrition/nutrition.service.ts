@@ -9,7 +9,7 @@ import { Log } from '../../core/log';
 import {
   calcEntryValues,
   calcTargets,
-  scaleEntry,
+  resizeEntry,
   sumDay,
   buildWeightSeries,
 } from './nutrition-calc.util';
@@ -262,6 +262,7 @@ export class NutritionService {
     meal: NutritionMealType,
     entryId: string,
     grams: number,
+    food?: NutritionFood,
   ): void {
     if (!Number.isFinite(grams) || grams < 1) return;
     this._updateDay(date, (d) => ({
@@ -269,7 +270,7 @@ export class NutritionService {
       meals: {
         ...d.meals,
         [meal]: (d.meals?.[meal] ?? []).map((e) =>
-          e.id === entryId ? scaleEntry(e, grams) : e,
+          e.id === entryId ? resizeEntry(e, grams, food) : e,
         ),
       },
     }));

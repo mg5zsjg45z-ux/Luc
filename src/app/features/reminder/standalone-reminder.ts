@@ -9,6 +9,8 @@ export interface StandaloneReminder {
   readonly revision: number;
   readonly seriesId?: string;
   readonly occurrenceNumber?: number;
+  /** Instant the series planned, kept when only this occurrence is moved. */
+  readonly slotAt?: number;
   readonly resolvedAt?: number;
 }
 
@@ -72,6 +74,7 @@ export const changeStandaloneReminder = (
       alertAt:
         updated.scheduledAt === item.scheduledAt ? item.alertAt : updated.scheduledAt,
       status: item.status,
+      ...(item.seriesId ? { slotAt: item.slotAt ?? item.scheduledAt } : {}),
       revision,
     };
   }

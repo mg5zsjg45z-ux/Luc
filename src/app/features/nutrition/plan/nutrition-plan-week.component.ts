@@ -14,6 +14,7 @@ import { sumEntries } from '../nutrition-calc.util';
 import { NUTRITION_MEAL_TYPES, NutritionMealType } from '../nutrition.model';
 import { NutritionNumberPipe } from '../nutrition-number.pipe';
 import { NutritionService } from '../nutrition.service';
+import { GlobalTrackingIntervalService } from '../../../core/global-tracking-interval/global-tracking-interval.service';
 import { NutritionPlanService } from './nutrition-plan.service';
 import { weekOf } from './nutrition-plan.util';
 
@@ -35,7 +36,7 @@ export class NutritionPlanWeekComponent {
   readonly T = T;
   readonly mealLabels = MEAL_LABELS;
   readonly meals = NUTRITION_MEAL_TYPES;
-  readonly today = this._nutrition.today();
+  readonly today = inject(GlobalTrackingIntervalService).todayDateStr;
 
   readonly days = computed(() =>
     weekOf(this.date()).map((date) => {

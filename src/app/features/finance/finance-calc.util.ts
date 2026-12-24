@@ -303,7 +303,8 @@ export const forecastMonth = (
 
   const prevMonths = [1, 2, 3]
     .map((k) => addMonths(month, -k))
-    .filter((m) => allTxs.some((t) => monthOf(t.date) === m));
+    // Um mês futuro que só tem parcelas já lançadas não diz quanto se costuma gastar.
+    .filter((m) => allTxs.some((t) => monthOf(t.date) === m && !t.installment));
   const cat: Record<string, number> = {};
   for (const m of prevMonths) {
     const variable = allTxs.filter(

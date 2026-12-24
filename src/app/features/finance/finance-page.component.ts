@@ -2,11 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   OnDestroy,
   OnInit,
   signal,
+  untracked,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs/operators';
+import { DataInitStateService } from '../../core/data-init/data-init-state.service';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -45,7 +50,13 @@ import {
 import { accountIcon, categoryIcon } from './finance-icons.util';
 import { monthOccurrences } from './finance-recurring.util';
 import { parseSmartInput } from './finance-quick.util';
-import { parseStatement, PreviewRow, previewStatement } from './finance-statement.util';
+import {
+  decodeBankText,
+  parseStatement,
+  PreviewRow,
+  previewStatement,
+  StatementRow,
+} from './finance-statement.util';
 import { BulkPatch, isFilterEmpty, matchesFilter, TxFilter } from './finance-filter.util';
 import {
   DASHBOARD_BLOCKS,
@@ -220,7 +231,7 @@ export class FinancePageComponent implements OnInit, OnDestroy {
 
   readonly budgetTotal = computed(() =>
     this.cfg().categories.reduce(
-      (s, c) => s + (c.isIncome ? 0 : (c.budgetCents ?? 0)),
+      (s, c) => s + (c.isIncome ? 0 : monthlyBudget(this.cfg(), this.month(), c)),
       0,
     ),
   );
@@ -512,7 +523,23 @@ export class FinancePageComponent implements OnInit, OnDestroy {
   });
 
   constructor() {
-    this._fin.applyRecurring(this.today);
+    // Só com tudo carregado: com a lista ainda vazia, as contas fixas seriam
+    // lançadas de novo e as fotos de todos os lançamentos, apagadas.
+    const isReady = toSignal(
+      inject(DataInitStateService).isAllDataLoadedInitially$.pipe(map(() => true)),
+      { initialValue: false },
+    );
+    const start = effect(() => {
+      if (!isReady() || !this._fin.isUpToDate()) return;
+      start.destroy();
+      untracked(() => {
+        this._fin.applyRecurring(this.today);
+        void this._att.load(
+          new Set(this._fin.allTxs().map((t) => t.id)),
+          !this._fin.hasReadError(),
+        );
+      });
+    });
   }
 
   ngOnInit(): void {
@@ -524,7 +551,6 @@ export class FinancePageComponent implements OnInit, OnDestroy {
       this.focusedTxId.set(id);
       this.viewMode.set('list');
     }
-    void this._att.load(new Set(this._fin.allTxs().map((t) => t.id)));
   }
 
   ngOnDestroy(): void {
@@ -696,6 +722,7 @@ export class FinancePageComponent implements OnInit, OnDestroy {
   // ---- extrato OFX/QIF com prévia ----
   readonly statement = signal<{
     fileName: string;
+    source: StatementRow[];
     rows: PreviewRow[];
     skipped: number;
     include: ReadonlySet<number>;
@@ -713,9 +740,27 @@ export class FinancePageComponent implements OnInit, OnDestroy {
     this.statement.set({ ...st, include });
   }
 
+  /** A conta muda o que é repetido: o código do banco só vale dentro dela. */
+  private _preview(
+    source: StatementRow[],
+    accountId: string,
+  ): { rows: PreviewRow[]; include: ReadonlySet<number>; accountId: string } {
+    const rows = previewStatement(
+      source,
+      this._fin.allTxs(),
+      createdTxIds(this.debts()),
+      accountId,
+    );
+    return {
+      rows,
+      include: new Set(rows.map((r, i) => (r.duplicate ? -1 : i)).filter((i) => i >= 0)),
+      accountId,
+    };
+  }
+
   setStatementAccount(accountId: string): void {
     const st = this.statement();
-    if (st) this.statement.set({ ...st, accountId });
+    if (st) this.statement.set({ ...st, ...this._preview(st.source, accountId) });
   }
 
   confirmStatement(): void {
@@ -754,26 +799,21 @@ export class FinancePageComponent implements OnInit, OnDestroy {
       }
       return;
     }
-    const text = await file.text();
+    const text = decodeBankText(await file.arrayBuffer());
     if (/\.(ofx|qif)$/i.test(file.name) || /<OFX>|OFXHEADER|^!Type:/im.test(text)) {
       const parsed = parseStatement(text);
       if (!parsed.rows.length) {
         this.importMsg.set('não encontrei lançamentos nesse extrato');
         return;
       }
-      const rows = previewStatement(
-        parsed.rows,
-        this._fin.allTxs(),
-        createdTxIds(this.debts()),
-      );
       this.statement.set({
         fileName: file.name,
-        rows,
+        source: parsed.rows,
         skipped: parsed.skipped,
-        include: new Set(
-          rows.map((r, i) => (r.duplicate ? -1 : i)).filter((i) => i >= 0),
+        ...this._preview(
+          parsed.rows,
+          this.cfg().accounts.find((a) => a.type !== 'card')?.id ?? '',
         ),
-        accountId: this.cfg().accounts.find((a) => a.type !== 'card')?.id ?? '',
       });
       return;
     }
