@@ -13,6 +13,8 @@ import { error } from 'electron-log/renderer';
 import { BackupService } from '../../op-log/backup/backup.service';
 import { CompleteBackup } from '../../op-log/sync-exports';
 import { Log } from '../log';
+import { ChunkLoadRecoveryService } from './chunk-load-recovery.service';
+import { isChunkLoadError } from './is-chunk-load-error.util';
 
 let isErrorAlertShown = false;
 
@@ -34,6 +36,13 @@ export class GlobalErrorHandler implements ErrorHandler {
     // UI-related race conditions that don't affect functionality or state.
     if (errStr.includes('onContainerClick')) {
       Log.warn('Suppressing MatFormField timing error (likely during sync):', err);
+      return;
+    }
+
+    // The site was updated while this page was open: offer the new version
+    // instead of the crash dialog.
+    if (isChunkLoadError(err) && this._offerReload()) {
+      Log.warn('Lazy part of the app could not be loaded:', err);
       return;
     }
 
@@ -74,6 +83,15 @@ export class GlobalErrorHandler implements ErrorHandler {
     if (!isHandledError(err)) {
       // NOTE: rethrow the error otherwise it gets swallowed
       throw err;
+    }
+  }
+
+  private _offerReload(): boolean {
+    try {
+      return this.injector.get(ChunkLoadRecoveryService).offerReload();
+    } catch (e) {
+      Log.err('Cannot offer reload after failed lazy load', e);
+      return false;
     }
   }
 
