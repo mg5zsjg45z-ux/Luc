@@ -1,4 +1,7 @@
 import { of } from 'rxjs';
+import { provideMockStore } from '@ngrx/store/testing';
+import { selectTimer } from '../focus-mode/store/focus-mode.selectors';
+import { clearDraft, saveDraft } from '../notes-vault/note-draft.util';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { LS } from '../../core/persistence/storage-keys.const';
 import { SnackService } from '../../core/snack/snack.service';
@@ -33,6 +36,7 @@ describe('WebAutoWipeService', () => {
   let syncSpy: jasmine.Spy;
   let snackSpy: jasmine.Spy;
   let isSyncEnabled = true;
+  let focusPurpose: 'work' | null = null;
   let service: WebAutoWipeService;
 
   const setup = (): void => {
@@ -54,6 +58,20 @@ describe('WebAutoWipeService', () => {
           useValue: { cfg: () => ({ sync: { isEnabled: isSyncEnabled } }) },
         },
         { provide: SnackService, useValue: { open: snackSpy } },
+        provideMockStore({
+          selectors: [
+            {
+              selector: selectTimer,
+              value: {
+                isRunning: false,
+                startedAt: null,
+                elapsed: 0,
+                duration: 0,
+                purpose: focusPurpose,
+              },
+            },
+          ],
+        }),
       ],
     });
     service = TestBed.inject(WebAutoWipeService);
@@ -62,6 +80,7 @@ describe('WebAutoWipeService', () => {
   afterEach(() => {
     localStorage.removeItem(LS.LUC_WEB_LAST_ACTIVITY);
     isSyncEnabled = true;
+    focusPurpose = null;
   });
 
   it('first use without sync: no "wait for the first sync" notice', () => {
@@ -98,4 +117,31 @@ describe('WebAutoWipeService', () => {
     tick(0);
     expect(syncSpy).not.toHaveBeenCalled();
   }));
+
+  const goIdle = (): void => {
+    (service as any)._lastTick = Date.now();
+    (service as any)._lastActivity = Date.now() - HOUR_MS;
+    localStorage.setItem(LS.LUC_WEB_LAST_ACTIVITY, String(Date.now() - HOUR_MS));
+  };
+
+  it('does not erase during a focus session or with unsaved note text', async () => {
+    focusPurpose = 'work';
+    setup();
+    goIdle();
+    await (service as any)._checkIdle();
+    expect(syncSpy).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+
+    focusPurpose = null;
+    setup();
+    saveDraft('n', { content: 'b', base: 'a', at: 1 });
+    goIdle();
+    await (service as any)._checkIdle();
+    expect(syncSpy).not.toHaveBeenCalled();
+
+    clearDraft('n');
+    goIdle();
+    await (service as any)._checkIdle();
+    expect(syncSpy).toHaveBeenCalled();
+  });
 });

@@ -35,23 +35,52 @@ export interface DebtState {
   left: number | null;
 }
 
-/** Já foi paga a parcela que vence em `due`? Vale o que entrou desde o vencimento anterior. */
+/** Pagamento até estes dias antes de um vencimento é dele, mesmo com o anterior em aberto. */
+const NEAR_DUE_DAYS = 7;
+
+/**
+ * Já foi paga a parcela que vence em `due`? Cada pagamento cobre uma parcela só:
+ * o que entra depois de um vencimento em aberto quita primeiro esse atraso, a
+ * não ser que já esteja perto do vencimento seguinte.
+ */
 const cyclePaid = (
   d: FinanceDebt,
   txs: FinanceTx[],
   due: string,
-  until: string,
+  today: string,
 ): boolean => {
-  const prev = dateInMonth(addMonths(monthOf(due), -1), d.dueDay as number);
-  const inCycle = (date: string): boolean => date > prev && date <= until;
-  const paid = (d.payments ?? [])
-    .filter((p) => inCycle(p.date))
-    .reduce((s, p) => s + p.amountCents, 0);
-  if (paid >= d.paymentCents) return true;
-  // parcela que é conta fixa: o lançamento dela conta como pagamento
-  return (
-    !!d.recurringId && txs.some((t) => t.recurringId === d.recurringId && inCycle(t.date))
-  );
+  const dueDay = d.dueDay as number;
+  const linked = new Set((d.payments ?? []).map((p) => p.txId));
+  const paid = [
+    ...(d.payments ?? []),
+    // parcela que é conta fixa: o lançamento dela conta como pagamento
+    ...txs
+      .filter((t) => d.recurringId && t.recurringId === d.recurringId)
+      .filter((t) => !linked.has(t.id))
+      .map((t) => ({ date: t.date, amountCents: d.paymentCents })),
+  ]
+    .filter((p) => p.date <= today)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const covered = new Map<string, number>();
+  const add = (date: string, cents: number): void => {
+    covered.set(date, (covered.get(date) ?? 0) + cents);
+  };
+  for (const p of paid) {
+    const month = monthOf(p.date);
+    const sameMonth = dateInMonth(month, dueDay);
+    const next =
+      p.date <= sameMonth ? sameMonth : dateInMonth(addMonths(month, 1), dueDay);
+    const prev = dateInMonth(addMonths(monthOf(next), -1), dueDay);
+    const isTracked = prev >= (d.dueSince ?? today);
+    const missing = isTracked
+      ? Math.max(0, d.paymentCents - (covered.get(prev) ?? 0))
+      : 0;
+    const late =
+      daysBetween(p.date, next) > NEAR_DUE_DAYS ? Math.min(missing, p.amountCents) : 0;
+    add(prev, late);
+    add(next, p.amountCents - late);
+  }
+  return covered.has(due) && (covered.get(due) as number) >= d.paymentCents;
 };
 
 export const debtState = (
@@ -72,12 +101,19 @@ export const debtState = (
     const thisDue = dateInMonth(month, d.dueDay);
     const lastDue =
       thisDue < today ? thisDue : dateInMonth(addMonths(month, -1), d.dueDay);
-    if (lastDue >= (d.dueSince ?? today) && !cyclePaid(d, txs, lastDue, today)) {
-      lateDays = daysBetween(lastDue, today);
-    }
     const upcoming =
       thisDue >= today ? thisDue : dateInMonth(addMonths(month, 1), d.dueDay);
-    nextDue = cyclePaid(d, txs, upcoming, today)
+    const isUpcomingPaid = cyclePaid(d, txs, upcoming, today);
+    // Com a parcela seguinte já paga, a dívida está em dia; a que ficou para
+    // trás continua aparecendo na agenda.
+    if (
+      lastDue >= (d.dueSince ?? today) &&
+      !isUpcomingPaid &&
+      !cyclePaid(d, txs, lastDue, today)
+    ) {
+      lateDays = daysBetween(lastDue, today);
+    }
+    nextDue = isUpcomingPaid
       ? dateInMonth(addMonths(monthOf(upcoming), 1), d.dueDay)
       : upcoming;
   }
@@ -115,8 +151,7 @@ export const debtDues = (
     if (!d.dueDay || fixedFor(d, recurring, m)) return [];
     const date = dateInMonth(m, d.dueDay);
     if (date < (d.dueSince ?? today)) return [];
-    const nextDue = dateInMonth(addMonths(m, 1), d.dueDay);
-    const paid = cyclePaid(d, txs, date, date < today ? nextDue : today);
+    const paid = cyclePaid(d, txs, date, today);
     if (!d.balanceCents && !paid) return [];
     return [
       {

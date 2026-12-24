@@ -14,6 +14,7 @@ import {
 import { categoryIcon } from './finance-icons.util';
 import { DEFAULT_503020 } from './finance-budget.util';
 import { parseMoneyToCents } from './finance-calc.util';
+import { withEditedAmount } from './finance-recurring.util';
 
 type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring' | 'rules';
 
@@ -427,7 +428,7 @@ type ListKey = 'accounts' | 'categories' | 'people' | 'tags' | 'recurring' | 'ru
             <input
               class="num"
               [value]="r.amountCents / 100"
-              (change)="patch('recurring', i, { amountCents: money($event) ?? 0 })"
+              (change)="setRecurringAmount(i, money($event) ?? 0)"
           /></label>
           <select (change)="patch('recurring', i, { kind: val($event) })">
             <option
@@ -695,6 +696,11 @@ export class FinanceSettingsComponent {
     const list = [...((this.fin.cfg()[key] ?? []) as object[])];
     list[i] = { ...list[i], ...patch };
     this.save({ [key]: list } as Partial<FinanceCfg>);
+  }
+
+  setRecurringAmount(i: number, amountCents: number): void {
+    const r = this.fin.cfg().recurring[i];
+    if (r) this.patch('recurring', i, withEditedAmount(r, amountCents, this.fin.today()));
   }
 
   add(key: ListKey, item: object): void {

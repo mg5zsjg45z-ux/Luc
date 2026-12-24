@@ -42,6 +42,15 @@ describe('vencimento e situação', () => {
     expect([s.status, s.nextDue]).toEqual(['ok', '2027-01-10']);
   });
 
+  it('um pagamento atrasado quita só a parcela atrasada', () => {
+    const paid = { ...d, payments: [{ date: '2026-12-20', amountCents: 50000 }] };
+    const late = { ...paid, dueSince: '2026-12-01' };
+    const s = debtState(late, [], [], '2026-12-23');
+    expect([s.status, s.nextDue]).toEqual(['ok', '2027-01-10']);
+    // Em janeiro a parcela de 10/01 ainda está em aberto.
+    expect(debtState(late, [], [], '2027-01-15').status).toBe('late');
+  });
+
   it('dia de vencimento recém-cadastrado não acusa atraso do passado', () => {
     const s = debtState({ ...d, dueSince: '2026-12-23' }, [], [], '2026-12-23');
     expect([s.status, s.nextDue]).toEqual(['ok', '2027-01-10']);

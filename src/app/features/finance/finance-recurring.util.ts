@@ -57,6 +57,27 @@ export const occurrencesInMonth = (r: FinanceRecurring, month: string): string[]
   );
 };
 
+/**
+ * Id fixo do lançamento de uma conta fixa num dia: dois aparelhos que lançam
+ * a mesma ocorrência antes de sincronizar gravam o mesmo registro, e não dois.
+ */
+export const recurringOccurrenceId = (recurringId: string, date: string): string =>
+  `rec-${recurringId}-${date}`;
+
+/** Data original do vencimento, guardada no id mesmo se o lançamento mudou de data. */
+const occurrenceDateOfId = (recurringId: string, txId: string): string | null => {
+  const prefix = `rec-${recurringId}-`;
+  const date = txId.startsWith(prefix) ? txId.slice(prefix.length) : '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
+};
+
+/**
+ * O que identifica um vencimento. Fora das séries semanais há no máximo um por
+ * mês, então trocar o dia da conta não cria um segundo vencimento no mesmo mês.
+ */
+const occurrenceKey = (r: FinanceRecurring, date: string): string =>
+  r.every === 'week' || r.every === 'biweek' ? date : monthOf(date);
+
 export interface Occurrence {
   r: FinanceRecurring;
   date: string;
@@ -70,18 +91,27 @@ export const monthOccurrences = (
   month: string,
   txs: FinanceTx[],
 ): Occurrence[] => {
-  const posted = new Set(
-    txs.filter((t) => t.recurringId).map((t) => `${t.recurringId}|${t.date}`),
-  );
+  const bySeries = new Map<string, FinanceTx[]>();
+  for (const t of txs) {
+    if (!t.recurringId) continue;
+    const list = bySeries.get(t.recurringId);
+    if (list) list.push(t);
+    else bySeries.set(t.recurringId, [t]);
+  }
   return recurring
-    .flatMap((r) =>
-      occurrencesInMonth(r, month).map((date) => ({
+    .flatMap((r) => {
+      const posted = new Set(
+        (bySeries.get(r.id) ?? []).map((t) =>
+          occurrenceKey(r, occurrenceDateOfId(r.id, t.id) ?? t.date),
+        ),
+      );
+      return occurrencesInMonth(r, month).map((date) => ({
         r,
         date,
         amountCents: amountOn(r, date),
-        paid: posted.has(`${r.id}|${date}`),
-      })),
-    )
+        paid: posted.has(occurrenceKey(r, date)),
+      }));
+    })
     .sort((a, b) => a.date.localeCompare(b.date));
 };
 
@@ -129,16 +159,25 @@ export const findDuplicateSeries = (recurring: FinanceRecurring[]): string[][] =
 
 /**
  * Vencimentos já vencidos (até `today`) que devem virar lançamento sozinhos:
- * só séries com autoPost (padrão das antigas) e ainda não lançados.
+ * só séries com autoPost (padrão das antigas) e ainda não lançados. `deletedIds`:
+ * lançamentos que o usuário apagou; o vencimento deles não é lançado de novo.
  */
 export const dueToAutoPost = (
   recurring: FinanceRecurring[],
   month: string,
   txs: FinanceTx[],
   today: string,
+  deletedIds: ReadonlySet<string> = new Set(),
 ): Occurrence[] =>
   monthOccurrences(recurring, month, txs).filter(
-    (o) => !o.paid && o.date <= today && o.r.autoPost !== false,
+    (o) =>
+      !o.paid &&
+      o.date <= today &&
+      o.r.autoPost !== false &&
+      ![...deletedIds].some((id) => {
+        const date = occurrenceDateOfId(o.r.id, id);
+        return !!date && occurrenceKey(o.r, date) === occurrenceKey(o.r, o.date);
+      }),
   );
 
 /** Altera o valor e guarda o reajuste no histórico (a partir de `date`). */
@@ -155,7 +194,29 @@ export const withPriceChange = (
         priceHistory: [
           ...(r.priceHistory?.length
             ? r.priceHistory
-            : [{ date: r.startDate ?? '1900-01-01', amountCents: r.amountCents }]),
+            : [{ date: r.startDate ?? '1900-01-01', amountCents: r.amountCents }]
+          ).filter((p) => p.date !== date),
           { date, amountCents: newAmountCents },
         ],
       };
+
+/**
+ * Corrige o valor mostrado nos ajustes. Com reajustes no histórico, é ele que
+ * vale nos vencimentos: o valor novo passa a valer hoje, ou no reajuste futuro
+ * já marcado, sem mexer no que ficou para trás.
+ */
+export const withEditedAmount = (
+  r: FinanceRecurring,
+  amountCents: number,
+  today: string,
+): FinanceRecurring => {
+  if (!r.priceHistory?.length) return { ...r, amountCents };
+  const last = r.priceHistory.reduce((a, b) => (b.date >= a.date ? b : a));
+  if (last.date <= today)
+    return { ...withPriceChange(r, amountCents, today), amountCents };
+  return {
+    ...r,
+    amountCents,
+    priceHistory: r.priceHistory.map((p) => (p === last ? { ...p, amountCents } : p)),
+  };
+};

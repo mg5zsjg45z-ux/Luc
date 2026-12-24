@@ -1,5 +1,5 @@
 import { createSafeIpcError } from './safe-ipc-error';
-import { app, ipcMain } from 'electron';
+import { app, dialog, ipcMain } from 'electron';
 import type { IpcMainInvokeEvent } from 'electron';
 import {
   existsSync,
@@ -111,9 +111,25 @@ export function initBackupAdapter(): void {
   // BACKUP_LIST — every file, newest first (Settings → backups list)
   ipcMain.handle(IPC.BACKUP_LIST, (): LocalBackupMeta[] => listBackupFiles());
 
-  // Luc: BACKUP_DELETE_ALL — removes every automatic backup file on this PC
-  ipcMain.handle(IPC.BACKUP_DELETE_ALL, (): { deleted: number; remaining: number } =>
-    deleteAllBackupFiles(),
+  // Luc: BACKUP_DELETE_ALL — removes every automatic backup file
+  // on this PC. Confirmed natively, so code running in the page (a plugin)
+  // cannot destroy the recovery copies silently.
+  ipcMain.handle(
+    IPC.BACKUP_DELETE_ALL,
+    async (): Promise<{ deleted: number; remaining: number; isCanceled?: boolean }> => {
+      const { response } = await dialog.showMessageBox({
+        type: 'warning',
+        message: 'Apagar todos os backups automáticos deste computador?',
+        detail: 'Isso não pode ser desfeito. Seus dados atuais não são afetados.',
+        buttons: ['Cancelar', 'Apagar'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      });
+      return response === 1
+        ? deleteAllBackupFiles()
+        : { deleted: 0, remaining: listBackupFiles().length, isCanceled: true };
+    },
   );
 
   // RESTORE_BACKUP
@@ -136,6 +152,19 @@ export function initBackupAdapter(): void {
   });
 }
 
+/**
+ * When a backup was made, from its name (`YYYY-MM-DD_HHmmss.json`). The file
+ * date is not reliable: the move to the Luc profile stamped every copied backup
+ * with the day of the move.
+ */
+const getBackupTime = (name: string): number | null => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})_(\d{2})(\d{2})(\d{2})\.json$/.exec(name);
+  if (!m) return null;
+  const [year, month, day, hour, minute, second] = m.slice(1).map(Number);
+  const time = new Date(year, month - 1, day, hour, minute, second).getTime();
+  return Number.isNaN(time) ? null : time;
+};
+
 /** All backup files in getBackupDir(), newest first; empty when the dir is missing. */
 const listBackupFiles = (): LocalBackupMeta[] => {
   const backupDir = getBackupDir();
@@ -153,7 +182,7 @@ const listBackupFiles = (): LocalBackupMeta[] => {
         name,
         path: filePath,
         folder: backupDir,
-        created: statSync(filePath).mtime.getTime(),
+        created: getBackupTime(name) ?? statSync(filePath).mtime.getTime(),
       });
     } catch (e) {
       // The retention cleanup may delete a file between readdir and stat.

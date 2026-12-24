@@ -6,6 +6,7 @@ import { SnackService } from '../../core/snack/snack.service';
 import { SyncConfirmedUploadService } from '../../imex/sync/sync-confirmed-upload.service';
 import { GlobalConfigService } from '../config/global-config.service';
 import { UiHelperService } from '../ui-helper/ui-helper.service';
+import { AppLockService } from './app-lock.service';
 import { LUC_CLOSE_PROMPT_ID, LucClosePromptService } from './luc-close-prompt.service';
 
 describe('LucClosePromptService', () => {
@@ -110,5 +111,15 @@ describe('LucClosePromptService', () => {
     expect(setDone).not.toHaveBeenCalled();
     expect(wipe).not.toHaveBeenCalled();
     expect(sync).not.toHaveBeenCalled();
+  });
+
+  it('com o Luc bloqueado: fecha sem oferecer apagar os dados', async () => {
+    const lock = TestBed.inject(AppLockService);
+    lock.isLocked.set(true);
+    dialogResults = ['wipe-nosync-quit', true];
+    await close();
+    expect(setDone).toHaveBeenCalledWith(LUC_CLOSE_PROMPT_ID);
+    expect(wipe).not.toHaveBeenCalled();
+    lock.isLocked.set(false);
   });
 });

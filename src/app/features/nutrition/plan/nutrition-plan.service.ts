@@ -1,7 +1,12 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { NutritionFoodsService } from '../nutrition-foods.service';
 import { NutritionService } from '../nutrition.service';
-import { addDays, calcEntryValues, scaleEntry, sumEntries } from '../nutrition-calc.util';
+import {
+  addDays,
+  calcEntryValues,
+  resizeEntry,
+  sumEntries,
+} from '../nutrition-calc.util';
 import {
   NUTRITION_MEAL_TYPES,
   NutritionFood,
@@ -95,7 +100,7 @@ export class NutritionPlanService {
   ): void {
     if (!Number.isFinite(grams) || grams < 1) return;
     const next = this.day(date).meals[meal].map((e) =>
-      e.id === itemId ? scaleEntry(e, grams) : e,
+      e.id === itemId ? this.resize(e, grams) : e,
     );
     this.setMeal(date, meal, next, scope);
   }
@@ -174,6 +179,10 @@ export class NutritionPlanService {
     return { days, missing: [...missing] };
   }
 
+  resize(item: NutritionMealEntry, grams: number): NutritionMealEntry {
+    return resizeEntry(item, grams, this._foods.getById(item.foodId));
+  }
+
   saveModel(name: string, date: string): void {
     const id = newId();
     this._write([modelWrite(id, { id, name, meals: this.day(date).meals })]);
@@ -189,7 +198,7 @@ export class NutritionPlanService {
       const entries = confirmations
         .filter((c) => c.meal === meal && Number.isFinite(c.grams) && c.grams >= 1)
         .map(({ item, grams }) => ({
-          ...scaleEntry(item, grams),
+          ...this.resize(item, grams),
           id: loggedPlanId(date, meal, item.id),
         }));
       if (entries.length) this._nutrition.appendEntries(date, meal, entries);

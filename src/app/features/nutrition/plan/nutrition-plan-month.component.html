@@ -9,7 +9,7 @@
     <button
       type="button"
       class="plain day"
-      [class.is-today]="d.date === today"
+      [class.is-today]="d.date === today()"
       [class.is-selected]="d.date === date()"
       [attr.aria-pressed]="d.date === date()"
       [attr.aria-label]="d.date | localeDate: 'd MMMM'"

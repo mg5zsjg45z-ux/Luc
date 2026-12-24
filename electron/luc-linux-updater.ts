@@ -49,8 +49,7 @@ export const isInstalledLucDeb = (): boolean => {
 };
 
 export const isPrivilegedInstallerAvailable = (): boolean =>
-  existsSync('/usr/bin/pkexec') &&
-  existsSync('/opt/Luc/resources/luc-install-update.sh');
+  existsSync('/usr/bin/pkexec') && existsSync('/opt/Luc/resources/luc-install-update.sh');
 
 export const isLucDeb = (installer: string, version: string): boolean => {
   try {
@@ -99,8 +98,13 @@ export const LINUX_INSTALL_SCRIPT = [
   'elif ! printf "%s  %s\\n" "$sha" "$installer" | /usr/bin/sha256sum --check --status; then',
   '  printf "%s\\n" "Luc installer checksum mismatch; installation skipped." > "$log"',
   '  code=125',
-  'elif backup=$(mktemp -d "$HOME/Luc-backup.XXXXXX") && cp -a -- "$data" "$backup/profile"; then',
+  'elif backup=$(mktemp -d "$HOME/Luc-update-backup.XXXXXX") && cp -a -- "$data" "$backup/profile"; then',
   '  printf "Luc profile backup: %s\\n" "$backup" > "$log"',
+  // Keep the 3 newest copies made by updates; the installer script's own
+  // Luc-backup.* folders are never touched.
+  '  ls -1dt "$HOME"/Luc-update-backup.?????? 2>/dev/null | tail -n +4 | while IFS= read -r old; do',
+  '    if [ -d "$old" ] && [ ! -L "$old" ]; then rm -rf -- "$old"; fi',
+  '  done',
   '  if printf "%s  %s\\n" "$sha" "$installer" | /usr/bin/sha256sum --check --status; then',
   '    /usr/bin/pkexec /opt/Luc/resources/luc-install-update.sh "$installer" "$sha" "$version" >> "$log" 2>&1',
   '    code=$?',
@@ -109,6 +113,8 @@ export const LINUX_INSTALL_SCRIPT = [
   '    code=125',
   '  fi',
   'else',
+  // A partial copy is useless and would keep a full disk full.
+  '  if [ -n "$backup" ]; then rm -rf -- "$backup"; fi',
   '  printf "%s\\n" "Luc profile backup failed; installation skipped." > "$log"',
   '  code=126',
   'fi',

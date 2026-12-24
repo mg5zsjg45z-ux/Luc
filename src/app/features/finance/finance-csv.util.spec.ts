@@ -137,6 +137,14 @@ describe('finance-csv.util', () => {
       expect(skipped).toBe(2);
     });
 
+    it('pula datas que não existem', () => {
+      const { rows, skipped } = csvToRows(
+        'Data;Descrição;Valor;Tipo\n31/02/2026;A;1,00;Saída\n2026-02-30;B;1,00;Saída',
+      );
+      expect(rows).toEqual([]);
+      expect(skipped).toBe(2);
+    });
+
     it('devolve vazio para texto vazio', () => {
       expect(csvToRows('')).toEqual({ rows: [], skipped: 0 });
     });

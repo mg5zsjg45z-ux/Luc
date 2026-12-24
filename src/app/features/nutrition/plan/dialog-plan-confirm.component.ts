@@ -3,7 +3,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../../t.const';
-import { scaleEntry } from '../nutrition-calc.util';
 import { MEAL_LABELS } from '../nutrition-meals.const';
 import { NutritionMealEntry, NutritionMealType } from '../nutrition.model';
 import { NutritionNumberPipe } from '../nutrition-number.pipe';
@@ -51,7 +50,7 @@ export class DialogPlanConfirmComponent {
     .filter((s) => s.rows.length);
 
   kcal(row: Row): number {
-    return row.grams >= 1 ? scaleEntry(row.item, row.grams).kcal : 0;
+    return row.grams >= 1 ? this._plan.resize(row.item, row.grams).kcal : 0;
   }
 
   setGrams(row: Row, value: string): void {

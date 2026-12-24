@@ -73,9 +73,8 @@ export class DialogNutritionProfileComponent {
   readonly sex = signal<NutritionSex>(this._initial.sex);
   readonly birthDate = signal(this._initial.birthDate);
   readonly heightCm = signal<number | null>(this._initial.heightCm || null);
-  readonly weightKg = signal<number | null>(
-    this._nutrition.weightOnOrBefore(this._today) ?? null,
-  );
+  private _initialWeightKg = this._nutrition.weightOnOrBefore(this._today) ?? null;
+  readonly weightKg = signal<number | null>(this._initialWeightKg);
   readonly activityLevel = signal<NutritionActivityLevel>(this._initial.activityLevel);
   readonly goal = signal<NutritionGoal>(this._initial.goal);
   readonly proteinGPerKg = signal<number>(this._initial.proteinGPerKg);
@@ -117,7 +116,8 @@ export class DialogNutritionProfileComponent {
     if (!this.canSave()) return;
     this._nutrition.saveProfile(this.profile());
     const w = this.weightKg();
-    if (w && w !== this._nutrition.getDay(this._today)?.weightKg) {
+    // O campo vem com a última pesagem: só vira pesagem de hoje se foi mudado.
+    if (w && w !== this._initialWeightKg) {
       this._nutrition.setWeight(this._today, w);
     }
     this._dialogRef.close(true);

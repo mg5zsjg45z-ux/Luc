@@ -10,6 +10,7 @@ import {
   OnInit,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
@@ -128,7 +129,8 @@ export class NotesBoardComponent implements OnInit {
   private _content = '';
   private readonly _touchPoints = new Map<number, BoardPoint>();
   private _pinching = false;
-  private _pinchStart: { gesture: BoardPinch; zoom: number; pan: BoardPoint } | null = null;
+  private _pinchStart: { gesture: BoardPinch; zoom: number; pan: BoardPoint } | null =
+    null;
   /** The note holds a board block that cannot be read: nothing may overwrite it. */
   readonly invalid = signal(false);
   readonly invalidRaw = signal('');
@@ -223,17 +225,39 @@ export class NotesBoardComponent implements OnInit {
     // Put the cursor in a text card or arrow label as soon as it opens.
     effect(() => this._textArea()?.nativeElement.focus());
     effect(() => this._edgeInput()?.nativeElement.focus());
+    // The note changed outside this board (another device, a moved folder).
+    effect(() => {
+      const content = this.content();
+      untracked(() => {
+        if (this._isReady && content !== this._content) this._load(content);
+      });
+    });
   }
 
   ngOnInit(): void {
-    this._content = this.content();
-    this.title.set(getNoteTitle(this._content));
-    const parsed = parseBoardResult(this._content);
-    this.board.set(parsed.board);
-    this._committed = parsed.board;
+    this._load(this.content());
+    this._isReady = true;
+    this._fitTopLeft();
+  }
+
+  private _isReady = false;
+
+  private _load(content: string): void {
+    this._content = content;
+    this.title.set(getNoteTitle(content));
+    const parsed = parseBoardResult(content);
     this.invalid.set(parsed.status === 'invalid');
     this.invalidRaw.set(parsed.status === 'invalid' ? parsed.raw : '');
-    this._fitTopLeft();
+    // Only the title or folder changed: keep the undo steps and what is selected.
+    if (JSON.stringify(parsed.board) === JSON.stringify(this._committed)) return;
+    // Undoing past this point would erase what came from outside.
+    this._history.clear();
+    this._syncHistory();
+    this.drag.set(null);
+    this.selection.set(null);
+    this.multi.set([]);
+    this._committed = parsed.board;
+    this.board.set(parsed.board);
   }
 
   // --- Changes -------------------------------------------------------------

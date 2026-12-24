@@ -13,6 +13,9 @@ import {
   parseMoneyToCents,
 } from './finance-calc.util';
 
+/** Palavras que mostram que "pagamento" é de uma conta, e não dinheiro recebido. */
+const BILL_WORDS = /\b(fatura|boleto|conta|parcela|cartao|divida|emprestimo)\b/;
+
 /**
  * Lançamento rápido inteligente, 100% local e determinístico.
  * Exemplos: "85,90 mercado ontem", "120 gasolina cartão Nubank",
@@ -136,8 +139,14 @@ export const parseSmartInput = (raw: string, ctx: SmartCtx): SmartParse | null =
     const explicit = desc
       .split(' ')
       .map(normalizeWord)
-      .some((w) => incomeCat?.keywords.map(normalizeWord).includes(w));
-    if (explicit) kind = 'in';
+      .filter((w) => incomeCat?.keywords.map(normalizeWord).includes(w));
+    // "pagamento" sozinho é entrada, mas "pagamento aluguel" é uma conta paga.
+    const isBill =
+      explicit.every((w) => w === 'pagamento') &&
+      (BILL_WORDS.test(normalizeWord(desc)) ||
+        guessCategory(desc, 'out', ctx.categories, ctx.learned) !==
+          guessCategory('', 'out', ctx.categories, {}));
+    if (explicit.length && !isBill) kind = 'in';
   }
   const categoryId =
     ruleCategory(ctx.rules, { desc, kind, amountCents }) ??

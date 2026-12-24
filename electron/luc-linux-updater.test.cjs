@@ -77,24 +77,56 @@ test('Linux install result is read once', () => {
 });
 
 const hasDpkg = process.platform === 'linux' && fs.existsSync('/usr/bin/dpkg-deb');
-test('real Debian packages must match Luc identity, architecture and version', { skip: !hasDpkg }, () => {
-  const root = fs.mkdtempSync(join(tmpdir(), 'luc-deb-test-'));
+test(
+  'real Debian packages must match Luc identity, architecture and version',
+  { skip: !hasDpkg },
+  () => {
+    const root = fs.mkdtempSync(join(tmpdir(), 'luc-deb-test-'));
+    try {
+      const build = (name, arch, version) => {
+        const dir = join(root, name + '-' + arch + '-' + version);
+        fs.mkdirSync(join(dir, 'DEBIAN'), { recursive: true });
+        fs.writeFileSync(
+          join(dir, 'DEBIAN', 'control'),
+          `Package: ${name}\nVersion: ${version}\nArchitecture: ${arch}\nMaintainer: Luc <test@example.invalid>\nDescription: Test fixture\n`,
+        );
+        const deb = dir + '.deb';
+        execFileSync('/usr/bin/dpkg-deb', ['--build', '--root-owner-group', dir, deb]);
+        return deb;
+      };
+      assert.equal(isLucDeb(build('luc', 'amd64', '20.3.2'), '20.3.2'), true);
+      assert.equal(isLucDeb(build('other', 'amd64', '20.3.2'), '20.3.2'), false);
+      assert.equal(isLucDeb(build('luc', 'arm64', '20.3.2'), '20.3.2'), false);
+      assert.equal(isLucDeb(build('luc', 'amd64', '20.3.1'), '20.3.2'), false);
+      execFileSync('/bin/sh', ['-n', '-c', LINUX_INSTALL_SCRIPT]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  },
+);
+
+test('Linux updates keep only their own 3 newest profile copies', () => {
+  const lines = LINUX_INSTALL_SCRIPT.split('\n');
+  const from = lines.findIndex((l) => l.includes('ls -1dt "$HOME"/Luc-update-backup.'));
+  assert.ok(from > 0);
+  const home = fs.mkdtempSync(join(tmpdir(), 'luc copies-'));
   try {
-    const build = (name, arch, version) => {
-      const dir = join(root, name + '-' + arch + '-' + version);
-      fs.mkdirSync(join(dir, 'DEBIAN'), { recursive: true });
-      fs.writeFileSync(join(dir, 'DEBIAN', 'control'),
-        `Package: ${name}\nVersion: ${version}\nArchitecture: ${arch}\nMaintainer: Luc <test@example.invalid>\nDescription: Test fixture\n`);
-      const deb = dir + '.deb';
-      execFileSync('/usr/bin/dpkg-deb', ['--build', '--root-owner-group', dir, deb]);
-      return deb;
+    const make = (name, seconds) => {
+      fs.mkdirSync(join(home, name));
+      fs.utimesSync(join(home, name), seconds, seconds);
     };
-    assert.equal(isLucDeb(build('luc', 'amd64', '20.3.2'), '20.3.2'), true);
-    assert.equal(isLucDeb(build('other', 'amd64', '20.3.2'), '20.3.2'), false);
-    assert.equal(isLucDeb(build('luc', 'arm64', '20.3.2'), '20.3.2'), false);
-    assert.equal(isLucDeb(build('luc', 'amd64', '20.3.1'), '20.3.2'), false);
-    execFileSync('/bin/sh', ['-n', '-c', LINUX_INSTALL_SCRIPT]);
+    [1, 2, 3, 4, 5].forEach((n) => make(`Luc-update-backup.aaaaa${n}`, n * 1000));
+    make('Luc-backup.abc123', 1);
+    execFileSync('/bin/sh', ['-c', lines.slice(from, from + 3).join('\n')], {
+      env: { ...process.env, HOME: home },
+    });
+    assert.deepEqual(fs.readdirSync(home).sort(), [
+      'Luc-backup.abc123',
+      'Luc-update-backup.aaaaa3',
+      'Luc-update-backup.aaaaa4',
+      'Luc-update-backup.aaaaa5',
+    ]);
   } finally {
-    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(home, { recursive: true, force: true });
   }
 });

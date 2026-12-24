@@ -32,6 +32,7 @@ let readPaths;
 let readFailure;
 // overridable per test; defaults to storing into storedFiles
 let writeFileSyncImpl;
+let deleteAnswer = 1;
 
 const resetModule = () => {
   delete require.cache[backupModulePath];
@@ -42,6 +43,7 @@ const installMocks = () => {
     if (request === 'electron') {
       return {
         app: { getPath: () => userDataPath },
+        dialog: { showMessageBox: async () => ({ response: deleteAnswer }) },
         ipcMain: {
           on: (channel, handler) => onHandlers.set(channel, handler),
           handle: (channel, handler) => handleHandlers.set(channel, handler),
@@ -422,4 +424,33 @@ test('unchanged snapshots still apply a smaller retention limit', (t) => {
   handleHandlers.get('BACKUP')({}, { data: '{}', maxBackupFiles: 1 });
   assert.equal(writes, 0);
   assert.deepEqual([...backupFiles.keys()], ['2026-01-31_100000.json']);
+});
+
+test('backups are ordered by the date in their name, not by the file date', () => {
+  loadBackupModule().initBackupAdapter();
+  existingPaths.add(BACKUP_DIR);
+  // A profile copy stamped the older file with a newer date.
+  backupFiles.set('2026-01-01_080000.json', new Date(2026, 5, 1).getTime());
+  backupFiles.set('2026-03-01_080000.json', new Date(2026, 2, 1).getTime());
+  const list = handleHandlers.get('BACKUP_LIST')();
+  assert.deepEqual(
+    list.map((f) => f.name),
+    ['2026-03-01_080000.json', '2026-01-01_080000.json'],
+  );
+  assert.equal(list[1].created, new Date(2026, 0, 1, 8).getTime());
+});
+
+test('deleting all backups needs a yes in the native question', async () => {
+  loadBackupModule().initBackupAdapter();
+  existingPaths.add(BACKUP_DIR);
+  backupFiles.set('2026-01-01_080000.json', 1);
+  deleteAnswer = 0;
+  try {
+    const result = await handleHandlers.get('BACKUP_DELETE_ALL')();
+    assert.deepEqual(result, { deleted: 0, remaining: 1, isCanceled: true });
+  } finally {
+    deleteAnswer = 1;
+  }
+  const done = await handleHandlers.get('BACKUP_DELETE_ALL')();
+  assert.deepEqual(done, { deleted: 1, remaining: 0 });
 });

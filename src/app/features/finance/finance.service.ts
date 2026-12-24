@@ -12,6 +12,7 @@ import {
   DEFAULT_FINANCE_CFG,
   FINANCE_COLORS,
   FinanceCfg,
+  FinanceDebt,
   FinanceKind,
   FinanceLabel,
   FinanceRecurring,
@@ -26,7 +27,7 @@ import {
   splitInstallments,
 } from './finance-calc.util';
 import { CsvImportRow } from './finance-csv.util';
-import { payDebt } from './finance-debts.util';
+import { payDebt, undoDebtPayment } from './finance-debts.util';
 import { StatementRow } from './finance-statement.util';
 import { applyRules, rulesPreview } from './finance-rules.util';
 import { applyBulk, BulkPatch } from './finance-filter.util';
@@ -48,7 +49,7 @@ import {
   legacyTxIds,
   parseFinanceRecordId,
 } from './finance-records.util';
-import { amountOn, dueToAutoPost } from './finance-recurring.util';
+import { amountOn, dueToAutoPost, recurringOccurrenceId } from './finance-recurring.util';
 import {
   applyCfgWrites,
   buildCfg,
@@ -84,13 +85,6 @@ const logSafeId = (id: string): string =>
 /** Id resistente a colisão (vários aparelhos sincronizando criam lançamentos ao mesmo tempo). */
 export const newFinanceId = (): string => crypto.randomUUID();
 
-/**
- * Id fixo do lançamento de uma conta fixa num dia: dois aparelhos que lançam
- * a mesma ocorrência antes de sincronizar gravam o mesmo registro, e não dois.
- */
-export const recurringOccurrenceId = (recurringId: string, date: string): string =>
-  `rec-${recurringId}-${date}`;
-
 export interface NewTxInput {
   date: string;
   desc: string;
@@ -125,6 +119,11 @@ export class FinanceService {
 
   readonly cfg = this._cfg.asReadonly();
   readonly isLoaded = this._isLoaded.asReadonly();
+  private _appliedRaw = signal<unknown>(null);
+  /** Tudo que está guardado agora já foi lido (`isLoaded` só diz que já houve uma leitura). */
+  readonly isUpToDate = computed(() => this._appliedRaw() === this._raw());
+  /** Algum registro guardado não pôde ser lido: a lista pode estar incompleta. */
+  readonly hasReadError = signal(false);
   readonly allTxs = computed(() => Object.values(this._txByMonth()).flat());
 
   private _records = emptyFinanceRecords();
@@ -266,6 +265,12 @@ export class FinanceService {
       ...now,
       debts: now.debts?.map((d) => (d.id === debtId ? next : d)),
     });
+    // Um passo só: desfazer tira o lançamento criado e o pagamento da dívida.
+    if (link?.txCreated) this._undoStack.pop();
+    this._pushUndo('Pagamento de dívida', [], link?.txCreated ? [link.txId] : [], {
+      before: debt,
+      after: next,
+    });
     return true;
   }
 
@@ -303,6 +308,8 @@ export class FinanceService {
     const batch = newFinanceId();
     const known = new Set(
       this.allTxs()
+        // O código do banco só é único dentro da mesma conta.
+        .filter((t) => t.accountId === accountId)
         .map((t) => t.importId)
         .filter(Boolean),
     );
@@ -390,7 +397,12 @@ export class FinanceService {
 
   /** Descrição da última ação que dá para desfazer (só nesta sessão). */
   readonly undoLabel = signal<string | null>(null);
-  private _undoStack: { label: string; before: FinanceTx[]; created: string[] }[] = [];
+  private _undoStack: {
+    label: string;
+    before: FinanceTx[];
+    created: string[];
+    debt?: { before: FinanceDebt; after: FinanceDebt };
+  }[] = [];
 
   /** Volta os lançamentos ao estado anterior à última ação. */
   undo(): void {
@@ -402,10 +414,25 @@ export class FinanceService {
     const restored = new Set(last.before.map((t) => t.id));
     this._removeTxs(last.created.filter((id) => !restored.has(id)));
     if (last.before.length) this._upsertTxs(last.before);
+    if (last.debt) {
+      const { before, after } = last.debt;
+      const cfg = this._cfg();
+      this.saveCfg({
+        ...cfg,
+        debts: cfg.debts?.map((d) =>
+          d.id === before.id ? undoDebtPayment(d, before, after) : d,
+        ),
+      });
+    }
   }
 
-  private _pushUndo(label: string, before: FinanceTx[], created: string[]): void {
-    this._undoStack.push({ label, before, created });
+  private _pushUndo(
+    label: string,
+    before: FinanceTx[],
+    created: string[],
+    debt?: { before: FinanceDebt; after: FinanceDebt },
+  ): void {
+    this._undoStack.push({ label, before, created, ...(debt ? { debt } : {}) });
     if (this._undoStack.length > UNDO_LIMIT) this._undoStack.shift();
     this.undoLabel.set(label);
   }
@@ -463,6 +490,7 @@ export class FinanceService {
       ...(input.payBillMonth ? { payBillMonth: input.payBillMonth } : {}),
     };
     this._upsertTxs([tx]);
+    this._pushUndo('Transferência criada', [], [tx.id]);
     return tx;
   }
 
@@ -473,9 +501,10 @@ export class FinanceService {
     // Só lançamentos até a data do ajuste: despesas futuras não entram no saldo de hoje.
     const delta = reconciliationDelta(acc, this.allTxs(), realBalanceCents, date);
     if (delta === 0) return 0;
+    const id = newFinanceId();
     this._upsertTxs([
       {
-        id: newFinanceId(),
+        id,
         date,
         desc: 'Ajuste de saldo',
         amountCents: Math.abs(delta),
@@ -485,6 +514,7 @@ export class FinanceService {
         isAdjustment: true,
       },
     ]);
+    this._pushUndo('Ajuste de saldo', [], [id]);
     return delta;
   }
 
@@ -537,7 +567,13 @@ export class FinanceService {
   /** Lança sozinhas só as séries com lançamento automático cujo dia já chegou (idempotente). */
   applyRecurring(today: string): void {
     const month = monthOf(today);
-    const due = dueToAutoPost(this._cfg().recurring, month, this.allTxs(), today);
+    const due = dueToAutoPost(
+      this._cfg().recurring,
+      month,
+      this.allTxs(),
+      today,
+      this._records.deleted,
+    );
     if (!due.length) return;
     this._upsertTxs(due.map((o) => this._occurrenceTx(o.r, o.date, o.amountCents)));
   }
@@ -549,8 +585,12 @@ export class FinanceService {
     if (this.allTxs().some((t) => t.recurringId === recurringId && t.date === date)) {
       return null;
     }
+    const id = recurringOccurrenceId(recurringId, date);
+    // Já lançado e movido para outra data: não sobrescreve o que foi editado.
+    if (this.allTxs().some((t) => t.id === id)) return null;
     const tx = this._occurrenceTx(r, date, amountOn(r, date));
     this._upsertTxs([tx]);
+    this._pushUndo('Conta marcada como paga', [], [tx.id]);
     return tx;
   }
 
@@ -742,13 +782,24 @@ export class FinanceService {
   /**
    * Apagar um lançamento do mês antigo grava uma remoção, para a base não
    * reaparecer; um que só existe no registro próprio tem o registro apagado.
+   * O de uma conta fixa também grava a remoção, para não ser lançado de novo.
    */
   private _removeTxs(ids: string[]): void {
     if (!ids.length) return;
     const legacyIds = legacyTxIds(this._records);
-    for (const id of new Set(ids)) {
+    const gone = new Set(ids);
+    const occurrenceIds = new Set(
+      this.allTxs()
+        .filter((t) => gone.has(t.id) && t.recurringId)
+        .map((t) =>
+          t.id.startsWith(`rec-${t.recurringId}-`)
+            ? t.id
+            : recurringOccurrenceId(t.recurringId as string, t.date),
+        ),
+    );
+    for (const id of new Set([...gone, ...occurrenceIds])) {
       this._records.entries.delete(id);
-      if (legacyIds.has(id)) {
+      if (legacyIds.has(id) || occurrenceIds.has(id)) {
         this._records.deleted.add(id);
         this._persist(entryRecordId(id), encodeEntryTombstone());
       } else {
@@ -833,6 +884,7 @@ export class FinanceService {
         this._ownWrites.delete(item.id);
         txsChanged = this._applyRemote(item.id, JSON.parse(text)) || txsChanged;
       } catch (err) {
+        this.hasReadError.set(true);
         Log.err('FinanceService: could not read stored data', {
           id: logSafeId(item.id),
           errName: (err as Error)?.name,
@@ -858,6 +910,7 @@ export class FinanceService {
     if (txsChanged) this._rebuild();
     this._rebuildCfgIfDirty();
     this._isLoaded.set(true);
+    this._appliedRaw.set(raw);
   }
 
   private _rebuildCfgIfDirty(): void {

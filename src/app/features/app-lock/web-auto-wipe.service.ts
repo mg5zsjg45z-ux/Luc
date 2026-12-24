@@ -3,7 +3,11 @@ import { DestroyRef, inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { pairwise } from 'rxjs/operators';
 import { SyncProviderManager } from '../../op-log/sync-providers/provider-manager.service';
+import { Store } from '@ngrx/store';
 import { IS_ELECTRON } from '../../app.constants';
+import { IS_NATIVE_PLATFORM } from '../../util/is-native-platform';
+import { selectTimer } from '../focus-mode/store/focus-mode.selectors';
+import { readDrafts } from '../notes-vault/note-draft.util';
 import { LS } from '../../core/persistence/storage-keys.const';
 import { SnackService } from '../../core/snack/snack.service';
 import { SyncConfirmedUploadService } from '../../imex/sync/sync-confirmed-upload.service';
@@ -47,7 +51,8 @@ export const shouldAutoWipe = (
 /**
  * Luc (web version only, always on): after 1 idle minute the app syncs,
  * erases everything this browser stored and signs out. Nothing is erased when
- * sync is off or the sync fails, so no data is lost.
+ * sync is off or the sync fails, or while a focus session or unsaved note text
+ * exists, so no data is lost.
  */
 @Injectable({ providedIn: 'root' })
 export class WebAutoWipeService {
@@ -57,6 +62,7 @@ export class WebAutoWipeService {
   private _globalConfigService = inject(GlobalConfigService);
   private _snackService = inject(SnackService);
   private _destroyRef = inject(DestroyRef);
+  private _focusTimer = inject(Store).selectSignal(selectTimer);
   private _lastActivity = Date.now();
   private _timer?: ReturnType<typeof setInterval>;
   private _isWiping = false;
@@ -74,7 +80,8 @@ export class WebAutoWipeService {
   };
 
   init(): void {
-    if (IS_ELECTRON || this._timer) {
+    // The phone app keeps its data: erasing is only for browsers.
+    if (IS_ELECTRON || IS_NATIVE_PLATFORM || this._timer) {
       return;
     }
     ACTIVITY_EVENTS.forEach((ev) =>
@@ -184,12 +191,21 @@ export class WebAutoWipeService {
     if (this._isWiping || !shouldAutoWipe(now - this._getLastActivity(), isSyncEnabled)) {
       return;
     }
+    if (this._hasWorkInProgress()) {
+      // Shared through localStorage, so an idle second tab waits as well.
+      this._markActive();
+      return;
+    }
     this._isWiping = true;
     try {
       if (await this._confirmedUpload.syncAndConfirmEverythingUploaded()) {
         // Last guard: the user may have come back, or edited, during the sync.
         const isStillIdle = shouldAutoWipe(Date.now() - this._getLastActivity(), true);
-        if (isStillIdle && (await this._confirmedUpload.isEverythingUploadedNow())) {
+        if (
+          isStillIdle &&
+          !this._hasWorkInProgress() &&
+          (await this._confirmedUpload.isEverythingUploadedNow())
+        ) {
           await wipeBrowserDataAndReload();
           return;
         }
@@ -200,6 +216,11 @@ export class WebAutoWipeService {
     } finally {
       this._isWiping = false;
     }
+  }
+
+  /** A focus session (even paused) or note text not saved yet exists only here. */
+  private _hasWorkInProgress(): boolean {
+    return this._focusTimer().purpose !== null || Object.keys(readDrafts()).length > 0;
   }
 
   /** While the user works: drop only rebuildable app files when storage is large. */

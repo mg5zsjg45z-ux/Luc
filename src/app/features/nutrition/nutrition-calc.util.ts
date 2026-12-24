@@ -169,6 +169,30 @@ export const scaleEntry = (e: NutritionMealEntry, grams: number): NutritionMealE
   };
 };
 
+/**
+ * Muda a quantidade de um registro. Parte do alimento, e não dos valores já
+ * arredondados do registro, para que ir e voltar não perca nutrientes. Se o
+ * registro não veio desse alimento (ou ele mudou), escala o que está gravado.
+ */
+export const resizeEntry = (
+  e: NutritionMealEntry,
+  grams: number,
+  food: NutritionFood | undefined,
+): NutritionMealEntry => {
+  if (grams === e.grams) return e;
+  const was = food && calcEntryValues(food, e.grams);
+  const isFromFood =
+    !!was &&
+    was.kcal === e.kcal &&
+    was.protein === e.protein &&
+    was.fat === e.fat &&
+    was.carbs === e.carbs &&
+    (e.fiber === undefined || was.fiber === e.fiber);
+  return isFromFood
+    ? { ...e, grams: r1(grams), ...calcEntryValues(food, r1(grams)) }
+    : scaleEntry(e, grams);
+};
+
 export const sumEntries = (entries: readonly NutritionMealEntry[]): NutritionTotals =>
   entries.reduce<NutritionTotals>(
     (t, e) => ({

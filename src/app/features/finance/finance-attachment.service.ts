@@ -40,14 +40,19 @@ export class FinanceAttachmentService {
     });
   }
 
-  /** Carrega a lista de fotos e apaga as de lançamentos que não existem mais. */
-  async load(existingTxIds: ReadonlySet<string>): Promise<void> {
+  /**
+   * Carrega a lista de fotos e apaga as de lançamentos que não existem mais. Só
+   * chame com todos os lançamentos já carregados; `canClean` false (alguma
+   * leitura falhou) ou lista vazia não apagam nada: as fotos não têm outra cópia.
+   */
+  async load(existingTxIds: ReadonlySet<string>, canClean = true): Promise<void> {
     try {
       const keys = (await this._tx('readonly', (s) => s.getAllKeys())) as string[];
       const keep = new Set<string>();
       for (const k of keys) {
         if (existingTxIds.has(k)) keep.add(k);
-        else await this._tx('readwrite', (s) => s.delete(k));
+        else if (canClean && existingTxIds.size)
+          await this._tx('readwrite', (s) => s.delete(k));
       }
       this.ids.set(keep);
     } catch {

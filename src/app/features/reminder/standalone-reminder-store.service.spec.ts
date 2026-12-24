@@ -1,3 +1,4 @@
+/* eslint-disable no-mixed-operators -- o Prettier remove os parênteses das contas de tempo */
 import { deleteDB, openDB } from 'idb';
 import { ReminderRecurrence } from './standalone-recurrence';
 import {
@@ -99,11 +100,19 @@ describe('StandaloneReminderStore', () => {
     expect(await other.claim(snoozed)).toBeFalse();
   });
   const rule: ReminderRecurrence = {
-    unit: 'day', interval: 90, basis: 'confirmation', weekdays: [], end: { kind: 'never' },
+    unit: 'day',
+    interval: 90,
+    basis: 'confirmation',
+    weekdays: [],
+    end: { kind: 'never' },
   };
 
   it('migrates the v1 store without losing a reminder or claim', async () => {
-    const old = await openDB(testDbName, 1, { upgrade(db) { db.createObjectStore('reminders'); } });
+    const old = await openDB(testDbName, 1, {
+      upgrade: (db) => {
+        db.createObjectStore('reminders');
+      },
+    });
     await old.put('reminders', { item, claimed: true }, item.id);
     old.close();
     expect(await store.list()).toEqual([item]);
@@ -116,16 +125,24 @@ describe('StandaloneReminderStore', () => {
     const first = await store.createSeries('series', details, rule);
     currentTime = now + 3 * 86400000;
     const confirmed = change(first, first.revision, { type: 'confirm' }, currentTime);
-    const results = await Promise.allSettled([store.save(confirmed, 0), other.save(confirmed, 0)]);
+    const results = await Promise.allSettled([
+      store.save(confirmed, 0),
+      other.save(confirmed, 0),
+    ]);
     expect(results.filter((r) => r.status === 'fulfilled').length).toBe(1);
     const all = await other.list();
     expect(all.length).toBe(2);
     expect(all.find((i) => i.status === 'confirmed')?.resolvedAt).toBe(currentTime);
-    expect(all.find((i) => i.status === 'scheduled')?.scheduledAt).toBe(currentTime + 90 * 86400000);
+    expect(all.find((i) => i.status === 'scheduled')?.scheduledAt).toBe(
+      currentTime + 90 * 86400000,
+    );
   });
 
   it('keeps the schedule anchor on dismissal and ends after the occurrence count', async () => {
-    const first = await store.createSeries('series', details, { ...rule, end: { kind: 'count', count: 2 } });
+    const first = await store.createSeries('series', details, {
+      ...rule,
+      end: { kind: 'count', count: 2 },
+    });
     currentTime = now + 3 * 86400000;
     await store.save(change(first, 0, { type: 'dismiss' }, currentTime), 0);
     const next = (await store.list()).find((i) => i.status === 'scheduled')!;
@@ -137,23 +154,37 @@ describe('StandaloneReminderStore', () => {
   });
 
   it('keeps the series independent of snooze and occurrence edits', async () => {
-    const first = await store.createSeries('series', details, { ...rule, basis: 'schedule' });
+    const first = await store.createSeries('series', details, {
+      ...rule,
+      basis: 'schedule',
+    });
     const snoozed = change(first, 0, { type: 'snooze', until: now + 60000 }, now);
     await store.save(snoozed, 0);
-    const edited = change(snoozed, 1, { type: 'edit', details: { ...details, title: 'Only this occurrence' } }, now);
+    const edited = change(
+      snoozed,
+      1,
+      { type: 'edit', details: { ...details, title: 'Only this occurrence' } },
+      now,
+    );
     await store.save(edited, 1);
     expect((await store.getSeries('series'))?.title).toBe(details.title);
     expect(edited.alertAt).toBe(now + 60000);
     currentTime = now + 60000;
     await store.save(change(edited, 2, { type: 'confirm' }, currentTime), 2);
-    expect((await store.list()).find((i) => i.status === 'scheduled')?.title).toBe(details.title);
+    expect((await store.list()).find((i) => i.status === 'scheduled')?.title).toBe(
+      details.title,
+    );
   });
 
   it('edits and removes a series without deleting previous history', async () => {
     const first = await store.createSeries('series', details, rule);
     await store.save(change(first, 0, { type: 'confirm' }, now), 0);
     const next = (await store.list()).find((i) => i.status === 'scheduled')!;
-    const updated = await store.editSeries(next, { ...details, scheduledAt: now + 86400000 }, { ...rule, interval: 1 });
+    const updated = await store.editSeries(
+      next,
+      { ...details, scheduledAt: now + 86400000 },
+      { ...rule, interval: 1 },
+    );
     expect(updated.revision).toBe(1);
     await expectAsync(other.remove(next)).toBeRejected();
     await store.remove(updated);
@@ -170,7 +201,9 @@ describe('StandaloneReminderStore', () => {
     testDbName += '_RESTORE';
     const restored = new TestStore();
     try {
-      expect(await restored.restoreBackup(JSON.parse(JSON.stringify(backup)))).toEqual({ skipped: 0 });
+      expect(await restored.restoreBackup(JSON.parse(JSON.stringify(backup)))).toEqual({
+        skipped: 0,
+      });
       expect(await restored.exportBackup()).toEqual(backup);
     } finally {
       await deleteDB(testDbName);
@@ -193,14 +226,86 @@ describe('StandaloneReminderStore', () => {
     await store.save(item, null);
     const first = await store.createSeries('series', details, rule);
     const backup = await store.exportBackup();
-    await expectAsync(other.restoreBackup({
-      ...backup,
-      items: backup.items.filter((entry) => entry.id !== first.id),
-    })).toBeRejected();
-    await expectAsync(other.restoreBackup({
-      ...backup,
-      items: [...backup.items, item],
-    })).toBeRejected();
+    await expectAsync(
+      other.restoreBackup({
+        ...backup,
+        items: backup.items.filter((entry) => entry.id !== first.id),
+      }),
+    ).toBeRejected();
+    await expectAsync(
+      other.restoreBackup({
+        ...backup,
+        items: [...backup.items, item],
+      }),
+    ).toBeRejected();
     expect(await store.exportBackup()).toEqual(backup);
+  });
+
+  it('moving one occurrence earlier does not make the same slot ring twice', async () => {
+    const daily = {
+      ...rule,
+      unit: 'day' as const,
+      interval: 1,
+      basis: 'schedule' as const,
+      weekdays: [],
+      window: undefined,
+      silence: undefined,
+      end: { kind: 'never' as const },
+    };
+    const day = 86400000;
+    const twoDays = 172800000;
+    const first = await store.createSeries(
+      'series',
+      { ...details, scheduledAt: now + day },
+      daily,
+    );
+    const moved = change(
+      first,
+      0,
+      { type: 'edit', details: { ...details, scheduledAt: now + 3600000 } },
+      now,
+    );
+    await store.save(moved, 0);
+    currentTime = now + 3600000;
+    await store.save(change(moved, 1, { type: 'confirm' }, currentTime), 1);
+    const next = (await store.list()).find((i) => i.status === 'scheduled');
+    expect(next?.scheduledAt).toBe(now + twoDays);
+  });
+
+  it('renaming a month-end series in a short month keeps day 31', async () => {
+    const monthly = {
+      ...rule,
+      unit: 'month' as const,
+      interval: 1,
+      basis: 'schedule' as const,
+      weekdays: [],
+      window: undefined,
+      silence: undefined,
+      end: { kind: 'never' as const },
+    };
+    const jan31 = Date.parse('2027-01-31T12:00:00Z');
+    const first = await store.createSeries(
+      'series',
+      { ...details, scheduledAt: jan31 },
+      monthly,
+    );
+    currentTime = jan31;
+    await store.save(change(first, 0, { type: 'confirm' }, currentTime), 0);
+    const feb = (await store.list()).find((i) => i.status === 'scheduled')!;
+    expect(feb.scheduledAt).toBe(Date.parse('2027-02-28T12:00:00Z'));
+    const renamed = await store.editSeries(
+      feb,
+      { title: 'Rent', scheduledAt: feb.scheduledAt, timeZone: 'UTC' },
+      monthly,
+    );
+    expect(renamed.title).toBe('Rent');
+    expect((await store.getSeries('series'))?.anchorAt).toBe(jan31);
+    currentTime = feb.scheduledAt;
+    await store.save(
+      change(renamed, renamed.revision, { type: 'confirm' }, currentTime),
+      renamed.revision,
+    );
+    const mar = (await store.list()).find((i) => i.status === 'scheduled');
+    expect(mar?.scheduledAt).toBe(Date.parse('2027-03-31T12:00:00Z'));
   });
 });

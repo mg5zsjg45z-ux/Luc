@@ -46,7 +46,11 @@ describe('NotesVaultPageComponent', () => {
     localStorage.removeItem('luc.notes-versions');
     localStorage.removeItem('luc.notes-trash');
     images = jasmine.createSpyObj<ClipboardImageService>('ClipboardImageService', [
-      'saveImage', 'hasResolvableImages', 'resolveMarkdownImages', 'resolveClipboardImageUrl', 'getImageUrl',
+      'saveImage',
+      'hasResolvableImages',
+      'resolveMarkdownImages',
+      'resolveClipboardImageUrl',
+      'getImageUrl',
     ]);
     images.hasResolvableImages.and.callFake((source) => source.includes('indexeddb://'));
     images.resolveMarkdownImages.and.callFake(async (source) =>
@@ -103,7 +107,11 @@ describe('NotesVaultPageComponent', () => {
     cmp.select('pcr');
     fixture.detectChanges();
     let complete!: (url: string) => void;
-    images.saveImage.and.returnValue(new Promise<string>((resolve) => { complete = resolve; }));
+    images.saveImage.and.returnValue(
+      new Promise<string>((resolve) => {
+        complete = resolve;
+      }),
+    );
     const pending = cmp.insertLocalImage(new Blob(['image'], { type: 'image/png' }));
     cmp.select('diario');
     fixture.detectChanges();
@@ -414,6 +422,32 @@ describe('NotesVaultPageComponent', () => {
       expect(page.saveState()).toBe('saved');
       expect(update).not.toHaveBeenCalled();
     }));
+
+    it('sair da nota em conflito e voltar mantém o conflito e o texto digitado', fakeAsync(() => {
+      const page = open('diario');
+      page.onBodyChange('# Diário\nminha');
+      notes$.next([notes[0], { ...notes[1], content: '# Diário\nremota' }]);
+      TestBed.tick();
+      page.select('pcr');
+      TestBed.tick();
+      expect(page.saveState()).toBe('saved');
+      page.select('diario');
+      TestBed.tick();
+      expect(page.saveState()).toBe('conflict');
+      expect(page.draft()).toBe('# Diário\nminha');
+      expect(page.conflictRemote()).toBe('# Diário\nremota');
+      tick(SAVE_DELAY_MS);
+      expect(update).not.toHaveBeenCalled();
+    }));
+
+    it('trocar de nota fecha o histórico da nota anterior', () => {
+      const page = open('diario');
+      page.isHistoryOpen.set(true);
+      page.versions.set([{ content: 'x', at: 1 }]);
+      page.select('pcr');
+      expect(page.isHistoryOpen()).toBeFalse();
+      expect(page.versions()).toEqual([]);
+    });
 
     it('mostra a mudança de outro aparelho quando nada foi digitado aqui', () => {
       const page = open('diario');

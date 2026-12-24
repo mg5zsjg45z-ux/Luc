@@ -1,11 +1,36 @@
 import { Injectable } from '@angular/core';
 import { DBSchema, IDBPDatabase, openDB } from 'idb';
-import { parseStandaloneReminderBackup, StandaloneReminderBackup } from './standalone-reminder-backup';
-import { createStandaloneReminder, isStandaloneReminderDue, StandaloneReminder } from './standalone-reminder';
-import { advanceReminderSeries, nextOccurrence, ReminderRecurrence, ReminderSeries } from './standalone-recurrence';
+import {
+  parseStandaloneReminderBackup,
+  StandaloneReminderBackup,
+} from './standalone-reminder-backup';
+import {
+  createStandaloneReminder,
+  isStandaloneReminderDue,
+  StandaloneReminder,
+} from './standalone-reminder';
+import {
+  advanceReminderSeries,
+  nextOccurrence,
+  ReminderRecurrence,
+  ReminderSeries,
+} from './standalone-recurrence';
 
 type SeriesDetails = Pick<StandaloneReminder, 'title' | 'scheduledAt' | 'timeZone'>;
 
+const ruleKey = (r: ReminderRecurrence): string =>
+  JSON.stringify([
+    r.unit,
+    r.interval,
+    r.basis,
+    [...r.weekdays].sort((a, b) => a - b),
+    r.window && [r.window.start, r.window.end],
+    r.silence && [r.silence.start, r.silence.end, r.silence.behavior],
+    r.end.kind,
+    r.end.kind === 'date' ? r.end.at : r.end.kind === 'count' ? r.end.count : null,
+  ]);
+const isSameRule = (a: ReminderRecurrence, b: ReminderRecurrence): boolean =>
+  ruleKey(a) === ruleKey(b);
 
 interface Entry {
   item: StandaloneReminder;
@@ -68,7 +93,10 @@ export class StandaloneReminderStore {
       let skipped = 0;
       for (const definition of backup.series) {
         const group = groups.get(definition.id) ?? [];
-        if (localSeriesIds.has(definition.id) || group.some((item) => localIds.has(item.id))) {
+        if (
+          localSeriesIds.has(definition.id) ||
+          group.some((item) => localIds.has(item.id))
+        ) {
           skipped++;
           continue;
         }
@@ -108,8 +136,13 @@ export class StandaloneReminderStore {
     rule: ReminderRecurrence,
   ): Promise<StandaloneReminder> {
     const definition: ReminderSeries = {
-      id, title: details.title.trim(), timeZone: details.timeZone,
-      anchorAt: details.scheduledAt, rule, count: 0, activeId: null,
+      id,
+      title: details.title.trim(),
+      timeZone: details.timeZone,
+      anchorAt: details.scheduledAt,
+      rule,
+      count: 0,
+      activeId: null,
     };
     const item = this._makeOccurrence(definition, definition.anchorAt);
     if (!item) throw new Error('Series has no occurrence');
@@ -121,14 +154,22 @@ export class StandaloneReminderStore {
       await done;
       return item;
     } catch (error) {
-      try { tx.abort(); } catch { /* already finished */ }
+      try {
+        tx.abort();
+      } catch {
+        /* already finished */
+      }
       await done.catch(() => undefined);
       throw error;
     }
   }
 
   /** Editing the whole series explicitly re-anchors its future schedule. */
-  async editSeries(item: StandaloneReminder, details: SeriesDetails, rule: ReminderRecurrence): Promise<StandaloneReminder> {
+  async editSeries(
+    item: StandaloneReminder,
+    details: SeriesDetails,
+    rule: ReminderRecurrence,
+  ): Promise<StandaloneReminder> {
     const tx = (await this._db()).transaction(['reminders', 'series'], 'readwrite');
     const done = tx.done;
     try {
@@ -136,20 +177,49 @@ export class StandaloneReminderStore {
       const seriesStore = tx.objectStore('series');
       const current = await reminders.get(item.id);
       const series = item.seriesId ? await seriesStore.get(item.seriesId) : undefined;
-      if (current?.item.revision !== item.revision || series?.activeId !== item.id ||
-          (item.status !== 'scheduled' && item.status !== 'paused')) {
+      if (
+        current?.item.revision !== item.revision ||
+        series?.activeId !== item.id ||
+        (item.status !== 'scheduled' && item.status !== 'paused')
+      ) {
         throw new Error('Unexpected series revision');
       }
-      const definition = { ...series, title: details.title.trim(), timeZone: details.timeZone, anchorAt: details.scheduledAt, rule };
-      const occurrence = this._makeOccurrence(definition, definition.anchorAt);
+      const title = details.title.trim();
+      // Renaming alone keeps the schedule: the pending date may be a shortened
+      // month (31 → 28/02) and must not become the new day of the series.
+      const isSameSchedule =
+        details.scheduledAt === item.scheduledAt &&
+        details.timeZone === item.timeZone &&
+        isSameRule(series.rule, rule);
+      const definition = isSameSchedule
+        ? { ...series, title }
+        : {
+            ...series,
+            title,
+            timeZone: details.timeZone,
+            anchorAt: details.scheduledAt,
+            rule,
+          };
+      const occurrence = isSameSchedule
+        ? { ...item, title }
+        : this._makeOccurrence(definition, definition.anchorAt);
       if (!occurrence) throw new Error('Series has no occurrence');
-      const next = { ...occurrence, id: item.id, status: item.status, revision: item.revision + 1 };
+      const next = {
+        ...occurrence,
+        id: item.id,
+        status: item.status,
+        revision: item.revision + 1,
+      };
       await seriesStore.put(definition, definition.id);
       await reminders.put({ item: next, claimed: false }, item.id);
       await done;
       return next;
     } catch (error) {
-      try { tx.abort(); } catch { /* already finished */ }
+      try {
+        tx.abort();
+      } catch {
+        /* already finished */
+      }
       await done.catch(() => undefined);
       throw error;
     }
@@ -162,20 +232,26 @@ export class StandaloneReminderStore {
       const reminders = tx.objectStore('reminders');
       const seriesStore = tx.objectStore('series');
       const current = await reminders.get(item.id);
-      if ((current?.item.revision ?? null) !== expectedRevision ||
-          item.revision !== (expectedRevision === null ? 0 : expectedRevision + 1) ||
-          item.seriesId !== current?.item.seriesId ||
-          item.occurrenceNumber !== current?.item.occurrenceNumber) {
+      if (
+        (current?.item.revision ?? null) !== expectedRevision ||
+        item.revision !== (expectedRevision === null ? 0 : expectedRevision + 1) ||
+        item.seriesId !== current?.item.seriesId ||
+        item.occurrenceNumber !== current?.item.occurrenceNumber
+      ) {
         throw new Error('Unexpected reminder revision');
       }
       if (item.seriesId) {
         const series = await seriesStore.get(item.seriesId);
         if (!series || series.activeId !== item.id) throw new Error('Inactive series');
         if (item.status === 'confirmed' || item.status === 'dismissed') {
-          if (item.resolvedAt === undefined) throw new Error('Missing occurrence resolution');
+          if (item.resolvedAt === undefined)
+            throw new Error('Missing occurrence resolution');
           const now = item.resolvedAt;
           const updated = advanceReminderSeries(series, item.status, now);
-          const next = this._makeOccurrence(updated, Math.max(now + 1, item.scheduledAt + 1));
+          const next = this._makeOccurrence(
+            updated,
+            Math.max(now, item.scheduledAt, item.slotAt ?? 0) + 1,
+          );
           if (next) await reminders.add({ item: next, claimed: false }, next.id);
           await seriesStore.put({ ...updated, activeId: next?.id ?? null }, series.id);
         }
@@ -183,7 +259,11 @@ export class StandaloneReminderStore {
       await reminders.put({ item, claimed: false }, item.id);
       await done;
     } catch (error) {
-      try { tx.abort(); } catch { /* already finished */ }
+      try {
+        tx.abort();
+      } catch {
+        /* already finished */
+      }
       await done.catch(() => undefined);
       throw error;
     }
@@ -196,7 +276,8 @@ export class StandaloneReminderStore {
       const reminders = tx.objectStore('reminders');
       const seriesStore = tx.objectStore('series');
       const current = await reminders.get(item.id);
-      if (current?.item.revision !== item.revision) throw new Error('Unexpected reminder revision');
+      if (current?.item.revision !== item.revision)
+        throw new Error('Unexpected reminder revision');
       if (current.item.seriesId) {
         const series = await seriesStore.get(current.item.seriesId);
         if (series?.activeId === item.id) {
@@ -207,19 +288,32 @@ export class StandaloneReminderStore {
       await reminders.delete(item.id);
       await done;
     } catch (error) {
-      try { tx.abort(); } catch { /* already finished */ }
+      try {
+        tx.abort();
+      } catch {
+        /* already finished */
+      }
       await done.catch(() => undefined);
       throw error;
     }
   }
 
-  private _makeOccurrence(series: ReminderSeries, lower: number): StandaloneReminder | null {
+  private _makeOccurrence(
+    series: ReminderSeries,
+    lower: number,
+  ): StandaloneReminder | null {
     const time = nextOccurrence(series, lower);
     if (!time) return null;
     const occurrenceNumber = series.count + 1;
     return {
-      ...createStandaloneReminder(series.id + ':' + occurrenceNumber, { title: series.title, timeZone: series.timeZone, scheduledAt: time.scheduledAt }),
-      alertAt: time.alertAt, seriesId: series.id, occurrenceNumber,
+      ...createStandaloneReminder(series.id + ':' + occurrenceNumber, {
+        title: series.title,
+        timeZone: series.timeZone,
+        scheduledAt: time.scheduledAt,
+      }),
+      alertAt: time.alertAt,
+      seriesId: series.id,
+      occurrenceNumber,
     };
   }
 

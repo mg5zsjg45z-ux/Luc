@@ -42,7 +42,9 @@ describe('NotesBoardComponent (gesto de pinça)', () => {
     fixture.componentRef.setInput(
       'content',
       serializeBoard(newBoardContent('Quadro'), {
-        nodes: [{ id: 'a', type: 'text', text: 'A', x: 0, y: 0, width: 240, height: 100 }],
+        nodes: [
+          { id: 'a', type: 'text', text: 'A', x: 0, y: 0, width: 240, height: 100 },
+        ],
         edges: [],
       }),
     );
@@ -51,6 +53,27 @@ describe('NotesBoardComponent (gesto de pinça)', () => {
     fixture.detectChanges();
     viewport = (fixture.nativeElement as HTMLElement).querySelector('.viewport')!;
     spyOn(viewport, 'getBoundingClientRect').and.returnValue(new DOMRect(0, 0, 400, 400));
+  });
+
+  it('mostra o quadro que mudou fora daqui e não deixa desfazer por cima dele', () => {
+    const node = {
+      id: 'b',
+      type: 'text' as const,
+      text: 'B',
+      x: 5,
+      y: 5,
+      width: 240,
+      height: 100,
+    };
+    const remote = serializeBoard(newBoardContent('Quadro'), {
+      nodes: [node],
+      edges: [],
+    });
+    fixture.componentRef.setInput('content', remote);
+    fixture.detectChanges();
+    expect(component.board().nodes.map((n) => n.id)).toEqual(['b']);
+    expect(component.canUndo()).toBeFalse();
+    expect(changed).not.toHaveBeenCalled();
   });
 
   it('amplia e reduz sem emitir alterações na nota', () => {

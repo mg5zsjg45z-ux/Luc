@@ -66,7 +66,11 @@ export interface ElectronAPI {
   listBackups(): Promise<LocalBackupMeta[]>;
 
   /** Luc: deletes every automatic backup file; resolves to how many. */
-  deleteAllBackups(): Promise<{ deleted: number; remaining: number }>;
+  deleteAllBackups(): Promise<{
+    deleted: number;
+    remaining: number;
+    isCanceled?: boolean;
+  }>;
 
   loadBackupData(backupPath: string): Promise<string>;
 

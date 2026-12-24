@@ -111,14 +111,21 @@ export interface CsvImportRow {
   tags: string[];
 }
 
+/** false para dias que não existem, como 31/02. */
+const isRealDate = (date: string): boolean => {
+  const t = Date.parse(`${date}T00:00:00Z`);
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === date;
+};
+
 /** Aceita data AAAA-MM-DD ou DD/MM/AAAA. */
 const parseDate = (raw: string): string | null => {
   const s = raw.trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return isRealDate(s) ? s : null;
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec(s);
   if (!m) return null;
   const y = m[3].length === 2 ? `20${m[3]}` : m[3];
-  return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  const date = `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  return isRealDate(date) ? date : null;
 };
 
 export const csvToRows = (text: string): { rows: CsvImportRow[]; skipped: number } =>

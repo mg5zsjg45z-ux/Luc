@@ -116,7 +116,7 @@
     <section class="card weight">
       <nutrition-weight
         [date]="date()"
-        [today]="today"
+        [today]="today()"
         [weightKg]="weightKg()"
         (weightChanged)="saveWeight($event.value, $event.badInput)"
       />

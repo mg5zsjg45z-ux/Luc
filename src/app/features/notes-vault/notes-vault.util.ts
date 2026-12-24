@@ -168,13 +168,12 @@ export const getNoteTags = (content: string): string[] => {
   return [...out];
 };
 
-/** Turns [[Title|label]] into markdown links handled by the notes page. */
-export const renderWikiLinks = (content: string): string => {
-  const render = (text: string): string =>
-    text.replace(WIKI_LINK_RE, (_all, title: string, label?: string) => {
-      const shown = (label || title).trim().replace(/[\[\]]/g, '');
-      return `[${shown}](${NOTE_LINK_HREF_PREFIX}${encodeURIComponent(title.trim())})`;
-    });
+/** Replaces each [[Title|label]]; code stays exactly as written. */
+export const replaceWikiLinks = (
+  content: string,
+  replace: (all: string, title: string, label?: string) => string,
+): string => {
+  const render = (text: string): string => text.replace(WIKI_LINK_RE, replace);
   // Code stays exactly as written, the same parts `getNoteLinks` ignores.
   let out = '';
   let last = 0;
@@ -184,6 +183,13 @@ export const renderWikiLinks = (content: string): string => {
   }
   return out + render((content || '').slice(last));
 };
+
+/** Turns [[Title|label]] into markdown links handled by the notes page. */
+export const renderWikiLinks = (content: string): string =>
+  replaceWikiLinks(content, (_all, title, label) => {
+    const shown = (label || title).trim().replace(/[\[\]]/g, '');
+    return `[${shown}](${NOTE_LINK_HREF_PREFIX}${encodeURIComponent(title.trim())})`;
+  });
 
 export const titleFromLinkHref = (href: string): string | null => {
   const i = href.indexOf(NOTE_LINK_HREF_PREFIX);

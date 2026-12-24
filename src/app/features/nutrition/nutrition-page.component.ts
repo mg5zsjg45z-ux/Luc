@@ -13,7 +13,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../t.const';
 import { LocaleDatePipe } from '../../ui/pipes/locale-date.pipe';
+import { NutritionFoodsService } from './nutrition-foods.service';
 import { NutritionService } from './nutrition.service';
+import { GlobalTrackingIntervalService } from '../../core/global-tracking-interval/global-tracking-interval.service';
+import { followToday } from './follow-today.util';
 import {
   SegmentedButtonGroupComponent,
   SegmentedButtonOption,
@@ -59,6 +62,7 @@ import {
 })
 export class NutritionPageComponent {
   private _nutrition = inject(NutritionService);
+  private _foods = inject(NutritionFoodsService);
   private _dialog = inject(MatDialog);
   private _snack = inject(SnackService);
 
@@ -72,9 +76,9 @@ export class NutritionPageComponent {
     { id: 'plan', labelKey: T.NUTRITION.PLAN.MODE_PLAN },
   ];
 
-  readonly today = this._nutrition.today();
-  readonly date = signal(this.today);
-  readonly isToday = computed(() => this.date() === this.today);
+  readonly today = inject(GlobalTrackingIntervalService).todayDateStr;
+  readonly date = signal(this.today());
+  readonly isToday = computed(() => this.date() === this.today());
 
   readonly profile = this._nutrition.profile;
   readonly hasPersistenceError = this._nutrition.hasPersistenceError;
@@ -107,7 +111,11 @@ export class NutritionPageComponent {
   }
 
   goToday(): void {
-    this.date.set(this.today);
+    this.date.set(this.today());
+  }
+
+  constructor() {
+    followToday(this.today, this.date);
   }
 
   openProfile(): void {
@@ -173,7 +181,13 @@ export class NutritionPageComponent {
   setEntryGrams(meal: NutritionMealType, entry: NutritionMealEntry, value: string): void {
     const g = parseFloat(value);
     if (Number.isFinite(g) && g > 0 && g !== entry.grams) {
-      this._nutrition.setEntryGrams(this.date(), meal, entry.id, g);
+      this._nutrition.setEntryGrams(
+        this.date(),
+        meal,
+        entry.id,
+        g,
+        this._foods.getById(entry.foodId),
+      );
     }
   }
 

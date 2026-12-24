@@ -109,6 +109,30 @@ export const payDebt = (
 };
 
 /**
+ * Desfaz um pagamento. Se a dívida não mudou desde então, volta como era; se
+ * mudou, devolve só o que o pagamento abateu e tira ele do histórico.
+ */
+export const undoDebtPayment = (
+  now: FinanceDebt,
+  before: FinanceDebt,
+  after: FinanceDebt,
+): FinanceDebt => {
+  if (JSON.stringify(now) === JSON.stringify(after)) return before;
+  const paid = JSON.stringify(after.payments?.at(-1));
+  const i = (now.payments ?? []).findIndex((p) => JSON.stringify(p) === paid);
+  if (i < 0) return now;
+  return {
+    ...now,
+    balanceCents: now.balanceCents + before.balanceCents - after.balanceCents,
+    ...(now.installmentsLeft !== undefined &&
+    before.installmentsLeft !== after.installmentsLeft
+      ? { installmentsLeft: now.installmentsLeft + 1 }
+      : {}),
+    payments: (now.payments ?? []).filter((_, j) => j !== i),
+  };
+};
+
+/**
  * Saldo informado pelo usuário. Os juros do mês só são dados como já incluídos
  * se ele disser, ou se já houve pagamento (ou cobrança) neste mês.
  */

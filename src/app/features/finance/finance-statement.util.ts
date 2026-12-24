@@ -159,22 +159,49 @@ export interface PreviewRow extends StatementRow {
  * data, tipo, valor e descrição de um lançamento existente (ou de outra linha).
  * `debtTxIds`: lançamentos criados por pagamentos de dívida, cuja descrição não
  * é a do banco; a linha com o mesmo valor em até 5 dias também vem desmarcada.
+ * `accountId`: conta do extrato; o código do banco só é comparado dentro dela.
  */
 export const previewStatement = (
   rows: StatementRow[],
   existing: FinanceTx[],
   debtTxIds: ReadonlySet<string> = new Set(),
+  accountId?: string,
 ): PreviewRow[] => {
-  const ids = new Set(existing.map((t) => t.importId).filter(Boolean));
-  const fps = new Set(existing.map(txFingerprint));
+  const ids = new Set(
+    existing
+      .filter((t) => accountId === undefined || t.accountId === accountId)
+      .map((t) => t.importId)
+      .filter(Boolean),
+  );
+  // Quantos lançamentos iguais já existem: cada um explica uma linha só, então
+  // duas compras iguais no mesmo dia não somem por parecerem repetidas.
+  const same = new Map<string, number>();
+  for (const t of existing) {
+    const fp = txFingerprint(t);
+    same.set(fp, (same.get(fp) ?? 0) + 1);
+  }
+  const take = (fp: string): boolean => {
+    const n = same.get(fp) ?? 0;
+    if (n > 0) same.set(fp, n - 1);
+    return n > 0;
+  };
+  // Primeiro as linhas reconhecidas pelo código do banco, em qualquer ordem.
+  const byCode = new Set(rows.filter((r) => r.fitId && ids.has(r.fitId)));
+  for (const r of byCode) take(txFingerprint(r));
+  const seen = new Set<string>();
   const fromDebt = existing.filter((t) => debtTxIds.has(t.id));
   const days = (a: string, b: string): number =>
     Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000;
   return rows.map((r) => {
     const fp = txFingerprint(r);
-    let duplicate = (!!r.fitId && ids.has(r.fitId)) || fps.has(fp);
+    let duplicate =
+      byCode.has(r) ||
+      (!!r.fitId && ids.has(r.fitId)) ||
+      take(fp) ||
+      // Sem código do banco, uma linha igual no próprio arquivo é repetição.
+      (!r.fitId && seen.has(fp));
     if (r.fitId) ids.add(r.fitId);
-    fps.add(fp);
+    seen.add(fp);
     const i =
       !duplicate && r.kind === 'out'
         ? fromDebt.findIndex(
@@ -186,4 +213,13 @@ export const previewStatement = (
     duplicate = true;
     return { ...r, duplicate, debtPayment: true };
   });
+};
+
+/** Texto de um extrato ou CSV: UTF-8 ou, nos bancos mais antigos, Windows-1252. */
+export const decodeBankText = (bytes: ArrayBuffer): string => {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
 };

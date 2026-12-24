@@ -16,7 +16,7 @@
       <button
         type="button"
         class="plain cell planned"
-        [class.is-today]="d.date === today"
+        [class.is-today]="d.date === today()"
         [attr.aria-label]="
           (d.date | localeDate: 'EEE d') + ' · ' + (mealLabels[meal] | translate)
         "
@@ -75,7 +75,7 @@
     <button
       type="button"
       class="plain card planned"
-      [class.is-today]="d.date === today"
+      [class.is-today]="d.date === today()"
       (click)="openDay.emit(d.date)"
     >
       <span class="row">
