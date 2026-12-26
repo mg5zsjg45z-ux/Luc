@@ -24,6 +24,7 @@ import { Project } from '../../project/project.model';
 import { EnlargeImgDirective } from '../../../ui/enlarge-img/enlarge-img.directive';
 import { LongPressDirective } from '../../../ui/longpress/longpress.directive';
 import { MarkdownComponent } from 'ngx-markdown';
+import { shortenNote } from './shorten-note.util';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import {
@@ -329,7 +330,7 @@ export class NoteComponent implements OnChanges {
   private _updateNoteTxt(): void {
     const LIMIT = 320;
     this.isLongNote = this.note.content.length > LIMIT;
-    this.shortenedNote = this.note.content.slice(0, 160) + '\n\n (...)';
+    this.shortenedNote = shortenNote(this.note.content, 160) + '\n\n (...)';
     this._updateResolvedContent();
   }
 

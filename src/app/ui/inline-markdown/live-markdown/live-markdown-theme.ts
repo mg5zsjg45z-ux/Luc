@@ -96,15 +96,39 @@ export const liveMarkdownTheme = EditorView.theme({
   '.cm-md-task-done': { opacity: '0.6', textDecoration: 'line-through' },
   // The strike belongs on the label, not across the checkbox glyph.
   '.cm-md-task-done .cm-md-task-checkbox': { textDecoration: 'none' },
-  // Pipe tables only align if the glyphs are fixed-width and the row is not
-  // wrapped; `lineWrapping` is on for prose, so opt these lines out of it and
-  // let the scroller handle a table that is wider than the panel.
+  // The source shown while a table is being edited. Fixed-width so the columns
+  // line up where they fit, wrapped so nothing is cut off on a narrow screen.
   '.cm-md-table': {
     fontFamily: 'monospace',
     fontSize: '12px',
-    whiteSpace: 'pre',
-    overflowX: 'auto',
   },
+  // The rendered table. Cells wrap between words; a table with too many columns
+  // for the screen scrolls sideways instead of being cut off.
+  '.cm-md-table-widget': {
+    overflowX: 'auto',
+    whiteSpace: 'normal',
+    overflowWrap: 'normal',
+    wordBreak: 'normal',
+    cursor: 'text',
+    // Padding, not margin: CodeMirror does not measure widget margins.
+    padding: 'var(--s-half, 4px) 0',
+  },
+  '.cm-md-table-widget table': {
+    width: '100%',
+    borderCollapse: 'collapse',
+    fontSize: '0.85em',
+    lineHeight: '1.35',
+  },
+  '.cm-md-table-widget th, .cm-md-table-widget td': {
+    border: '1px solid var(--extra-border-color, rgba(127,127,127,0.35))',
+    padding: '4px 5px',
+    textAlign: 'start',
+    verticalAlign: 'top',
+  },
+  '.cm-md-table-widget th': {
+    backgroundColor: 'var(--separator-color, rgba(127,127,127,0.15))',
+  },
+  '.cm-md-table-widget a': { color: 'var(--c-accent, inherit)' },
   '.cm-md-table-header': { fontWeight: 'bold' },
   '.cm-md-table-sep': { color: 'var(--text-color-muted, inherit)', opacity: '0.5' },
   '.cm-md-table-delim': { color: 'var(--text-color-muted, inherit)', opacity: '0.6' },
