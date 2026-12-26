@@ -13,6 +13,7 @@ import { isPathSafeToOpen } from '../../../../../electron/shared-with-frontend/i
 import { IS_ELECTRON } from '../../../app.constants';
 import { IS_MAC } from '../../../util/is-mac';
 import { toRenderableHref } from '../../link-href.util';
+import { liveMarkdownTables } from './live-markdown-table';
 import { markdownLanguage } from './markdown-language';
 import { renderFormula } from '../../markdown-math';
 import {
@@ -394,6 +395,7 @@ const liveMarkdownPlugin = (resolveImageSrc: ResolveImageSrc | undefined): Exten
 export const liveMarkdown = (resolveImageSrc?: ResolveImageSrc): Extension => [
   markdownLanguage,
   liveMarkdownPlugin(resolveImageSrc),
+  liveMarkdownTables,
   taskCheckboxToggle,
   linkOpen(),
 ];
