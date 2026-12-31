@@ -15,7 +15,9 @@ import {
   NutritionTotals,
 } from '../nutrition.model';
 import { ImportedDay } from './nutrition-plan-import.util';
+import { buildShoppingList, ShoppingItem } from './nutrition-shopping.util';
 import {
+  boughtWrites,
   decodePlan,
   emptyMeals,
   loggedPlanId,
@@ -32,6 +34,7 @@ import {
   setDayWrites,
   setMealWrites,
   stopRepeatWrites,
+  weekOf,
 } from './nutrition-plan.util';
 
 const newId = (): string => crypto.randomUUID();
@@ -49,6 +52,12 @@ export interface PlanConfirmation {
   meal: NutritionMealType;
   item: NutritionMealEntry;
   grams: number;
+}
+
+export interface ShoppingRow extends ShoppingItem {
+  /** Gramas marcadas como compradas (0: nada). */
+  bought: number;
+  isDone: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -177,6 +186,23 @@ export class NutritionPlanService {
       return meals;
     });
     return { days, missing: [...missing] };
+  }
+
+  /** O que comprar para a semana (domingo a sábado) da data. */
+  shoppingList(date: string): ShoppingRow[] {
+    const week = weekOf(date);
+    const entries = week.flatMap((d) => Object.values(this.day(d).meals).flat());
+    return buildShoppingList(entries, (id) => this._foods.getById(id)).map((item) => {
+      const bought = this._state().bought.get(`${week[0]}:${item.key}`) ?? 0;
+      // O plano mudou e agora pede mais: o item volta para a lista.
+      return { ...item, bought, isDone: bought >= item.grams };
+    });
+  }
+
+  setBought(date: string, item: ShoppingItem, isBought: boolean, today: string): void {
+    const grams = isBought ? item.grams : null;
+    const [week, currentWeek] = [weekOf(date)[0], weekOf(today)[0]];
+    this._write(boughtWrites(this._state(), week, item.key, grams, currentWeek));
   }
 
   resize(item: NutritionMealEntry, grams: number): NutritionMealEntry {

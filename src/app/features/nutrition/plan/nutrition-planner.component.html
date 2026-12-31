@@ -19,11 +19,11 @@
         @case ('day') {
           {{ date() | localeDate: 'EEEE, d MMM' }}
         }
-        @case ('week') {
-          {{ week()[0] | localeDate: 'd MMM' }} – {{ week()[6] | localeDate: 'd MMM' }}
-        }
         @case ('month') {
           {{ date() | localeDate: 'MMMM y' }}
+        }
+        @default {
+          {{ week()[0] | localeDate: 'd MMM' }} – {{ week()[6] | localeDate: 'd MMM' }}
         }
       }
     </h3>
@@ -90,7 +90,7 @@
   </section>
 }
 
-@if (view() !== 'month' || average().count) {
+@if (view() !== 'shopping' && (view() !== 'month' || average().count)) {
   @let avg = average();
   <section class="card average">
     <span class="muted">{{ T.NUTRITION.PLAN.WEEK_AVERAGE | translate }}</span>
@@ -115,6 +115,9 @@
       (openDay)="openDay($event)"
       (addFood)="openAddFood($event.date, $event.meal)"
     />
+  }
+  @case ('shopping') {
+    <nutrition-shopping-list [date]="date()" />
   }
   @case ('month') {
     <nutrition-plan-month
