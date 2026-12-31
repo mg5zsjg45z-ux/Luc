@@ -12,6 +12,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { T } from '../../../t.const';
 import { NutritionFoodsService } from '../nutrition-foods.service';
@@ -19,6 +20,12 @@ import { NutritionService } from '../nutrition.service';
 import { calcEntryValues } from '../nutrition-calc.util';
 import { MEAL_LABELS } from '../nutrition-meals.const';
 import { NutritionFood, NutritionMealType } from '../nutrition.model';
+import {
+  CATEGORY_BY_GROUP,
+  SHOPPING_GROUP_LABELS,
+  SHOPPING_GROUPS,
+  ShoppingGroup,
+} from '../plan/nutrition-shopping.util';
 
 export interface DialogNutritionAddFoodData {
   date: string;
@@ -41,6 +48,7 @@ type Step = 'search' | 'amount' | 'custom';
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatSelectModule,
     TranslatePipe,
   ],
   templateUrl: './dialog-nutrition-add-food.component.html',
@@ -86,6 +94,10 @@ export class DialogNutritionAddFoodComponent {
   readonly cCarbs = signal<number | null>(null);
   readonly cFat = signal<number | null>(null);
   readonly cFiber = signal<number | null>(null);
+  /** Setor na lista de compras; null deduz pelo nome. */
+  readonly cGroup = signal<ShoppingGroup | null>(null);
+  readonly groups = SHOPPING_GROUPS;
+  readonly groupLabels = SHOPPING_GROUP_LABELS;
   readonly canCreate = computed(() => !!this.cName().trim() && this.cKcal() !== null);
 
   pick(food: NutritionFood): void {
@@ -105,6 +117,7 @@ export class DialogNutritionAddFoodComponent {
 
   createCustom(): void {
     if (!this.canCreate()) return;
+    const group = this.cGroup();
     const food = this._nutrition.addCustomFood({
       name: this.cName().trim(),
       kcal: this.cKcal() ?? 0,
@@ -112,6 +125,7 @@ export class DialogNutritionAddFoodComponent {
       carbs: this.cCarbs() ?? 0,
       fat: this.cFat() ?? 0,
       fiber: this.cFiber() ?? 0,
+      ...(group ? { categoryId: CATEGORY_BY_GROUP[group] } : {}),
     });
     this.pick(food);
   }

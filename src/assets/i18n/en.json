@@ -3385,6 +3385,8 @@
       "SHOP_TASK_TITLE": "Weekly shopping · diet from {{start}} to {{end}}",
       "SHOP_TASK_CREATED": "Shopping task created in the Inbox",
       "SHOP_TASK_UPDATED": "Shopping task updated from the plan",
+      "SHOP_SECTOR": "Shopping section",
+      "SHOP_SECTOR_AUTO": "Automatic, from the name",
       "PREVIOUS": "Previous",
       "NEXT": "Next",
       "MODELS": "Templates",

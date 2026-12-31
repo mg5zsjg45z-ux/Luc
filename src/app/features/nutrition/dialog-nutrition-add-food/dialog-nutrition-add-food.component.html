@@ -216,6 +216,24 @@
               (ngModelChange)="cFiber.set($event)"
             />
           </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ T.NUTRITION.PLAN.SHOP_SECTOR | translate }}</mat-label>
+            <mat-select
+              name="group"
+              [ngModel]="cGroup()"
+              (ngModelChange)="cGroup.set($event)"
+              [placeholder]="T.NUTRITION.PLAN.SHOP_SECTOR_AUTO | translate"
+            >
+              <mat-option [value]="null">
+                {{ T.NUTRITION.PLAN.SHOP_SECTOR_AUTO | translate }}
+              </mat-option>
+              @for (group of groups; track group) {
+                <mat-option [value]="group">
+                  {{ groupLabels[group] | translate }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
         </div>
       </form>
     }

@@ -36,10 +36,11 @@
             <span class="spacer"></span>
             @if (row.bought && !row.isDone) {
               <span class="muted">
-                {{ T.NUTRITION.PLAN.SHOP_ALREADY | translate }} {{ weight(row.bought) }}
+                {{ T.NUTRITION.PLAN.SHOP_ALREADY | translate }}
+                {{ amount(row, row.bought) }}
               </span>
             }
-            <span class="amount">{{ amount(row) }}</span>
+            <span class="amount">{{ amount(row, row.grams) }}</span>
           </li>
         }
       </ul>

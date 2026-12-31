@@ -20,15 +20,7 @@ import { NutritionNumberPipe } from '../nutrition-number.pipe';
 import { NutritionPlanService, ShoppingRow } from './nutrition-plan.service';
 import { NutritionShoppingTaskService } from './nutrition-shopping-task.service';
 import { weekOf } from './nutrition-plan.util';
-import { SHOPPING_GROUPS, ShoppingGroup } from './nutrition-shopping.util';
-
-const GROUP_LABELS: Record<ShoppingGroup, string> = {
-  produce: T.NUTRITION.PLAN.SHOP_PRODUCE,
-  meat: T.NUTRITION.PLAN.SHOP_MEAT,
-  dairy: T.NUTRITION.PLAN.SHOP_DAIRY,
-  grocery: T.NUTRITION.PLAN.SHOP_GROCERY,
-  pantry: T.NUTRITION.PLAN.SHOP_PANTRY,
-};
+import { SHOPPING_GROUP_LABELS, SHOPPING_GROUPS } from './nutrition-shopping.util';
 
 const FAIR_HOUR = 8;
 const HOUR_MS = 60 * 60 * 1000;
@@ -60,7 +52,7 @@ export class NutritionShoppingListComponent {
   readonly groups = computed(() =>
     SHOPPING_GROUPS.map((group) => ({
       group,
-      labelKey: GROUP_LABELS[group],
+      labelKey: SHOPPING_GROUP_LABELS[group],
       rows: this.rows().filter((r) => r.group === group),
     })).filter((g) => g.rows.length),
   );
@@ -69,16 +61,14 @@ export class NutritionShoppingListComponent {
     this._plan.setBought(this.date(), row, isBought, this._today());
   }
 
-  weight(grams: number): string {
+  amount({ unitGrams }: ShoppingRow, grams: number): string {
+    if (unitGrams) {
+      const count = Math.ceil(grams / unitGrams);
+      return this._translate.instant(T.NUTRITION.PLAN.SHOP_UNITS, { count });
+    }
     return grams >= 1000
       ? `${this._number.transform(grams / 1000, 0, 2)} kg`
       : `${this._number.transform(grams)} g`;
-  }
-
-  amount(row: ShoppingRow): string {
-    return row.units
-      ? this._translate.instant(T.NUTRITION.PLAN.SHOP_UNITS, { count: row.units })
-      : this.weight(row.grams);
   }
 
   async createTask(): Promise<void> {
@@ -91,7 +81,11 @@ export class NutritionShoppingListComponent {
       const items = this.groups().flatMap((g) =>
         g.rows
           .filter((row) => !row.isDone)
-          .map((row) => ({ group: g.group, name: row.name, amount: this.amount(row) })),
+          .map((row) => ({
+            group: g.group,
+            name: row.name,
+            amount: this.amount(row, row.grams),
+          })),
       );
       const result = await this._shoppingTask.createOrUpdate(
         this._translate.instant(T.NUTRITION.PLAN.SHOP_TASK_TITLE, {

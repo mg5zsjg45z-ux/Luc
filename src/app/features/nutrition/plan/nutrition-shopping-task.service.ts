@@ -1,6 +1,8 @@
 import { inject, Injectable } from '@angular/core';
+import { Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 import { INBOX_PROJECT } from '../../project/project.const';
+import { addSubTask } from '../../tasks/store/task.actions';
 import { TaskSchedulingService } from '../../tasks/task-scheduling.service';
 import { TaskService } from '../../tasks/task.service';
 import { ShoppingGroup } from './nutrition-shopping.util';
@@ -24,6 +26,7 @@ export interface ShoppingTaskItem {
 /** Leva a lista de compras para uma tarefa, com um item por subtarefa. */
 @Injectable({ providedIn: 'root' })
 export class NutritionShoppingTaskService {
+  private _store = inject(Store);
   private _tasks = inject(TaskService);
   private _scheduling = inject(TaskSchedulingService);
 
@@ -40,6 +43,8 @@ export class NutritionShoppingTaskService {
     const existing = all.find((t) => !t.parentId && !t.isDone && t.title === title);
     const parentId = existing?.id ?? (await this._addTask(title, due));
 
+    // A pessoa pode ter levado a tarefa para outro projeto.
+    const projectId = existing?.projectId ?? INBOX_PROJECT.id;
     const old = all.filter((t) => t.parentId === parentId);
     const wanted = new Set(
       items.map((i) => `${GROUP_ICONS[i.group]} ${i.name}: ${i.amount}`),
@@ -53,7 +58,14 @@ export class NutritionShoppingTaskService {
     if (outdated.length) this._tasks.removeMultipleTasks(outdated.map((t) => t.id));
     const known = new Set(old.map((t) => t.title));
     for (const subTitle of wanted) {
-      if (!known.has(subTitle)) this._tasks.addSubTaskTo(parentId, { title: subTitle });
+      // Um alimento próprio pode ter "#" ou "30m" no nome: não são comandos.
+      if (!known.has(subTitle)) {
+        const task = this._tasks.createNewTaskWithDefaults({
+          title: subTitle,
+          additional: { projectId, tagIds: [], dueDay: undefined },
+        });
+        this._store.dispatch(addSubTask({ task, parentId, isIgnoreShortSyntax: true }));
+      }
     }
     return existing ? 'updated' : 'created';
   }

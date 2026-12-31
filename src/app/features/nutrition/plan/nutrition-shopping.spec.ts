@@ -3,6 +3,8 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { PluginUserPersistenceService } from '../../../plugins/plugin-user-persistence.service';
 import { selectPluginUserDataFeatureState } from '../../../plugins/store/plugin-user-data.reducer';
 import { NutritionFoodsService } from '../nutrition-foods.service';
+import { NutritionService } from '../nutrition.service';
+import { CATEGORY_BY_GROUP } from './nutrition-shopping.util';
 import { NutritionPlanService, ShoppingRow } from './nutrition-plan.service';
 
 describe('lista de compras', () => {
@@ -82,11 +84,75 @@ describe('lista de compras', () => {
     add(SUN, '226', 150);
     add(SUN, '377', 130);
     const list = plan.shoppingList(SUN);
-    expect(list.map((r) => [r.group, r.units])).toEqual([
+    expect(list.map((r) => [r.group, r.unitGrams && r.grams / r.unitGrams])).toEqual([
       ['produce', 1],
       ['dairy', 3],
       ['meat', undefined],
     ]);
+  });
+
+  it('não conta unidades a mais por causa do arredondamento', () => {
+    add(SUN, '182', 140); // duas bananas de 70 g
+    expect(row('Banana, prata')?.grams).toBe(140);
+  });
+
+  it('não converte o que já se compra pronto e mantém "Carne, seca"', () => {
+    const names = [
+      'Pastel, de carne, frito',
+      'Pão, de queijo, assado',
+      'Polenta, pré-cozida',
+    ];
+    for (const name of names) add(SUN, foods.search(name)[0].id, 100);
+    add(SUN, foods.search('Carne, bovina, seca, crua')[0].id, 100);
+    expect(plan.shoppingList(SUN).map((r) => [r.name, r.grams])).toEqual([
+      ['Carne, seca', 100],
+      ['Pão, de queijo', 100],
+      ['Pastel, de carne', 100],
+      ['Polenta, pré-cozida', 100],
+    ]);
+  });
+
+  describe('alimento próprio', () => {
+    const create = (name: string, categoryId?: number): string => {
+      const macros = { kcal: 100, protein: 10, carbs: 5, fat: 2, fiber: 0 };
+      return TestBed.inject(NutritionService).addCustomFood({
+        name,
+        categoryId,
+        ...macros,
+      }).id;
+    };
+
+    it('deduz o setor pelo começo do nome', () => {
+      const names = [
+        ['Bananas da feira', 'produce'],
+        ['Filé de tilápia', 'meat'],
+        ['Iogurte grego da marca X', 'dairy'],
+        ['Molho de tomate', 'grocery'],
+        ['Whey isolado Isofort neutro', 'grocery'],
+      ];
+      for (const [name] of names) add(SUN, create(name), 100);
+      expect(plan.shoppingList(SUN).map((r) => [r.name, r.group as string])).toEqual(
+        names,
+      );
+    });
+
+    it('respeita o setor escolhido e o nome como foi escrito', () => {
+      add(SUN, create('Tilápia, sem pele, grelhada #1', CATEGORY_BY_GROUP.meat), 200);
+      add(SUN, create('Batata palha', CATEGORY_BY_GROUP.grocery), 60);
+      expect(plan.shoppingList(SUN).map((r) => [r.name, r.group, r.grams])).toEqual([
+        ['Batata palha', 'grocery', 60],
+        ['Tilápia, sem pele, grelhada #1', 'meat', 300],
+      ]);
+    });
+
+    it('continua na lista depois de apagado', () => {
+      const id = create('Queijo coalho');
+      add(SUN, id, 50);
+      TestBed.inject(NutritionService).removeCustomFood(id);
+      expect(row('Queijo coalho')).toEqual(
+        jasmine.objectContaining({ group: 'dairy', grams: 50 }),
+      );
+    });
   });
 
   it('marca, desmarca e volta para a lista quando o plano pede mais', () => {

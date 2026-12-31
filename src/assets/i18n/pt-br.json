@@ -3412,6 +3412,8 @@
       "SHOP_TASK_TITLE": "Feira da semana · dieta de {{start}} a {{end}}",
       "SHOP_TASK_CREATED": "Tarefa da feira criada na Entrada",
       "SHOP_TASK_UPDATED": "Tarefa da feira atualizada pelo plano",
+      "SHOP_SECTOR": "Setor na feira",
+      "SHOP_SECTOR_AUTO": "Automático, pelo nome",
       "PREVIOUS": "Anterior",
       "NEXT": "Próximo",
       "MODELS": "Modelos",
