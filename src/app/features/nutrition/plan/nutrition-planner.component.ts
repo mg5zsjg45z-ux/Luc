@@ -54,11 +54,20 @@ import {
 } from './dialog-plan-repeat.component';
 import { NutritionPlanMonthComponent } from './nutrition-plan-month.component';
 import { NutritionPlanWeekComponent } from './nutrition-plan-week.component';
+import { NutritionShoppingListComponent } from './nutrition-shopping-list.component';
 import { NutritionPlanService, PlanConfirmation } from './nutrition-plan.service';
 import { parsePlanFile } from './nutrition-plan-import.util';
-import { hasItems, PlanConflicts, PlanScope, weekOf } from './nutrition-plan.util';
+import {
+  hasItems,
+  PlanConflicts,
+  PlanScope,
+  weekdayOf,
+  weekOf,
+} from './nutrition-plan.util';
 
-type PlanView = 'day' | 'week' | 'month';
+type PlanView = 'day' | 'week' | 'month' | 'shopping';
+
+const SATURDAY = 6;
 
 /** Modo Planejamento da Alimentação: o que vou comer. */
 @Component({
@@ -73,6 +82,7 @@ type PlanView = 'day' | 'week' | 'month';
     NutritionSummaryComponent,
     NutritionPlanWeekComponent,
     NutritionPlanMonthComponent,
+    NutritionShoppingListComponent,
     SegmentedButtonGroupComponent,
   ],
   templateUrl: './nutrition-planner.component.html',
@@ -91,6 +101,7 @@ export class NutritionPlannerComponent {
     { id: 'day', labelKey: T.NUTRITION.PLAN.DAY },
     { id: 'week', labelKey: T.NUTRITION.PLAN.WEEK },
     { id: 'month', labelKey: T.NUTRITION.PLAN.MONTH },
+    { id: 'shopping', labelKey: T.NUTRITION.PLAN.SHOPPING },
   ];
 
   readonly today = inject(GlobalTrackingIntervalService).todayDateStr;
@@ -171,6 +182,11 @@ export class NutritionPlannerComponent {
   });
 
   setView(view: string | number): void {
+    // No sábado a feira é para a semana que começa no dia seguinte.
+    const date = this.date();
+    if (view === 'shopping' && date === this.today() && weekdayOf(date) === SATURDAY) {
+      this.date.set(addDays(date, 1));
+    }
     this.view.set(view as PlanView);
   }
 
@@ -185,7 +201,7 @@ export class NutritionPlannerComponent {
       const [y, m] = date.split('-').map(Number);
       this.date.set(new Date(Date.UTC(y, m - 1 + delta, 1)).toISOString().slice(0, 10));
     } else {
-      this.date.set(addDays(date, this.view() === 'week' ? delta * 7 : delta));
+      this.date.set(addDays(date, this.view() === 'day' ? delta : delta * 7));
     }
   }
 

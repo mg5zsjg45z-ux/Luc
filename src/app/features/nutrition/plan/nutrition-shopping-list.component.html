@@ -1,0 +1,50 @@
+@if (rows().length) {
+  <div class="row">
+    <span
+      class="muted"
+      [matTooltip]="T.NUTRITION.PLAN.SHOP_HINT | translate"
+    >
+      {{
+        T.NUTRITION.PLAN.SHOP_PROGRESS
+          | translate: { done: doneCount(), count: rows().length }
+      }}
+    </span>
+    <span class="spacer"></span>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      [disabled]="isBusy() || doneCount() === rows().length"
+      (click)="createTask()"
+    >
+      <mat-icon>add_task</mat-icon>
+      {{ T.NUTRITION.PLAN.SHOP_CREATE_TASK | translate }}
+    </button>
+  </div>
+  @for (g of groups(); track g.group) {
+    <section class="card">
+      <h3>{{ g.labelKey | translate }}</h3>
+      <ul>
+        @for (row of g.rows; track row.key) {
+          <li [class.is-bought]="row.isDone">
+            <mat-checkbox
+              [checked]="row.isDone"
+              (change)="toggle(row, $event.checked)"
+            >
+              <span class="name">{{ row.name }}</span>
+            </mat-checkbox>
+            <span class="spacer"></span>
+            @if (row.bought && !row.isDone) {
+              <span class="muted">
+                {{ T.NUTRITION.PLAN.SHOP_ALREADY | translate }} {{ weight(row.bought) }}
+              </span>
+            }
+            <span class="amount">{{ amount(row) }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+} @else {
+  <p class="muted">{{ T.NUTRITION.PLAN.SHOP_EMPTY | translate }}</p>
+}

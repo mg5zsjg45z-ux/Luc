@@ -11,6 +11,7 @@ import { NUTRITION_OWNER } from '../nutrition-records.util';
  *   luc-nutrition:plan:slot:AAAA-MM-DD:<refeição>  {items}  plano de um dia
  *   luc-nutrition:plan:rule:<id>                   repetição (dias da semana)
  *   luc-nutrition:plan:model:<id>                  modelo salvo
+ *   luc-nutrition:plan:shop:<domingo>:<item>       comprado: {grams}
  * Um dia mostra, por refeição, o seu próprio registro; sem ele, o da repetição
  * que cobre o dia. Versões antigas do app ignoram esses registros.
  */
@@ -18,6 +19,7 @@ export const PLAN_PREFIX = `${NUTRITION_OWNER}:plan:`;
 const SLOT_PREFIX = `${PLAN_PREFIX}slot:`;
 const RULE_PREFIX = `${PLAN_PREFIX}rule:`;
 const MODEL_PREFIX = `${PLAN_PREFIX}model:`;
+const SHOP_PREFIX = `${PLAN_PREFIX}shop:`;
 
 export const ALL_WEEKDAYS: readonly number[] = [0, 1, 2, 3, 4, 5, 6];
 
@@ -46,6 +48,8 @@ export interface PlanState {
   slots: Map<string, NutritionMealEntry[]>;
   rules: PlanRule[];
   models: PlanModel[];
+  /** `<domingo da semana>:<item>` → gramas já compradas. */
+  bought: Map<string, number>;
 }
 
 export interface PlanWrite {
@@ -106,7 +110,12 @@ const toMeals = (value: unknown): PlanMeals => {
 };
 
 export const decodePlan = (records: ReadonlyMap<string, unknown>): PlanState => {
-  const state: PlanState = { slots: new Map(), rules: [], models: [] };
+  const state: PlanState = {
+    slots: new Map(),
+    rules: [],
+    models: [],
+    bought: new Map(),
+  };
   for (const [id, raw] of records) {
     if (!raw || typeof raw !== 'object') continue;
     const value = raw as Record<string, unknown>;
@@ -129,6 +138,8 @@ export const decodePlan = (records: ReadonlyMap<string, unknown>): PlanState => 
         name: value.name,
         meals: toMeals(value.meals),
       });
+    } else if (id.startsWith(SHOP_PREFIX) && typeof value.grams === 'number') {
+      state.bought.set(id.slice(SHOP_PREFIX.length), value.grams);
     }
   }
   state.models.sort((a, b) => a.name.localeCompare(b.name));
@@ -174,6 +185,20 @@ export const modelWrite = (id: string, model: PlanModel | null): PlanWrite => ({
   id: `${MODEL_PREFIX}${id}`,
   value: model && { name: model.name, meals: model.meals },
 });
+
+/** Marca (gramas) ou desmarca (null) um item e apaga marcas de semanas passadas. */
+export const boughtWrites = (
+  state: PlanState,
+  week: string,
+  itemKey: string,
+  grams: number | null,
+  currentWeek: string,
+): PlanWrite[] => [
+  ...[...state.bought.keys()]
+    .filter((key) => key.slice(0, 10) < currentWeek && key.slice(0, 10) !== week)
+    .map((key) => ({ id: `${SHOP_PREFIX}${key}`, value: null })),
+  { id: `${SHOP_PREFIX}${week}:${itemKey}`, value: grams === null ? null : { grams } },
+];
 
 /** Encerra a repetição na véspera de `date`; sem dias anteriores, apaga. */
 const endBefore = (rule: PlanRule, date: string): PlanWrite =>
